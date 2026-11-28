@@ -405,3 +405,27 @@ aside input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border
 aside input[type=range]:focus-visible{outline:none}
 aside input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px #fff,0 0 0 4px #1a1a1a}
 aside input[type=range]:disabled{cursor:not-allowed;opacity:.5}
+
+/* ---------- floating layout (28 Nov): with an app loaded, the panel and the actions float over the workspace ----------
+   No app loaded: the top bar and the start screen, as before. */
+:root{--float:0 0 0 1px rgba(0,0,0,.06),0 2px 4px rgba(0,0,0,.04),0 10px 28px rgba(0,0,0,.08)}
+body:not(.noapp){display:block}
+body:not(.noapp)>main{position:fixed;inset:0;padding-left:324px}
+body:not(.noapp)>aside{position:fixed;left:12px;top:12px;bottom:12px;width:300px;z-index:20;border:0;border-radius:14px;box-shadow:var(--float)}
+body:not(.noapp)>.topbar{position:fixed;top:12px;right:12px;z-index:30;padding:6px;border-radius:14px;background:#f7f7f7;box-shadow:var(--float)}
+body:not(.noapp)>.topbar .tb-l{display:none}
+.tb-r{margin-left:auto;gap:6px}
+body:not(.noapp) .mh{padding:18px 240px 10px 20px}
+/* panel head: Stylist's symbol and the app menu */
+.phead{flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 12px 0 16px}
+.phead .logo{display:flex;color:#7a7a7a}.phead .logo svg{width:20px;height:20px;fill:currentColor}
+.phead .appdd{margin-left:0;min-width:0}
+.appbtn{height:30px;max-width:230px;gap:8px;padding:0 9px 0 10px;background:#ececec;box-shadow:none;border-radius:7px}
+.appbtn:hover,.appbtn[aria-expanded="true"]{background:var(--ghost-active);box-shadow:none}
+.appbtn b{font-size:14px;font-weight:580}
+.phead .applist{left:0;right:auto;transform:none}
+/* preview background swatches: the size of the panel's colour swatches */
+.bgpick{gap:7px}
+.bgpick button,.bgpick label{width:18px;height:18px}
+.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 0 0 2px var(--mainbg,#fff),0 0 0 3px #1a1a1a}
+main.dk .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 2px var(--mainbg),0 0 0 3px #fff}
