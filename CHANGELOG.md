@@ -1,6 +1,7 @@
 # Changelog
 
 ## 28 Nov 2026
+- **Start screen in the editor's look:** white ground, the three choices as floating cards like the panel, 30px buttons and fields, What is Stylist? in a floating card. Stylist's symbol replaces the "Start" label; the title is now "Let's style your app", with a new introduction.
 - **Floating panel and actions:** with an app loaded, the top bar is gone. The panel floats as a card, with Stylist's symbol and the app menu (now a grey pill, the size of other controls) at its top; Export… and Send to agent float top right in a matching card. The preview background swatches are the size of the panel's colour swatches.
 - **Stylist's symbol in the top bar:** it replaces "Stylist v1.5", in the grey of the inactive panel tabs. The version moved to the bottom left of the panel and stays there on every tab.
 - **App button, name only:** where the app came from and when it was loaded are no longer under its name; they're still at the top of its menu.

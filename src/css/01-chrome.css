@@ -309,7 +309,6 @@ body.noapp .tb-what{display:inline}
 .start h2,.start h3,.start p{margin:0}
 .st-home{margin:auto 0;width:100%;max-width:1040px;display:flex;flex-direction:column;align-items:center;gap:40px}
 .st-head{text-align:center;max-width:560px}
-.st-k{font:480 12.5px var(--chrome-sans);color:#6b6b6b;margin-bottom:12px}
 .st-head h2{font-size:32px;font-weight:580;letter-spacing:-.01em;margin-bottom:10px}
 .st-head p,.st-card p{color:#555555;line-height:1.5}
 .st-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%}
@@ -429,3 +428,22 @@ body:not(.noapp) .mh{padding:18px 240px 10px 20px}
 .bgpick button,.bgpick label{width:18px;height:18px}
 .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 0 0 2px var(--mainbg,#fff),0 0 0 3px #1a1a1a}
 main.dk .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 2px var(--mainbg),0 0 0 3px #fff}
+
+/* ---------- start screen, in the editor's look: white ground, floating cards, 30px controls ---------- */
+body.noapp{display:block;background:#fff}
+body.noapp>.topbar{position:fixed;top:12px;left:12px;right:12px;z-index:30;display:flex;justify-content:flex-end;align-items:center;padding:0;background:none;border:0;pointer-events:none}
+body.noapp .tb-r{pointer-events:auto;display:flex;align-items:center;height:42px;border-radius:14px;background:#f7f7f7;box-shadow:var(--float)}
+body.noapp .tb-r{padding:6px}
+body.noapp .tb-l{display:none}
+.st-sym{display:flex;justify-content:center;color:#7a7a7a;margin-bottom:16px}.st-sym svg{width:32px;height:32px;fill:currentColor}
+body.noapp .tb-what{display:inline-flex;align-items:center;height:30px;padding:0 11px;border:1px solid #dcdcdc;border-radius:7px;background:#fff;font:480 13px var(--chrome-sans);color:#1a1a1a}
+body.noapp .tb-what:hover{background:#f5f5f5;color:#1a1a1a}
+body.noapp>.start{height:100%;padding:84px 24px 48px}
+.st-card{background:#f7f7f7;border:0;border-radius:14px;box-shadow:var(--float)}
+.start .btn{height:30px;padding:0 12px;font-size:13px;border-radius:7px}
+.st-row input,.st-f input{height:30px;border-radius:7px;border-color:#dcdcdc;background:#fff;font-size:13px}
+.st-f input{font:13px var(--chrome-sans)}
+.st-pre button{height:30px;border-color:#dcdcdc}
+.st-dest button{border-color:#dcdcdc;border-radius:7px}
+.st-drop{border-color:#dcdcdc;border-radius:10px}
+.st-head h2{font-size:30px}

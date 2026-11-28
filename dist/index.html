@@ -318,7 +318,6 @@ body.noapp .tb-what{display:inline}
 .start h2,.start h3,.start p{margin:0}
 .st-home{margin:auto 0;width:100%;max-width:1040px;display:flex;flex-direction:column;align-items:center;gap:40px}
 .st-head{text-align:center;max-width:560px}
-.st-k{font:480 12.5px var(--chrome-sans);color:#6b6b6b;margin-bottom:12px}
 .st-head h2{font-size:32px;font-weight:580;letter-spacing:-.01em;margin-bottom:10px}
 .st-head p,.st-card p{color:#555555;line-height:1.5}
 .st-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%}
@@ -438,6 +437,25 @@ body:not(.noapp) .mh{padding:18px 240px 10px 20px}
 .bgpick button,.bgpick label{width:18px;height:18px}
 .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 0 0 2px var(--mainbg,#fff),0 0 0 3px #1a1a1a}
 main.dk .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 2px var(--mainbg),0 0 0 3px #fff}
+
+/* ---------- start screen, in the editor's look: white ground, floating cards, 30px controls ---------- */
+body.noapp{display:block;background:#fff}
+body.noapp>.topbar{position:fixed;top:12px;left:12px;right:12px;z-index:30;display:flex;justify-content:flex-end;align-items:center;padding:0;background:none;border:0;pointer-events:none}
+body.noapp .tb-r{pointer-events:auto;display:flex;align-items:center;height:42px;border-radius:14px;background:#f7f7f7;box-shadow:var(--float)}
+body.noapp .tb-r{padding:6px}
+body.noapp .tb-l{display:none}
+.st-sym{display:flex;justify-content:center;color:#7a7a7a;margin-bottom:16px}.st-sym svg{width:32px;height:32px;fill:currentColor}
+body.noapp .tb-what{display:inline-flex;align-items:center;height:30px;padding:0 11px;border:1px solid #dcdcdc;border-radius:7px;background:#fff;font:480 13px var(--chrome-sans);color:#1a1a1a}
+body.noapp .tb-what:hover{background:#f5f5f5;color:#1a1a1a}
+body.noapp>.start{height:100%;padding:84px 24px 48px}
+.st-card{background:#f7f7f7;border:0;border-radius:14px;box-shadow:var(--float)}
+.start .btn{height:30px;padding:0 12px;font-size:13px;border-radius:7px}
+.st-row input,.st-f input{height:30px;border-radius:7px;border-color:#dcdcdc;background:#fff;font-size:13px}
+.st-f input{font:13px var(--chrome-sans)}
+.st-pre button{height:30px;border-color:#dcdcdc}
+.st-dest button{border-color:#dcdcdc;border-radius:7px}
+.st-drop{border-color:#dcdcdc;border-radius:10px}
+.st-head h2{font-size:30px}
 /* ---------- preview (themed by variables) ---------- */
 .pv{letter-spacing:var(--tracking,0em);--icon-stroke:2;--ctl-xs:24px;--ctl-sm:28px;--ctl-lg:44px;--focus-width:2px;--focus-offset:2px;--focus-ring:0 0 #0000;--focus-outline:none;--r-xs:3px;--r-2xl:16px;--r-round:0px;--r-sm:4px;--r-md:6px;--r-lg:8px;--r-xl:12px;--bar:44px;--ctl:36px;--inset:4px;--gap:8px;--fs:14px;
   background:var(--paper);color:var(--ink);font:var(--fs)/1.45 var(--font-ui);border-radius:10px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
@@ -1050,7 +1068,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 </header>
 <section class="start" id="start" hidden aria-labelledby="stTitle">
   <div class="st-home" id="stHome">
-    <div class="st-head"><div class="st-k">Start</div><h2 id="stTitle">Which app are you styling?</h2><p>Stylist starts from your app’s current style, so a setup only changes what you change here.</p></div>
+    <div class="st-head"><span class="st-sym" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.92391 4.39383C9.0759 4.39383 11.6875 4.92625 14.0571 6.11103L11.9049 8.84317L4.57841 6.57066L4.36142 7.27195L12.1959 9.71411L12.1978 9.71016C12.8141 9.90855 13.2121 10.1247 13.5057 10.3424C14.4783 11.1381 15 12.216 15 13.3892C15 14.3804 14.6373 15.2988 13.9604 16H2.54756C1.55644 15.2022 1.0001 14.1629 1 13.1475C1 12.132 1.58081 11.3581 2.62054 10.9954C3.2733 11.6239 4.07109 12.2039 5.03804 12.7116C8.1089 14.3558 11.3738 14.6462 11.3496 13.0745C11.3494 11.9382 9.05194 10.681 6.24729 10.1491C5.54607 10.0282 4.91705 9.97943 4.38509 9.97943C3.82902 9.97945 3.2969 10.0519 2.83754 10.1728C2.0882 9.32662 1.67768 8.45638 1.67761 7.61026C1.67761 5.7001 3.78067 4.3939 6.92391 4.39383Z"/><path d="M4.38509 10.7054C4.89287 10.7054 5.47362 10.7531 6.1023 10.874C8.4233 11.2851 10.6233 12.4217 10.6236 13.0745C10.6236 13.7757 7.60136 13.2685 5.40101 12.0596C4.65148 11.6727 3.99876 11.2368 3.46682 10.7774C3.75681 10.7291 4.07096 10.7054 4.38509 10.7054Z"/></svg></span><h2 id="stTitle">Let’s style your app</h2><p>Stylist helps you to edit a global scalable system compatible with most libraries. Open your app’s current styling or start with a new style.</p></div>
     <div class="st-cards">
       <form class="st-card" id="stGh"><span class="st-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg></span>
         <div><h3>Open from GitHub</h3><p>An app already styled with Stylist, in a public repo.</p></div>
@@ -1073,7 +1091,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
     <button class="st-back" id="stBack" type="button">← Back</button>
     <div class="st-card wide">
       <div><h2 id="stNewT">Start new</h2><p>For an app with no Stylist files yet, or to explore a style. Its first setup writes every file, so the app needs nothing else.</p></div>
-      <label class="st-f"><span>App name</span><input id="stName" maxlength="60" autocomplete="off" required><small>Shown in the app bar, and in every setup you send.</small></label>
+      <label class="st-f"><span>App name</span><input id="stName" maxlength="60" autocomplete="off" required><small>Shown in the app menu, and in every setup you send.</small></label>
       <div class="st-f"><span id="stDestH">Destination</span><div class="st-dest" id="stDest" role="radiogroup" aria-labelledby="stDestH">
         <button type="button" role="radio" aria-checked="true" data-t="css"><b>CSS</b><small>Plain variables</small></button>
         <button type="button" role="radio" aria-checked="false" data-t="shadcn"><b>shadcn</b><small>On Tailwind v4</small></button>
