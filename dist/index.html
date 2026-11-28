@@ -281,13 +281,16 @@ main.dk .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,25
 
 .btn.brdl{display:block;width:100%;margin-top:12px;flex:none}
 .btn.brdl:disabled{opacity:.45;cursor:default}
-.ver{margin-left:6px;font:480 10.5px/1 var(--chrome-mono);color:#8f8f8f;letter-spacing:.02em;align-self:center}
+.pfoot{flex:none;padding:12px 18px 14px}
+.ver{font:480 10.5px/1 var(--chrome-mono);color:#8f8f8f;letter-spacing:.02em}
 .liblist .lsep{margin:4px 0;border:0;border-top:1px solid #e8e8e8}
 .liblist .lreset{display:flex;align-items:center;gap:8px}
 /* ---------- top bar: Stylist, the app being styled, Export and Send ---------- */
 .topbar{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:0 12px 0 20px;background:#f2f2f2;border-bottom:1px solid #e3e3e3;min-width:0}
 .tb-l{display:flex;align-items:baseline;min-width:0}
 .tb-l h1{margin:0;font-size:16px;font-weight:580}
+.tb-l .logo{display:flex;color:#7a7a7a}.tb-l .logo svg{width:20px;height:20px;fill:currentColor}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tb-r{display:flex;justify-content:flex-end;align-items:center;gap:8px}
 .tbb{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;font-size:13.5px}
 .tbb .chev,.appbtn .chev{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.4}
@@ -295,8 +298,7 @@ main.dk .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,25
 .appbtn{display:flex;align-items:center;gap:10px;height:40px;max-width:min(420px,40vw);padding:0 12px 0 14px;border:0;border-radius:9px;background:#e8e8e8;font:inherit;color:#1a1a1a;cursor:pointer;text-align:left}
 .appbtn:hover,.appbtn[aria-expanded="true"]{background:#dedede}
 .appbtn .an{display:grid;line-height:1.15;min-width:0}
-.appbtn b{font-size:14.5px;font-weight:580;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.appbtn small{font:10.5px var(--chrome-mono);color:#6b6b6b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbtn b{font-size:14.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appdd .applist{left:50%;right:auto;transform:translateX(-50%);width:300px;padding:6px}
 .applist .ainfo{display:grid;gap:3px;padding:8px 10px 6px;font-size:12.5px;color:#555555}
 .applist .ainfo .ai-n{font-size:14px;font-weight:580;color:#1a1a1a}
@@ -1011,9 +1013,9 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 </head>
 <body>
 <header class="topbar">
-  <div class="tb-l"><h1>Stylist</h1><span class="ver" id="ver" title="Stylist’s version: written into every app’s files"></span></div>
+  <div class="tb-l"><h1 class="logo" title="Stylist"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.92391 4.39383C9.0759 4.39383 11.6875 4.92625 14.0571 6.11103L11.9049 8.84317L4.57841 6.57066L4.36142 7.27195L12.1959 9.71411L12.1978 9.71016C12.8141 9.90855 13.2121 10.1247 13.5057 10.3424C14.4783 11.1381 15 12.216 15 13.3892C15 14.3804 14.6373 15.2988 13.9604 16H2.54756C1.55644 15.2022 1.0001 14.1629 1 13.1475C1 12.132 1.58081 11.3581 2.62054 10.9954C3.2733 11.6239 4.07109 12.2039 5.03804 12.7116C8.1089 14.3558 11.3738 14.6462 11.3496 13.0745C11.3494 11.9382 9.05194 10.681 6.24729 10.1491C5.54607 10.0282 4.91705 9.97943 4.38509 9.97943C3.82902 9.97945 3.2969 10.0519 2.83754 10.1728C2.0882 9.32662 1.67768 8.45638 1.67761 7.61026C1.67761 5.7001 3.78067 4.3939 6.92391 4.39383Z"/><path d="M4.38509 10.7054C4.89287 10.7054 5.47362 10.7531 6.1023 10.874C8.4233 11.2851 10.6233 12.4217 10.6236 13.0745C10.6236 13.7757 7.60136 13.2685 5.40101 12.0596C4.65148 11.6727 3.99876 11.2368 3.46682 10.7774C3.75681 10.7291 4.07096 10.7054 4.38509 10.7054Z"/></svg><span class="vh">Stylist</span></h1></div>
   <div class="amenu appdd">
-    <button class="appbtn" id="appBtn" aria-haspopup="menu" aria-expanded="false"><span class="an"><b id="appNm">No app loaded</b><small id="appSrc"></small></span><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button>
+    <button class="appbtn" id="appBtn" aria-haspopup="menu" aria-expanded="false"><span class="an"><b id="appNm">No app loaded</b></span><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button>
     <div class="amlist applist" id="appList" role="menu" aria-label="App" hidden>
       <div class="ainfo" id="appInfo"></div>
       <hr>
@@ -1165,6 +1167,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
       <label class="unitf"><input type="number" id="unit" min="0.125" max="0.75" step="0.125" inputmode="decimal" aria-label="Spacing unit in rem"><span>rem</span></label>
       <div class="uscale" id="uscale"></div></div>
   </div>
+  <div class="pfoot"><span class="ver" id="ver" title="Stylist’s version: written into every app’s files"></span></div>
 </aside>
 <main>
   <div class="mh"><div class="segs views" id="views"><button data-v="comp" aria-pressed="true">Components</button><button data-v="app" aria-pressed="false">App preview</button><button data-v="tok" aria-pressed="false">Tokens</button><button data-v="brand" aria-pressed="false">Brand</button><button data-v="mot" aria-pressed="false">Motion</button><button data-v="cus" aria-pressed="false">Custom</button></div><span class="sp"></span>
@@ -2619,7 +2622,7 @@ const sendDownload=async()=>{const name=(APP.name||'app').toLowerCase().replace(
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);markSent();toast(`Saved. Attach it in ${APP.name}’s AI chat and say “apply this”.`);closeSend()};
 $('sendDl').onclick=sendDownload;
 
-$('ver').textContent='v'+VERSION;
+$('ver').textContent='Stylist v'+VERSION;
 // ---- App preview: the loaded app's own components (its components.json), styled live; a note while the app has none ----
 function renderAppPreview(){const el=$('appBody');if(!el)return;const comps=APP.components||[];
   if(!comps.length){el.innerHTML=`<div class="ap-empty"><h3>No components from ${escH(APP.name||'this app')} yet</h3>
@@ -2632,12 +2635,9 @@ function renderAppPreview(){const el=$('appBody');if(!el)return;const comps=APP.
 // The menu reads APP and APP.origin (see 02-app-layer.js): source, load date, the style as loaded (for Revert).
 const appClose=()=>{$('appList').hidden=true;$('appBtn').setAttribute('aria-expanded','false')};
 const libClose=appClose; // older name, still called in a few places
-function srcLabel(o){if(!o)return '';if(o.new)return 'New app';const f=o.from||'';return f.startsWith('github:')?f.slice(7):'Opened from files'}
 function dateLabel(d){if(!d)return '';const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString(undefined,{day:'numeric',month:'short'})}
 function renderAppBar(){const on=appLoaded(),o=APP.origin,gh=!!(o&&String(o.from||'').startsWith('github:'));
   $('appNm').textContent=on?(APP.name||'Untitled app'):'No app loaded';
-  $('appSrc').textContent=on&&o?[srcLabel(o),o.loaded&&(o.new?'started ':'loaded ')+dateLabel(o.loaded)].filter(Boolean).join(' · '):'';
-  $('appSrc').hidden=!$('appSrc').textContent;
   const made=APP.version||(APP.snapshot&&APP.snapshot.version);
   $('appInfo').innerHTML=on?`<b class="ai-n">${escH(APP.name||'Untitled app')}</b>`+
     (o?`<span>${o.new?'New app, not exported yet':gh?`From GitHub · <code>${escH(o.from.slice(7))}</code>`:'Opened from files'}</span>`+(o.loaded?`<span>${o.new?'Started':'Loaded'} ${escH(dateLabel(o.loaded))}${made?` · made with Stylist ${escH(String(made))}`:''}</span>`:''):`<span>${escH(APP.source||'')}</span>`)

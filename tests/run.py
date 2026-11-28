@@ -195,7 +195,7 @@ async def main():
         check("open from GitHub: repo without Stylist files", not g2["hidden"] and "No Stylist files" in g2["msg"], g2)
         await gh.goto(PAGE + "?app=g-ab/cast")
         await gh.wait_for_timeout(700)
-        g3 = await gh.evaluate("({src:APP.source,radius:S.radius,start:!$('start').hidden,bar:$('appSrc').textContent})")
+        g3 = await gh.evaluate("({src:APP.source,radius:S.radius,start:!$('start').hidden,bar:(renderAppBar(),$('appInfo').textContent)})")
         check("?app= link opens the app, past the start screen", "g-ab/cast" in (g3["src"] or "") and g3["radius"] == 12 and not g3["start"] and "g-ab/cast" in g3["bar"], g3)
         g4 = await gh.evaluate("[ghParse('https://github.com/g-ab/x/tree/main/styles'),ghParse('g-ab/x/ui/theme'),ghParse('g-ab/x')]")
         check("GitHub links with a folder", g4[0] == {"owner": "g-ab", "repo": "x", "ref": "main", "path": "styles"} and g4[1]["path"] == "ui/theme" and g4[2]["path"] == "", g4)
@@ -211,7 +211,7 @@ async def main():
         await st.click('#stDest [data-t="shadcn"]')
         await st.click('#stPre [data-i="3"]')
         await st.click('#stNewForm button[type="submit"]')
-        s1 = await st.evaluate("({start:!$('start').hidden||getComputedStyle($('start')).display!=='none'||$('start').getBoundingClientRect().height>0,name:$('appNm').textContent,src:$('appSrc').textContent,t:APP.target,id:S.id,isNew:!!APP.origin.new})")
+        s1 = await st.evaluate("({start:!$('start').hidden||getComputedStyle($('start')).display!=='none'||$('start').getBoundingClientRect().height>0,name:$('appNm').textContent,src:(renderAppBar(),$('appInfo').textContent),t:APP.target,id:S.id,isNew:!!APP.origin.new})")
         await st.evaluate("S={...S,radius:20};apply()")
         await st.click("#appBtn")
         await st.click("#mRevert")
@@ -321,7 +321,7 @@ async def main():
         # 6f. Safe upgrades: the version is shown and written; upgrading never changes a value the app has
         vp, verr = await open_page(browser)
         ver = await vp.evaluate("({shown:$('ver').textContent,v:VERSION,json:JSON.parse(buildPackage('css').files[0].text).version,head:coreCSS('css').split(String.fromCharCode(10))[0]})")
-        check("version shown and written", ver["shown"] == "v" + ver["v"] and ver["json"] == ver["v"] and f"Stylist {ver['v']}" in ver["head"], ver)
+        check("version shown and written", ver["shown"] == "Stylist v" + ver["v"] and ver["json"] == ver["v"] and f"Stylist {ver['v']}" in ver["head"], ver)
         with tempfile.TemporaryDirectory() as tmp:
             for fx in sorted((root / "tests" / "fixtures").glob("v*-*")):
                 app = Path(tmp) / fx.name

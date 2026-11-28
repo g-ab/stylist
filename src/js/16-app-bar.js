@@ -2,12 +2,9 @@
 // The menu reads APP and APP.origin (see 02-app-layer.js): source, load date, the style as loaded (for Revert).
 const appClose=()=>{$('appList').hidden=true;$('appBtn').setAttribute('aria-expanded','false')};
 const libClose=appClose; // older name, still called in a few places
-function srcLabel(o){if(!o)return '';if(o.new)return 'New app';const f=o.from||'';return f.startsWith('github:')?f.slice(7):'Opened from files'}
 function dateLabel(d){if(!d)return '';const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString(undefined,{day:'numeric',month:'short'})}
 function renderAppBar(){const on=appLoaded(),o=APP.origin,gh=!!(o&&String(o.from||'').startsWith('github:'));
   $('appNm').textContent=on?(APP.name||'Untitled app'):'No app loaded';
-  $('appSrc').textContent=on&&o?[srcLabel(o),o.loaded&&(o.new?'started ':'loaded ')+dateLabel(o.loaded)].filter(Boolean).join(' · '):'';
-  $('appSrc').hidden=!$('appSrc').textContent;
   const made=APP.version||(APP.snapshot&&APP.snapshot.version);
   $('appInfo').innerHTML=on?`<b class="ai-n">${escH(APP.name||'Untitled app')}</b>`+
     (o?`<span>${o.new?'New app, not exported yet':gh?`From GitHub · <code>${escH(o.from.slice(7))}</code>`:'Opened from files'}</span>`+(o.loaded?`<span>${o.new?'Started':'Loaded'} ${escH(dateLabel(o.loaded))}${made?` · made with Stylist ${escH(String(made))}`:''}</span>`:''):`<span>${escH(APP.source||'')}</span>`)

@@ -1,6 +1,8 @@
 # Changelog
 
 ## 28 Nov 2026
+- **Stylist's symbol in the top bar:** it replaces "Stylist v1.5", in the grey of the inactive panel tabs. The version moved to the bottom left of the panel and stays there on every tab.
+- **App button, name only:** where the app came from and when it was loaded are no longer under its name; they're still at the top of its menu.
 - **Custom tab, no duplicates:** its App name and "Exports to" fields are gone; rename the app and pick its destination in the app menu (Rename…, Destination).
 - **Interface refinements:** the top bar has the panel's background and no divider, with the app button (white, like the selected icon tab) next to Stylist's name; buttons and view tabs are 30px high; the panel's icon tabs are square, with no grey tray; colour swatches are smaller; the Support chips are ghost buttons; every ghost control shares one hover and one active grey; sliders have a plain track and a white knob.
 - **Light / Dark is one button:** a sun in light mode, a moon in dark; click to switch.

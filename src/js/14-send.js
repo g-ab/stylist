@@ -40,4 +40,4 @@ const sendDownload=async()=>{const name=(APP.name||'app').toLowerCase().replace(
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);markSent();toast(`Saved. Attach it in ${APP.name}’s AI chat and say “apply this”.`);closeSend()};
 $('sendDl').onclick=sendDownload;
 
-$('ver').textContent='v'+VERSION;
+$('ver').textContent='Stylist v'+VERSION;
