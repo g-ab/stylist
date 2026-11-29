@@ -1,7 +1,7 @@
 # Changelog
 
 ## 29 Nov 2026
-- **Start screen copy:** the title is now "Stylist for your app", and the introduction reads "Stylist helps you edit…".
+- **Start screen copy:** the title is now "Stylist for your app", and the introduction starts "Edit a global scalable system…".
 
 ## 28 Nov 2026
 - **Start screen in the editor's look:** white ground, the three choices as floating cards like the panel, 30px buttons and fields, What is Stylist? in a floating card. Stylist's symbol replaces the "Start" label; the title is now "Let's style your app", with a new introduction.
