@@ -6,7 +6,7 @@ Use it at https://g-ab.github.io/stylist/: nothing to install.
 ## What it does
 Stylist doesn't replace your component library: it decides how it looks. It defines what can be styled (colour, type, letter spacing, corners, shadows, focus and control heights, spacing, icons, motion and brand assets) and writes it as design tokens: CSS variables your app reads. Change the style later and only the token values change; your app's code stays as it is.
 
-**What you need:** your app in a Git repo (a public GitHub repo lets Stylist open it directly), and an AI assistant that can work in that repo and run commands (Claude, Codex, Cursor…). Without one, you can run the same steps yourself (see *Without an AI*).
+**What you need:** your app in a Git repo (on GitHub, Stylist opens it directly; a private repo needs a read-only token, which Stylist helps you make), and an AI assistant that can work in that repo and run commands (Claude, Codex, Cursor…). Without one, you can run the same steps yourself (see *Without an AI*).
 
 ## Using it with your app
 Your app keeps its Stylist files in its own repo: `stylist.json` (your settings), `stylist-theme.css` (the tokens), `app-tokens.css` (the app's own extra tokens), `stylist-icons.css`, `components.json` (the app's components, for Stylist's preview) and `brand/` (logos). The AI keeps them up to date; you never edit them by hand.
@@ -29,7 +29,9 @@ The AI runs `export.py` with your setup, shows which values changed, and commits
 
 **Logos:** only the ones you changed in Stylist travel with the setup; the app keeps the others as they are. The panel shows what's included. The export stops instead of overwriting if a logo arrived damaged or changed in the app since you loaded it. Very large logos (over 30 KB in total) don't fit: the panel says so, and you use Brand tab → **Download brand files** instead.
 
-Stylist remembers the app, and the repo you typed. The app menu's **Copy link to this app** gives an address that opens Stylist with the app already loaded (`?app=owner/repo`). Public repos only, and only on the Stylist website. No repo? On the start screen, **Open app style** and pick the files, or drop them anywhere. **Close app** in the app menu brings back the start screen.
+Stylist remembers the app, and the repo you typed. The app menu's **Copy link to this app** gives an address that opens Stylist with the app already loaded (`?app=owner/repo`). Only on the Stylist website.
+
+**Private repos:** when Stylist can't see the repo, it asks for a token. The link it gives opens GitHub's token page already set to read-only and 7 days; pick the repo, generate, paste. Stylist keeps it for that tab unless you tick **Remember on this browser**, sends it only to GitHub, and **Forget GitHub token** in the app menu removes it. A repo with no Stylist files says **Your app isn't on Stylist yet**. No repo? On the start screen, **Open app style** and pick the files, or drop them anywhere. **Close app** in the app menu brings back the start screen.
 
 ### Upgrade an app
 1. In the app's AI chat, say **"upgrade Stylist"**.

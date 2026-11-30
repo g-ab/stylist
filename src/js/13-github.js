@@ -1,9 +1,16 @@
-// ---- Open from GitHub: load an app's Stylist files from a public repo, no download needed ----
-// Reads raw.githubusercontent.com (the repo's default branch, as it is now) and hands the files to openFiles(),
-// exactly as "Open app style…" does. The last repo is remembered, so syncing again is one click.
+// ---- Connect the app's repo: read its Stylist files from GitHub, no download needed ----
+// Connecting has three outcomes, the same from the start screen, a ?app= link and Reload from GitHub:
+//   'opened'   Stylist files found → the editor (openFiles(), exactly as "Open app style…" does)
+//   'none'     the repo is there but has no Stylist files → "Your app isn't on Stylist yet"
+//   'notfound' GitHub shows no such repo: missing, or private → ask for a token
+// ('badtoken': the saved token was refused; 'unsure': no files and GitHub didn't answer the lookup, e.g. rate limit.)
+// Without a token, files come from raw.githubusercontent.com, and api.github.com is asked about the repo only when
+// no files were found (that lookup is what tells 'none' from 'notfound'). With a token, everything goes through
+// api.github.com, and the token is sent nowhere else.
 // Also opens from a link: ?app=owner/repo (optionally ?app=owner/repo/folder).
 const GH_FILES=['stylist.json','stylist-theme.css','app-tokens.css','components.json','stylist-icons.css',
   'brand/logo.svg','brand/logo-dark.svg','brand/mark.svg','brand/mark-dark.svg','brand/favicon.svg','brand/favicon-dark.svg'];
+const GH_API='https://api.github.com';
 let ghLast=null;try{ghLast=JSON.parse(localStorage.getItem('stylist.gh.v1')||'null')}catch(e){}
 // "owner/repo", "owner/repo/folder", "github.com/owner/repo", ".../tree/branch/folder" → {owner,repo,ref,path}
 function ghParse(s,folder){s=String(s||'').trim().replace(/^https?:\/\//,'').replace(/^(www\.)?github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,'');
@@ -13,16 +20,82 @@ function ghParse(s,folder){s=String(s||'').trim().replace(/^https?:\/\//,'').rep
   if(path.some(x=>x==='..'))return null;
   return {owner:p[0],repo:p[1],ref,path:path.join('/')}}
 const ghLabel=g=>`${g.owner}/${g.repo}${g.path?'/'+g.path:''}`;
-async function ghFetch(g){const base=`https://raw.githubusercontent.com/${g.owner}/${g.repo}/${encodeURIComponent(g.ref)}/${g.path?g.path+'/':''}`;
-  const got=await Promise.all(GH_FILES.map(async n=>{try{const r=await fetch(base+n,{cache:'no-store'});return r.ok?new File([await r.text()],n):null}catch(e){return {err:e}}}));
+
+// ---- The token, for private repos ----
+// Kept for this tab only (sessionStorage) unless "Remember on this browser" (localStorage). Forget clears both.
+// Stylist doesn't limit which repos it's tried on: GitHub decides what the token reaches.
+const GH_TK='stylist.ghtoken.v1';
+var ghTk=null; // var: the app bar reads it while the page loads, before this file runs
+try{ghTk=JSON.parse(sessionStorage.getItem(GH_TK)||localStorage.getItem(GH_TK)||'null')}catch(e){}
+function ghKeep(t,remember){ghTk={t,remember:!!remember};
+  try{sessionStorage.removeItem(GH_TK);localStorage.removeItem(GH_TK);(remember?localStorage:sessionStorage).setItem(GH_TK,JSON.stringify(ghTk))}catch(e){}}
+function ghForget(){ghTk=null;try{sessionStorage.removeItem(GH_TK);localStorage.removeItem(GH_TK)}catch(e){}}
+
+// does GitHub show this repo? 'ok' | 'notfound' | 'badtoken' | 'unsure' | 'offline'
+async function ghRepo(g,t){let r;
+  try{r=await fetch(`${GH_API}/repos/${g.owner}/${g.repo}`,{headers:{Accept:'application/vnd.github+json',...(t?{Authorization:'Bearer '+t}:{})},cache:'no-store'})}
+  catch(e){return 'offline'}
+  return r.ok?'ok':r.status===401?'badtoken':r.status===404?'notfound':'unsure'}
+async function ghFetch(g,t){
+  const dir=g.path?g.path.split('/').map(encodeURIComponent).join('/')+'/':'',ref=g.ref&&g.ref!=='HEAD'?`?ref=${encodeURIComponent(g.ref)}`:'';
+  const url=n=>t?`${GH_API}/repos/${g.owner}/${g.repo}/contents/${dir}${n}${ref}`:`https://raw.githubusercontent.com/${g.owner}/${g.repo}/${encodeURIComponent(g.ref)}/${dir}${n}`;
+  const opt=t?{headers:{Accept:'application/vnd.github.raw',Authorization:'Bearer '+t},cache:'no-store'}:{cache:'no-store'};
+  const got=await Promise.all(GH_FILES.map(async n=>{try{const r=await fetch(url(n),opt);return r.ok?new File([await r.text()],n):null}catch(e){return {err:e}}}));
   if(got.length&&got.every(x=>x&&x.err))throw new Error('offline');
   return got.filter(x=>x&&!x.err)}
-async function ghOpen(g){const files=await ghFetch(g);
-  if(!files.some(f=>f.name==='stylist.json'||f.name==='stylist-theme.css'))return false;
+// read the repo and open it; returns one of the outcomes above (throws when GitHub can't be reached at all)
+async function ghOpen(g,t=ghTk&&ghTk.t){
+  if(t){const s=await ghRepo(g,t);if(s==='offline')throw new Error('offline');
+    if(s==='badtoken'){const anon=await ghOpen(g,null);return anon==='opened'||anon==='none'?anon:'badtoken'}
+    if(s==='notfound')return 'notfound'}
+  const files=await ghFetch(g,t);
+  if(!files.some(f=>f.name==='stylist.json'||f.name==='stylist-theme.css')){if(t)return 'none';
+    const s=await ghRepo(g);if(s==='offline')throw new Error('offline');return s==='ok'?'none':s==='notfound'?'notfound':'unsure'}
   await openFiles(files);
   APP.source=`Opened from GitHub: ${ghLabel(g)} · ${new Date().toLocaleDateString()}`;APP.gh=ghLabel(g);if(APP.origin)APP.origin.from='github:'+ghLabel(g);saveApp();apply();
   ghLast={repo:`${g.owner}/${g.repo}`,path:g.path};try{localStorage.setItem('stylist.gh.v1',JSON.stringify(ghLast))}catch(e){}
-  return true}
-// a link with ?app=owner/repo opens that app straight away
+  return 'opened'}
+
+// ---- What each outcome shows (the dialog #ghmod: "not on Stylist yet", or the token) ----
+let ghPending=null; // the repo the token dialog is for
+const ghClose=()=>{$('ghmod').hidden=true;ghPending=null};
+const ghTokenUrl=g=>'https://github.com/settings/personal-access-tokens/new?'+new URLSearchParams({name:`Stylist: ${g.owner}/${g.repo}`.slice(0,40),
+  description:`Lets Stylist read ${g.owner}/${g.repo}'s style files`,target_name:g.owner,expires_in:'7',contents:'read'});
+function ghNotYet(g){const r=escH(ghLabel(g));$('ghTok').hidden=true;$('ghNone').hidden=false;
+  $('ghNoneTitle').textContent='Your app isn’t on Stylist yet';
+  $('ghNoneText').innerHTML=`<code>${r}</code> has no Stylist files (<code>stylist.json</code> or <code>stylist-theme.css</code>). Moving an existing app onto Stylist, so it looks the same and is ready to restyle, is coming next. For now, you can start a new style for it.`;
+  $('ghNoneNew').hidden=appLoaded();$('ghNoneNew').dataset.name=g.repo;
+  $('ghmod').setAttribute('aria-labelledby','ghNoneTitle');$('ghmod').hidden=false;($('ghNoneNew').hidden?$('ghNoneOk'):$('ghNoneNew')).focus()}
+const GH_WHY={notfound:r=>`<code>${r}</code> wasn’t found. If it’s private, Stylist needs a token to read it.`,
+  unsure:r=>`No Stylist files found in <code>${r}</code>. If the repo is private, Stylist needs a token to read it.`,
+  badtoken:r=>`Your token didn’t work for <code>${r}</code>: it may have expired, or been copied in part. Make a new one.`,
+  missed:r=>`Your token can’t see <code>${r}</code>. Check the repo name, or make a token that includes this repo.`};
+function ghAsk(g,why){ghPending=g;const r=escH(`${g.owner}/${g.repo}`);
+  if(why==='notfound'&&ghTk)why='missed';
+  $('ghNone').hidden=true;$('ghTok').hidden=false;$('ghWhy').innerHTML=(GH_WHY[why]||GH_WHY.notfound)(escH(ghLabel(g)));
+  $('ghLink').href=ghTokenUrl(g);$('ghRepoName').textContent=`${g.owner}/${g.repo}`;
+  $('ghTokIn').value='';$('ghRem').checked=!!(ghTk&&ghTk.remember);$('ghMsg').textContent='';$('ghForget').hidden=!ghTk;
+  $('ghmod').setAttribute('aria-labelledby','ghTokTitle');$('ghmod').hidden=false;$('ghTokIn').focus()}
+// the same handling wherever the repo is read; msg(text) shows progress or problems where the user is looking
+// (the start screen says "Repo not found" in its card and asks for the token from there: ask=false)
+async function ghConnect(g,msg=toast,ask=true){
+  let out;try{out=await ghOpen(g)}catch(e){msg('GitHub can’t be reached from here. This works on the Stylist website (g-ab.github.io/stylist), with an internet connection.');return 'offline'}
+  if(out==='none')ghNotYet(g);else if(out!=='opened'&&ask)ghAsk(g,out);
+  return out}
+$('ghTok').onsubmit=async e=>{e.preventDefault();const g=ghPending,t=$('ghTokIn').value.trim(),m=$('ghMsg');if(!g)return;
+  if(!t){m.textContent='Paste the token GitHub showed you.';$('ghTokIn').focus();return}
+  $('ghGo').disabled=true;m.textContent=`Reading ${ghLabel(g)}…`;let out;
+  try{out=await ghOpen(g,t)}catch(err){out='offline'}
+  $('ghGo').disabled=false;
+  if(out==='opened'||out==='none'){ghKeep(t,$('ghRem').checked);ghClose();renderAppBar();if(out==='none')ghNotYet(g);else toast(`${APP.name||ghLabel(g)}: opened from GitHub`);return}
+  m.textContent=out==='offline'?'GitHub can’t be reached from here.':out==='badtoken'?'GitHub didn’t accept this token. Check you copied all of it, or make a new one.'
+    :`This token can’t see ${g.owner}/${g.repo}. Under Repository access, pick this repo, and check Contents is Read-only.`};
+$('ghCancel').onclick=ghClose;$('ghX').onclick=ghClose;$('ghNoneOk').onclick=ghClose;
+$('ghForget').onclick=()=>{ghForget();$('ghForget').hidden=true;$('ghRem').checked=false;$('ghMsg').textContent='Token forgotten.';renderAppBar()};
+$('ghNoneNew').onclick=()=>{const n=$('ghNoneNew').dataset.name||'';ghClose();
+  $('stHome').hidden=true;$('stNewForm').hidden=false;$('stName').value=n;$('stName').focus()};
+$('ghmod').onclick=e=>{if(e.target===$('ghmod'))ghClose()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ghmod').hidden)ghClose()});
+// a link with ?app=owner/repo opens that app straight away (and asks for a token if the repo can't be seen)
 {const q=new URLSearchParams(location.search).get('app'),g=q&&ghParse(q);
-  if(g)ghOpen(g).then(ok=>{if(!ok)toast(`No Stylist files found in ${ghLabel(g)}`)}).catch(()=>toast('GitHub can’t be reached from here'))}
+  if(g){if(!appLoaded())$('stRepo').value=ghLabel(g);ghConnect(g)}}

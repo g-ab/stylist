@@ -8,13 +8,16 @@ $('stPre').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;s
 $('stDest').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;$('stDest').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
 for(const g of ['stPre','stDest'])$(g).onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
   const bs=[...$(g).querySelectorAll('button')],i=bs.indexOf(document.activeElement),n=bs[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+bs.length)%bs.length];n.focus();n.click()};
-$('stRepo').value=ghLast?ghLast.repo+(ghLast.path?'/'+ghLast.path:''):'';
+if(!$('stRepo').value)$('stRepo').value=ghLast?ghLast.repo+(ghLast.path?'/'+ghLast.path:''):'';
+// connecting: the three outcomes are handled in 13-github.js; a repo GitHub doesn't show also gets a line here
 $('stGh').onsubmit=async e=>{e.preventDefault();const g=ghParse($('stRepo').value),m=$('stGhMsg');
   if(!g){m.textContent='Type the repo, like g-ab/cast, or paste its GitHub link.';return}
   $('stGhGo').disabled=true;m.textContent=`Reading ${ghLabel(g)}…`;
-  try{if(await ghOpen(g))m.textContent='';else m.textContent=`No Stylist files found in ${ghLabel(g)}. Check the folder, and that the repo is public.`}
-  catch(err){m.textContent='GitHub can’t be reached from here. This works on the Stylist website (g-ab.github.io/stylist), with an internet connection.'}
+  const out=await ghConnect(g,t=>{m.textContent=t},false);
+  m.dataset.out=out;if(out==='opened'||out==='none')m.textContent='';
+  else if(out!=='offline')m.innerHTML=`${out==='badtoken'?'Your token didn’t work for':'Repo not found:'} <code>${escH(ghLabel(g))}</code>. If it’s private, <button type="button" class="st-lnk" id="stTok">add a token</button>.`;
   $('stGhGo').disabled=false};
+$('stGhMsg').onclick=e=>{if(e.target.id!=='stTok')return;const g=ghParse($('stRepo').value);if(g)ghAsk(g,$('stGhMsg').dataset.out||'notfound')};
 $('stFiles').onclick=()=>$('appFiles').click();
 $('stNew').onclick=()=>{$('stHome').hidden=true;$('stNewForm').hidden=false;$('stName').value='';$('stName').focus()};
 const stHomeBack=()=>{$('stNewForm').hidden=true;$('stHome').hidden=false;$('stNew').focus()};

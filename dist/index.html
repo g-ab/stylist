@@ -456,6 +456,7 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 .st-dest button{border-color:#dcdcdc;border-radius:7px}
 .st-drop{border-color:#dcdcdc;border-radius:10px}
 .st-head h2{font-size:30px}
+.st-lnk{border:0;background:none;padding:0;font:inherit;color:#1a1a1a;text-decoration:underline;cursor:pointer}
 /* ---------- preview (themed by variables) ---------- */
 .pv{letter-spacing:var(--tracking,0em);--icon-stroke:2;--ctl-xs:24px;--ctl-sm:28px;--ctl-lg:44px;--focus-width:2px;--focus-offset:2px;--focus-ring:0 0 #0000;--focus-outline:none;--r-xs:3px;--r-2xl:16px;--r-round:0px;--r-sm:4px;--r-md:6px;--r-lg:8px;--r-xl:12px;--bar:44px;--ctl:36px;--inset:4px;--gap:8px;--fs:14px;
   background:var(--paper);color:var(--ink);font:var(--fs)/1.45 var(--font-ui);border-radius:10px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
@@ -601,6 +602,20 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 .closetx{margin:0;padding:4px 18px 4px;font-size:13.5px;line-height:1.55;color:#555555}
 .closec .sendact{justify-content:flex-end}.closec .sendact .btn{flex:none;padding:8px 13px}
 .btn.danger{background:#b4361e;border-color:#b4361e;color:#fff}.btn.danger:hover{background:#962c18}
+/* Connecting a repo: the token for a private repo, and "Your app isn't on Stylist yet" */
+.xcard.ghc{width:min(480px,92vw);height:auto;grid-template-rows:auto auto auto}
+.xcard.ghc[hidden]{display:none}
+.ghbody{display:grid;gap:12px;padding:2px 18px 0;font-size:13px;line-height:1.5;color:#4d4d4d}
+.ghbody p{margin:0}.ghbody code{font:12px var(--chrome-mono);color:#1a1a1a}
+.ghwhy{color:#1a1a1a}
+.ghsteps{margin:0;padding-left:18px;display:grid;gap:10px}
+.ghsteps a{color:#1a1a1a;font-weight:580}
+.ghsteps label{display:block;margin-bottom:6px}
+.ghsteps input{width:100%;box-sizing:border-box;height:30px;border:1px solid #d4d4d4;border-radius:7px;padding:0 10px;font:12px var(--chrome-mono);color:#1a1a1a}
+.ghsteps input:focus{outline:2px solid #1a1a1a;outline-offset:-1px}
+.ghrem{display:flex;align-items:center;gap:8px;color:#1a1a1a}
+.ghsafe{font-size:12px;color:#6b6b6b}
+.sendact .ghforget{margin-right:auto}
 /* ---------- component gallery (themed by the same variables) ---------- */
 .pv.gal{padding:8px 8px 28px;display:grid;gap:34px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
 .gal .k-sec{display:grid;gap:12px}
@@ -1071,7 +1086,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
     <div class="st-head"><span class="st-sym" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.92391 4.39383C9.0759 4.39383 11.6875 4.92625 14.0571 6.11103L11.9049 8.84317L4.57841 6.57066L4.36142 7.27195L12.1959 9.71411L12.1978 9.71016C12.8141 9.90855 13.2121 10.1247 13.5057 10.3424C14.4783 11.1381 15 12.216 15 13.3892C15 14.3804 14.6373 15.2988 13.9604 16H2.54756C1.55644 15.2022 1.0001 14.1629 1 13.1475C1 12.132 1.58081 11.3581 2.62054 10.9954C3.2733 11.6239 4.07109 12.2039 5.03804 12.7116C8.1089 14.3558 11.3738 14.6462 11.3496 13.0745C11.3494 11.9382 9.05194 10.681 6.24729 10.1491C5.54607 10.0282 4.91705 9.97943 4.38509 9.97943C3.82902 9.97945 3.2969 10.0519 2.83754 10.1728C2.0882 9.32662 1.67768 8.45638 1.67761 7.61026C1.67761 5.7001 3.78067 4.3939 6.92391 4.39383Z"/><path d="M4.38509 10.7054C4.89287 10.7054 5.47362 10.7531 6.1023 10.874C8.4233 11.2851 10.6233 12.4217 10.6236 13.0745C10.6236 13.7757 7.60136 13.2685 5.40101 12.0596C4.65148 11.6727 3.99876 11.2368 3.46682 10.7774C3.75681 10.7291 4.07096 10.7054 4.38509 10.7054Z"/></svg></span><h2 id="stTitle">Stylist for your app</h2><p>Edit a global scalable system compatible with most libraries. Open your app’s current styling or start with a new style.</p></div>
     <div class="st-cards">
       <form class="st-card" id="stGh"><span class="st-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg></span>
-        <div><h3>Open from GitHub</h3><p>An app already styled with Stylist, in a public repo.</p></div>
+        <div><h3>Open from GitHub</h3><p>Connect your app’s repo. Private repos need a token.</p></div>
         <label for="stRepo" class="st-lb">Repository</label>
         <div class="st-row"><input id="stRepo" placeholder="owner/repo" autocomplete="off" spellcheck="false"><button class="btn pri" id="stGhGo" type="submit">Open</button></div>
         <p class="st-msg" id="stGhMsg" role="status"></p>
@@ -1110,6 +1125,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
       <hr>
       <button role="menuitem" id="mLink"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M240,88.23a54.43,54.43,0,0,1-16,37L189.25,160a54.27,54.27,0,0,1-38.63,16h-.05A54.63,54.63,0,0,1,96,119.84a8,8,0,0,1,16,.45A38.62,38.62,0,0,0,150.58,160h0a38.39,38.39,0,0,0,27.31-11.31l34.75-34.75a38.63,38.63,0,0,0-54.63-54.63l-11,11A8,8,0,0,1,135.7,59l11-11A54.65,54.65,0,0,1,224,48,54.86,54.86,0,0,1,240,88.23ZM109,185.66l-11,11A38.41,38.41,0,0,1,70.6,208h0a38.63,38.63,0,0,1-27.29-65.94L78,107.31A38.63,38.63,0,0,1,144,135.71a8,8,0,0,0,16,.45A54.86,54.86,0,0,0,144,96a54.65,54.65,0,0,0-77.27,0L32,130.75A54.62,54.62,0,0,0,70.56,224h0a54.28,54.28,0,0,0,38.64-16l11-11A8,8,0,0,0,109,185.66Z"/></svg>Copy link to this app</button>
       <button role="menuitem" id="mReload"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg>Reload from GitHub</button>
+      <button role="menuitem" id="mForget"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></svg>Forget GitHub token</button>
       <button role="menuitem" id="mRevert"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z"/></svg><span id="mRevertL">Revert to loaded style</span></button>
       <button role="menuitem" id="mRename"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></svg>Rename…</button>
       <hr>
@@ -1378,6 +1394,27 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
     <div class="xhead"><h2 id="closeTitle">Close the app?</h2></div>
     <p class="closetx" id="closeText"></p>
     <div class="sendact"><button class="btn" id="closeCancel" type="button">Cancel</button><button class="btn" id="closeSend" type="button">Send to agent first</button><button class="btn danger" id="closeGo" type="button">Close anyway</button></div>
+  </div>
+</div>
+<div class="xmod" id="ghmod" hidden role="dialog" aria-modal="true" aria-labelledby="ghTokTitle">
+  <form class="xcard ghc" id="ghTok">
+    <div class="xhead"><h2 id="ghTokTitle">Open a private repo</h2><button type="button" id="ghX" aria-label="Close"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+    <div class="ghbody">
+      <p class="ghwhy" id="ghWhy"></p>
+      <ol class="ghsteps">
+        <li><a id="ghLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token on GitHub</a>. It opens with everything set: read-only, expires in 7 days. Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <code id="ghRepoName"></code>, then <b>Generate token</b>.</li>
+        <li><label for="ghTokIn">Paste it here</label><input id="ghTokIn" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></li>
+      </ol>
+      <label class="ghrem"><input type="checkbox" id="ghRem"> Remember on this browser</label>
+      <p class="ghsafe">The token can only read this repo’s files: it can’t change anything, and it stops working after 7 days. Stylist sends it only to GitHub, and keeps it until you close this tab, unless you tick Remember. Stylist’s code is public.</p>
+      <p class="st-msg" id="ghMsg" role="status"></p>
+    </div>
+    <div class="sendact"><button class="btn ghforget" id="ghForget" type="button">Forget token</button><button class="btn" id="ghCancel" type="button">Cancel</button><button class="btn pri" id="ghGo" type="submit">Open</button></div>
+  </form>
+  <div class="xcard ghc" id="ghNone" hidden>
+    <div class="xhead"><h2 id="ghNoneTitle">Your app isn’t on Stylist yet</h2></div>
+    <div class="ghbody"><p class="ghwhy" id="ghNoneText"></p></div>
+    <div class="sendact"><button class="btn" id="ghNoneOk" type="button">Close</button><button class="btn pri" id="ghNoneNew" type="button">Start new…</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -2596,12 +2633,19 @@ function showTip(d){rtip.textContent=d.dataset.tip;rtip.hidden=false;const b=d.g
   let x=b.left+b.width/2-w/2,y=b.top-h-8;x=Math.max(8,Math.min(innerWidth-w-8,x));if(y<8)y=b.bottom+8;rtip.style.left=x+'px';rtip.style.top=y+'px'}
 for(const [ev,on] of [['mouseover',1],['focusin',1],['mouseout',0],['focusout',0]])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.rdot');if(!d)return;on?showTip(d):hideTip()});
 apply();
-// ---- Open from GitHub: load an app's Stylist files from a public repo, no download needed ----
-// Reads raw.githubusercontent.com (the repo's default branch, as it is now) and hands the files to openFiles(),
-// exactly as "Open app style…" does. The last repo is remembered, so syncing again is one click.
+// ---- Connect the app's repo: read its Stylist files from GitHub, no download needed ----
+// Connecting has three outcomes, the same from the start screen, a ?app= link and Reload from GitHub:
+//   'opened'   Stylist files found → the editor (openFiles(), exactly as "Open app style…" does)
+//   'none'     the repo is there but has no Stylist files → "Your app isn't on Stylist yet"
+//   'notfound' GitHub shows no such repo: missing, or private → ask for a token
+// ('badtoken': the saved token was refused; 'unsure': no files and GitHub didn't answer the lookup, e.g. rate limit.)
+// Without a token, files come from raw.githubusercontent.com, and api.github.com is asked about the repo only when
+// no files were found (that lookup is what tells 'none' from 'notfound'). With a token, everything goes through
+// api.github.com, and the token is sent nowhere else.
 // Also opens from a link: ?app=owner/repo (optionally ?app=owner/repo/folder).
 const GH_FILES=['stylist.json','stylist-theme.css','app-tokens.css','components.json','stylist-icons.css',
   'brand/logo.svg','brand/logo-dark.svg','brand/mark.svg','brand/mark-dark.svg','brand/favicon.svg','brand/favicon-dark.svg'];
+const GH_API='https://api.github.com';
 let ghLast=null;try{ghLast=JSON.parse(localStorage.getItem('stylist.gh.v1')||'null')}catch(e){}
 // "owner/repo", "owner/repo/folder", "github.com/owner/repo", ".../tree/branch/folder" → {owner,repo,ref,path}
 function ghParse(s,folder){s=String(s||'').trim().replace(/^https?:\/\//,'').replace(/^(www\.)?github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,'');
@@ -2611,19 +2655,85 @@ function ghParse(s,folder){s=String(s||'').trim().replace(/^https?:\/\//,'').rep
   if(path.some(x=>x==='..'))return null;
   return {owner:p[0],repo:p[1],ref,path:path.join('/')}}
 const ghLabel=g=>`${g.owner}/${g.repo}${g.path?'/'+g.path:''}`;
-async function ghFetch(g){const base=`https://raw.githubusercontent.com/${g.owner}/${g.repo}/${encodeURIComponent(g.ref)}/${g.path?g.path+'/':''}`;
-  const got=await Promise.all(GH_FILES.map(async n=>{try{const r=await fetch(base+n,{cache:'no-store'});return r.ok?new File([await r.text()],n):null}catch(e){return {err:e}}}));
+
+// ---- The token, for private repos ----
+// Kept for this tab only (sessionStorage) unless "Remember on this browser" (localStorage). Forget clears both.
+// Stylist doesn't limit which repos it's tried on: GitHub decides what the token reaches.
+const GH_TK='stylist.ghtoken.v1';
+var ghTk=null; // var: the app bar reads it while the page loads, before this file runs
+try{ghTk=JSON.parse(sessionStorage.getItem(GH_TK)||localStorage.getItem(GH_TK)||'null')}catch(e){}
+function ghKeep(t,remember){ghTk={t,remember:!!remember};
+  try{sessionStorage.removeItem(GH_TK);localStorage.removeItem(GH_TK);(remember?localStorage:sessionStorage).setItem(GH_TK,JSON.stringify(ghTk))}catch(e){}}
+function ghForget(){ghTk=null;try{sessionStorage.removeItem(GH_TK);localStorage.removeItem(GH_TK)}catch(e){}}
+
+// does GitHub show this repo? 'ok' | 'notfound' | 'badtoken' | 'unsure' | 'offline'
+async function ghRepo(g,t){let r;
+  try{r=await fetch(`${GH_API}/repos/${g.owner}/${g.repo}`,{headers:{Accept:'application/vnd.github+json',...(t?{Authorization:'Bearer '+t}:{})},cache:'no-store'})}
+  catch(e){return 'offline'}
+  return r.ok?'ok':r.status===401?'badtoken':r.status===404?'notfound':'unsure'}
+async function ghFetch(g,t){
+  const dir=g.path?g.path.split('/').map(encodeURIComponent).join('/')+'/':'',ref=g.ref&&g.ref!=='HEAD'?`?ref=${encodeURIComponent(g.ref)}`:'';
+  const url=n=>t?`${GH_API}/repos/${g.owner}/${g.repo}/contents/${dir}${n}${ref}`:`https://raw.githubusercontent.com/${g.owner}/${g.repo}/${encodeURIComponent(g.ref)}/${dir}${n}`;
+  const opt=t?{headers:{Accept:'application/vnd.github.raw',Authorization:'Bearer '+t},cache:'no-store'}:{cache:'no-store'};
+  const got=await Promise.all(GH_FILES.map(async n=>{try{const r=await fetch(url(n),opt);return r.ok?new File([await r.text()],n):null}catch(e){return {err:e}}}));
   if(got.length&&got.every(x=>x&&x.err))throw new Error('offline');
   return got.filter(x=>x&&!x.err)}
-async function ghOpen(g){const files=await ghFetch(g);
-  if(!files.some(f=>f.name==='stylist.json'||f.name==='stylist-theme.css'))return false;
+// read the repo and open it; returns one of the outcomes above (throws when GitHub can't be reached at all)
+async function ghOpen(g,t=ghTk&&ghTk.t){
+  if(t){const s=await ghRepo(g,t);if(s==='offline')throw new Error('offline');
+    if(s==='badtoken'){const anon=await ghOpen(g,null);return anon==='opened'||anon==='none'?anon:'badtoken'}
+    if(s==='notfound')return 'notfound'}
+  const files=await ghFetch(g,t);
+  if(!files.some(f=>f.name==='stylist.json'||f.name==='stylist-theme.css')){if(t)return 'none';
+    const s=await ghRepo(g);if(s==='offline')throw new Error('offline');return s==='ok'?'none':s==='notfound'?'notfound':'unsure'}
   await openFiles(files);
   APP.source=`Opened from GitHub: ${ghLabel(g)} · ${new Date().toLocaleDateString()}`;APP.gh=ghLabel(g);if(APP.origin)APP.origin.from='github:'+ghLabel(g);saveApp();apply();
   ghLast={repo:`${g.owner}/${g.repo}`,path:g.path};try{localStorage.setItem('stylist.gh.v1',JSON.stringify(ghLast))}catch(e){}
-  return true}
-// a link with ?app=owner/repo opens that app straight away
+  return 'opened'}
+
+// ---- What each outcome shows (the dialog #ghmod: "not on Stylist yet", or the token) ----
+let ghPending=null; // the repo the token dialog is for
+const ghClose=()=>{$('ghmod').hidden=true;ghPending=null};
+const ghTokenUrl=g=>'https://github.com/settings/personal-access-tokens/new?'+new URLSearchParams({name:`Stylist: ${g.owner}/${g.repo}`.slice(0,40),
+  description:`Lets Stylist read ${g.owner}/${g.repo}'s style files`,target_name:g.owner,expires_in:'7',contents:'read'});
+function ghNotYet(g){const r=escH(ghLabel(g));$('ghTok').hidden=true;$('ghNone').hidden=false;
+  $('ghNoneTitle').textContent='Your app isn’t on Stylist yet';
+  $('ghNoneText').innerHTML=`<code>${r}</code> has no Stylist files (<code>stylist.json</code> or <code>stylist-theme.css</code>). Moving an existing app onto Stylist, so it looks the same and is ready to restyle, is coming next. For now, you can start a new style for it.`;
+  $('ghNoneNew').hidden=appLoaded();$('ghNoneNew').dataset.name=g.repo;
+  $('ghmod').setAttribute('aria-labelledby','ghNoneTitle');$('ghmod').hidden=false;($('ghNoneNew').hidden?$('ghNoneOk'):$('ghNoneNew')).focus()}
+const GH_WHY={notfound:r=>`<code>${r}</code> wasn’t found. If it’s private, Stylist needs a token to read it.`,
+  unsure:r=>`No Stylist files found in <code>${r}</code>. If the repo is private, Stylist needs a token to read it.`,
+  badtoken:r=>`Your token didn’t work for <code>${r}</code>: it may have expired, or been copied in part. Make a new one.`,
+  missed:r=>`Your token can’t see <code>${r}</code>. Check the repo name, or make a token that includes this repo.`};
+function ghAsk(g,why){ghPending=g;const r=escH(`${g.owner}/${g.repo}`);
+  if(why==='notfound'&&ghTk)why='missed';
+  $('ghNone').hidden=true;$('ghTok').hidden=false;$('ghWhy').innerHTML=(GH_WHY[why]||GH_WHY.notfound)(escH(ghLabel(g)));
+  $('ghLink').href=ghTokenUrl(g);$('ghRepoName').textContent=`${g.owner}/${g.repo}`;
+  $('ghTokIn').value='';$('ghRem').checked=!!(ghTk&&ghTk.remember);$('ghMsg').textContent='';$('ghForget').hidden=!ghTk;
+  $('ghmod').setAttribute('aria-labelledby','ghTokTitle');$('ghmod').hidden=false;$('ghTokIn').focus()}
+// the same handling wherever the repo is read; msg(text) shows progress or problems where the user is looking
+// (the start screen says "Repo not found" in its card and asks for the token from there: ask=false)
+async function ghConnect(g,msg=toast,ask=true){
+  let out;try{out=await ghOpen(g)}catch(e){msg('GitHub can’t be reached from here. This works on the Stylist website (g-ab.github.io/stylist), with an internet connection.');return 'offline'}
+  if(out==='none')ghNotYet(g);else if(out!=='opened'&&ask)ghAsk(g,out);
+  return out}
+$('ghTok').onsubmit=async e=>{e.preventDefault();const g=ghPending,t=$('ghTokIn').value.trim(),m=$('ghMsg');if(!g)return;
+  if(!t){m.textContent='Paste the token GitHub showed you.';$('ghTokIn').focus();return}
+  $('ghGo').disabled=true;m.textContent=`Reading ${ghLabel(g)}…`;let out;
+  try{out=await ghOpen(g,t)}catch(err){out='offline'}
+  $('ghGo').disabled=false;
+  if(out==='opened'||out==='none'){ghKeep(t,$('ghRem').checked);ghClose();renderAppBar();if(out==='none')ghNotYet(g);else toast(`${APP.name||ghLabel(g)}: opened from GitHub`);return}
+  m.textContent=out==='offline'?'GitHub can’t be reached from here.':out==='badtoken'?'GitHub didn’t accept this token. Check you copied all of it, or make a new one.'
+    :`This token can’t see ${g.owner}/${g.repo}. Under Repository access, pick this repo, and check Contents is Read-only.`};
+$('ghCancel').onclick=ghClose;$('ghX').onclick=ghClose;$('ghNoneOk').onclick=ghClose;
+$('ghForget').onclick=()=>{ghForget();$('ghForget').hidden=true;$('ghRem').checked=false;$('ghMsg').textContent='Token forgotten.';renderAppBar()};
+$('ghNoneNew').onclick=()=>{const n=$('ghNoneNew').dataset.name||'';ghClose();
+  $('stHome').hidden=true;$('stNewForm').hidden=false;$('stName').value=n;$('stName').focus()};
+$('ghmod').onclick=e=>{if(e.target===$('ghmod'))ghClose()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ghmod').hidden)ghClose()});
+// a link with ?app=owner/repo opens that app straight away (and asks for a token if the repo can't be seen)
 {const q=new URLSearchParams(location.search).get('app'),g=q&&ghParse(q);
-  if(g)ghOpen(g).then(ok=>{if(!ok)toast(`No Stylist files found in ${ghLabel(g)}`)}).catch(()=>toast('GitHub can’t be reached from here'))}
+  if(g){if(!appLoaded())$('stRepo').value=ghLabel(g);ghConnect(g)}}
 // ---- Send to your agent: the setup (settings + the logos you changed), to copy or to download as a file ----
 // A logo travels only when it changed in Stylist since the app's files were loaded (brSlotChanged), so an app's own
 // logos are never overwritten by accident. Each file carries a fingerprint (to catch damage on the way) and the
@@ -2686,7 +2796,7 @@ function renderAppBar(){const on=appLoaded(),o=APP.origin,gh=!!(o&&String(o.from
   $('appInfo').innerHTML=on?`<b class="ai-n">${escH(APP.name||'Untitled app')}</b>`+
     (o?`<span>${o.new?'New app, not exported yet':gh?`From GitHub · <code>${escH(o.from.slice(7))}</code>`:'Opened from files'}</span>`+(o.loaded?`<span>${o.new?'Started':'Loaded'} ${escH(dateLabel(o.loaded))}${made?` · made with Stylist ${escH(String(made))}`:''}</span>`:''):`<span>${escH(APP.source||'')}</span>`)
     :'<b class="ai-n">No app loaded</b><span>Open your app’s style, or start a new one.</span>';
-  $('mReload').hidden=!gh;$('mLink').hidden=!gh;
+  $('mReload').hidden=!gh;$('mLink').hidden=!gh;$('mForget').hidden=!ghTk;
   $('mRevert').hidden=!(o&&o.base);$('mRevertL').textContent=o&&o.new?'Back to the start':'Revert to loaded style';
   $('mRename').hidden=!on;$('mClose').hidden=!on;
   document.querySelectorAll('#libSeg button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.t===APP.target)))}
@@ -2697,8 +2807,11 @@ $('appList').onkeydown=e=>{const bs=appItems(),i=bs.indexOf(document.activeEleme
   else if(e.key==='Escape'){appClose();$('appBtn').focus()}};
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.appdd'))appClose()});
 $('libSeg').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;APP.target=b.dataset.t;saveApp();apply();appClose();$('appBtn').focus()};
+// Reload reads the repo as connecting does: a repo GitHub no longer shows (a private one, a token expired) asks for a token
 $('mReload').onclick=async()=>{appClose();const g=ghParse(APP.origin.from.slice(7));if(!g)return;toast(`Reading ${ghLabel(g)}…`);
-  try{if(!await ghOpen(g))toast('No Stylist files found there anymore')}catch(err){toast('Couldn’t read it from GitHub')}};
+  let out;try{out=await ghOpen(g)}catch(err){toast('Couldn’t read it from GitHub');return}
+  if(out==='opened')toast(`${APP.name||ghLabel(g)}: reloaded from GitHub`);else if(out==='none')toast('No Stylist files found there anymore');else ghAsk(g,out)};
+$('mForget').onclick=()=>{appClose();ghForget();toast('GitHub token forgotten');$('appBtn').focus()};
 $('mLink').onclick=async()=>{appClose();const url=`${location.origin}${location.pathname}?app=${APP.origin.from.slice(7)}`;
   try{await navigator.clipboard.writeText(url);toast('Link copied: it opens Stylist with this app loaded')}catch(e){toast(url)}};
 $('mRevert').onclick=()=>{const b=APP.origin&&APP.origin.base;appClose();if(!b)return;S=sanitizeS({...b.settings});APP.pins=JSON.parse(JSON.stringify(b.pins||{light:{},dark:{}}));saveApp();apply();
@@ -2730,13 +2843,16 @@ $('stPre').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;s
 $('stDest').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;$('stDest').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
 for(const g of ['stPre','stDest'])$(g).onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
   const bs=[...$(g).querySelectorAll('button')],i=bs.indexOf(document.activeElement),n=bs[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+bs.length)%bs.length];n.focus();n.click()};
-$('stRepo').value=ghLast?ghLast.repo+(ghLast.path?'/'+ghLast.path:''):'';
+if(!$('stRepo').value)$('stRepo').value=ghLast?ghLast.repo+(ghLast.path?'/'+ghLast.path:''):'';
+// connecting: the three outcomes are handled in 13-github.js; a repo GitHub doesn't show also gets a line here
 $('stGh').onsubmit=async e=>{e.preventDefault();const g=ghParse($('stRepo').value),m=$('stGhMsg');
   if(!g){m.textContent='Type the repo, like g-ab/cast, or paste its GitHub link.';return}
   $('stGhGo').disabled=true;m.textContent=`Reading ${ghLabel(g)}…`;
-  try{if(await ghOpen(g))m.textContent='';else m.textContent=`No Stylist files found in ${ghLabel(g)}. Check the folder, and that the repo is public.`}
-  catch(err){m.textContent='GitHub can’t be reached from here. This works on the Stylist website (g-ab.github.io/stylist), with an internet connection.'}
+  const out=await ghConnect(g,t=>{m.textContent=t},false);
+  m.dataset.out=out;if(out==='opened'||out==='none')m.textContent='';
+  else if(out!=='offline')m.innerHTML=`${out==='badtoken'?'Your token didn’t work for':'Repo not found:'} <code>${escH(ghLabel(g))}</code>. If it’s private, <button type="button" class="st-lnk" id="stTok">add a token</button>.`;
   $('stGhGo').disabled=false};
+$('stGhMsg').onclick=e=>{if(e.target.id!=='stTok')return;const g=ghParse($('stRepo').value);if(g)ghAsk(g,$('stGhMsg').dataset.out||'notfound')};
 $('stFiles').onclick=()=>$('appFiles').click();
 $('stNew').onclick=()=>{$('stHome').hidden=true;$('stNewForm').hidden=false;$('stName').value='';$('stName').focus()};
 const stHomeBack=()=>{$('stNewForm').hidden=true;$('stHome').hidden=false;$('stNew').focus()};

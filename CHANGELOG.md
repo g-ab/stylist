@@ -1,5 +1,9 @@
 # Changelog
 
+## 30 Nov 2026
+- **Connecting a repo tells you what it found:** an app on Stylist opens as before; a repo with no Stylist files says "Your app isn't on Stylist yet" (with Start new for now); a repo GitHub doesn't show says "Repo not found. If it's private, add a token." The same from the start screen, `?app=` links and Reload from GitHub.
+- **Private repos:** paste a read-only GitHub token and Stylist reads the repo. The dialog links to GitHub's token page already set up (read-only, 7 days; you pick the repo) and says what the token can and can't do. Kept for the tab unless you tick Remember on this browser; Forget GitHub token is in the app menu.
+
 ## 29 Nov 2026
 - **Start screen copy:** the title is now "Stylist for your app", and the introduction starts "Edit a global scalable system…".
 

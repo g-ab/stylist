@@ -170,35 +170,109 @@ async def main():
         check("no page errors (main page)", not errors, errors[:3])
         await pg.close()
 
-        # 6c. Open from GitHub: reads the repo's files (served here from a fixture), from the dialog and from ?app= links
+        # 6c. Connecting a repo (served here by a fake GitHub): g-ab/cast is public with Stylist files, g-ab/plain is
+        # public with none, g-ab/secret is private (readable only with the token "good"); anything else doesn't exist.
         fxd = Path(__file__).resolve().parent / "fixtures" / "v5-css"
-        async def raw(route):
-            m = re.match(r"https://raw\.githubusercontent\.com/g-ab/cast/HEAD/(.+)$", route.request.url)
-            f = fxd / m.group(1) if m else None
-            if f and f.is_file():
-                await route.fulfill(status=200, body=f.read_text(encoding="utf-8"), headers={"Access-Control-Allow-Origin": "*"})
-            else:
-                await route.fulfill(status=404, body="", headers={"Access-Control-Allow-Origin": "*"})
+        sent = []  # (url, Authorization header) of every request to GitHub
+        cors = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Accept"}
+        async def fake_github(route):
+            req = route.request
+            if req.method == "OPTIONS":
+                await route.fulfill(status=204, headers=cors)
+                return
+            auth = req.headers.get("authorization")
+            sent.append((req.url, auth))
+            def can_see(repo):
+                return repo in ("cast", "plain") or (repo == "secret" and auth == "Bearer good")
+            if auth and auth != "Bearer good":
+                await route.fulfill(status=401, body="{}", headers=cors)
+                return
+            m = re.match(r"https://raw\.githubusercontent\.com/g-ab/(\w+)/HEAD/(.+)$", req.url)
+            m = m or re.match(r"https://api\.github\.com/repos/g-ab/(\w+)/contents/([^?]+)", req.url)
+            if m:
+                f = fxd / m.group(2)
+                ok = m.group(1) in ("cast", "secret") and can_see(m.group(1)) and f.is_file()
+                await route.fulfill(status=200 if ok else 404, body=f.read_text(encoding="utf-8") if ok else "", headers=cors)
+                return
+            m = re.match(r"https://api\.github\.com/repos/g-ab/(\w+)$", req.url)
+            await route.fulfill(status=200 if m and can_see(m.group(1)) else 404, body="{}", headers=cors)
         gh, gerr = await open_page(browser)
-        await gh.route(re.compile(r"https://raw\.githubusercontent\.com/.*"), raw)
+        await gh.route(re.compile(r"https://(raw\.githubusercontent|api\.github)\.com/.*"), fake_github)
         await gh.evaluate("closeApp()")
         await gh.fill("#stRepo", "https://github.com/g-ab/cast")
         await gh.click("#stGhGo")
         await gh.wait_for_timeout(500)
         g1 = await gh.evaluate("({hidden:$('start').hidden&&getComputedStyle($('start')).display==='none'&&document.querySelector('aside').getBoundingClientRect().top<80,src:APP.source,review:APP.review.length,radius:S.radius,track:trackOf().base,last:localStorage.getItem('stylist.gh.v1')})")
-        check("open from GitHub", g1["hidden"] and "g-ab/cast" in g1["src"] and g1["review"] == 0 and g1["radius"] == 12 and g1["track"] == 0.01 and "g-ab/cast" in (g1["last"] or ""), g1)
+        check("connect: Stylist files open the editor", g1["hidden"] and "g-ab/cast" in g1["src"] and g1["review"] == 0 and g1["radius"] == 12 and g1["track"] == 0.01 and "g-ab/cast" in (g1["last"] or ""), g1)
+        check("connect: a public repo is read without asking GitHub's API", not any("api.github.com" in u for u, _ in sent), sent[:3])
+
         await gh.evaluate("closeApp()")
-        await gh.fill("#stRepo", "g-ab/nothing-here")
+        await gh.fill("#stRepo", "g-ab/plain")
         await gh.click("#stGhGo")
-        await gh.wait_for_timeout(400)
-        g2 = await gh.evaluate("({hidden:$('start').hidden,msg:$('stGhMsg').textContent})")
-        check("open from GitHub: repo without Stylist files", not g2["hidden"] and "No Stylist files" in g2["msg"], g2)
+        await gh.wait_for_timeout(500)
+        g2 = await gh.evaluate("({start:!$('start').hidden,mod:!$('ghmod').hidden&&!$('ghNone').hidden,title:$('ghNoneTitle').textContent,text:$('ghNoneText').textContent,newb:!$('ghNoneNew').hidden})")
+        check("connect: repo with no Stylist files → not on Stylist yet", g2["start"] and g2["mod"] and "isn’t on Stylist yet" in g2["title"] and "g-ab/plain" in g2["text"] and g2["newb"], g2)
+        await gh.click("#ghNoneNew")
+        g2b = await gh.evaluate("({form:!$('stNewForm').hidden,name:$('stName').value,mod:$('ghmod').hidden})")
+        check("not on Stylist yet → Start new, named after the repo", g2b == {"form": True, "name": "plain", "mod": True}, g2b)
+        await gh.click("#stBack")
+
+        await gh.fill("#stRepo", "g-ab/secret")
+        await gh.click("#stGhGo")
+        await gh.wait_for_timeout(500)
+        g3 = await gh.evaluate("({msg:$('stGhMsg').textContent,link:!!$('stTok'),mod:$('ghmod').hidden})")
+        check("connect: repo GitHub doesn't show → Repo not found, add a token", "Repo not found" in g3["msg"] and g3["link"] and g3["mod"], g3)
+        await gh.click("#stTok")
+        g3b = await gh.evaluate("({mod:!$('ghmod').hidden&&!$('ghTok').hidden,why:$('ghWhy').textContent,href:$('ghLink').href,repo:$('ghRepoName').textContent,forget:$('ghForget').hidden})")
+        g3c = await gh.evaluate("getComputedStyle($('ghNone')).display")
+        check("token dialog shows alone (not on Stylist yet stays hidden)", g3c == "none", g3c)
+        check("token dialog: prefilled GitHub link, read-only, this owner", g3b["mod"] and "wasn’t found" in g3b["why"] and "contents=read" in g3b["href"] and "target_name=g-ab" in g3b["href"] and "expires_in=7" in g3b["href"] and g3b["repo"] == "g-ab/secret" and g3b["forget"], g3b)
+        await gh.fill("#ghTokIn", "wrong")
+        await gh.click("#ghGo")
+        await gh.wait_for_timeout(500)
+        g4 = await gh.evaluate("({msg:$('ghMsg').textContent,mod:!$('ghmod').hidden,ss:sessionStorage.getItem('stylist.ghtoken.v1'),ls:localStorage.getItem('stylist.ghtoken.v1')})")
+        check("token dialog: a refused token says so and isn't kept", "didn’t accept" in g4["msg"] and g4["mod"] and not g4["ss"] and not g4["ls"], g4)
+        sent.clear()
+        await gh.fill("#ghTokIn", "good")
+        await gh.click("#ghGo")
+        await gh.wait_for_timeout(600)
+        g5 = await gh.evaluate("({mod:$('ghmod').hidden,src:APP.source,radius:S.radius,ss:sessionStorage.getItem('stylist.ghtoken.v1'),ls:localStorage.getItem('stylist.ghtoken.v1'),forget:(renderAppBar(),!$('mForget').hidden)})")
+        check("token: opens the private repo", g5["mod"] and "g-ab/secret" in (g5["src"] or "") and g5["radius"] == 12, g5)
+        check("token: kept for this tab only without Remember", "good" in (g5["ss"] or "") and not g5["ls"] and g5["forget"], g5)
+        check("token: sent only to api.github.com", all(u.startswith("https://api.github.com/") for u, a in sent if a) and any(a for _, a in sent), sent[:3])
+
+        sent.clear()
+        await gh.evaluate("$('mReload').click()")
+        await gh.wait_for_timeout(600)
+        g6 = await gh.evaluate("({src:APP.source,mod:$('ghmod').hidden})")
+        check("Reload from GitHub uses the token", "g-ab/secret" in g6["src"] and g6["mod"] and any(a == "Bearer good" for _, a in sent), g6)
+        await gh.evaluate("$('mForget').click()")
+        g7 = await gh.evaluate("({ss:sessionStorage.getItem('stylist.ghtoken.v1'),ls:localStorage.getItem('stylist.ghtoken.v1'),held:!!ghTk,item:(renderAppBar(),$('mForget').hidden)})")
+        check("Forget GitHub token clears it", g7 == {"ss": None, "ls": None, "held": False, "item": True}, g7)
+        await gh.evaluate("$('mReload').click()")
+        await gh.wait_for_timeout(600)
+        g8 = await gh.evaluate("({mod:!$('ghmod').hidden&&!$('ghTok').hidden,why:$('ghWhy').textContent})")
+        check("Reload without the token asks for it", g8["mod"] and "wasn’t found" in g8["why"], g8)
+        await gh.click("#ghCancel")
+
         await gh.goto(PAGE + "?app=g-ab/cast")
         await gh.wait_for_timeout(700)
-        g3 = await gh.evaluate("({src:APP.source,radius:S.radius,start:!$('start').hidden,bar:(renderAppBar(),$('appInfo').textContent)})")
-        check("?app= link opens the app, past the start screen", "g-ab/cast" in (g3["src"] or "") and g3["radius"] == 12 and not g3["start"] and "g-ab/cast" in g3["bar"], g3)
-        g4 = await gh.evaluate("[ghParse('https://github.com/g-ab/x/tree/main/styles'),ghParse('g-ab/x/ui/theme'),ghParse('g-ab/x')]")
-        check("GitHub links with a folder", g4[0] == {"owner": "g-ab", "repo": "x", "ref": "main", "path": "styles"} and g4[1]["path"] == "ui/theme" and g4[2]["path"] == "", g4)
+        g9 = await gh.evaluate("({src:APP.source,radius:S.radius,start:!$('start').hidden,bar:(renderAppBar(),$('appInfo').textContent)})")
+        check("?app= link opens the app, past the start screen", "g-ab/cast" in (g9["src"] or "") and g9["radius"] == 12 and not g9["start"] and "g-ab/cast" in g9["bar"], g9)
+        await gh.evaluate("closeApp()")
+        await gh.goto(PAGE + "?app=g-ab/secret")
+        await gh.wait_for_timeout(700)
+        g10 = await gh.evaluate("({mod:!$('ghmod').hidden&&!$('ghTok').hidden,repo:$('stRepo').value})")
+        check("?app= link to a private repo asks for the token", g10["mod"] and g10["repo"] == "g-ab/secret", g10)
+        await gh.fill("#ghTokIn", "good")
+        await gh.check("#ghRem")
+        await gh.click("#ghGo")
+        await gh.wait_for_timeout(600)
+        g11 = await gh.evaluate("({src:APP.source,ls:localStorage.getItem('stylist.ghtoken.v1')})")
+        check("token: Remember on this browser keeps it", "g-ab/secret" in (g11["src"] or "") and "good" in (g11["ls"] or ""), g11)
+        await gh.evaluate("ghForget()")
+        g12 = await gh.evaluate("[ghParse('https://github.com/g-ab/x/tree/main/styles'),ghParse('g-ab/x/ui/theme'),ghParse('g-ab/x')]")
+        check("GitHub links with a folder", g12[0] == {"owner": "g-ab", "repo": "x", "ref": "main", "path": "styles"} and g12[1]["path"] == "ui/theme" and g12[2]["path"] == "", g12)
         check("no page errors (GitHub)", not gerr, gerr[:3])
         await gh.close()
 
