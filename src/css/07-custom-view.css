@@ -22,10 +22,12 @@
 .cus .c-sw{width:16px;height:16px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
 .cus .c-acts{display:flex;gap:6px;justify-content:flex-end}
 .cus .c-why{grid-column:1/-1;height:calc(var(--ctl) - 8px);font-size:12px}
-.cus .c-comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
-.cus .c-comp{display:grid;gap:8px;align-content:start;min-width:0}
+.cus .c-comps{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.cus .c-comp{display:grid;gap:8px;align-content:start;flex:1 1 280px;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
 .cus .c-comp b{font-weight:500;font-size:calc(var(--fs) - 1px)}
-.cus .c-host{display:block;min-height:40px}
+.cus .c-host{display:block;min-height:40px;max-width:100%;min-width:0;box-sizing:border-box;contain:layout}
+/* a component wider than the view (a hard-coded width) scrolls in its own box rather than overlapping */
+.comp-scroll{overflow-x:auto}
 .cus .c-miss{margin:0;font-size:12px;line-height:1.5;color:var(--danger)}
 .cus .c-miss code{color:var(--danger)}
 .cus .c-toks{display:flex;flex-wrap:wrap;gap:4px}

@@ -602,8 +602,8 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 .ap-empty p{margin:0 0 10px}.ap-empty code{font:12.5px var(--chrome-mono)}
 .ap-acts{display:flex;justify-content:center;gap:8px;margin-top:18px}.ap-acts .btn{flex:none;padding:8px 16px}
 .ap-head h4{margin:0;font:580 15px var(--chrome-sans);color:var(--ink)}.ap-head p{margin:2px 0 18px;font-size:12.5px;color:var(--muted)}
-.ap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
-.ap-item{margin:0;display:grid;gap:8px}.ap-item figcaption{font:480 11.5px var(--chrome-mono);color:var(--muted)}
+.ap-grid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.ap-item{margin:0;display:grid;gap:8px;flex:1 1 280px;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}.ap-host{max-width:100%;min-width:0;box-sizing:border-box;contain:layout}.ap-item figcaption{font:480 11.5px var(--chrome-mono);color:var(--muted)}
 .xcard.closec{width:min(460px,92vw);height:auto;grid-template-rows:auto auto auto}
 .closetx{margin:0;padding:4px 18px 4px;font-size:13.5px;line-height:1.55;color:#555555}
 .closec .sendact{justify-content:flex-end}.closec .sendact .btn{flex:none;padding:8px 13px}
@@ -1050,10 +1050,12 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .cus .c-sw{width:16px;height:16px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
 .cus .c-acts{display:flex;gap:6px;justify-content:flex-end}
 .cus .c-why{grid-column:1/-1;height:calc(var(--ctl) - 8px);font-size:12px}
-.cus .c-comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
-.cus .c-comp{display:grid;gap:8px;align-content:start;min-width:0}
+.cus .c-comps{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.cus .c-comp{display:grid;gap:8px;align-content:start;flex:1 1 280px;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
 .cus .c-comp b{font-weight:500;font-size:calc(var(--fs) - 1px)}
-.cus .c-host{display:block;min-height:40px}
+.cus .c-host{display:block;min-height:40px;max-width:100%;min-width:0;box-sizing:border-box;contain:layout}
+/* a component wider than the view (a hard-coded width) scrolls in its own box rather than overlapping */
+.comp-scroll{overflow-x:auto}
 .cus .c-miss{margin:0;font-size:12px;line-height:1.5;color:var(--danger)}
 .cus .c-miss code{color:var(--danger)}
 .cus .c-toks{display:flex;flex-wrap:wrap;gap:4px}
@@ -2400,6 +2402,35 @@ function themeVars(tg){const p=parseCSS(coreCSS(tg)+'\n'+appCSS(tg)),tv={...p.li
 // one app component in its own shadow root, themed with exactly those variables
 function mountComp(host,c,tv){for(const k in tv)host.style.setProperty('--'+k,tv[k]);
   const sr=host.shadowRoot||host.attachShadow({mode:'open'});sr.innerHTML=`<style>:host{display:block;color:var(--ink,var(--foreground));font:14px/1.45 var(--font-ui,var(--font-sans,system-ui))}${c.css}</style>${compBrand(c.html)}`}
+// app components sit in a wrapping row, whatever their CSS. One that can fit a column (its min-content width, the
+// narrowest it goes without spilling) keeps the width the old grid gave it (columns of at least 280px filling the
+// view); a wider one takes its natural width, at most the view's, so it gets a row of its own. Anything drawn outside
+// the component's box (a badge, an open dropdown, a negative margin) gets room around it; one still wider than the
+// view scrolls in its own box. Hosts contain layout, so a position:fixed overlay stays inside its component.
+// Re-run once fonts are in, on resize and when a component changes size (an image loading).
+const FIT_RO={};
+function compInk(h){const r=h.getBoundingClientRect();let l=0,t=0,R=0,B=0;
+  for(const x of h.shadowRoot?h.shadowRoot.querySelectorAll('*'):[]){if(x.tagName==='STYLE')continue;const q=x.getBoundingClientRect();if(!q.width&&!q.height)continue;
+    l=Math.max(l,r.left-q.left);R=Math.max(R,q.right-r.right);t=Math.max(t,r.top-q.top);B=Math.max(B,q.bottom-r.bottom)}
+  return [t,R,B,l].map(Math.ceil)}
+function fitComps(grid,key){if(!grid)return;let runs=0,since=0;
+  const run=()=>{if(!grid.isConnected||!grid.clientWidth)return;
+    const W=grid.clientWidth,gap=parseFloat(getComputedStyle(grid).columnGap)||0,cols=Math.max(1,Math.floor((W+gap)/(280+gap))),col=(W-(cols-1)*gap)/cols;
+    const its=[...grid.children].map(it=>{const h=it.querySelector('[data-ci]');if(!h)return null;const o=[h.style.width,h.style.maxWidth];
+      h.classList.remove('comp-scroll');h.style.padding='';h.style.maxWidth='none';
+      h.style.width='min-content';const mn=Math.ceil(h.getBoundingClientRect().width);h.style.width='max-content';const mx=Math.ceil(h.getBoundingClientRect().width);
+      [h.style.width,h.style.maxWidth]=o;
+      if(mn<=col){it.style.flex=`0 0 ${col}px`;it.style.minWidth=''}else{it.style.flex=`1 1 ${Math.min(Math.max(mn,mx),W)}px`;it.style.minWidth=`min(${mn}px, 100%)`}
+      return [it,h,mn]}).filter(Boolean);
+    its.forEach(x=>x.push(compInk(x[1])));
+    its.forEach(([it,h,mn,[t,R,B,l]])=>{if(mn+l+R>it.clientWidth+1){h.classList.add('comp-scroll');return}if(t||R||B||l)h.style.padding=`${t}px ${R}px ${B}px ${l}px`})};
+  const later=()=>{const n=Date.now();if(n-since>1000){since=n;runs=0}if(++runs>6)return;cancelAnimationFrame(FIT_RO[key]&&FIT_RO[key].f);if(FIT_RO[key])FIT_RO[key].f=requestAnimationFrame(run)};
+  if(FIT_RO[key])FIT_RO[key].ro.disconnect();
+  run();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);
+  if(typeof ResizeObserver==='function'){let w=grid.clientWidth;const sz=new WeakMap();
+    const ro=new ResizeObserver(es=>{let go=false;for(const e of es){const k=e.target===grid?'g':'h',v=k==='g'?grid.clientWidth:Math.round(e.contentRect.height);
+        if(k==='g'){if(v!==w){w=v;go=true}}else{if(sz.has(e.target)&&sz.get(e.target)!==v)go=true;sz.set(e.target,v)}}if(go)later()});
+    ro.observe(grid);grid.querySelectorAll('[data-ci]').forEach(h=>ro.observe(h));FIT_RO[key]={ro,f:0}}}
 function renderCustom(){
   const el=$('cusBody');if(!el||$('vCus').hidden)return;
   const t=tokens(),T=APP.tokens,tg=APP.target,R=APP.review||[],sw=v=>isColor(v)?`<span class="c-sw" style="background:${escH(v)}"></span>`:'';
@@ -2444,6 +2475,7 @@ function renderCustom(){
     // tokens the snippet uses that this target's files don't define: they'd be missing in the real app too
     const miss=[...new Set([...(c.html+' '+c.css).matchAll(/var\(--([\w-]+)/g)].map(m=>m[1]))].filter(v=>tv[v]==null);
     if(miss.length){const d=document.createElement('p');d.className='c-miss';d.innerHTML=`Not defined for ${TGT[tg]}: ${miss.map(v=>`<code>--${escH(v)}</code>`).join(' ')}. Rename them to this target’s tokens, or add them as app tokens.`;host.after(d)}});
+  fitComps(el.querySelector('.c-comps'),'cus');
 }
 const cus=$('vCus');
 cus.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -2961,7 +2993,7 @@ function renderAppPreview(){const el=$('appBody');if(!el)return;const comps=APP.
       <p>Meanwhile, the Components view shows Stylist’s own components with your style.</p></div>`;return}
   el.innerHTML=`<div class="ap-head"><h4>${escH(APP.name)}</h4><p>${comps.length} component${comps.length>1?'s':''} from the app, styled exactly as its files style it.</p></div>
     <div class="ap-grid">${comps.map((c,i)=>`<figure class="ap-item"><div class="ap-host" data-ci="${i}"></div><figcaption>${escH(c.name)}</figcaption></figure>`).join('')}</div>`;
-  const tv=themeVars(APP.target);el.querySelectorAll('.ap-host').forEach(h=>mountComp(h,comps[+h.dataset.ci],tv))}
+  const tv=themeVars(APP.target);el.querySelectorAll('.ap-host').forEach(h=>mountComp(h,comps[+h.dataset.ci],tv));fitComps(el.querySelector('.ap-grid'),'app')}
 // ---- App bar: which app is being styled, where it came from, and what can be done with it ----
 // The menu reads APP and APP.origin (see 02-app-layer.js): source, load date, the style as loaded (for Revert).
 const appClose=()=>{$('appList').hidden=true;$('appBtn').setAttribute('aria-expanded','false')};

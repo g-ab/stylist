@@ -13,6 +13,35 @@ function themeVars(tg){const p=parseCSS(coreCSS(tg)+'\n'+appCSS(tg)),tv={...p.li
 // one app component in its own shadow root, themed with exactly those variables
 function mountComp(host,c,tv){for(const k in tv)host.style.setProperty('--'+k,tv[k]);
   const sr=host.shadowRoot||host.attachShadow({mode:'open'});sr.innerHTML=`<style>:host{display:block;color:var(--ink,var(--foreground));font:14px/1.45 var(--font-ui,var(--font-sans,system-ui))}${c.css}</style>${compBrand(c.html)}`}
+// app components sit in a wrapping row, whatever their CSS. One that can fit a column (its min-content width, the
+// narrowest it goes without spilling) keeps the width the old grid gave it (columns of at least 280px filling the
+// view); a wider one takes its natural width, at most the view's, so it gets a row of its own. Anything drawn outside
+// the component's box (a badge, an open dropdown, a negative margin) gets room around it; one still wider than the
+// view scrolls in its own box. Hosts contain layout, so a position:fixed overlay stays inside its component.
+// Re-run once fonts are in, on resize and when a component changes size (an image loading).
+const FIT_RO={};
+function compInk(h){const r=h.getBoundingClientRect();let l=0,t=0,R=0,B=0;
+  for(const x of h.shadowRoot?h.shadowRoot.querySelectorAll('*'):[]){if(x.tagName==='STYLE')continue;const q=x.getBoundingClientRect();if(!q.width&&!q.height)continue;
+    l=Math.max(l,r.left-q.left);R=Math.max(R,q.right-r.right);t=Math.max(t,r.top-q.top);B=Math.max(B,q.bottom-r.bottom)}
+  return [t,R,B,l].map(Math.ceil)}
+function fitComps(grid,key){if(!grid)return;let runs=0,since=0;
+  const run=()=>{if(!grid.isConnected||!grid.clientWidth)return;
+    const W=grid.clientWidth,gap=parseFloat(getComputedStyle(grid).columnGap)||0,cols=Math.max(1,Math.floor((W+gap)/(280+gap))),col=(W-(cols-1)*gap)/cols;
+    const its=[...grid.children].map(it=>{const h=it.querySelector('[data-ci]');if(!h)return null;const o=[h.style.width,h.style.maxWidth];
+      h.classList.remove('comp-scroll');h.style.padding='';h.style.maxWidth='none';
+      h.style.width='min-content';const mn=Math.ceil(h.getBoundingClientRect().width);h.style.width='max-content';const mx=Math.ceil(h.getBoundingClientRect().width);
+      [h.style.width,h.style.maxWidth]=o;
+      if(mn<=col){it.style.flex=`0 0 ${col}px`;it.style.minWidth=''}else{it.style.flex=`1 1 ${Math.min(Math.max(mn,mx),W)}px`;it.style.minWidth=`min(${mn}px, 100%)`}
+      return [it,h,mn]}).filter(Boolean);
+    its.forEach(x=>x.push(compInk(x[1])));
+    its.forEach(([it,h,mn,[t,R,B,l]])=>{if(mn+l+R>it.clientWidth+1){h.classList.add('comp-scroll');return}if(t||R||B||l)h.style.padding=`${t}px ${R}px ${B}px ${l}px`})};
+  const later=()=>{const n=Date.now();if(n-since>1000){since=n;runs=0}if(++runs>6)return;cancelAnimationFrame(FIT_RO[key]&&FIT_RO[key].f);if(FIT_RO[key])FIT_RO[key].f=requestAnimationFrame(run)};
+  if(FIT_RO[key])FIT_RO[key].ro.disconnect();
+  run();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);
+  if(typeof ResizeObserver==='function'){let w=grid.clientWidth;const sz=new WeakMap();
+    const ro=new ResizeObserver(es=>{let go=false;for(const e of es){const k=e.target===grid?'g':'h',v=k==='g'?grid.clientWidth:Math.round(e.contentRect.height);
+        if(k==='g'){if(v!==w){w=v;go=true}}else{if(sz.has(e.target)&&sz.get(e.target)!==v)go=true;sz.set(e.target,v)}}if(go)later()});
+    ro.observe(grid);grid.querySelectorAll('[data-ci]').forEach(h=>ro.observe(h));FIT_RO[key]={ro,f:0}}}
 function renderCustom(){
   const el=$('cusBody');if(!el||$('vCus').hidden)return;
   const t=tokens(),T=APP.tokens,tg=APP.target,R=APP.review||[],sw=v=>isColor(v)?`<span class="c-sw" style="background:${escH(v)}"></span>`:'';
@@ -57,6 +86,7 @@ function renderCustom(){
     // tokens the snippet uses that this target's files don't define: they'd be missing in the real app too
     const miss=[...new Set([...(c.html+' '+c.css).matchAll(/var\(--([\w-]+)/g)].map(m=>m[1]))].filter(v=>tv[v]==null);
     if(miss.length){const d=document.createElement('p');d.className='c-miss';d.innerHTML=`Not defined for ${TGT[tg]}: ${miss.map(v=>`<code>--${escH(v)}</code>`).join(' ')}. Rename them to this target’s tokens, or add them as app tokens.`;host.after(d)}});
+  fitComps(el.querySelector('.c-comps'),'cus');
 }
 const cus=$('vCus');
 cus.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;

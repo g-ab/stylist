@@ -580,6 +580,44 @@ async def main():
         check("no page errors (versions)", not verr, verr[:3])
         await vp.close()
 
+        # 6b. App components never draw over each other or outside App preview and Custom, whatever their CSS: fixed and
+        # viewport widths, long text, nowrap rows, tables, badges and dropdowns sticking out, negative margins, a fixed
+        # overlay, a component that grows after it's shown. Small ones keep the old columns.
+        LONG = "Lorem ipsum dolor sit amet " * 40
+        stress = [("fixed", '<div class="a">Fixed</div>', ".a{width:733px;height:40px;background:var(--accent)}"),
+            ("fill", '<div class="a">Fill</div>', ".a{height:40px;background:var(--accent)}"),
+            ("text", f"<p>{LONG}</p>", "p{margin:0}"),
+            ("vw", '<div class="a">vw</div>', ".a{width:100vw;height:30px}"),
+            ("nav", "<nav>" + "".join(f"<a>Item number {i}</a>" for i in range(9)) + "</nav>", "nav{display:flex;gap:16px;white-space:nowrap}"),
+            ("badge", '<div class="b">Card<span>9</span></div>', ".b{position:relative;width:200px;height:60px}.b span{position:absolute;right:-60px;top:-10px}"),
+            ("dropdown", '<div class="d">Menu<ul><li>One</li><li>Two</li><li>Three</li></ul></div>', ".d{position:relative;width:180px;height:30px}.d ul{position:absolute;top:100%;margin:0}"),
+            ("overlay", '<div class="m">Modal</div>', ".m{position:fixed;inset:0;background:#0006}"),
+            ("negative", '<div class="n">Pulled</div>', ".n{margin-left:-80px;width:200px;height:30px}"),
+            ("grows", '<div class="g">Grows</div>', ".g{height:30px}"),
+            ("table", "<table><tr>" + "".join(f"<td>Column{i}</td>" for i in range(14)) + "</tr></table>", "td{padding:4px 10px}")]
+        comps = json.dumps({"app": "Stress", "components": [{"name": n, "html": h, "css": c} for n, h, c in stress]})
+        small = json.dumps({"app": "Small", "components": [{"name": f"S{i}", "html": f'<div class="s">S{i}</div>', "css": f".s{{width:{w};height:40px}}"} for i, w in enumerate(["auto", "200px", "auto", "150px"])]})
+        lay = """async([comps])=>{localStorage.clear();APP=appDefault();S={...PRESETS[0]};apply();const pk=buildPackage('css');
+            await openFiles([...pk.files.filter(f=>!f.name.endsWith('components.json')).map(f=>new File([f.text],f.name.split('/').pop())),new File([comps],'components.json')]);
+            const o={};for(const [v,g] of [['app','.ap-grid'],['cus','.cus .c-comps']]){showView(v);await new Promise(r=>setTimeout(r,100));
+              const grow=[...document.querySelectorAll(g+' [data-ci]')].find(h=>h.shadowRoot.querySelector('.g'));if(grow)Object.assign(grow.shadowRoot.querySelector('.g').style,{width:'900px',height:'120px'});
+              await new Promise(r=>setTimeout(r,300));
+              const G=document.querySelector(g),gr=G.getBoundingClientRect(),ink=[...G.children].map(e=>{const h=e.querySelector('[data-ci]'),hr=h.getBoundingClientRect(),clip=getComputedStyle(h).overflowX!=='visible';
+                let l=hr.left,t=hr.top,r=hr.right,b=hr.bottom;for(const x of h.shadowRoot.querySelectorAll('*')){if(x.tagName==='STYLE')continue;const q=x.getBoundingClientRect();if(!q.width&&!q.height)continue;
+                  l=Math.min(l,clip?Math.max(q.left,hr.left):q.left);r=Math.max(r,clip?Math.min(q.right,hr.right):q.right);t=Math.min(t,clip?Math.max(q.top,hr.top):q.top);b=Math.max(b,clip?Math.min(q.bottom,hr.bottom):q.bottom)}
+                return {l,t,r,b,w:Math.round(e.getBoundingClientRect().width)}});
+              const ov=[];ink.forEach((a,i)=>ink.slice(i+1).forEach((b,k)=>{if(a.l<b.r-1&&b.l<a.r-1&&a.t<b.b-1&&b.t<a.b-1)ov.push([i,i+k+1])}));
+              o[v]={overlaps:ov,outside:ink.map((x,i)=>x.r>gr.right+1||x.l<gr.left-1?i:-1).filter(i=>i>=0),widths:ink.map(x=>x.w),view:Math.round(gr.width)}}return o}"""
+        for w in (1440, 760):
+            pg, errors = await open_page(browser, w, 900)
+            r = await pg.evaluate(lay, [comps])
+            ok = all(not v["overlaps"] and not v["outside"] and v["widths"][0] >= min(733, v["view"]) and v["widths"][9] >= min(900, v["view"]) for v in r.values())
+            check(f"app components never overlap or spill out at {w}px", ok and not errors, {**r, "errors": errors[:2]})
+            if w == 1440:
+                s2 = await pg.evaluate(lay, [small])
+                check("small app components keep the old columns", all(len(set(v["widths"])) == 1 and v["widths"][0] < v["view"] / 2 and not v["overlaps"] for v in s2.values()), s2)
+            await pg.close()
+
         # 7. The export dialog keeps its download button in view, even in small windows
         for w, h in [(1440, 900), (820, 650), (560, 800)]:
             pg, errors = await open_page(browser, w, h)
