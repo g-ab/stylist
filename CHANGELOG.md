@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2 Dec 2026
+- **Colour theme shows your app's palette:** with an app loaded, the dropdown says **Current**, "<app>'s palette · Amber accent" (for example), instead of "Default: Stylist's default palette". It's the first theme in the list, so you can come back to it after trying others.
 - **After the review, the same screen as before it:** Done takes you back to the Move onto Stylist layout, "Applying your review", with the line to paste back and a step for each thing your assistant does (line received, kept values applied, merged), then "Opening <app> in the editor…" until the editor is up. Reloading the page comes straight back to it.
 - **Waiting screens look alive:** "checked 10 s ago", a Check now button, the current step pulses, and after 10 minutes without news a hint says your assistant may be waiting for you in Claude Code.
 - **Moving an app onto Stylist:** connecting a repo with no Stylist files now opens Move onto Stylist (no more Start new dialog): a line to paste in Claude Code, and progress that updates as your assistant works on a `stylist-review` branch.

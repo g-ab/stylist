@@ -295,6 +295,13 @@ async def main():
         await gh.wait_for_timeout(1000)
         r6 = await gh.evaluate("({src:APP.source,rv:document.body.classList.contains('reviewing'),review:$('review').hidden,mv:MV,ss:sessionStorage.getItem('stylist.move.v1'),start:$('start').hidden})")
         check("move: Stylist files on the default branch → the editor opens", "g-ab/plain" in (r6["src"] or "") and not r6["rv"] and r6["review"] and r6["mv"] is None and r6["ss"] is None and r6["start"], r6)
+        t1 = await gh.evaluate("({btn:$('preBtn').textContent,first:$('presets').firstElementChild.dataset.id})")
+        check("colour theme: a loaded app's palette shows as Current", t1["btn"].startswith("Current") and "’s palette" in t1["btn"] and "edited" not in t1["btn"] and t1["first"] == "app", t1)
+        await gh.evaluate("$('presets').querySelector('[data-id=warm]').click()")
+        t2 = await gh.evaluate("$('preBtn').textContent")
+        await gh.evaluate("$('presets').querySelector('[data-id=app]').click()")
+        t3 = await gh.evaluate("({btn:$('preBtn').textContent,id:S.id,base:APP.origin.base.settings.id})")
+        check("colour theme: another theme, then Current brings the app's palette back", t2.startswith("Warm paper") and t3["btn"].startswith("Current") and t3["id"] == t3["base"], (t2, t3))
         plain_on_stylist = False
         await gh.evaluate("closeApp()")
         m4 = await gh.evaluate("({home:!$('stHome').hidden,move:$('stMove').hidden})")
