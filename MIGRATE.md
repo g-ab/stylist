@@ -8,7 +8,8 @@ Their Stylist tab stays open and reads the app's `stylist-review` branch every 1
 (apart from the changes the user approved in Stylist's review), and opens in Stylist like any app.
 
 **Rules**
-- Work only on a branch named `stylist-review`. Never commit to the default branch until the user sends the line in step 8.
+- Work only on a branch named `stylist-review`. **Never push to the default branch**: the move reaches it through a pull
+  request that the user merges when they're ready (step 12).
 - Push after every step below: that's how the user's tab knows where you are.
 - Don't change layout, content or behaviour: only where style values come from.
 - When you need the user (how to start the app, a login), ask in the chat **and** say it in the progress note,
@@ -21,7 +22,8 @@ app keeps its Stylist files in a sub-folder).
 1. **Get Stylist:** clone https://github.com/g-ab/stylist and run `python3 build.py` in it. Needs Python 3 and
    Playwright (`pip install playwright`). Claude Code's cloud sessions come with Chrome installed, which
    Playwright uses; elsewhere, `python3 -m playwright install chromium`.
-2. **Start the branch:** `git checkout -b stylist-review`, then
+2. **Start the branch:** you need to push to this repo. If you can't, stop and tell the user: the move can't happen
+   without it. `git checkout -b stylist-review`, then
    `python3 <stylist>/migrate.py progress $REVIEW started`, commit ("Stylist review: started") and push.
 3. **Run the app** the way its README or `package.json` says (`npm install`, `npm run dev`…), in the background,
    and note its local URL. If it needs a login, environment keys or data to show its screens, ask the user for a test
@@ -60,22 +62,28 @@ app keeps its Stylist files in a sub-folder).
     so the user's tab shows the line arrived. For each change kept as is: give those places (`where` in `review.json`,
     in pixels of each capture) back their original value, through an app token in `app-tokens.css`
     (`--app-…: <from>`) rather than a hard-coded value. One commit for the kept values. Then remove the review's
-    screenshots and `review.json` (keep `progress.json`), `migrate.py progress $REVIEW applied`, commit and push.
-    The user's Stylist tab now opens the app in the editor **from `stylist-review`**. Tell them: they can restyle it
-    there as much as they like, and say when they're ready to merge. **Don't merge before they say so.**
-11. **While it isn't merged:** setups the user sends from Stylist say "on its stylist-review branch": apply them on
-    that branch (APPLY.md). `export.py` stops if the app folder is on another branch.
-12. **Merge when the user says they're ready:** delete `.stylist/review` on the branch (commit "Stylist review: done"),
-    then merge `stylist-review` into the default branch directly or open a pull request, as they prefer. Delete the
-    branch after merging. Stylist then reads the default branch (Reload from GitHub switches by itself).
-    Summarise: the commits by area, the changes applied, the values kept as is.
+    screenshots and `review.json` (keep `progress.json`), commit and push.
+11. **Open a draft pull request** from `stylist-review` into the default branch, titled "Move <app> onto Stylist", with
+    the commits by area, the changes applied and the values kept as is. Then
+    `migrate.py progress $REVIEW applied --pr <its link>`, commit and push: the user's Stylist tab opens the app in the
+    editor from `stylist-review`, with a link to the pull request. **Don't merge it.** Tell the user they can restyle
+    it as much as they like and merge when they're ready.
+    If you can't open a pull request (no permission, no tool for it), don't push anywhere else: give the user this
+    link to open it themselves, `https://github.com/<owner>/<repo>/compare/<default branch>...stylist-review?expand=1`,
+    and run `migrate.py progress $REVIEW applied --note "Open the pull request: <that link>"`.
+12. **While it isn't merged:** setups the user sends from Stylist say "on its stylist-review branch": apply them on that
+    branch and push (the pull request updates by itself). `export.py` stops if the app folder is on another branch.
+    When the user says they're ready: delete `.stylist/review` on the branch (commit "Stylist review: done"), push,
+    and mark the pull request ready for review. The user merges it (or asks you to). After the merge, delete the
+    branch. Stylist then reads the default branch (Reload from GitHub switches by itself).
 
 ## If the app changes before the review is done
 Run steps 5–8 again (capture as is from the default branch's code, connect, capture `--after`, `review`): the new
 `made` time starts a fresh review in Stylist.
 
 ## Files Stylist reads (on `stylist-review`, in `$REVIEW`)
-- `progress.json`: `{"step": "started" | "captured" | "mapped" | "ready" | "applying" | "applied", "at", "screens"?, "changes"?, "places"?, "note"?}`.
+- `progress.json`: `{"step": "started" | "captured" | "mapped" | "ready" | "applying" | "applied", "at", "screens"?, "changes"?, "places"?, "note"?, "pr"?}`.
+  `pr`: the pull request's link, once it's open; Stylist links to it from the editor.
   `note` shows in the user's tab as "From your assistant: …". Write it at every step: after 10 minutes with no new
   step or note, the tab tells the user you may be waiting for them.
 - `review.json`: `{"format": 1, "app", "made", "fonts": [...], "screens": [{"id", "name", "w", "h", "before", "after"}],

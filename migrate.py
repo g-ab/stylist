@@ -12,7 +12,7 @@
       matched. Writes <review dir>/review.json, the file Stylist's review mode reads.
 
   python3 migrate.py progress <review dir> <started|captured|mapped|ready|applying|applied> [--screens N]
-                              [--changes N] [--places N] [--note "text for the user"]
+                              [--changes N] [--places N] [--note "text for the user"] [--pr <pull request link>]
       Writes <review dir>/progress.json, which Stylist's Move onto Stylist screen reads every 15 s.
 
 screens.json: [{"id": "start", "name": "Start", "path": "/", "w": 1440, "h": 900,
@@ -195,9 +195,11 @@ def main():
             die("review <review dir> --app owner/repo")
         review(rest[0], o["app"], o.get("made"))
     elif cmd == "progress":
-        o, rest = opts(args, {"screens": int, "changes": int, "places": int, "note": str})
+        o, rest = opts(args, {"screens": int, "changes": int, "places": int, "note": str, "pr": str})
         if len(rest) != 2:
-            die("progress <review dir> <step> [--screens N] [--changes N] [--places N] [--note text]")
+            die("progress <review dir> <step> [--screens N] [--changes N] [--places N] [--note text] [--pr link]")
+        if "pr" in o and not re.match(r"https://github\.com/[\w.-]+/[\w.-]+/pull/\d+$", o["pr"]):
+            die("--pr must be the pull request's link, like https://github.com/owner/repo/pull/12")
         progress(rest[0], rest[1], o)
     else:
         die(f"unknown command {cmd!r}: capture, review or progress")

@@ -453,3 +453,4 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 .brbar[hidden]{display:none}
 .brbar svg{flex:none;width:14px;height:14px;fill:currentColor}
 .brbar code{font:12px var(--chrome-mono)}
+.brbar span{flex:1;min-width:0}.brbar a{flex:none;color:inherit;font-weight:580}.brbar a[hidden]{display:none}

@@ -60,6 +60,9 @@ async function ghOpen(g,t=ghTk&&ghTk.t){
     return 'none'}
   await openFiles(files);
   const br=g.ref&&g.ref!=='HEAD'?g.ref:'';
+  // read from a branch: its pull request, if the assistant has opened one (progress.json "pr", MIGRATE.md step 11)
+  if(br&&APP.origin){let pr=null;try{const p=await ghRead(g,MV_DIR+'progress.json',{ref:br,t});pr=p&&/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/.test(p.pr||'')?p.pr:null}catch(e){}APP.origin.pr=pr}
+  else if(APP.origin)delete APP.origin.pr;
   APP.source=`Opened from GitHub: ${ghLabel(g)}${br?` · branch ${br}`:''} · ${new Date().toLocaleDateString()}`;APP.gh=ghSpec(g);if(APP.origin)APP.origin.from='github:'+ghSpec(g);saveApp();apply();
   ghLast={repo:`${g.owner}/${g.repo}`,path:g.path};try{localStorage.setItem('stylist.gh.v1',JSON.stringify(ghLast))}catch(e){}
   return 'opened'}
