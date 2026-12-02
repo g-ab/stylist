@@ -60,21 +60,22 @@ app keeps its Stylist files in a sub-folder).
     so the user's tab shows the line arrived. For each change kept as is: give those places (`where` in `review.json`,
     in pixels of each capture) back their original value, through an app token in `app-tokens.css`
     (`--app-…: <from>`) rather than a hard-coded value. One commit for the kept values. Then remove the review's
-    screenshots and `review.json` (keep `progress.json`: the tab still reads it),
-    `migrate.py progress $REVIEW applied`, commit and push.
-11. **Merge:** ask the user whether to merge `stylist-review` into the default branch directly or open a pull request,
-    and say it in the tab too: `migrate.py progress $REVIEW merging --note "Waiting for you in Claude Code: merge directly, or open a pull request?"`,
-    push. With a pull request, update the note with its link ("Pull request #12 is open: merge it on GitHub to finish").
-    When the Stylist files reach the default branch, the user's tab opens the app in the editor by itself.
-12. **Clean up:** on the default branch, delete `.stylist/review` (commit "Stylist review: done"), and delete the
-    `stylist-review` branch. Summarise: the commits by area, the changes applied, the values kept as is.
+    screenshots and `review.json` (keep `progress.json`), `migrate.py progress $REVIEW applied`, commit and push.
+    The user's Stylist tab now opens the app in the editor **from `stylist-review`**. Tell them: they can restyle it
+    there as much as they like, and say when they're ready to merge. **Don't merge before they say so.**
+11. **While it isn't merged:** setups the user sends from Stylist say "on its stylist-review branch": apply them on
+    that branch (APPLY.md). `export.py` stops if the app folder is on another branch.
+12. **Merge when the user says they're ready:** delete `.stylist/review` on the branch (commit "Stylist review: done"),
+    then merge `stylist-review` into the default branch directly or open a pull request, as they prefer. Delete the
+    branch after merging. Stylist then reads the default branch (Reload from GitHub switches by itself).
+    Summarise: the commits by area, the changes applied, the values kept as is.
 
 ## If the app changes before the review is done
 Run steps 5–8 again (capture as is from the default branch's code, connect, capture `--after`, `review`): the new
 `made` time starts a fresh review in Stylist.
 
 ## Files Stylist reads (on `stylist-review`, in `$REVIEW`)
-- `progress.json`: `{"step": "started" | "captured" | "mapped" | "ready" | "applying" | "applied" | "merging", "at", "screens"?, "changes"?, "places"?, "note"?}`.
+- `progress.json`: `{"step": "started" | "captured" | "mapped" | "ready" | "applying" | "applied", "at", "screens"?, "changes"?, "places"?, "note"?}`.
   `note` shows in the user's tab as "From your assistant: …". Write it at every step: after 10 minutes with no new
   step or note, the tab tells the user you may be waiting for them.
 - `review.json`: `{"format": 1, "app", "made", "fonts": [...], "screens": [{"id", "name", "w", "h", "before", "after"}],

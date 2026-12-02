@@ -20,6 +20,8 @@ function ghParse(s,folder){s=String(s||'').trim().replace(/^https?:\/\//,'').rep
   if(path.some(x=>x==='..'))return null;
   return {owner:p[0],repo:p[1],ref,path:path.join('/')}}
 const ghLabel=g=>`${g.owner}/${g.repo}${g.path?'/'+g.path:''}`;
+// where the style was read from, branch included: "owner/repo", or "owner/repo/tree/<branch>[/folder]" (ghParse reads both)
+const ghSpec=g=>`${g.owner}/${g.repo}${g.ref&&g.ref!=='HEAD'?'/tree/'+g.ref:''}${g.path?'/'+g.path:''}`;
 
 // ---- The token, for private repos ----
 // Kept for this tab only (sessionStorage) unless "Remember on this browser" (localStorage). Forget clears both.
@@ -49,10 +51,16 @@ async function ghOpen(g,t=ghTk&&ghTk.t){
     if(s==='badtoken'){const anon=await ghOpen(g,null);return anon==='opened'||anon==='none'?anon:'badtoken'}
     if(s==='notfound')return 'notfound'}
   const files=await ghFetch(g,t);
-  if(!files.some(f=>f.name==='stylist.json'||f.name==='stylist-theme.css')){if(t)return 'none';
-    const s=await ghRepo(g);if(s==='offline')throw new Error('offline');return s==='ok'?'none':s==='notfound'?'notfound':'unsure'}
+  if(!files.some(f=>f.name==='stylist.json'||f.name==='stylist-theme.css')){
+    const s=t?'ok':await ghRepo(g);if(s==='offline')throw new Error('offline');if(s!=='ok')return s==='notfound'?'notfound':'unsure';
+    // a branch with no Stylist files (merged and deleted, or reverted): the default branch has them, or nothing does
+    if(g.ref&&g.ref!=='HEAD'){const d=await ghOpen({...g,ref:'HEAD'},t);if(d==='opened')toast(`${g.ref} isn’t there anymore: reading the default branch`);return d}
+    // a move onto Stylist that's done but not merged yet: open it from its branch (18-move.js)
+    if(await mvUnmerged(g,t))return ghOpen({...g,ref:MV_BRANCH},t);
+    return 'none'}
   await openFiles(files);
-  APP.source=`Opened from GitHub: ${ghLabel(g)} · ${new Date().toLocaleDateString()}`;APP.gh=ghLabel(g);if(APP.origin)APP.origin.from='github:'+ghLabel(g);saveApp();apply();
+  const br=g.ref&&g.ref!=='HEAD'?g.ref:'';
+  APP.source=`Opened from GitHub: ${ghLabel(g)}${br?` · branch ${br}`:''} · ${new Date().toLocaleDateString()}`;APP.gh=ghSpec(g);if(APP.origin)APP.origin.from='github:'+ghSpec(g);saveApp();apply();
   ghLast={repo:`${g.owner}/${g.repo}`,path:g.path};try{localStorage.setItem('stylist.gh.v1',JSON.stringify(ghLast))}catch(e){}
   return 'opened'}
 

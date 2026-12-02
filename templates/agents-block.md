@@ -10,6 +10,7 @@ To run Stylist: clone https://github.com/g-ab/stylist, run `python3 build.py` in
 - **A Stylist setup** (a message or .md file starting "Apply this Stylist setup to …"): follow
   https://github.com/g-ab/stylist/blob/main/APPLY.md. In short: save it to a file as it is, then run
   `python3 <stylist>/export.py <this repo> <that file>`. Logos changed in Stylist are inside it.
+  If it says "on its <branch> branch (not merged yet)", check that branch out first: export.py stops on another one.
 - **"upgrade Stylist"**: run `python3 <stylist>/export.py <this repo>` (no setup), then follow its report
   (APPLY.md, "Other requests"). The look must not change: if it lists changed tokens, show them before committing.
   If it lists new tokens, offer to connect them afterwards, in separate commits.

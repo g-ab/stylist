@@ -11,7 +11,7 @@
       change (grouped by kind, from and to, with all its places); values that stayed the same are counted as
       matched. Writes <review dir>/review.json, the file Stylist's review mode reads.
 
-  python3 migrate.py progress <review dir> <started|captured|mapped|ready|applying|applied|merging> [--screens N]
+  python3 migrate.py progress <review dir> <started|captured|mapped|ready|applying|applied> [--screens N]
                               [--changes N] [--places N] [--note "text for the user"]
       Writes <review dir>/progress.json, which Stylist's Move onto Stylist screen reads every 15 s.
 

@@ -128,7 +128,9 @@ function setupText(d){ // short: a request line, the settings (compact) and any 
   if(d.tooBig)notes.push(`Logos changed in Stylist were too big to include: they come as a separate .zip ("Download brand files").`);
   if(d.removed.length)notes.push(`Removed in Stylist: ${d.removed.join(', ')}. Ask before deleting them in the app.`);
   if(own.length)notes.push(`Not included: the font file ${own.join(', ')}. Add it to the app.`);
-  return [`Apply this Stylist setup to ${APP.name}. How: https://github.com/g-ab/stylist/blob/main/APPLY.md`,
+  // loaded from a branch (a move onto Stylist not merged yet): the setup says so, and export.py checks it (APPLY.md)
+  const br=ghBranch();
+  return [`Apply this Stylist setup to ${APP.name}${br?` on its ${br} branch (not merged yet: check it out first)`:''}. How: https://github.com/g-ab/stylist/blob/main/APPLY.md`,
     ...(notes.length?['',...notes]:[]),'','```json',JSON.stringify(cj),'```',
     ...(d.files.length?d.files.flatMap(f=>['',`<!-- stylist-file ${f.name} -->`,'````'+(/\.svg$/.test(f.name)?'svg':/\.css$/.test(f.name)?'css':'markdown'),f.text.replace(/\r\n/g,'\n').trim(),'````']):[]),''].join('\n');
 }

@@ -7,7 +7,7 @@
 // once the Stylist files are on the default branch, until the editor is up).
 const MV_BRANCH='stylist-review',MV_DIR='.stylist/review/',MV_EVERY=15000,MV_KEY='stylist.move.v1';
 const MIGRATE_URL='https://github.com/g-ab/stylist/blob/main/MIGRATE.md';
-const MV_STEPS=['started','captured','mapped','ready','applying','applied','merging']; // progress.json "step", in order
+const MV_STEPS=['started','captured','mapped','ready','applying','applied','merging']; // progress.json "step", in order ('merging': older assistants)
 const MV_STALE=10*60*1000; // no news from the assistant for this long: say it may be waiting for the user
 var MV=null;try{MV=JSON.parse(sessionStorage.getItem(MV_KEY)||'null')}catch(e){} // {g, phase:'wait'|'review'|'apply'|'opening', prog, changedAt, checkedAt, line, sum}
 if(MV&&MV.phase==='opening')MV.phase='apply'; // a reload while opening: look again
@@ -17,13 +17,19 @@ const mvLabel=()=>MV?`${MV.g.owner}/${MV.g.repo}`:'';
 
 // one file of the repo, at a branch: JSON, text or a blob (screenshots). null when it isn't there (yet).
 // No token: raw.githubusercontent.com (the time in the query gets past its 5-minute cache). Token: api.github.com.
-async function ghRead(g,path,{ref=MV_BRANCH,as='json'}={}){
-  const t=ghTk&&ghTk.t,p=((g.path?g.path+'/':'')+path).split('/').map(encodeURIComponent).join('/');
+async function ghRead(g,path,{ref=MV_BRANCH,as='json',t=ghTk&&ghTk.t}={}){
+  const p=((g.path?g.path+'/':'')+path).split('/').map(encodeURIComponent).join('/');
   const url=t?`${GH_API}/repos/${g.owner}/${g.repo}/contents/${p}?ref=${encodeURIComponent(ref)}`
     :`https://raw.githubusercontent.com/${g.owner}/${g.repo}/${encodeURIComponent(ref)}/${p}?t=${Date.now()}`;
   const r=await fetch(url,{headers:t?{Accept:'application/vnd.github.raw',Authorization:'Bearer '+t}:{},cache:'no-store'});
   if(r.status===404)return null;if(r.status===401)throw new Error('badtoken');if(!r.ok)throw new Error('http '+r.status);
   return as==='blob'?r.blob():as==='text'?r.text():r.json()}
+
+// A move that's done (the assistant has applied the review: step 'applied' or later, or no progress left) but not
+// merged yet: Stylist files on stylist-review. Connecting the repo opens them from there; a move still running
+// (earlier step) goes back to the Move onto Stylist screen instead.
+async function mvUnmerged(g,t){try{if(!await ghRead(g,'stylist.json',{as:'text',t}))return false;
+  const p=await ghRead(g,MV_DIR+'progress.json',{t});return !p||MV_STEPS.indexOf(p.step)>=MV_STEPS.indexOf('applied')}catch(e){return false}}
 
 // ---- The screen ----
 function mvStart(g){MV={g:{owner:g.owner,repo:g.repo,ref:g.ref,path:g.path},phase:'wait',prog:null,since:Date.now()};mvSave();renderStart();mvPoll()}
@@ -36,7 +42,7 @@ function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'|
   $('mvBack').textContent=wait?'← Back':'← Back to the review';
   $('mvTitle').textContent=wait?`${r} isn’t on Stylist yet`:ph==='opening'?`Opening ${MV.g.repo} in the editor…`:`Applying your review to ${r}`;
   $('mvLead').textContent=wait?'Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.'
-    :'Your assistant applies what you decided, then the Stylist files go to your default branch. This page follows along and opens the editor when they’re there.';
+    :`Your assistant applies what you decided on ${MV_BRANCH}. Then the editor opens with your app from that branch: restyle it as much as you like, and merge into your default branch when you’re ready.`;
   $('mvAskT').textContent=wait?'Paste this in Claude Code':'Paste this back in Claude Code';
   $('mvAskP').innerHTML=wait?`Open a Claude Code session on <b>${escH(r)}</b> (web or desktop) and paste:`:'In the same Claude Code session:';
   $('mvLine').textContent=wait?`Move github.com/${r}${MV.g.path?'/'+MV.g.path:''} onto Stylist: follow ${MIGRATE_URL}`:(MV.line||'');
@@ -53,9 +59,8 @@ function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'|
     rows=[['Review done',MV.sum0||''],
       ['Line received',at>=5?'Applying on '+MV_BRANCH:'Waiting for you to paste the line'],
       ['Kept values applied',at>=6?(k?`${k} value${k===1?'':'s'} kept as the app’s own`:'Nothing kept as is'):''],
-      ['Merged into your default branch',ph==='opening'?'Done':at>=7?'Waiting for the merge':''],
-      [`Opening ${MV.g.repo} in the editor`,ph==='opening'?'Reading the Stylist files…':'']];
-    cur=ph==='opening'?4:at>=6?3:at>=5?2:1;done=false;$('mvOpen').hidden=true;$('mvLater').hidden=false}
+      [`Opening ${MV.g.repo} in the editor`,ph==='opening'?`Reading the Stylist files from ${MV_BRANCH}…`:'From '+MV_BRANCH+', before merging']];
+    cur=ph==='opening'?3:at>=6?3:at>=5?2:1;done=false;$('mvOpen').hidden=true;$('mvLater').hidden=false}
   $('mvSteps').innerHTML=rows.map((x,i)=>{const st=i<cur||done?'done':i===cur?'now':'todo';
     return `<li class="${st}"><span class="mv-dot" aria-hidden="true"></span><span><b>${escH(x[0])}</b><small>${escH(i<=cur||done?(x[1]||(st==='now'?'In progress':'')):'Waiting')}</small></span><span class="sr-only">${st==='done'?'done':st==='now'?'in progress':'not yet'}</span></li>`}).join('');
   $('mvNote').hidden=!p.note;$('mvNote').textContent=p.note?`From your assistant: ${p.note}`:'';
@@ -75,14 +80,17 @@ async function mvPoll(){mvStop();if(!MV||MV.phase==='review'||MV.phase==='openin
   try{const p=await ghRead(MV.g,MV_DIR+'progress.json');MV.err='';MV.checkedAt=Date.now();
     if(p&&typeof p==='object'){if(JSON.stringify(p)!==JSON.stringify({...MV.prog,missing:undefined}))MV.changedAt=Date.now();MV.prog=p;
       if(MV.phase==='wait'&&MV_STEPS.indexOf(p.step)>=3)MV.prog.missing=!(await ghRead(MV.g,MV_DIR+'review.json',{as:'text'}));}
-    if(MV.phase==='apply'&&await ghRead(MV.g,'stylist.json',{ref:'HEAD',as:'text'})){await mvFinish();return}}
+    // the review applied: open the app from stylist-review (or from the default branch, if the assistant merged already)
+    if(MV.phase==='apply'){const applied=MV.prog&&MV_STEPS.indexOf(MV.prog.step)>=MV_STEPS.indexOf('applied');
+      const ref=applied&&await ghRead(MV.g,'stylist.json',{as:'text'})?MV_BRANCH:await ghRead(MV.g,'stylist.json',{ref:'HEAD',as:'text'})?'HEAD':null;
+      if(ref){await mvFinish(ref);return}}}
   catch(e){MV.err=e.message==='badtoken'?'Your GitHub token stopped working (it may have expired). Add a new one to keep going.':'GitHub can’t be reached right now. Trying again…';
     if(e.message==='badtoken'){mvSave();renderMove();ghAsk(MV.g,'badtoken');return}}
   mvSave();renderMove();
   mvTimer=setTimeout(mvPoll,MV_EVERY)}
 // the last step stays on screen until the editor is up; if opening fails, say so and look again
-async function mvFinish(){const g=MV.g;MV.phase='opening';MV.err='';mvSave();renderMove();
-  let out;try{out=await ghOpen(g)}catch(e){out='offline'}
+async function mvFinish(ref){const g=MV.g;MV.phase='opening';MV.err='';mvSave();renderMove();
+  let out;try{out=await ghOpen({...g,ref})}catch(e){out='offline'}
   if(out==='opened'){MV=null;mvSave();renderStart();renderAppBar();toast(`${g.repo} is on Stylist`);return}
   MV.phase='apply';MV.err='The Stylist files are there, but they couldn’t be opened yet. Trying again…';mvSave();renderMove();mvTimer=setTimeout(mvPoll,MV_EVERY)}
 $('mvBack').onclick=()=>{if(MV&&MV.phase!=='wait'){mvStop();MV.phase='review';MV.err='';mvSave();renderStart();rvOpen()}else mvLeave()};

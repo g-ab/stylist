@@ -273,28 +273,33 @@ async def main():
         r4 = await gh.evaluate("({rv:document.body.classList.contains('reviewing'),move:!$('stMove').hidden,title:$('mvTitle').textContent,line:$('mvLine').textContent,sum:$('mvSum').textContent,back:$('mvBack').textContent,phase:MV.phase,steps:" + steps + ",stepsText:[...$('mvSteps').children].map(li=>li.textContent)})")
         check("done: back on the Move layout, with the line to paste back", not r4["rv"] and r4["move"] and r4["title"] == "Applying your review to g-ab/plain" and r4["phase"] == "apply"
               and r4["line"] == "Apply the Stylist review on stylist-review (made 2026-12-02T10:00:00Z). Keep as is: corners-9 (9px → 8px)." and "Only the changes kept as is are in the line" in r4["sum"] and "2 changes use Stylist’s tokens, 1 stays" in " ".join(r4["stepsText"])
-              and r4["back"] == "← Back to the review" and r4["steps"] == ["done", "now", "todo", "todo", "todo"], r4)
+              and r4["back"] == "← Back to the review" and r4["steps"] == ["done", "now", "todo", "todo"], r4)
         kept_store = await gh.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('stylist.review.v1:g-ab/plain'))")
         check("review: decisions kept in this browser", len(kept_store) == 1, kept_store)
         await gh.reload()
         await gh.wait_for_timeout(700)
         r4b = await gh.evaluate("({move:!$('stMove').hidden,title:$('mvTitle').textContent,line:$('mvLine').textContent,steps:" + steps + ",checked:$('mvChecked').textContent})")
         check("done: a reload comes back to the same screen", r4b["move"] and r4b["title"] == r4["title"] and r4b["line"] == r4["line"] and r4b["steps"] == r4["steps"] and r4b["checked"].startswith("checked"), r4b)
-        for step, want, note in [("applying", ["done", "done", "now", "todo", "todo"], "Applying on stylist-review"),
-                                 ("applied", ["done", "done", "done", "now", "todo"], "1 value kept as the app’s own"),
-                                 ("merging", ["done", "done", "done", "now", "todo"], "Waiting for the merge")]:
-            push("progress.json", {"step": step, "note": "Pull request #3 is open" if step == "merging" else None})
-            await gh.click("#mvCheck")
-            await gh.wait_for_timeout(300)
-            rr = await gh.evaluate("({steps:" + steps + ",text:$('mvSteps').textContent,note:$('mvNote').textContent})")
-            check(f"done: the assistant's step '{step}' shows", rr["steps"] == want and note in rr["text"] and (step != "merging" or "Pull request #3 is open" in rr["note"]), rr)
+        def stylist_on_branch(on):  # the assistant's export.py writes the Stylist files on stylist-review
+            for f in fxd.iterdir():
+                if f.is_file():
+                    if on: review_branch[f.name] = f.read_bytes()
+                    else: review_branch.pop(f.name, None)
+        stylist_on_branch(True)  # there from MIGRATE.md step 6, long before the review is applied: not opened yet
+        push("progress.json", {"step": "applying", "note": "Got your line: applying it"})
+        await gh.click("#mvCheck")
+        await gh.wait_for_timeout(400)
+        rr = await gh.evaluate("({steps:" + steps + ",text:$('mvSteps').textContent,note:$('mvNote').textContent,loaded:appLoaded()})")
+        check("done: 'applying' shows, and the editor waits for the kept values", rr["steps"] == ["done", "done", "now", "todo"] and "Applying on stylist-review" in rr["text"] and "Got your line" in rr["note"] and not rr["loaded"], rr)
         stale = await gh.evaluate("MV.changedAt=Date.now()-11*60000;MV.prog.at=null;mvTick();({on:!$('mvStale').hidden,t:$('mvStale').textContent})")
         check("waiting: a hint when the assistant has been quiet for 10 minutes", stale["on"] and "No news from your assistant for 11 minutes" in stale["t"], stale)
-        plain_on_stylist = True
-        await gh.evaluate("mvPoll()")
+        push("progress.json", {"step": "applied"})
+        await gh.click("#mvCheck")
         await gh.wait_for_timeout(1000)
-        r6 = await gh.evaluate("({src:APP.source,rv:document.body.classList.contains('reviewing'),review:$('review').hidden,mv:MV,ss:sessionStorage.getItem('stylist.move.v1'),start:$('start').hidden})")
-        check("move: Stylist files on the default branch → the editor opens", "g-ab/plain" in (r6["src"] or "") and not r6["rv"] and r6["review"] and r6["mv"] is None and r6["ss"] is None and r6["start"], r6)
+        r6 = await gh.evaluate("({src:APP.source,from:APP.origin&&APP.origin.from,rv:document.body.classList.contains('reviewing'),review:$('review').hidden,mv:MV,ss:sessionStorage.getItem('stylist.move.v1'),start:$('start').hidden,info:(renderAppBar(),$('appInfo').textContent),setup:setupText()})")
+        check("move: kept values applied → the editor opens from stylist-review, not merged", r6["from"] == "github:g-ab/plain/tree/stylist-review" and "branch stylist-review" in (r6["src"] or "")
+              and not r6["rv"] and r6["review"] and r6["mv"] is None and r6["ss"] is None and r6["start"] and "not merged yet" in r6["info"], {k: v for k, v in r6.items() if k != "setup"})
+        check("move: a setup made before merging names the branch", r6["setup"].startswith("Apply this Stylist setup to ") and "on its stylist-review branch (not merged yet: check it out first)" in r6["setup"].split("\n")[0] and "plain/tree/stylist-review" in r6["setup"], r6["setup"][:200])
         t1 = await gh.evaluate("({btn:$('preBtn').textContent,first:$('presets').firstElementChild.dataset.id})")
         check("colour theme: a loaded app's palette shows as Current", t1["btn"].startswith("Current") and "’s palette" in t1["btn"] and "edited" not in t1["btn"] and t1["first"] == "app", t1)
         await gh.evaluate("$('presets').querySelector('[data-id=warm]').click()")
@@ -302,10 +307,42 @@ async def main():
         await gh.evaluate("$('presets').querySelector('[data-id=app]').click()")
         t3 = await gh.evaluate("({btn:$('preBtn').textContent,id:S.id,base:APP.origin.base.settings.id})")
         check("colour theme: another theme, then Current brings the app's palette back", t2.startswith("Warm paper") and t3["btn"].startswith("Current") and t3["id"] == t3["base"], (t2, t3))
+        # connecting the repo again before merging: the finished move opens from its branch (no new move)
+        await gh.evaluate("closeApp()")
+        await gh.fill("#stRepo", "g-ab/plain")
+        await gh.click("#stGhGo")
+        await gh.wait_for_timeout(1000)
+        c1 = await gh.evaluate("({from:APP.origin&&APP.origin.from,move:!$('stMove').hidden})")
+        check("connect: a finished move not merged yet opens from stylist-review", c1 == {"from": "github:g-ab/plain/tree/stylist-review", "move": False}, c1)
+        # a move still running (earlier step) goes back to its Move onto Stylist screen instead
+        await gh.evaluate("closeApp()")
+        push("progress.json", {"step": "captured", "screens": 2})
+        await gh.click("#stGhGo")
+        await gh.wait_for_timeout(800)
+        c2 = await gh.evaluate("({move:!$('stMove').hidden,loaded:appLoaded()})")
+        check("connect: a move still running shows its progress, even with Stylist files on the branch", c2 == {"move": True, "loaded": False}, c2)
+        await gh.click("#mvBack")
+        # merged: the branch is gone and the default branch has the files; Reload from GitHub switches to it
+        push("progress.json", {"step": "applied"})
+        await gh.click("#stGhGo")
+        await gh.wait_for_timeout(1000)
+        review_branch.clear()
+        plain_on_stylist = True
+        await gh.evaluate("$('mReload').click()")
+        await gh.wait_for_timeout(1200)
+        c3 = await gh.evaluate("({from:APP.origin&&APP.origin.from,info:(renderAppBar(),$('appInfo').textContent)})")
+        check("reload: merged and the branch deleted → reads the default branch", c3["from"] == "github:g-ab/plain" and "not merged" not in c3["info"], c3)
         plain_on_stylist = False
         await gh.evaluate("closeApp()")
         m4 = await gh.evaluate("({home:!$('stHome').hidden,move:$('stMove').hidden})")
         check("move: closing the app goes back to the start screen", m4 == {"home": True, "move": True}, m4)
+        # export.py: a setup made from a branch doesn't run on another one (it would write Stylist files on main)
+        with tempfile.TemporaryDirectory() as td2:
+            subprocess.run(["git", "init", "-q", "-b", "main", td2], check=True)
+            stp = Path(td2) / "setup.md"
+            stp.write_text("Apply this Stylist setup to x on its stylist-review branch\n```json\n" + json.dumps({"app": "x", "settings": {}, "from": {"source": "github:g-ab/x/tree/stylist-review", "style": ["a"]}}) + "\n```\n")
+            r = subprocess.run([sys.executable, str(root / "export.py"), td2, str(stp)], capture_output=True, text=True)
+            check("export.py: a branch setup stops on another branch, writing nothing", r.returncode == 2 and "made from x's stylist-review branch, but the app folder is on main" in (r.stdout + r.stderr) and not (Path(td2) / "stylist.json").exists(), (r.returncode, (r.stdout + r.stderr)[-300:]))
 
         await gh.fill("#stRepo", "g-ab/secret")
         await gh.click("#stGhGo")

@@ -9,6 +9,8 @@ changed in Stylist after it. Applying it means writing the app's Stylist files f
    Needs Python 3, `pip install playwright` and `python3 -m playwright install chromium`
    (or an installed Chrome, with `STYLIST_CHROME=/path/to/chrome`).
 2. **Save the setup** to a file exactly as it is (a pasted message: save it verbatim; an attached file: use it as is).
+   If it says "on its <branch> branch (not merged yet)", the app was moved onto Stylist on that branch and isn't merged:
+   check that branch out first and apply it there. `export.py` stops if the app folder is on another branch.
 3. **Run** `python3 <stylist>/export.py <app folder> <setup file>` (the app folder is usually the repo root).
 4. **Read what it printed** and act on it:
    - **Exit code 0, app already styled:** it lists every token value that changed and the files it updated.

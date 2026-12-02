@@ -35,6 +35,7 @@ import asyncio
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -172,10 +173,19 @@ def check_origin(app_dir, setup):
     """A setup restyles an app only if it was made from the app's current style (loaded in Stylist first).
     A new app (no stylist.json yet) has nothing to compare with, so it goes through."""
     current = app_dir / "stylist.json"
+    name = (setup or {}).get("app") or app_dir.name
+    frm = (setup or {}).get("from") or {}
+    # made from a branch (a move onto Stylist not merged yet): only on that branch. On another one (usually the
+    # default branch, which has no Stylist files yet) it would write a whole new set of files there.
+    br = re.search(r"/tree/([^/]+)", str(frm.get("source") or ""))
+    if br:
+        cur = subprocess.run(["git", "-C", str(app_dir), "symbolic-ref", "--short", "HEAD"], capture_output=True, text=True)  # works before a first commit too
+        on = cur.stdout.strip()
+        if cur.returncode == 0 and on != br.group(1):
+            return [f"This setup was made from {name}'s {br.group(1)} branch, but the app folder is on {on}. "
+                    f"Check out {br.group(1)} (git checkout {br.group(1)}), then run again."]
     if not setup or not current.exists():
         return []
-    name = setup.get("app") or app_dir.name
-    frm = setup.get("from") or {}
     try:
         fp = style_fp(json.loads(current.read_text(encoding="utf-8")))
     except (json.JSONDecodeError, AttributeError):

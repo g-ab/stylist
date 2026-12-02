@@ -3,11 +3,15 @@
 const appClose=()=>{$('appList').hidden=true;$('appBtn').setAttribute('aria-expanded','false')};
 const libClose=appClose; // older name, still called in a few places
 function dateLabel(d){if(!d)return '';const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString(undefined,{day:'numeric',month:'short'})}
+// the branch the app was read from, when it isn't the default one (a move onto Stylist not merged yet)
+// (function declarations, not consts: the menu is drawn while the page loads, before 13-github.js has run)
+function ghFrom(){const o=APP.origin;return o&&String(o.from||'').startsWith('github:')?ghParse(o.from.slice(7)):null}
+function ghBranch(){const g=ghFrom();return g&&g.ref!=='HEAD'?g.ref:''}
 function renderAppBar(){const on=appLoaded(),o=APP.origin,gh=!!(o&&String(o.from||'').startsWith('github:'));
   $('appNm').textContent=on?(APP.name||'Untitled app'):'No app loaded';
   const made=APP.version||(APP.snapshot&&APP.snapshot.version);
   $('appInfo').innerHTML=on?`<b class="ai-n">${escH(APP.name||'Untitled app')}</b>`+
-    (o?`<span>${o.new?'New app, not exported yet':gh?`From GitHub · <code>${escH(o.from.slice(7))}</code>`:'Opened from files'}</span>`+(o.loaded?`<span>${o.new?'Started':'Loaded'} ${escH(dateLabel(o.loaded))}${made?` · made with Stylist ${escH(String(made))}`:''}</span>`:''):`<span>${escH(APP.source||'')}</span>`)
+    (o?`<span>${o.new?'New app, not exported yet':gh?`From GitHub · <code>${escH((g=>g?`${g.owner}/${g.repo}${g.path?'/'+g.path:''}`:o.from.slice(7))(ghFrom()))}</code>`:'Opened from files'}</span>`+(gh&&ghBranch()?`<span>Branch <code>${escH(ghBranch())}</code> · not merged yet: ask your assistant to merge it when you’re ready</span>`:'')+(o.loaded?`<span>${o.new?'Started':'Loaded'} ${escH(dateLabel(o.loaded))}${made?` · made with Stylist ${escH(String(made))}`:''}</span>`:''):`<span>${escH(APP.source||'')}</span>`)
     :'<b class="ai-n">No app loaded</b><span>Open your app’s style, or start a new one.</span>';
   $('mReload').hidden=!gh;$('mLink').hidden=!gh;$('mForget').hidden=!ghTk;
   $('mRevert').hidden=!(o&&o.base);$('mRevertL').textContent=o&&o.new?'Back to the start':'Revert to loaded style';
