@@ -73,7 +73,7 @@ function rvLine(){const kept=(RV.data.changes||[]).filter(c=>RV.keep[c.id]);
   return `Apply the Stylist review on ${MV_BRANCH}${RV.data.made?` (made ${RV.data.made})`:''}. Keep as is: ${kept.length?kept.map(c=>`${c.id} (${c.from} → ${c.to})`).join(', '):'nothing'}.`}
 function rvDone(){const all=RV.data.changes||[],kept=all.filter(c=>RV.keep[c.id]).length,open=all.filter(c=>!RV.decided[c.id]).length,use=all.length-kept;
   MV.sum0=kept?`${use} change${use===1?' uses':'s use'} Stylist’s tokens, ${kept} stay${kept===1?'s':''} as the app’s own value${kept===1?'':'s'}`:`All ${use} change${use===1?'':'s'} use Stylist’s tokens`;
-  MV.sum=MV.sum0+(open?`. ${open} you didn’t look at will use the token`:'')+'. Only the changes kept as is are in the line: everything else uses the token.';
+  MV.sum=(open?`${open} change${open===1?'':'s'} you didn’t look at will use the token. `:'')+'Only the changes kept as is are in the line: everything else uses the token.';
   MV.line=rvLine();MV.kept=kept;MV.phase='apply';MV.changedAt=Date.now();MV.err='';mvSave();rvClose();renderStart();mvPoll();$('mvCopy').focus()}
 
 // ---- Wiring ----

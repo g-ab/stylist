@@ -3084,7 +3084,7 @@ function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'|
     rows=[['Review done',MV.sum0||''],
       ['Line received',at>=5?'Applying on '+MV_BRANCH:'Waiting for you to paste the line'],
       ['Kept values applied',at>=6?(k?`${k} value${k===1?'':'s'} kept as the app’s own`:'Nothing kept as is'):''],
-      ['Merged into your default branch',at>=7?'Waiting for the merge':''],
+      ['Merged into your default branch',ph==='opening'?'Done':at>=7?'Waiting for the merge':''],
       [`Opening ${MV.g.repo} in the editor`,ph==='opening'?'Reading the Stylist files…':'']];
     cur=ph==='opening'?4:at>=6?3:at>=5?2:1;done=false;$('mvOpen').hidden=true;$('mvLater').hidden=false}
   $('mvSteps').innerHTML=rows.map((x,i)=>{const st=i<cur||done?'done':i===cur?'now':'todo';
@@ -3195,7 +3195,7 @@ function rvLine(){const kept=(RV.data.changes||[]).filter(c=>RV.keep[c.id]);
   return `Apply the Stylist review on ${MV_BRANCH}${RV.data.made?` (made ${RV.data.made})`:''}. Keep as is: ${kept.length?kept.map(c=>`${c.id} (${c.from} → ${c.to})`).join(', '):'nothing'}.`}
 function rvDone(){const all=RV.data.changes||[],kept=all.filter(c=>RV.keep[c.id]).length,open=all.filter(c=>!RV.decided[c.id]).length,use=all.length-kept;
   MV.sum0=kept?`${use} change${use===1?' uses':'s use'} Stylist’s tokens, ${kept} stay${kept===1?'s':''} as the app’s own value${kept===1?'':'s'}`:`All ${use} change${use===1?'':'s'} use Stylist’s tokens`;
-  MV.sum=MV.sum0+(open?`. ${open} you didn’t look at will use the token`:'')+'. Only the changes kept as is are in the line: everything else uses the token.';
+  MV.sum=(open?`${open} change${open===1?'':'s'} you didn’t look at will use the token. `:'')+'Only the changes kept as is are in the line: everything else uses the token.';
   MV.line=rvLine();MV.kept=kept;MV.phase='apply';MV.changedAt=Date.now();MV.err='';mvSave();rvClose();renderStart();mvPoll();$('mvCopy').focus()}
 
 // ---- Wiring ----

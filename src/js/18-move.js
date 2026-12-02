@@ -53,7 +53,7 @@ function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'|
     rows=[['Review done',MV.sum0||''],
       ['Line received',at>=5?'Applying on '+MV_BRANCH:'Waiting for you to paste the line'],
       ['Kept values applied',at>=6?(k?`${k} value${k===1?'':'s'} kept as the app’s own`:'Nothing kept as is'):''],
-      ['Merged into your default branch',at>=7?'Waiting for the merge':''],
+      ['Merged into your default branch',ph==='opening'?'Done':at>=7?'Waiting for the merge':''],
       [`Opening ${MV.g.repo} in the editor`,ph==='opening'?'Reading the Stylist files…':'']];
     cur=ph==='opening'?4:at>=6?3:at>=5?2:1;done=false;$('mvOpen').hidden=true;$('mvLater').hidden=false}
   $('mvSteps').innerHTML=rows.map((x,i)=>{const st=i<cur||done?'done':i===cur?'now':'todo';

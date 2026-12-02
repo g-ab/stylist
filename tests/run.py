@@ -270,9 +270,9 @@ async def main():
         await gh.click("#rvNextCh")
         await gh.wait_for_timeout(300)
         steps = "[...$('mvSteps').children].map(li=>li.className)"
-        r4 = await gh.evaluate("({rv:document.body.classList.contains('reviewing'),move:!$('stMove').hidden,title:$('mvTitle').textContent,line:$('mvLine').textContent,sum:$('mvSum').textContent,back:$('mvBack').textContent,phase:MV.phase,steps:" + steps + "})")
+        r4 = await gh.evaluate("({rv:document.body.classList.contains('reviewing'),move:!$('stMove').hidden,title:$('mvTitle').textContent,line:$('mvLine').textContent,sum:$('mvSum').textContent,back:$('mvBack').textContent,phase:MV.phase,steps:" + steps + ",stepsText:[...$('mvSteps').children].map(li=>li.textContent)})")
         check("done: back on the Move layout, with the line to paste back", not r4["rv"] and r4["move"] and r4["title"] == "Applying your review to g-ab/plain" and r4["phase"] == "apply"
-              and r4["line"] == "Apply the Stylist review on stylist-review (made 2026-12-02T10:00:00Z). Keep as is: corners-9 (9px → 8px)." and "2 changes use Stylist’s tokens, 1 stays" in r4["sum"]
+              and r4["line"] == "Apply the Stylist review on stylist-review (made 2026-12-02T10:00:00Z). Keep as is: corners-9 (9px → 8px)." and "Only the changes kept as is are in the line" in r4["sum"] and "2 changes use Stylist’s tokens, 1 stays" in " ".join(r4["stepsText"])
               and r4["back"] == "← Back to the review" and r4["steps"] == ["done", "now", "todo", "todo", "todo"], r4)
         kept_store = await gh.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('stylist.review.v1:g-ab/plain'))")
         check("review: decisions kept in this browser", len(kept_store) == 1, kept_store)
