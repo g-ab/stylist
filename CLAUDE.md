@@ -9,6 +9,7 @@ Stylist is a UI styling tool.
 - `src/data/icons.json`: the embedded icon paths (Lucide, Tabler, Phosphor). Don't hand-edit; regenerate from npm if the sets change.
 - `build.py` → `dist/index.html`, byte-exact concatenation. `dist/` is committed because it's what gets published.
 - `APPLY.md`: the steps an AI follows to apply a setup; every setup links to it, so keep it current with `export.py`.
+- `MIGRATE.md` and `migrate.py`: moving an app with its own CSS onto Stylist (the Move onto Stylist screen links to MIGRATE.md). It defines the files on the app's `stylist-review` branch that Stylist reads (`18-move.js`, `19-review.js`): change both sides together.
 - `export.py`: styles, restyles or upgrades an app's folder from a pasted setup, using `dist/index.html` headless (so build first). It also keeps the app's AI instructions current from `templates/agents-block.md`: change that file when the requests or steps change.
 - `tests/run.py`: the checks; `tests/fixtures/v<framework>-<library>`: real packages from earlier versions, which must keep opening.
 - `docs/interface.md`: what Stylist does, its tokens, the package format and the Cast hand-off. The claude.ai project doc `claude/stylist-cast-interface.md` is a copy of it.

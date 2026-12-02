@@ -344,6 +344,29 @@ async def main():
         await gh.evaluate("ghForget()")
         g12 = await gh.evaluate("[ghParse('https://github.com/g-ab/x/tree/main/styles'),ghParse('g-ab/x/ui/theme'),ghParse('g-ab/x')]")
         check("GitHub links with a folder", g12[0] == {"owner": "g-ab", "repo": "x", "ref": "main", "path": "styles"} and g12[1]["path"] == "ui/theme" and g12[2]["path"] == "", g12)
+        # migrate.py review: values that changed between the two captures become changes, with their places
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            el = lambda path, box, **v: {"path": path, "box": box, "text": "Open", "v": v}
+            shot = [{"id": "start", "name": "Start", "w": 800, "h": 600, "file": "screens/start.png"}]
+            (Path(td) / "values.json").write_text(json.dumps({"screens": shot, "elements": {"start": [
+                el("div:0", [10, 10, 100, 40], radius="9px", background="rgb(255, 255, 255)"),
+                el("div:1", [10, 60, 100, 40], radius="9px", size="10px", font="Inter"),
+                el("div:2", [10, 110, 100, 40], radius="12px")]}}))
+            (Path(td) / "values-after.json").write_text(json.dumps({"screens": [{**shot[0], "file": "screens/start-after.png"}], "elements": {"start": [
+                el("div:0", [10, 10, 100, 40], radius="8px", background="rgb(255, 255, 255)"),
+                el("div:1", [10, 60, 100, 40], radius="8px", size="11px", font="Inter"),
+                el("div:2", [10, 110, 100, 40], radius="12px")]}}))
+            r = subprocess.run([sys.executable, str(root / "migrate.py"), "review", td, "--app", "g-ab/x", "--made", "2026-12-02T10:00:00Z"], capture_output=True, text=True)
+            rv = json.loads((Path(td) / "review.json").read_text()) if r.returncode == 0 else {}
+            ch = {c["id"]: c for c in rv.get("changes", [])}
+            check("migrate.py review: changes with their places, unchanged counted", r.returncode == 0 and set(ch) == {"corners-9px-to-8px", "type-10px-to-11px"}
+                  and ch["corners-9px-to-8px"]["places"] == 2 and ch["corners-9px-to-8px"]["where"]["start"] == [[10, 10, 100, 40], [10, 60, 100, 40]]
+                  and ch["type-10px-to-11px"]["sample"]["text"] == "Open" and rv["screens"][0]["after"] == "screens/start-after.png" and rv["fonts"] == ["Inter"]
+                  and {m["category"]: m["places"] for m in rv["matched"]} == {"colours": 1, "corners": 1, "type": 1}, (r.stderr[-300:], rv))
+            r = subprocess.run([sys.executable, str(root / "migrate.py"), "progress", td, "captured", "--screens", "3", "--note", "Hi"], capture_output=True, text=True)
+            pj = json.loads((Path(td) / "progress.json").read_text())
+            check("migrate.py progress writes what Stylist reads", r.returncode == 0 and pj["step"] == "captured" and pj["screens"] == 3 and pj["note"] == "Hi", pj)
         check("no page errors (GitHub)", not gerr, gerr[:3])
         await gh.close()
 

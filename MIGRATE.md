@@ -1,0 +1,78 @@
+# Moving an app onto Stylist
+
+For AI coding assistants (Claude Code on the web or desktop first). The user pasted
+"Move github.com/<owner>/<repo> onto Stylist: follow …/MIGRATE.md" from Stylist's **Move onto Stylist** screen.
+Their Stylist tab stays open and reads the app's `stylist-review` branch every 15 seconds, so they see your progress there.
+
+**The goal:** the app has its own CSS and no Stylist files. Afterwards it reads Stylist's tokens, looks the same
+(apart from the changes the user approved in Stylist's review), and opens in Stylist like any app.
+
+**Rules**
+- Work only on a branch named `stylist-review`. Never commit to the default branch until the user sends the line in step 8.
+- Push after every step below: that's how the user's tab knows where you are.
+- Don't change layout, content or behaviour: only where style values come from.
+- When you need the user (how to start the app, a login), ask in the chat **and** say it in the progress note,
+  so it shows in their Stylist tab: `migrate.py progress … --note "Waiting for you in Claude Code: how do I start the app?"`.
+
+`<stylist>` below is your clone of Stylist; `$REVIEW` is `.stylist/review` in the app (in the Stylist folder, if the
+app keeps its Stylist files in a sub-folder).
+
+## Steps
+1. **Get Stylist:** clone https://github.com/g-ab/stylist and run `python3 build.py` in it. Needs Python 3 and
+   Playwright (`pip install playwright`). Claude Code's cloud sessions come with Chrome installed, which
+   Playwright uses; elsewhere, `python3 -m playwright install chromium`.
+2. **Start the branch:** `git checkout -b stylist-review`, then
+   `python3 <stylist>/migrate.py progress $REVIEW started`, commit ("Stylist review: started") and push.
+3. **Run the app** the way its README or `package.json` says (`npm install`, `npm run dev`…), in the background,
+   and note its local URL. If it needs a login, environment keys or data to show its screens, ask the user for a test
+   login or demo data. Without them, capture what's reachable and say so in the note.
+4. **List the screens** that show the app's look in `$REVIEW/screens.json`: usually 3–12. The main screens at desktop
+   size (1440×900), the one or two most used also at phone size (390×844), and dialogs or states that only appear
+   after a click (`steps`). Format: `python3 <stylist>/migrate.py --help`.
+5. **Capture the app as it is:** `python3 <stylist>/migrate.py capture <app url> $REVIEW/screens.json $REVIEW`.
+   Look at the screenshots in `$REVIEW/screens/`: fix `screens.json` and capture again if a screen is wrong or blank.
+   Then `migrate.py progress $REVIEW captured --screens <n>`, commit and push.
+   The browser can't load web fonts or other outside sites: screenshots use stand-in fonts. That's expected.
+6. **Choose Stylist settings that reproduce the look.** From `$REVIEW/values.json`, find the app's most used values:
+   accent colour, text and background greys, corner radius, shadows, fonts, control heights. Write a setup file,
+   `Apply this Stylist setup to <app>` followed by a JSON block
+   `{"app": "<name>", "target": "css" | "shadcn" | "radix", "settings": {…}}`. The settings keys are those of
+   `stylist.json` (example: `tests/fixtures/v5-css/stylist.json` in Stylist; presets in `src/js/01-setup.js`); keys
+   you leave out keep Stylist's defaults. Run `python3 <stylist>/export.py <app> <setup file>`: the first time it
+   writes every Stylist file and a Stylist section in the app's `AGENTS.md`.
+7. **Connect the app to the tokens**, as in APPLY.md, "First time: connecting the app": load the files, then switch the
+   app's styles to the tokens one area per commit, each hard-coded value to the nearest token. A value no token
+   should replace (a one-off brand colour) goes in `app-tokens.css` with its exact value, so it doesn't change. Fill
+   `components.json`. Then `migrate.py progress $REVIEW mapped`, commit and push.
+8. **Capture with the changes and write the review:**
+   `python3 <stylist>/migrate.py capture <app url> $REVIEW/screens.json $REVIEW --after`, then
+   `python3 <stylist>/migrate.py review $REVIEW --app <owner>/<repo>`. Every value that differs between the two
+   captures becomes a change in `review.json`, with its places. Read its summary and the list: each change should be
+   a small, deliberate move to a token. If anything else changed (layout, a value for no reason), fix the code and
+   capture `--after` again. Don't commit `values.json` or `values-after.json` (they're large; add them to the
+   app's `.gitignore`). Then
+   `migrate.py progress $REVIEW ready --screens <n> --changes <n> --places <n>`, commit ("Stylist review: ready")
+   and push. Tell the user the review is ready in their Stylist tab.
+9. **Wait for the user's line**, from Stylist's Done:
+   `Apply the Stylist review on stylist-review (made <time>). Keep as is: <id> (<from> → <to>), … | nothing.`
+   Apply it only if `<time>` is the `made` in `review.json`. Everything not listed uses the token.
+10. **Apply:** `migrate.py progress $REVIEW applying`, push. For each change kept as is: give those places
+    (`where` in `review.json`, in pixels of each capture) back their original value, through an app token in
+    `app-tokens.css` (`--app-…: <from>`) rather than a hard-coded value. One commit for the kept values.
+11. **Finish:** delete `$REVIEW` from the branch (commit "Stylist review: done"), then ask the user whether to merge
+    `stylist-review` into the default branch directly or open a pull request. When the Stylist files reach the default
+    branch, their Stylist tab opens the app in the editor by itself. Delete the `stylist-review` branch after merging.
+    Summarise: the commits by area, the changes applied, the values kept as is.
+
+## If the app changes before the review is done
+Run steps 5–8 again (capture as is from the default branch's code, connect, capture `--after`, `review`): the new
+`made` time starts a fresh review in Stylist.
+
+## Files Stylist reads (on `stylist-review`, in `$REVIEW`)
+- `progress.json`: `{"step": "started" | "captured" | "mapped" | "ready" | "applying" | "applied", "screens"?, "changes"?, "places"?, "note"?}`.
+  `note` shows in the user's tab as "From your assistant: …".
+- `review.json`: `{"format": 1, "app", "made", "fonts": [...], "screens": [{"id", "name", "w", "h", "before", "after"}],
+  "changes": [{"id", "category": "colours" | "corners" | "shadows" | "type" | "sizes", "from", "to", "label", "note"?, "places",
+  "where": {"<screen id>": [[x, y, w, h], …]}, "swatch"?, "sample"?}], "matched": [{"category", "places"}]}`. Boxes are in pixels
+  of that screen's capture. `migrate.py review` writes it; edit `label` or `note` to make a change clearer if needed.
+- `screens/<id>.png` and `screens/<id>-after.png`: the captures.

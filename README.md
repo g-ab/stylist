@@ -47,6 +47,14 @@ python3 export.py path/to/your-app            # upgrade
 ```
 For a new app, you then connect its styles to the tokens yourself, following [APPLY.md](APPLY.md) (First time).
 
+### Moving an app that has its own CSS
+Connect its repo on the start screen. With no Stylist files there, Stylist shows **Move onto Stylist**: copy the line into
+a Claude Code session on that repo. Your assistant follows [MIGRATE.md](MIGRATE.md): it runs the app, captures its screens,
+connects its styles to Stylist's tokens on a `stylist-review` branch and captures them again. Your Stylist tab shows its
+progress, then opens the **review**: screen by screen, compare Now and the Overlay with the changes, and choose **Use token**
+or **Keep as is** for each change. **Done** gives one line to paste back; once the assistant has applied it and the Stylist
+files reach your default branch, the editor opens with your app.
+
 ### How your app's AI knows what to do
 Requests like "restyle the app" only work because the app's instructions file explains them. `export.py` takes care of it: the first time, it adds a Stylist section to the app's `AGENTS.md` (read by most AI tools) and, if the app has no `CLAUDE.md`, creates one that points to it (Claude reads that name). Every later run refreshes that section, so it follows Stylist's updates. Your own notes in those files are never touched: only the part between the `stylist:start` and `stylist:end` markers. The text it adds: [templates/agents-block.md](templates/agents-block.md).
 
