@@ -1066,6 +1066,103 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .cus .k-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .cus .k-row.sb{justify-content:space-between}
 .cus .k-field .k-seg{justify-self:start}
+/* Moving an app onto Stylist: the Move onto Stylist screen (inside the start screen) and review mode.
+   Stylist's own chrome: neutral greys, floating cards (--float), 30px controls. */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.st-move{width:100%;max-width:1000px;display:flex;flex-direction:column;gap:24px;margin:0 auto}
+.mv-head{display:flex;flex-direction:column;gap:8px;max-width:640px}
+.mv-head h2{font-size:28px;font-weight:580;letter-spacing:-.01em}
+.mv-head p{color:#555;line-height:1.55;font-size:15px}
+.mv-cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.mv-ask{flex:999 1 500px;min-width:0}
+.mv-prog{flex:1 1 320px;min-width:0}
+.st-move h3{font-size:16px;font-weight:580}
+.mv-line{display:flex;gap:8px;align-items:center}
+.mv-line code{flex:1;min-width:0;background:#fff;border:1px solid #e3e3e3;border-radius:8px;padding:9px 11px;font:12px/1.5 var(--chrome-mono);color:#1a1a1a;overflow-wrap:anywhere;user-select:all}
+.mv-notes{margin:0;padding:12px 0 0;border-top:1px solid #e6e6e6;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#4d4d4d;line-height:1.5}
+.mv-notes b{font-weight:580;color:#1a1a1a}.mv-notes code{font:12px var(--chrome-mono)}
+.mv-ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mv-ph span{font-size:12px;color:#6b6b6b}
+.mv-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.mv-steps li{display:flex;gap:10px;align-items:flex-start}
+.mv-steps li>span:not(.mv-dot):not(.sr-only){display:flex;flex-direction:column;gap:2px}
+.mv-steps b{font-weight:480}.mv-steps small{font-size:12px;color:#6b6b6b}
+.mv-steps li.todo b{color:#8a8a8a}
+.mv-dot{flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:1.5px solid #c4c4c4;display:flex;align-items:center;justify-content:center}
+.mv-steps li.done .mv-dot{background:#1a1a1a;border:0}
+.mv-steps li.done .mv-dot::after{content:'';width:8px;height:4px;border:solid #fff;border-width:0 0 1.5px 1.5px;transform:translateY(-1px) rotate(-45deg)}
+.mv-steps li.now .mv-dot{border:2px solid #1a1a1a}.mv-steps li.now .mv-dot::after{content:'';width:6px;height:6px;border-radius:50%;background:#1a1a1a}
+.mv-steps li.note{font-size:12.5px;color:#4d4d4d;background:#fff;border-radius:8px;padding:8px 10px}
+.mv-note{font-size:12.5px;line-height:1.5;color:#1a1a1a;background:#fff;border-radius:8px;padding:8px 10px}
+.mv-note.err{color:#a1251f}
+.mv-later{font-size:12px;color:#6b6b6b;line-height:1.5}
+.start .btn.mv-open{height:34px}
+
+/* Review mode covers the page */
+body.reviewing{display:block;background:#f4f4f4}
+body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
+.rv{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;padding:12px;box-sizing:border-box;overflow:auto;font:13px var(--chrome-sans);color:#1a1a1a;background:#f4f4f4}
+.rv[hidden]{display:none}.rv [hidden]{display:none!important}
+.rv-sp{flex:1}
+.rv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fafafa;border-radius:14px;padding:6px 6px 6px 8px;box-shadow:var(--float)}
+.rv-bar b{font-weight:580;font-size:14px}
+.rv-back{width:30px;height:30px;border:0;border-radius:7px;background:none;cursor:pointer;font-size:15px;color:#4d4d4d}.rv-back:hover{background:var(--ghost-hover)}
+.rv-pill{height:22px;padding:0 8px;border-radius:999px;background:#ececec;display:flex;align-items:center;font-size:12px;color:#4d4d4d}
+.rv-prog{display:flex;flex-direction:column;gap:4px;min-width:220px}
+.rv-segs{display:flex;gap:3px}.rv-segs span{flex:1;height:6px;border-radius:3px;background:#e3e3e3}
+.rv-segs span.on{background:#1a1a1a}.rv-segs span.cur{box-shadow:0 0 0 1.5px #1a1a1a}
+.rv-prog>span{font-size:12px;color:#4d4d4d}
+.rv .btn{flex:none;height:30px;padding:0 12px;font-size:13px;border-radius:7px}
+.rv-loading{margin:auto;color:#4d4d4d}
+.rv-body{display:flex;flex-wrap:wrap;gap:12px;flex:1;align-items:stretch;min-height:0}
+.rv-main{flex:999 1 560px;min-width:0;background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--float)}
+.rv-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rv-tools b{font-weight:580;font-size:14px}.rv-pos{color:#6b6b6b}
+.rv-nav{width:28px;height:28px;border:1px solid #dcdcdc;border-radius:7px;background:#fff;cursor:pointer;font-size:15px;line-height:1;color:#1a1a1a}
+.rv-nav:disabled{color:#c4c4c4;cursor:default}
+.rv-show{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:480;cursor:pointer}
+.rv-show input{width:14px;height:14px;margin:0;accent-color:#e5484d}
+.rv .seg{display:flex;gap:2px;background:#f0f0f0;border-radius:8px;padding:2px}
+.rv .seg button{height:26px;padding:0 10px;border:0;border-radius:6px;background:none;font:480 12px var(--chrome-sans);color:#1a1a1a;cursor:pointer}
+.rv .seg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.rv .seg button:disabled{color:#b4b4b4;cursor:default}
+.rv-stage{display:flex;justify-content:center;min-height:0}
+/* sized by JS to the capture's proportions (at most 62% of the window's height), so outlines land on their places */
+.rv-shot{position:relative;border:1px solid #ececec;border-radius:10px;overflow:hidden;background:#f2f2f2;max-width:100%}
+.rv-shot img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rv-div{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#1a1a1a;pointer-events:none}
+.rv-div i{position:absolute;top:50%;left:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#1a1a1a;color:#fff;font:11px/24px var(--chrome-sans);font-style:normal;text-align:center}
+.rv-tag{position:absolute;bottom:10px;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:480}
+.rv-tag.l{left:10px;background:rgba(255,255,255,.92);border:1px solid #e3e3e3}.rv-tag.r{right:10px;background:#1a1a1a;color:#fff}
+.rv-boxes span{position:absolute;border:2px solid #e5484d;border-radius:6px;box-sizing:border-box;background:rgba(229,72,77,.08);pointer-events:none}
+.rv-split{display:flex;align-items:center;gap:10px;font-size:12px;color:#4d4d4d;align-self:center;width:min(520px,100%)}
+.rv-split input{flex:1;accent-color:#1a1a1a}
+.rv-cap{margin:0;font-size:12px;color:#6b6b6b}
+.rv-strip{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px;border-top:1px solid #ececec}
+.rv-strip button{flex:none;width:132px;border:1px solid #e3e3e3;border-radius:9px;background:#fff;padding:5px;display:flex;flex-direction:column;gap:5px;cursor:pointer;text-align:left;font:12px var(--chrome-sans);color:#1a1a1a}
+.rv-strip button.cur{border:2px solid #1a1a1a;padding:4px}
+.rv-strip .th{height:70px;border-radius:5px;overflow:hidden;background:#f2f2f2;display:flex;justify-content:center}
+.rv-strip .th img{height:100%;width:auto;display:block}
+.rv-strip .nm{display:flex;align-items:center;gap:5px;font-weight:480;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-strip .dot{flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #c4c4c4;box-sizing:border-box;font-size:9px;color:#fff;display:flex;align-items:center;justify-content:center}
+.rv-strip .dot.on{background:#1a1a1a;border:0}
+.rv-strip small{color:#6b6b6b;font-size:11.5px}
+.rv-panel{flex:1 1 320px;min-width:0;max-width:420px;background:#fafafa;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--float)}
+.rv-panel h2{margin:0;font-size:15px;font-weight:580}
+.rv-hint{margin:0;font-size:12px;color:#6b6b6b;line-height:1.45}
+.rv-cards{display:flex;flex-direction:column;gap:8px}
+.rv-card{border:1px solid #e3e3e3;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;background:#fff}
+.rv-card.sel{border:2px solid #1a1a1a;padding:9px 11px}.rv-card.prior{background:#f7f7f7}
+.rv-card:focus-visible{outline:2px solid #1a1a1a;outline-offset:2px}
+.rv-ch{display:flex;align-items:center;gap:10px}
+.rv-ch>span:last-child{display:flex;flex-direction:column;gap:1px;min-width:0}
+.rv-ch small{font-size:11.5px;color:#6b6b6b}.rv-ch b{font-weight:580}
+.rv-sw{flex:none;width:30px;height:30px;border-radius:8px;background:#fff;border:1px solid #d4d4d4;box-sizing:border-box}
+.rv-smp{display:flex;gap:12px;align-items:baseline;background:#f7f7f7;border-radius:8px;padding:8px 10px;color:#555;overflow:hidden}
+.rv-smp i{font-style:normal;color:#8a8a8a}
+.rv-dec{display:flex;align-items:center;gap:8px}.rv-dec small{font-size:11.5px;color:#6b6b6b}
+.rv-dec .seg button{height:24px;border-radius:5px}
+.rv-panel>.btn.pri{height:34px;border-radius:8px}
+#rvDoneMod .mv-steps{border-top:1px solid #ececec;padding-top:12px}
 </style>
 </head>
 <body>
@@ -1115,6 +1212,26 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
       <div class="st-acts"><button class="btn" id="stCancel" type="button">Cancel</button><button class="btn pri" type="submit">Start styling</button></div>
     </div>
   </form>
+  <div class="st-move" id="stMove" hidden>
+    <button class="st-back" id="mvBack" type="button">← Back</button>
+    <div class="mv-head"><h2 id="mvTitle">Your app isn’t on Stylist yet</h2>
+      <p>Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.</p></div>
+    <div class="mv-cols">
+      <div class="st-card mv-ask"><h3>Paste this in Claude Code</h3>
+        <p>Open a Claude Code session on <b id="mvRepo"></b> (web or desktop) and paste:</p>
+        <div class="mv-line"><code id="mvLine"></code><button class="btn pri" id="mvCopy" type="button">Copy</button></div>
+        <ul class="mv-notes">
+          <li><b>It may ask you</b> how to start the app, and for a test login or demo data if screens are behind one.</li>
+          <li><b>Works on independent branch,</b> <code>stylist-review</code></li>
+          <li><b>Fonts in screenshots:</b> the assistant’s browser can’t load web fonts. Type is reviewed live here instead.</li>
+        </ul></div>
+      <div class="st-card mv-prog"><div class="mv-ph"><h3>Progress</h3><span>checks the repo every 15 s</span></div>
+        <ol class="mv-steps" id="mvSteps" aria-live="polite"></ol>
+        <p class="mv-note" id="mvNote" hidden></p><p class="mv-note err" id="mvErr" hidden></p>
+        <button class="btn pri mv-open" id="mvOpen" type="button" hidden>Open the review</button>
+        <p class="mv-later" id="mvLater">You can close this tab: connecting the repo again brings you back here.</p></div>
+    </div>
+  </div>
 </section>
 <aside>
   <div class="phead"><span class="logo" role="img" aria-label="Stylist" title="Stylist"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.92391 4.39383C9.0759 4.39383 11.6875 4.92625 14.0571 6.11103L11.9049 8.84317L4.57841 6.57066L4.36142 7.27195L12.1959 9.71411L12.1978 9.71016C12.8141 9.90855 13.2121 10.1247 13.5057 10.3424C14.4783 11.1381 15 12.216 15 13.3892C15 14.3804 14.6373 15.2988 13.9604 16H2.54756C1.55644 15.2022 1.0001 14.1629 1 13.1475C1 12.132 1.58081 11.3581 2.62054 10.9954C3.2733 11.6239 4.07109 12.2039 5.03804 12.7116C8.1089 14.3558 11.3738 14.6462 11.3496 13.0745C11.3494 11.9382 9.05194 10.681 6.24729 10.1491C5.54607 10.0282 4.91705 9.97943 4.38509 9.97943C3.82902 9.97945 3.2969 10.0519 2.83754 10.1728C2.0882 9.32662 1.67768 8.45638 1.67761 7.61026C1.67761 5.7001 3.78067 4.3939 6.92391 4.39383Z"/><path d="M4.38509 10.7054C4.89287 10.7054 5.47362 10.7531 6.1023 10.874C8.4233 11.2851 10.6233 12.4217 10.6236 13.0745C10.6236 13.7757 7.60136 13.2685 5.40101 12.0596C4.65148 11.6727 3.99876 11.2368 3.46682 10.7774C3.75681 10.7291 4.07096 10.7054 4.38509 10.7054Z"/></svg></span>
@@ -1396,6 +1513,33 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
     <div class="sendact"><button class="btn" id="closeCancel" type="button">Cancel</button><button class="btn" id="closeSend" type="button">Send to agent first</button><button class="btn danger" id="closeGo" type="button">Close anyway</button></div>
   </div>
 </div>
+<section class="rv" id="review" hidden aria-labelledby="rvApp">
+  <div class="rv-bar"><button class="rv-back" id="rvBack" type="button" aria-label="Back to progress">←</button><b id="rvApp"></b><span class="rv-pill">Review</span><span class="rv-sp"></span>
+    <div class="rv-prog"><div class="rv-segs" id="rvSegs"></div><span id="rvCount"></span></div><button class="btn" id="rvDone" type="button">Done</button></div>
+  <p class="rv-loading" id="rvLoading" role="status"></p>
+  <div class="rv-body" id="rvBody" hidden>
+    <div class="rv-main">
+      <div class="rv-tools"><button class="rv-nav" id="rvPrev" type="button" aria-label="Previous screen">‹</button><b id="rvName"></b><span class="rv-pos" id="rvPos"></span><button class="rv-nav" id="rvNext" type="button" aria-label="Next screen">›</button><span class="rv-sp"></span>
+        <label class="rv-show"><input type="checkbox" id="rvShow" checked> Show changes</label>
+        <div class="seg" role="group" aria-label="View" id="rvView"><button type="button" data-v="now" aria-pressed="true">Now</button><button type="button" data-v="overlay" aria-pressed="false">Overlay</button></div></div>
+      <div class="rv-stage"><div class="rv-shot" id="rvShot"><img id="rvBefore" alt=""><img id="rvAfter" alt="" hidden><span class="rv-div" id="rvDiv" hidden><i>↔</i></span>
+        <span class="rv-tag l" id="rvTagL" hidden>Today</span><span class="rv-tag r" id="rvTagR" hidden>With changes</span><div class="rv-boxes" id="rvBoxes"></div></div></div>
+      <label class="rv-split" id="rvSplitL" hidden>Today<input type="range" id="rvSplit" min="0" max="100" value="50" aria-label="Divider between today and with changes">With changes</label>
+      <p class="rv-cap" id="rvCap"></p>
+      <div class="rv-strip" id="rvStrip" aria-label="Screens"></div>
+    </div>
+    <div class="rv-panel"><h2 id="rvPanelT"></h2><p class="rv-hint">Each change applies everywhere it appears. One already decided on another screen shows here as decided.</p>
+      <div class="rv-cards" id="rvCards"></div><span class="rv-sp"></span><button class="btn pri" id="rvNextCh" type="button">Next change</button></div>
+  </div>
+  <div class="xmod" id="rvDoneMod" hidden role="dialog" aria-modal="true" aria-labelledby="rvDoneT">
+    <div class="xcard ghc"><div class="xhead"><h2 id="rvDoneT">Review done</h2></div>
+      <div class="ghbody"><p class="ghwhy" id="rvDoneTxt"></p>
+        <div class="mv-line"><code id="rvLine"></code><button class="btn pri" id="rvCopy" type="button">Copy</button></div>
+        <p class="ghsafe">Only the changes you switched to Keep as is are listed: everything else uses the token.</p>
+        <ol class="mv-steps" id="rvApply" aria-live="polite"></ol></div>
+      <div class="sendact"><button class="btn" id="rvDoneBack" type="button">Back to the review</button></div></div>
+  </div>
+</section>
 <div class="xmod" id="ghmod" hidden role="dialog" aria-modal="true" aria-labelledby="ghTokTitle">
   <form class="xcard ghc" id="ghTok">
     <div class="xhead"><h2 id="ghTokTitle">Open a private repo</h2><button type="button" id="ghX" aria-label="Close"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
@@ -1414,7 +1558,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
   <div class="xcard ghc" id="ghNone" hidden>
     <div class="xhead"><h2 id="ghNoneTitle">Your app isn’t on Stylist yet</h2></div>
     <div class="ghbody"><p class="ghwhy" id="ghNoneText"></p></div>
-    <div class="sendact"><button class="btn" id="ghNoneOk" type="button">Close</button><button class="btn pri" id="ghNoneNew" type="button">Start new…</button></div>
+    <div class="sendact"><button class="btn pri" id="ghNoneOk" type="button">Close</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -2696,11 +2840,12 @@ let ghPending=null; // the repo the token dialog is for
 const ghClose=()=>{$('ghmod').hidden=true;ghPending=null};
 const ghTokenUrl=g=>'https://github.com/settings/personal-access-tokens/new?'+new URLSearchParams({name:`Stylist: ${g.owner}/${g.repo}`.slice(0,40),
   description:`Lets Stylist read ${g.owner}/${g.repo}'s style files`,target_name:g.owner,expires_in:'7',contents:'read'});
-function ghNotYet(g){const r=escH(ghLabel(g));$('ghTok').hidden=true;$('ghNone').hidden=false;
+// no Stylist files: the move onto Stylist starts (18-move.js). With another app open, the dialog says to close it first.
+function ghNotYet(g){if(!appLoaded()){$('ghmod').hidden=true;mvStart(g);return}
+  const r=escH(ghLabel(g));$('ghTok').hidden=true;$('ghNone').hidden=false;
   $('ghNoneTitle').textContent='Your app isn’t on Stylist yet';
-  $('ghNoneText').innerHTML=`<code>${r}</code> has no Stylist files (<code>stylist.json</code> or <code>stylist-theme.css</code>). Moving an existing app onto Stylist, so it looks the same and is ready to restyle, is coming next. For now, you can start a new style for it.`;
-  $('ghNoneNew').hidden=appLoaded();$('ghNoneNew').dataset.name=g.repo;
-  $('ghmod').setAttribute('aria-labelledby','ghNoneTitle');$('ghmod').hidden=false;($('ghNoneNew').hidden?$('ghNoneOk'):$('ghNoneNew')).focus()}
+  $('ghNoneText').innerHTML=`<code>${r}</code> has no Stylist files. To move it onto Stylist, close ${escH(APP.name||'the app that’s open')} first (app menu → Close app), then connect <code>${r}</code> again.`;
+  $('ghmod').setAttribute('aria-labelledby','ghNoneTitle');$('ghmod').hidden=false;$('ghNoneOk').focus()}
 const GH_WHY={notfound:r=>`<code>${r}</code> wasn’t found. If it’s private, Stylist needs a token to read it.`,
   unsure:r=>`No Stylist files found in <code>${r}</code>. If the repo is private, Stylist needs a token to read it.`,
   badtoken:r=>`Your token didn’t work for <code>${r}</code>: it may have expired, or been copied in part. Make a new one.`,
@@ -2727,8 +2872,6 @@ $('ghTok').onsubmit=async e=>{e.preventDefault();const g=ghPending,t=$('ghTokIn'
     :`This token can’t see ${g.owner}/${g.repo}. Under Repository access, pick this repo, and check Contents is Read-only.`};
 $('ghCancel').onclick=ghClose;$('ghX').onclick=ghClose;$('ghNoneOk').onclick=ghClose;
 $('ghForget').onclick=()=>{ghForget();$('ghForget').hidden=true;$('ghRem').checked=false;$('ghMsg').textContent='Token forgotten.';renderAppBar()};
-$('ghNoneNew').onclick=()=>{const n=$('ghNoneNew').dataset.name||'';ghClose();
-  $('stHome').hidden=true;$('stNewForm').hidden=false;$('stName').value=n;$('stName').focus()};
 $('ghmod').onclick=e=>{if(e.target===$('ghmod'))ghClose()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ghmod').hidden)ghClose()});
 // a link with ?app=owner/repo opens that app straight away (and asks for a token if the repo can't be seen)
@@ -2836,8 +2979,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('closemod').hidd
 // ---- Start screen: shown while no app is loaded. Open from GitHub, open the app's files, or start a new app ----
 // A ?app=owner/repo link loads the app straight away (13-github.js), so the screen only flashes while it reads.
 let stPick=0; // the preset a new app starts from
+// While an app is moving onto Stylist (MV, 18-move.js), the start screen shows the Move onto Stylist screen instead,
+// and review mode (19-review.js) covers the page.
 function renderStart(){const on=appLoaded();document.body.classList.toggle('noapp',!on);$('start').hidden=on;
-  if(on){$('stHome').hidden=false;$('stNewForm').hidden=true}}
+  if(on){$('stHome').hidden=false;$('stNewForm').hidden=true}
+  const mv=!on&&!!MV&&MV.phase==='wait';$('stMove').hidden=!mv;
+  if(mv)renderMove();else if(!on&&$('stNewForm').hidden)$('stHome').hidden=false}
 $('stPre').innerHTML=PRESETS.map((p,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-i="${i}">${swatch(p)}<span>${escH(p.name)}</span></button>`).join('');
 $('stPre').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;stPick=+b.dataset.i;$('stPre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
 $('stDest').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;$('stDest').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
@@ -2867,6 +3014,166 @@ $('stNewForm').onsubmit=e=>{e.preventDefault();const n=$('stName').value.trim();
 $('start').addEventListener('dragover',e=>{e.preventDefault();$('start').classList.add('drag')});
 $('start').addEventListener('dragleave',e=>{if(!$('start').contains(e.relatedTarget))$('start').classList.remove('drag')});
 $('start').addEventListener('drop',e=>{e.preventDefault();$('start').classList.remove('drag');if(e.dataTransfer.files.length)openFiles(e.dataTransfer.files)});
+renderStart();
+// ---- Moving an app onto Stylist: the Move onto Stylist screen (here), then review mode (19-review.js) ----
+// Connecting a repo with no Stylist files lands here (13-github.js, 'none'). Stylist only reads: the user's coding
+// assistant does the work on the app's `stylist-review` branch and leaves its progress and the review in
+// .stylist/review/ there (the format is in MIGRATE.md). While it waits, the tab reads progress.json every 15 s,
+// with the token when there is one. MV is kept in sessionStorage, so a reload carries on where it was.
+const MV_BRANCH='stylist-review',MV_DIR='.stylist/review/',MV_EVERY=15000,MV_KEY='stylist.move.v1';
+const MIGRATE_URL='https://github.com/g-ab/stylist/blob/main/MIGRATE.md';
+const MV_STEPS=['started','captured','mapped','ready','applying','applied']; // progress.json "step", in order
+var MV=null;try{MV=JSON.parse(sessionStorage.getItem(MV_KEY)||'null')}catch(e){} // {g, phase:'wait'|'review'|'apply', prog}
+let mvTimer=null;
+function mvSave(){try{MV?sessionStorage.setItem(MV_KEY,JSON.stringify(MV)):sessionStorage.removeItem(MV_KEY)}catch(e){}}
+const mvLabel=()=>MV?`${MV.g.owner}/${MV.g.repo}`:'';
+
+// one file of the repo, at a branch: JSON, text or a blob (screenshots). null when it isn't there (yet).
+// No token: raw.githubusercontent.com (the time in the query gets past its 5-minute cache). Token: api.github.com.
+async function ghRead(g,path,{ref=MV_BRANCH,as='json'}={}){
+  const t=ghTk&&ghTk.t,p=((g.path?g.path+'/':'')+path).split('/').map(encodeURIComponent).join('/');
+  const url=t?`${GH_API}/repos/${g.owner}/${g.repo}/contents/${p}?ref=${encodeURIComponent(ref)}`
+    :`https://raw.githubusercontent.com/${g.owner}/${g.repo}/${encodeURIComponent(ref)}/${p}?t=${Date.now()}`;
+  const r=await fetch(url,{headers:t?{Accept:'application/vnd.github.raw',Authorization:'Bearer '+t}:{},cache:'no-store'});
+  if(r.status===404)return null;if(r.status===401)throw new Error('badtoken');if(!r.ok)throw new Error('http '+r.status);
+  return as==='blob'?r.blob():as==='text'?r.text():r.json()}
+
+// ---- The screen ----
+function mvStart(g){MV={g:{owner:g.owner,repo:g.repo,ref:g.ref,path:g.path},phase:'wait',prog:null};mvSave();renderStart();mvPoll()}
+function mvStop(){clearTimeout(mvTimer);mvTimer=null}
+function mvLeave(){mvStop();MV=null;mvSave();rvClose();renderStart()}
+function renderMove(){const on=!!MV&&MV.phase==='wait'&&!appLoaded();$('stMove').hidden=!on;if(!on)return;
+  $('stHome').hidden=true;$('stNewForm').hidden=true;
+  const r=mvLabel();$('mvTitle').textContent=`${r} isn’t on Stylist yet`;$('mvRepo').textContent=r;
+  $('mvLine').textContent=`Move github.com/${r}${MV.g.path?'/'+MV.g.path:''} onto Stylist: follow ${MIGRATE_URL}`;
+  const p=MV.prog||{},at=p.step==null?0:MV_STEPS.indexOf(p.step)+1,ready=at>=4&&!p.missing;
+  const n=(k,s)=>p[k]!=null?s:'';
+  const rows=[['Repo connected',ghTk?'Private · read with your token':'Read from GitHub'],
+    ['Assistant started',at>=1?'Working on '+MV_BRANCH:'It pushes '+MV_BRANCH+' when it begins'],
+    ['App running, screens captured',n('screens',`${p.screens} screen${p.screens===1?'':'s'}`)],
+    ['Values matched to tokens',n('changes',`${p.places!=null?p.places+' places → ':''}${p.changes} change${p.changes===1?'':'s'} to review`)],
+    ['Review ready',ready?'Saved on '+MV_BRANCH:'']];
+  const cur=Math.min(at+1,5);
+  $('mvSteps').innerHTML=rows.map((x,i)=>{const st=i<cur||ready?'done':i===cur?'now':'todo';
+    return `<li class="${st}"><span class="mv-dot" aria-hidden="true"></span><span><b>${escH(x[0])}</b><small>${escH(i<=cur||ready?(x[1]||(st==='now'?'In progress':'')):'Waiting')}</small></span><span class="sr-only">${st==='done'?'done':st==='now'?'in progress':'not yet'}</span></li>`}).join('');
+  $('mvNote').hidden=!p.note;$('mvNote').textContent=p.note?`From your assistant: ${p.note}`:'';
+  $('mvOpen').hidden=!ready;$('mvLater').hidden=ready;
+  $('mvErr').hidden=!MV.err;$('mvErr').textContent=MV.err||''}
+// read progress.json now, then every 15 s while the screen waits
+async function mvPoll(){mvStop();if(!MV||MV.phase==='review')return;
+  try{const p=await ghRead(MV.g,MV_DIR+'progress.json');MV.err='';
+    if(p&&typeof p==='object'){MV.prog=p;
+      if(MV.phase==='wait'&&MV_STEPS.indexOf(p.step)>=3)MV.prog.missing=!(await ghRead(MV.g,MV_DIR+'review.json',{as:'text'}));}
+    if(MV.phase==='apply'&&await rvApplied())return}
+  catch(e){MV.err=e.message==='badtoken'?'Your GitHub token stopped working (it may have expired). Add a new one to keep going.':'GitHub can’t be reached right now. Trying again…';
+    if(e.message==='badtoken'){mvSave();renderMove();ghAsk(MV.g,'badtoken');return}}
+  mvSave();if(MV.phase==='wait')renderMove();else rvRenderApply();
+  mvTimer=setTimeout(mvPoll,MV_EVERY)}
+$('mvBack').onclick=mvLeave;
+$('mvCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('mvLine').textContent);$('mvCopy').textContent='Copied';setTimeout(()=>{$('mvCopy').textContent='Copy'},1600)}catch(e){toast('Select the line and copy it')}};
+$('mvOpen').onclick=()=>{MV.phase='review';mvStop();mvSave();renderStart();rvOpen()};
+// ---- Review mode: the user goes through the assistant's proposal screen by screen (agreed in the canvas, 30 Nov) ----
+// review.json lists the captured screens (each as it is and with the changes) and the changes, each with its places
+// in pixels of the capture. Every change starts on "Use token"; the user can switch it to "Keep as is" (the value
+// stays the app's own). Decisions are kept in this browser per review. Done gives one line to paste back, listing
+// only the changes kept as is; then the tab waits for the Stylist files on the app's default branch and opens them.
+let RV=null; // {g, data, urls:{path:objectURL}, at, view, show, split, sel, decided:{id:screenId}, keep:{id:true}, reviewed:{screenId:true}}
+const rvKey=()=>`stylist.review.v1:${RV.g.owner}/${RV.g.repo}:${RV.data.made||''}`;
+function rvStore(){try{localStorage.setItem(rvKey(),JSON.stringify({at:RV.at,decided:RV.decided,keep:RV.keep,reviewed:RV.reviewed}))}catch(e){}}
+const RV_CATS={colours:'Colours',corners:'Corners',shadows:'Shadows',type:'Type',sizes:'Sizes'};
+const rvShots=()=>RV.data.screens||[];
+const rvHere=s=>(RV.data.changes||[]).filter(c=>c.where&&c.where[s.id]&&c.where[s.id].length);
+
+async function rvOpen(){if(!MV)return;document.body.classList.add('reviewing');$('review').hidden=false;
+  $('rvApp').textContent=MV.g.repo;$('rvLoading').hidden=false;$('rvLoading').textContent='Reading the review…';$('rvBody').hidden=true;
+  let data;try{data=await ghRead(MV.g,MV_DIR+'review.json')}catch(e){data=null}
+  if(!data||!Array.isArray(data.screens)||!data.screens.length){$('rvLoading').textContent='The review couldn’t be read from '+MV_BRANCH+'. Ask your assistant to push it again.';return}
+  RV={g:MV.g,data,urls:{},at:0,view:'now',show:true,split:50,sel:null,decided:{},keep:{},reviewed:{}};
+  try{Object.assign(RV,JSON.parse(localStorage.getItem(rvKey())||'{}'))}catch(e){}
+  RV.at=Math.min(RV.at||0,rvShots().length-1);
+  // the app's fonts, so type samples are shown in the real font (the captures can't have them)
+  for(const f of data.fonts||[])if(/^[\w ]+$/.test(f)&&!document.querySelector(`link[data-rvfont="${f}"]`)){const l=document.createElement('link');l.rel='stylesheet';l.dataset.rvfont=f;
+    l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g,'+')}:wght@400;500;600&display=swap`;document.head.appendChild(l)}
+  $('rvLoading').textContent='Reading the screens…';
+  await Promise.all(rvShots().flatMap(s=>[s.before,s.after]).filter(Boolean).map(async p=>{
+    try{const b=await ghRead(RV.g,MV_DIR+p,{as:'blob'});if(b)RV.urls[p]=URL.createObjectURL(b)}catch(e){}}));
+  $('rvLoading').hidden=true;$('rvBody').hidden=false;rvGo(RV.at)}
+function rvClose(){document.body.classList.remove('reviewing');if($('review'))$('review').hidden=true;$('rvDoneMod').hidden=true;
+  if(RV)for(const u of Object.values(RV.urls))URL.revokeObjectURL(u);RV=null}
+function rvGo(i){const s=rvShots()[i];if(!s)return;RV.at=i;const h=rvHere(s);if(!h.some(c=>c.id===RV.sel))RV.sel=h[0]?h[0].id:null;rvStore();rvRender()}
+
+function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.data.changes||[];
+  const decided=all.filter(c=>RV.decided[c.id]).length,seen=shots.filter(x=>RV.reviewed[x.id]).length;
+  $('rvSegs').innerHTML=shots.map((x,i)=>`<span class="${RV.reviewed[x.id]?'on':''}${i===RV.at?' cur':''}" title="${escH(x.name)}"></span>`).join('');
+  $('rvCount').textContent=`${seen} of ${shots.length} screens · ${decided} of ${all.length} changes decided`;
+  $('rvDone').classList.toggle('pri',decided===all.length);
+  $('rvName').textContent=s.name;$('rvPos').textContent=`${RV.at+1} of ${shots.length}`;
+  $('rvPrev').disabled=RV.at===0;$('rvNext').disabled=RV.at===shots.length-1;
+  // the capture: Now = as it is; Overlay = with the changes over it, right of the divider
+  const ov=RV.view==='overlay'&&!!RV.urls[s.after];
+  $('rvView').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===RV.view)));
+  $('rvView').querySelector('[data-v="overlay"]').disabled=!s.after;
+  $('rvShot').style.aspectRatio=`${s.w} / ${s.h}`;$('rvShot').style.width=`min(100%, calc(62vh * ${s.w} / ${s.h}))`;
+  $('rvBefore').src=RV.urls[s.before]||'';$('rvBefore').alt=s.name+', as it is';
+  $('rvAfter').hidden=!ov;if(ov){$('rvAfter').src=RV.urls[s.after];$('rvAfter').alt=s.name+', with the changes';$('rvAfter').style.clipPath=`inset(0 0 0 ${RV.split}%)`}
+  for(const id of ['rvDiv','rvTagL','rvTagR','rvSplitL'])$(id).hidden=!ov;
+  $('rvDiv').style.left=RV.split+'%';$('rvSplit').value=RV.split;
+  const sel=here.find(c=>c.id===RV.sel),boxes=RV.show&&sel?sel.where[s.id]:[];
+  $('rvBoxes').innerHTML=boxes.map(b=>`<span style="left:${b[0]/s.w*100}%;top:${b[1]/s.h*100}%;width:${b[2]/s.w*100}%;height:${b[3]/s.h*100}%"></span>`).join('');
+  $('rvShow').checked=RV.show;
+  $('rvCap').textContent=(ov?'Today on the left, with the changes on the right: drag the divider to compare':'As the app looks today')
+    +(RV.show&&sel?` · ${sel.label||sel.from+' → '+sel.to}: ${boxes.length} place${boxes.length===1?'':'s'} outlined`:'')+(RV.data.fontsApprox===false?'':' · Fonts in captures are approximate');
+  $('rvStrip').innerHTML=shots.map((x,i)=>{const n=rvHere(x).length,rv=!!RV.reviewed[x.id];
+    return `<button type="button" data-i="${i}" class="${i===RV.at?'cur':''}" aria-current="${i===RV.at}"><span class="th"><img src="${RV.urls[x.before]||''}" alt=""></span>`
+      +`<span class="nm"><span class="dot${rv?' on':''}" aria-hidden="true">${rv?'✓':''}</span>${escH(x.name)}</span><small>${rv?'Reviewed · ':''}${n} change${n===1?'':'s'}${rv?'':' to review'}</small></button>`}).join('');
+  // the panel: this screen's changes
+  const prior=here.filter(c=>RV.decided[c.id]&&RV.decided[c.id]!==s.id).length;
+  $('rvPanelT').textContent=here.length?`${here.length} change${here.length===1?'':'s'} on this screen${prior?` · ${prior} already decided`:''}`:'No changes on this screen';
+  $('rvCards').innerHTML=here.map(c=>{const k=!!RV.keep[c.id],d=RV.decided[c.id],from=d&&d!==s.id?(shots.find(x=>x.id===d)||{}).name:'';
+    const sw=c.swatch||{},smp=c.sample;
+    return `<div class="rv-card${c.id===RV.sel?' sel':''}${from?' prior':''}" data-id="${escH(c.id)}" tabindex="0">`
+      +`<div class="rv-ch"><span class="rv-sw" style="${sw.colour?`background:${escH(sw.colour)};`:''}${sw.radius?`border-radius:${escH(sw.radius)};`:''}${sw.shadow?`box-shadow:${escH(sw.shadow)};`:''}"></span>`
+      +`<span><small>${escH(RV_CATS[c.category]||c.category||'')}</small><b>${escH(c.label||c.from+' → '+c.to)}</b><small>${escH([c.note,c.places!=null?c.places+' place'+(c.places===1?'':'s'):''].filter(Boolean).join(' · '))}</small></span></div>`
+      +(smp?`<div class="rv-smp" style="font-family:'${escH((smp.font||'').replace(/'/g,''))}',sans-serif"><span style="font-size:${escH(smp.from||c.from)}">${escH(smp.text||'Sample text')}</span><i>→</i><span style="font-size:${escH(smp.to||c.to)}">${escH(smp.text||'Sample text')}</span></div>`:'')
+      +`<div class="rv-dec"><div class="seg" role="group" aria-label="Decision"><button type="button" data-k="use" aria-pressed="${!k}">Use token</button><button type="button" data-k="keep" aria-pressed="${k}">Keep as is</button></div>`
+      +`<small>${from?'Decided on '+escH(from):d?'Decided':'Proposed'}</small></div></div>`}).join('');
+  const last=RV.at===shots.length-1;$('rvNextCh').textContent=last?'Finish the review':'Next change'}
+// "Next change": this screen's changes are accepted as they stand, and the next screen opens (the last one: Done)
+function rvConfirm(){const s=rvShots()[RV.at];for(const c of rvHere(s))if(!RV.decided[c.id])RV.decided[c.id]=s.id;RV.reviewed[s.id]=true;
+  if(RV.at<rvShots().length-1)rvGo(RV.at+1);else{rvStore();rvRender();rvDone()}}
+
+// ---- Done: the line to paste back, then wait for the Stylist files on the default branch ----
+function rvLine(){const kept=(RV.data.changes||[]).filter(c=>RV.keep[c.id]);
+  return `Apply the Stylist review on ${MV_BRANCH}${RV.data.made?` (made ${RV.data.made})`:''}. Keep as is: ${kept.length?kept.map(c=>`${c.id} (${c.from} → ${c.to})`).join(', '):'nothing'}.`}
+function rvDone(){const all=RV.data.changes||[],kept=all.filter(c=>RV.keep[c.id]).length,open=all.filter(c=>!RV.decided[c.id]).length;
+  const use=all.length-kept;$('rvDoneTxt').textContent=(kept?`${use} change${use===1?' uses':'s use'} Stylist’s tokens, ${kept} stay${kept===1?'s':''} as the app’s own value${kept===1?'':'s'}.`:`All ${use} change${use===1?'':'s'} use Stylist’s tokens.`)
+    +(open?` ${open} you didn’t look at will use the token.`:'')+' Paste this back in the same Claude Code session:';
+  $('rvLine').textContent=rvLine();$('rvDoneMod').hidden=false;MV.phase='apply';MV.prog=MV.prog||{};mvSave();rvRenderApply();mvPoll();$('rvCopy').focus()}
+function rvRenderApply(){if(!MV||MV.phase!=='apply'||!$('rvDoneMod'))return;const p=MV.prog||{},at=MV_STEPS.indexOf(p.step);
+  const rows=[['Waiting for the line','Stylist checks the repo every 15 s'],['Applying on '+MV_BRANCH,'Writes the Stylist files and connects the app’s CSS'],
+    ['On your default branch','The Stylist files arrive and the review branch is deleted']];
+  const cur=at>=5?2:at>=4?1:0;
+  $('rvApply').innerHTML=rows.map((x,i)=>`<li class="${i<cur?'done':i===cur?'now':'todo'}"><span class="mv-dot" aria-hidden="true"></span><span><b>${escH(x[0])}</b><small>${escH(x[1])}</small></span></li>`).join('')
+    +(p.note?`<li class="note">From your assistant: ${escH(p.note)}</li>`:'')+(MV.err?`<li class="note">${escH(MV.err)}</li>`:'')}
+// the move is finished when the app's default branch has Stylist files: open them like any connected app
+async function rvApplied(){const has=await ghRead(MV.g,'stylist.json',{ref:'HEAD',as:'text'});if(!has)return false;
+  const g=MV.g;mvStop();MV=null;mvSave();rvClose();const out=await ghConnect(g);if(out==='opened')toast(`${g.repo} is on Stylist`);return true}
+
+// ---- Wiring ----
+$('rvPrev').onclick=()=>rvGo(RV.at-1);$('rvNext').onclick=()=>rvGo(RV.at+1);
+$('rvShow').onchange=e=>{RV.show=e.target.checked;rvRender()};
+$('rvView').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;RV.view=b.dataset.v;rvRender()};
+$('rvSplit').oninput=e=>{RV.split=+e.target.value;rvRender()};
+$('rvStrip').onclick=e=>{const b=e.target.closest('button[data-i]');if(b)rvGo(+b.dataset.i)};
+$('rvCards').onclick=e=>{const card=e.target.closest('.rv-card');if(!card)return;const id=card.dataset.id,b=e.target.closest('button[data-k]');RV.sel=id;
+  if(b){RV.keep[id]=b.dataset.k==='keep';if(!RV.decided[id])RV.decided[id]=rvShots()[RV.at].id}rvStore();rvRender()};
+$('rvCards').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('rv-card')){e.preventDefault();RV.sel=e.target.dataset.id;rvRender()}};
+$('rvNextCh').onclick=rvConfirm;$('rvDone').onclick=rvDone;
+$('rvBack').onclick=()=>{rvClose();MV.phase='wait';mvSave();renderStart();mvPoll()};
+$('rvDoneBack').onclick=()=>{$('rvDoneMod').hidden=true;MV.phase='review';mvStop();mvSave()};
+$('rvCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('rvLine').textContent);$('rvCopy').textContent='Copied';setTimeout(()=>{$('rvCopy').textContent='Copy'},1600)}catch(e){toast('Select the line and copy it')}};
+// carry on after a reload: waiting, reviewing or applying
+if(MV&&!appLoaded()){if(MV.phase==='review')rvOpen();else if(MV.phase==='apply'){rvOpen().then(()=>{if(RV)rvDone()})}else mvPoll()}
 renderStart();
 </script>
 </body>

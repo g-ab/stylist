@@ -174,6 +174,15 @@ async def main():
         # public with none, g-ab/secret is private (readable only with the token "good"); anything else doesn't exist.
         fxd = Path(__file__).resolve().parent / "fixtures" / "v5-css"
         sent = []  # (url, Authorization header) of every request to GitHub
+        review_branch = {}  # g-ab/plain's stylist-review branch: path -> bytes, filled as the assistant would
+        plain_on_stylist = False
+        def tiny_png(rgb):  # a 4×3 PNG, enough to stand for a capture
+            import struct, zlib
+            raw = b"".join(b"\x00" + bytes(rgb) * 4 for _ in range(3))
+            chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+            return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 4, 3, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+        def push(path, data):
+            review_branch[".stylist/review/" + path] = data if isinstance(data, bytes) else json.dumps(data).encode()
         cors = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Accept"}
         async def fake_github(route):
             req = route.request
@@ -187,12 +196,21 @@ async def main():
             if auth and auth != "Bearer good":
                 await route.fulfill(status=401, body="{}", headers=cors)
                 return
-            m = re.match(r"https://raw\.githubusercontent\.com/g-ab/(\w+)/HEAD/(.+)$", req.url)
-            m = m or re.match(r"https://api\.github\.com/repos/g-ab/(\w+)/contents/([^?]+)", req.url)
+            m = re.match(r"https://raw\.githubusercontent\.com/g-ab/(\w+)/([^/]+)/([^?]+)", req.url)
+            if not m:
+                a = re.match(r"https://api\.github\.com/repos/g-ab/(\w+)/contents/([^?]+)(?:\?ref=([^&]+))?", req.url)
+                m = a and (a.group(1), a.group(3) or "HEAD", a.group(2))
+            else:
+                m = m.groups()
             if m:
-                f = fxd / m.group(2)
-                ok = m.group(1) in ("cast", "secret") and can_see(m.group(1)) and f.is_file()
-                await route.fulfill(status=200 if ok else 404, body=f.read_text(encoding="utf-8") if ok else "", headers=cors)
+                repo, ref, path = m[0], m[1], m[2]
+                body = None
+                if can_see(repo) and ref == "stylist-review" and repo == "plain":
+                    body = review_branch.get(path)       # what the assistant has pushed so far
+                elif can_see(repo) and ref == "HEAD" and (repo in ("cast", "secret") or (repo == "plain" and plain_on_stylist)):
+                    f = fxd / path
+                    body = f.read_bytes() if f.is_file() else None
+                await route.fulfill(status=200 if body is not None else 404, body=body if body is not None else b"", headers=cors)
                 return
             m = re.match(r"https://api\.github\.com/repos/g-ab/(\w+)$", req.url)
             await route.fulfill(status=200 if m and can_see(m.group(1)) else 404, body="{}", headers=cors)
@@ -206,16 +224,69 @@ async def main():
         check("connect: Stylist files open the editor", g1["hidden"] and "g-ab/cast" in g1["src"] and g1["review"] == 0 and g1["radius"] == 12 and g1["track"] == 0.01 and "g-ab/cast" in (g1["last"] or ""), g1)
         check("connect: a public repo is read without asking GitHub's API", not any("api.github.com" in u for u, _ in sent), sent[:3])
 
+        # 6d. Moving an app onto Stylist: g-ab/plain has no Stylist files → the Move onto Stylist screen, which reads
+        # the assistant's progress on stylist-review, then review mode, then Done → the line → the editor.
         await gh.evaluate("closeApp()")
         await gh.fill("#stRepo", "g-ab/plain")
         await gh.click("#stGhGo")
         await gh.wait_for_timeout(500)
-        g2 = await gh.evaluate("({start:!$('start').hidden,mod:!$('ghmod').hidden&&!$('ghNone').hidden,title:$('ghNoneTitle').textContent,text:$('ghNoneText').textContent,newb:!$('ghNoneNew').hidden})")
-        check("connect: repo with no Stylist files → not on Stylist yet", g2["start"] and g2["mod"] and "isn’t on Stylist yet" in g2["title"] and "g-ab/plain" in g2["text"] and g2["newb"], g2)
-        await gh.click("#ghNoneNew")
-        g2b = await gh.evaluate("({form:!$('stNewForm').hidden,name:$('stName').value,mod:$('ghmod').hidden})")
-        check("not on Stylist yet → Start new, named after the repo", g2b == {"form": True, "name": "plain", "mod": True}, g2b)
-        await gh.click("#stBack")
+        m1 = await gh.evaluate("({move:!$('stMove').hidden,home:$('stHome').hidden,mod:$('ghmod').hidden,title:$('mvTitle').textContent,line:$('mvLine').textContent,steps:[...$('mvSteps').children].map(li=>li.className),open:$('mvOpen').hidden,mv:JSON.parse(sessionStorage.getItem('stylist.move.v1')||'null')})")
+        check("move: no Stylist files → Move onto Stylist, no dialog", m1["move"] and m1["home"] and m1["mod"] and "g-ab/plain isn’t on Stylist yet" == m1["title"], m1)
+        check("move: the line names the repo and MIGRATE.md", m1["line"] == "Move github.com/g-ab/plain onto Stylist: follow https://github.com/g-ab/stylist/blob/main/MIGRATE.md", m1["line"])
+        check("move: waiting for the assistant, kept for a reload", m1["steps"] == ["done", "now", "todo", "todo", "todo"] and m1["open"] and m1["mv"]["phase"] == "wait", m1)
+        push("progress.json", {"step": "captured", "screens": 2})
+        await gh.evaluate("mvPoll()")
+        await gh.wait_for_timeout(300)
+        m2 = await gh.evaluate("({steps:[...$('mvSteps').children].map(li=>li.className+':'+li.querySelector('small').textContent)})")
+        check("move: progress read from stylist-review", m2["steps"][2] == "done:2 screens" and m2["steps"][3].startswith("now"), m2)
+        shots = [{"id": "start", "name": "Start", "w": 1440, "h": 900, "before": "screens/start.png", "after": "screens/start-after.png"},
+                 {"id": "phone", "name": "Start · phone", "w": 390, "h": 844, "before": "screens/phone.png", "after": "screens/phone-after.png"}]
+        changes = [{"id": "corners-9", "category": "corners", "from": "9px", "to": "8px", "token": "--radius-md", "label": "9px → 8px · medium", "note": "Start cards", "places": 11, "swatch": {"radius": "9px"}, "where": {"start": [[404, 113, 200, 204]], "phone": [[95, 113, 200, 204]]}},
+                   {"id": "accent", "category": "colours", "from": "#1f6fa8", "to": "accent 600", "places": 8, "swatch": {"colour": "#1f6fa8"}, "where": {"start": [[487, 157, 35, 31]]}},
+                   {"id": "type-10", "category": "type", "from": "10px", "to": "11px", "places": 74, "sample": {"text": "Front W × H", "font": "Inter"}, "where": {"phone": [[2, 60, 26, 355]]}}]
+        push("review.json", {"format": 1, "app": "g-ab/plain", "made": "2026-12-02T10:00:00Z", "fonts": ["Inter"], "screens": shots, "changes": changes})
+        for n, c in [("start", (250, 250, 250)), ("start-after", (240, 240, 250)), ("phone", (250, 250, 250)), ("phone-after", (240, 240, 250))]:
+            push(f"screens/{n}.png", tiny_png(c))
+        push("progress.json", {"step": "ready", "screens": 2, "changes": 3, "places": 93, "note": "Ready when you are."})
+        await gh.evaluate("mvPoll()")
+        await gh.wait_for_timeout(300)
+        m3 = await gh.evaluate("({open:!$('mvOpen').hidden,note:$('mvNote').textContent,steps:[...$('mvSteps').children].map(li=>li.className)})")
+        check("move: review ready → Open the review", m3["open"] and m3["steps"] == ["done"] * 5 and "Ready when you are." in m3["note"], m3)
+        await gh.click("#mvOpen")
+        await gh.wait_for_timeout(600)
+        r1 = await gh.evaluate("({rv:document.body.classList.contains('reviewing')&&!$('review').hidden,start:getComputedStyle($('start')).display,name:$('rvName').textContent,pos:$('rvPos').textContent,cards:[...$('rvCards').children].map(c=>c.dataset.id),strip:$('rvStrip').children.length,img:$('rvBefore').src.startsWith('blob:'),boxes:$('rvBoxes').children.length,count:$('rvCount').textContent,next:$('rvNextCh').textContent})")
+        check("review: opens on the first screen with its changes", r1["rv"] and r1["start"] == "none" and r1["name"] == "Start" and r1["pos"] == "1 of 2" and r1["cards"] == ["corners-9", "accent"] and r1["strip"] == 2 and r1["img"], r1)
+        check("review: Show changes outlines the selected change", r1["boxes"] == 1 and r1["count"] == "0 of 2 screens · 0 of 3 changes decided" and r1["next"] == "Next change", r1)
+        await gh.click("#rvCards [data-id='corners-9'] button[data-k='keep']")
+        await gh.click("#rvView button[data-v='overlay']")
+        r2 = await gh.evaluate("({after:!$('rvAfter').hidden,clip:$('rvAfter').style.clipPath,div:!$('rvDiv').hidden,count:$('rvCount').textContent,kept:document.querySelector(\"#rvCards [data-id='corners-9'] [data-k='keep']\").getAttribute('aria-pressed')})")
+        check("review: Keep as is, and the Overlay with its divider", r2["after"] and r2["clip"] == "inset(0px 0px 0px 50%)" and r2["div"] and r2["kept"] == "true" and "1 of 3 changes decided" in r2["count"], r2)
+        await gh.evaluate("$('rvShow').click()")
+        r2b = await gh.evaluate("$('rvBoxes').children.length")
+        check("review: Show changes off hides the outlines", r2b == 0, r2b)
+        await gh.click("#rvNextCh")
+        r3 = await gh.evaluate("({name:$('rvName').textContent,cards:[...$('rvCards').children].map(c=>c.dataset.id+':'+c.querySelector('.rv-dec small').textContent),segs:[...$('rvSegs').children].map(s=>s.className),next:$('rvNextCh').textContent,sample:!!document.querySelector('#rvCards .rv-smp')})")
+        check("review: Next change → next screen, decided changes carried over", r3["name"] == "Start · phone" and r3["cards"] == ["corners-9:Decided on Start", "type-10:Proposed"] and r3["segs"] == ["on", " cur"] and r3["next"] == "Finish the review" and r3["sample"], r3)
+        await gh.click("#rvNextCh")
+        await gh.wait_for_timeout(300)
+        r4 = await gh.evaluate("({mod:!$('rvDoneMod').hidden,line:$('rvLine').textContent,txt:$('rvDoneTxt').textContent,phase:MV.phase,steps:[...$('rvApply').children].map(li=>li.className)})")
+        check("review: Done gives the line, listing only what's kept as is", r4["mod"] and r4["line"] == "Apply the Stylist review on stylist-review (made 2026-12-02T10:00:00Z). Keep as is: corners-9 (9px → 8px)." and r4["phase"] == "apply" and r4["steps"][0] == "now", r4)
+        kept_store = await gh.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('stylist.review.v1:g-ab/plain'))")
+        check("review: decisions kept in this browser", len(kept_store) == 1, kept_store)
+        push("progress.json", {"step": "applying"})
+        await gh.evaluate("mvPoll()")
+        await gh.wait_for_timeout(300)
+        r5 = await gh.evaluate("[...$('rvApply').children].map(li=>li.className)")
+        check("review: the assistant applying shows", r5[:2] == ["done", "now"], r5)
+        plain_on_stylist = True
+        await gh.evaluate("mvPoll()")
+        await gh.wait_for_timeout(800)
+        r6 = await gh.evaluate("({src:APP.source,rv:document.body.classList.contains('reviewing'),review:$('review').hidden,mv:MV,ss:sessionStorage.getItem('stylist.move.v1'),start:$('start').hidden})")
+        check("move: Stylist files on the default branch → the editor opens", "g-ab/plain" in (r6["src"] or "") and not r6["rv"] and r6["review"] and r6["mv"] is None and r6["ss"] is None and r6["start"], r6)
+        plain_on_stylist = False
+        await gh.evaluate("closeApp()")
+        m4 = await gh.evaluate("({home:!$('stHome').hidden,move:$('stMove').hidden})")
+        check("move: closing the app goes back to the start screen", m4 == {"home": True, "move": True}, m4)
 
         await gh.fill("#stRepo", "g-ab/secret")
         await gh.click("#stGhGo")

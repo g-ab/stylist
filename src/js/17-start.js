@@ -1,8 +1,12 @@
 // ---- Start screen: shown while no app is loaded. Open from GitHub, open the app's files, or start a new app ----
 // A ?app=owner/repo link loads the app straight away (13-github.js), so the screen only flashes while it reads.
 let stPick=0; // the preset a new app starts from
+// While an app is moving onto Stylist (MV, 18-move.js), the start screen shows the Move onto Stylist screen instead,
+// and review mode (19-review.js) covers the page.
 function renderStart(){const on=appLoaded();document.body.classList.toggle('noapp',!on);$('start').hidden=on;
-  if(on){$('stHome').hidden=false;$('stNewForm').hidden=true}}
+  if(on){$('stHome').hidden=false;$('stNewForm').hidden=true}
+  const mv=!on&&!!MV&&MV.phase==='wait';$('stMove').hidden=!mv;
+  if(mv)renderMove();else if(!on&&$('stNewForm').hidden)$('stHome').hidden=false}
 $('stPre').innerHTML=PRESETS.map((p,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-i="${i}">${swatch(p)}<span>${escH(p.name)}</span></button>`).join('');
 $('stPre').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;stPick=+b.dataset.i;$('stPre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
 $('stDest').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;$('stDest').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};

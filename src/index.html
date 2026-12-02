@@ -56,6 +56,26 @@
       <div class="st-acts"><button class="btn" id="stCancel" type="button">Cancel</button><button class="btn pri" type="submit">Start styling</button></div>
     </div>
   </form>
+  <div class="st-move" id="stMove" hidden>
+    <button class="st-back" id="mvBack" type="button">← Back</button>
+    <div class="mv-head"><h2 id="mvTitle">Your app isn’t on Stylist yet</h2>
+      <p>Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.</p></div>
+    <div class="mv-cols">
+      <div class="st-card mv-ask"><h3>Paste this in Claude Code</h3>
+        <p>Open a Claude Code session on <b id="mvRepo"></b> (web or desktop) and paste:</p>
+        <div class="mv-line"><code id="mvLine"></code><button class="btn pri" id="mvCopy" type="button">Copy</button></div>
+        <ul class="mv-notes">
+          <li><b>It may ask you</b> how to start the app, and for a test login or demo data if screens are behind one.</li>
+          <li><b>Works on independent branch,</b> <code>stylist-review</code></li>
+          <li><b>Fonts in screenshots:</b> the assistant’s browser can’t load web fonts. Type is reviewed live here instead.</li>
+        </ul></div>
+      <div class="st-card mv-prog"><div class="mv-ph"><h3>Progress</h3><span>checks the repo every 15 s</span></div>
+        <ol class="mv-steps" id="mvSteps" aria-live="polite"></ol>
+        <p class="mv-note" id="mvNote" hidden></p><p class="mv-note err" id="mvErr" hidden></p>
+        <button class="btn pri mv-open" id="mvOpen" type="button" hidden>Open the review</button>
+        <p class="mv-later" id="mvLater">You can close this tab: connecting the repo again brings you back here.</p></div>
+    </div>
+  </div>
 </section>
 <aside>
   <div class="phead"><span class="logo" role="img" aria-label="Stylist" title="Stylist"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.92391 4.39383C9.0759 4.39383 11.6875 4.92625 14.0571 6.11103L11.9049 8.84317L4.57841 6.57066L4.36142 7.27195L12.1959 9.71411L12.1978 9.71016C12.8141 9.90855 13.2121 10.1247 13.5057 10.3424C14.4783 11.1381 15 12.216 15 13.3892C15 14.3804 14.6373 15.2988 13.9604 16H2.54756C1.55644 15.2022 1.0001 14.1629 1 13.1475C1 12.132 1.58081 11.3581 2.62054 10.9954C3.2733 11.6239 4.07109 12.2039 5.03804 12.7116C8.1089 14.3558 11.3738 14.6462 11.3496 13.0745C11.3494 11.9382 9.05194 10.681 6.24729 10.1491C5.54607 10.0282 4.91705 9.97943 4.38509 9.97943C3.82902 9.97945 3.2969 10.0519 2.83754 10.1728C2.0882 9.32662 1.67768 8.45638 1.67761 7.61026C1.67761 5.7001 3.78067 4.3939 6.92391 4.39383Z"/><path d="M4.38509 10.7054C4.89287 10.7054 5.47362 10.7531 6.1023 10.874C8.4233 11.2851 10.6233 12.4217 10.6236 13.0745C10.6236 13.7757 7.60136 13.2685 5.40101 12.0596C4.65148 11.6727 3.99876 11.2368 3.46682 10.7774C3.75681 10.7291 4.07096 10.7054 4.38509 10.7054Z"/></svg></span>
@@ -337,6 +357,33 @@
     <div class="sendact"><button class="btn" id="closeCancel" type="button">Cancel</button><button class="btn" id="closeSend" type="button">Send to agent first</button><button class="btn danger" id="closeGo" type="button">Close anyway</button></div>
   </div>
 </div>
+<section class="rv" id="review" hidden aria-labelledby="rvApp">
+  <div class="rv-bar"><button class="rv-back" id="rvBack" type="button" aria-label="Back to progress">←</button><b id="rvApp"></b><span class="rv-pill">Review</span><span class="rv-sp"></span>
+    <div class="rv-prog"><div class="rv-segs" id="rvSegs"></div><span id="rvCount"></span></div><button class="btn" id="rvDone" type="button">Done</button></div>
+  <p class="rv-loading" id="rvLoading" role="status"></p>
+  <div class="rv-body" id="rvBody" hidden>
+    <div class="rv-main">
+      <div class="rv-tools"><button class="rv-nav" id="rvPrev" type="button" aria-label="Previous screen">‹</button><b id="rvName"></b><span class="rv-pos" id="rvPos"></span><button class="rv-nav" id="rvNext" type="button" aria-label="Next screen">›</button><span class="rv-sp"></span>
+        <label class="rv-show"><input type="checkbox" id="rvShow" checked> Show changes</label>
+        <div class="seg" role="group" aria-label="View" id="rvView"><button type="button" data-v="now" aria-pressed="true">Now</button><button type="button" data-v="overlay" aria-pressed="false">Overlay</button></div></div>
+      <div class="rv-stage"><div class="rv-shot" id="rvShot"><img id="rvBefore" alt=""><img id="rvAfter" alt="" hidden><span class="rv-div" id="rvDiv" hidden><i>↔</i></span>
+        <span class="rv-tag l" id="rvTagL" hidden>Today</span><span class="rv-tag r" id="rvTagR" hidden>With changes</span><div class="rv-boxes" id="rvBoxes"></div></div></div>
+      <label class="rv-split" id="rvSplitL" hidden>Today<input type="range" id="rvSplit" min="0" max="100" value="50" aria-label="Divider between today and with changes">With changes</label>
+      <p class="rv-cap" id="rvCap"></p>
+      <div class="rv-strip" id="rvStrip" aria-label="Screens"></div>
+    </div>
+    <div class="rv-panel"><h2 id="rvPanelT"></h2><p class="rv-hint">Each change applies everywhere it appears. One already decided on another screen shows here as decided.</p>
+      <div class="rv-cards" id="rvCards"></div><span class="rv-sp"></span><button class="btn pri" id="rvNextCh" type="button">Next change</button></div>
+  </div>
+  <div class="xmod" id="rvDoneMod" hidden role="dialog" aria-modal="true" aria-labelledby="rvDoneT">
+    <div class="xcard ghc"><div class="xhead"><h2 id="rvDoneT">Review done</h2></div>
+      <div class="ghbody"><p class="ghwhy" id="rvDoneTxt"></p>
+        <div class="mv-line"><code id="rvLine"></code><button class="btn pri" id="rvCopy" type="button">Copy</button></div>
+        <p class="ghsafe">Only the changes you switched to Keep as is are listed: everything else uses the token.</p>
+        <ol class="mv-steps" id="rvApply" aria-live="polite"></ol></div>
+      <div class="sendact"><button class="btn" id="rvDoneBack" type="button">Back to the review</button></div></div>
+  </div>
+</section>
 <div class="xmod" id="ghmod" hidden role="dialog" aria-modal="true" aria-labelledby="ghTokTitle">
   <form class="xcard ghc" id="ghTok">
     <div class="xhead"><h2 id="ghTokTitle">Open a private repo</h2><button type="button" id="ghX" aria-label="Close"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
@@ -355,7 +402,7 @@
   <div class="xcard ghc" id="ghNone" hidden>
     <div class="xhead"><h2 id="ghNoneTitle">Your app isn’t on Stylist yet</h2></div>
     <div class="ghbody"><p class="ghwhy" id="ghNoneText"></p></div>
-    <div class="sendact"><button class="btn" id="ghNoneOk" type="button">Close</button><button class="btn pri" id="ghNoneNew" type="button">Start new…</button></div>
+    <div class="sendact"><button class="btn pri" id="ghNoneOk" type="button">Close</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>

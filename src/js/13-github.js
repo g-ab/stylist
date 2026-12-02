@@ -61,11 +61,12 @@ let ghPending=null; // the repo the token dialog is for
 const ghClose=()=>{$('ghmod').hidden=true;ghPending=null};
 const ghTokenUrl=g=>'https://github.com/settings/personal-access-tokens/new?'+new URLSearchParams({name:`Stylist: ${g.owner}/${g.repo}`.slice(0,40),
   description:`Lets Stylist read ${g.owner}/${g.repo}'s style files`,target_name:g.owner,expires_in:'7',contents:'read'});
-function ghNotYet(g){const r=escH(ghLabel(g));$('ghTok').hidden=true;$('ghNone').hidden=false;
+// no Stylist files: the move onto Stylist starts (18-move.js). With another app open, the dialog says to close it first.
+function ghNotYet(g){if(!appLoaded()){$('ghmod').hidden=true;mvStart(g);return}
+  const r=escH(ghLabel(g));$('ghTok').hidden=true;$('ghNone').hidden=false;
   $('ghNoneTitle').textContent='Your app isn’t on Stylist yet';
-  $('ghNoneText').innerHTML=`<code>${r}</code> has no Stylist files (<code>stylist.json</code> or <code>stylist-theme.css</code>). Moving an existing app onto Stylist, so it looks the same and is ready to restyle, is coming next. For now, you can start a new style for it.`;
-  $('ghNoneNew').hidden=appLoaded();$('ghNoneNew').dataset.name=g.repo;
-  $('ghmod').setAttribute('aria-labelledby','ghNoneTitle');$('ghmod').hidden=false;($('ghNoneNew').hidden?$('ghNoneOk'):$('ghNoneNew')).focus()}
+  $('ghNoneText').innerHTML=`<code>${r}</code> has no Stylist files. To move it onto Stylist, close ${escH(APP.name||'the app that’s open')} first (app menu → Close app), then connect <code>${r}</code> again.`;
+  $('ghmod').setAttribute('aria-labelledby','ghNoneTitle');$('ghmod').hidden=false;$('ghNoneOk').focus()}
 const GH_WHY={notfound:r=>`<code>${r}</code> wasn’t found. If it’s private, Stylist needs a token to read it.`,
   unsure:r=>`No Stylist files found in <code>${r}</code>. If the repo is private, Stylist needs a token to read it.`,
   badtoken:r=>`Your token didn’t work for <code>${r}</code>: it may have expired, or been copied in part. Make a new one.`,
@@ -92,8 +93,6 @@ $('ghTok').onsubmit=async e=>{e.preventDefault();const g=ghPending,t=$('ghTokIn'
     :`This token can’t see ${g.owner}/${g.repo}. Under Repository access, pick this repo, and check Contents is Read-only.`};
 $('ghCancel').onclick=ghClose;$('ghX').onclick=ghClose;$('ghNoneOk').onclick=ghClose;
 $('ghForget').onclick=()=>{ghForget();$('ghForget').hidden=true;$('ghRem').checked=false;$('ghMsg').textContent='Token forgotten.';renderAppBar()};
-$('ghNoneNew').onclick=()=>{const n=$('ghNoneNew').dataset.name||'';ghClose();
-  $('stHome').hidden=true;$('stNewForm').hidden=false;$('stName').value=n;$('stName').focus()};
 $('ghmod').onclick=e=>{if(e.target===$('ghmod'))ghClose()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ghmod').hidden)ghClose()});
 // a link with ?app=owner/repo opens that app straight away (and asks for a token if the repo can't be seen)

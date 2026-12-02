@@ -1,5 +1,9 @@
 # Changelog
 
+## 2 Dec 2026
+- **Moving an app onto Stylist:** connecting a repo with no Stylist files now opens Move onto Stylist (no more Start new dialog): a line to paste in Claude Code, and progress that updates as your assistant works on a `stylist-review` branch.
+- **Review mode:** go through the assistant's proposal screen by screen: Now or Overlay (with the changes, a divider to drag), Show changes to outline the places, Use token or Keep as is for each change, a strip of all the screens and a progress bar. Done gives one line to paste back; when the Stylist files reach your default branch, the editor opens.
+
 ## 30 Nov 2026
 - **Connecting a repo tells you what it found:** an app on Stylist opens as before; a repo with no Stylist files says "Your app isn't on Stylist yet" (with Start new for now); a repo GitHub doesn't show says "Repo not found. If it's private, add a token." The same from the start screen, `?app=` links and Reload from GitHub.
 - **Private repos:** paste a read-only GitHub token and Stylist reads the repo. The dialog links to GitHub's token page already set up (read-only, 7 days; you pick the repo) and says what the token can and can't do. Kept for the tab unless you tick Remember on this browser; Forget GitHub token is in the app menu.

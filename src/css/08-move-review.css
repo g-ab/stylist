@@ -1,0 +1,97 @@
+/* Moving an app onto Stylist: the Move onto Stylist screen (inside the start screen) and review mode.
+   Stylist's own chrome: neutral greys, floating cards (--float), 30px controls. */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.st-move{width:100%;max-width:1000px;display:flex;flex-direction:column;gap:24px;margin:0 auto}
+.mv-head{display:flex;flex-direction:column;gap:8px;max-width:640px}
+.mv-head h2{font-size:28px;font-weight:580;letter-spacing:-.01em}
+.mv-head p{color:#555;line-height:1.55;font-size:15px}
+.mv-cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.mv-ask{flex:999 1 500px;min-width:0}
+.mv-prog{flex:1 1 320px;min-width:0}
+.st-move h3{font-size:16px;font-weight:580}
+.mv-line{display:flex;gap:8px;align-items:center}
+.mv-line code{flex:1;min-width:0;background:#fff;border:1px solid #e3e3e3;border-radius:8px;padding:9px 11px;font:12px/1.5 var(--chrome-mono);color:#1a1a1a;overflow-wrap:anywhere;user-select:all}
+.mv-notes{margin:0;padding:12px 0 0;border-top:1px solid #e6e6e6;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#4d4d4d;line-height:1.5}
+.mv-notes b{font-weight:580;color:#1a1a1a}.mv-notes code{font:12px var(--chrome-mono)}
+.mv-ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mv-ph span{font-size:12px;color:#6b6b6b}
+.mv-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.mv-steps li{display:flex;gap:10px;align-items:flex-start}
+.mv-steps li>span:not(.mv-dot):not(.sr-only){display:flex;flex-direction:column;gap:2px}
+.mv-steps b{font-weight:480}.mv-steps small{font-size:12px;color:#6b6b6b}
+.mv-steps li.todo b{color:#8a8a8a}
+.mv-dot{flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:1.5px solid #c4c4c4;display:flex;align-items:center;justify-content:center}
+.mv-steps li.done .mv-dot{background:#1a1a1a;border:0}
+.mv-steps li.done .mv-dot::after{content:'';width:8px;height:4px;border:solid #fff;border-width:0 0 1.5px 1.5px;transform:translateY(-1px) rotate(-45deg)}
+.mv-steps li.now .mv-dot{border:2px solid #1a1a1a}.mv-steps li.now .mv-dot::after{content:'';width:6px;height:6px;border-radius:50%;background:#1a1a1a}
+.mv-steps li.note{font-size:12.5px;color:#4d4d4d;background:#fff;border-radius:8px;padding:8px 10px}
+.mv-note{font-size:12.5px;line-height:1.5;color:#1a1a1a;background:#fff;border-radius:8px;padding:8px 10px}
+.mv-note.err{color:#a1251f}
+.mv-later{font-size:12px;color:#6b6b6b;line-height:1.5}
+.start .btn.mv-open{height:34px}
+
+/* Review mode covers the page */
+body.reviewing{display:block;background:#f4f4f4}
+body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
+.rv{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;padding:12px;box-sizing:border-box;overflow:auto;font:13px var(--chrome-sans);color:#1a1a1a;background:#f4f4f4}
+.rv[hidden]{display:none}.rv [hidden]{display:none!important}
+.rv-sp{flex:1}
+.rv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fafafa;border-radius:14px;padding:6px 6px 6px 8px;box-shadow:var(--float)}
+.rv-bar b{font-weight:580;font-size:14px}
+.rv-back{width:30px;height:30px;border:0;border-radius:7px;background:none;cursor:pointer;font-size:15px;color:#4d4d4d}.rv-back:hover{background:var(--ghost-hover)}
+.rv-pill{height:22px;padding:0 8px;border-radius:999px;background:#ececec;display:flex;align-items:center;font-size:12px;color:#4d4d4d}
+.rv-prog{display:flex;flex-direction:column;gap:4px;min-width:220px}
+.rv-segs{display:flex;gap:3px}.rv-segs span{flex:1;height:6px;border-radius:3px;background:#e3e3e3}
+.rv-segs span.on{background:#1a1a1a}.rv-segs span.cur{box-shadow:0 0 0 1.5px #1a1a1a}
+.rv-prog>span{font-size:12px;color:#4d4d4d}
+.rv .btn{flex:none;height:30px;padding:0 12px;font-size:13px;border-radius:7px}
+.rv-loading{margin:auto;color:#4d4d4d}
+.rv-body{display:flex;flex-wrap:wrap;gap:12px;flex:1;align-items:stretch;min-height:0}
+.rv-main{flex:999 1 560px;min-width:0;background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--float)}
+.rv-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rv-tools b{font-weight:580;font-size:14px}.rv-pos{color:#6b6b6b}
+.rv-nav{width:28px;height:28px;border:1px solid #dcdcdc;border-radius:7px;background:#fff;cursor:pointer;font-size:15px;line-height:1;color:#1a1a1a}
+.rv-nav:disabled{color:#c4c4c4;cursor:default}
+.rv-show{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:480;cursor:pointer}
+.rv-show input{width:14px;height:14px;margin:0;accent-color:#e5484d}
+.rv .seg{display:flex;gap:2px;background:#f0f0f0;border-radius:8px;padding:2px}
+.rv .seg button{height:26px;padding:0 10px;border:0;border-radius:6px;background:none;font:480 12px var(--chrome-sans);color:#1a1a1a;cursor:pointer}
+.rv .seg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.rv .seg button:disabled{color:#b4b4b4;cursor:default}
+.rv-stage{display:flex;justify-content:center;min-height:0}
+/* sized by JS to the capture's proportions (at most 62% of the window's height), so outlines land on their places */
+.rv-shot{position:relative;border:1px solid #ececec;border-radius:10px;overflow:hidden;background:#f2f2f2;max-width:100%}
+.rv-shot img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rv-div{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#1a1a1a;pointer-events:none}
+.rv-div i{position:absolute;top:50%;left:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#1a1a1a;color:#fff;font:11px/24px var(--chrome-sans);font-style:normal;text-align:center}
+.rv-tag{position:absolute;bottom:10px;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:480}
+.rv-tag.l{left:10px;background:rgba(255,255,255,.92);border:1px solid #e3e3e3}.rv-tag.r{right:10px;background:#1a1a1a;color:#fff}
+.rv-boxes span{position:absolute;border:2px solid #e5484d;border-radius:6px;box-sizing:border-box;background:rgba(229,72,77,.08);pointer-events:none}
+.rv-split{display:flex;align-items:center;gap:10px;font-size:12px;color:#4d4d4d;align-self:center;width:min(520px,100%)}
+.rv-split input{flex:1;accent-color:#1a1a1a}
+.rv-cap{margin:0;font-size:12px;color:#6b6b6b}
+.rv-strip{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px;border-top:1px solid #ececec}
+.rv-strip button{flex:none;width:132px;border:1px solid #e3e3e3;border-radius:9px;background:#fff;padding:5px;display:flex;flex-direction:column;gap:5px;cursor:pointer;text-align:left;font:12px var(--chrome-sans);color:#1a1a1a}
+.rv-strip button.cur{border:2px solid #1a1a1a;padding:4px}
+.rv-strip .th{height:70px;border-radius:5px;overflow:hidden;background:#f2f2f2;display:flex;justify-content:center}
+.rv-strip .th img{height:100%;width:auto;display:block}
+.rv-strip .nm{display:flex;align-items:center;gap:5px;font-weight:480;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-strip .dot{flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #c4c4c4;box-sizing:border-box;font-size:9px;color:#fff;display:flex;align-items:center;justify-content:center}
+.rv-strip .dot.on{background:#1a1a1a;border:0}
+.rv-strip small{color:#6b6b6b;font-size:11.5px}
+.rv-panel{flex:1 1 320px;min-width:0;max-width:420px;background:#fafafa;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--float)}
+.rv-panel h2{margin:0;font-size:15px;font-weight:580}
+.rv-hint{margin:0;font-size:12px;color:#6b6b6b;line-height:1.45}
+.rv-cards{display:flex;flex-direction:column;gap:8px}
+.rv-card{border:1px solid #e3e3e3;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;background:#fff}
+.rv-card.sel{border:2px solid #1a1a1a;padding:9px 11px}.rv-card.prior{background:#f7f7f7}
+.rv-card:focus-visible{outline:2px solid #1a1a1a;outline-offset:2px}
+.rv-ch{display:flex;align-items:center;gap:10px}
+.rv-ch>span:last-child{display:flex;flex-direction:column;gap:1px;min-width:0}
+.rv-ch small{font-size:11.5px;color:#6b6b6b}.rv-ch b{font-weight:580}
+.rv-sw{flex:none;width:30px;height:30px;border-radius:8px;background:#fff;border:1px solid #d4d4d4;box-sizing:border-box}
+.rv-smp{display:flex;gap:12px;align-items:baseline;background:#f7f7f7;border-radius:8px;padding:8px 10px;color:#555;overflow:hidden}
+.rv-smp i{font-style:normal;color:#8a8a8a}
+.rv-dec{display:flex;align-items:center;gap:8px}.rv-dec small{font-size:11.5px;color:#6b6b6b}
+.rv-dec .seg button{height:24px;border-radius:5px}
+.rv-panel>.btn.pri{height:34px;border-radius:8px}
+#rvDoneMod .mv-steps{border-top:1px solid #ececec;padding-top:12px}
