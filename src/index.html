@@ -59,19 +59,20 @@
   <div class="st-move" id="stMove" hidden>
     <button class="st-back" id="mvBack" type="button">← Back</button>
     <div class="mv-head"><h2 id="mvTitle">Your app isn’t on Stylist yet</h2>
-      <p>Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.</p></div>
+      <p id="mvLead">Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.</p></div>
     <div class="mv-cols">
-      <div class="st-card mv-ask"><h3>Paste this in Claude Code</h3>
-        <p>Open a Claude Code session on <b id="mvRepo"></b> (web or desktop) and paste:</p>
+      <div class="st-card mv-ask"><h3 id="mvAskT">Paste this in Claude Code</h3>
+        <p id="mvAskP">Open a Claude Code session on <b id="mvRepo"></b> (web or desktop) and paste:</p>
         <div class="mv-line"><code id="mvLine"></code><button class="btn pri" id="mvCopy" type="button">Copy</button></div>
-        <ul class="mv-notes">
+        <p class="mv-sum" id="mvSum" hidden></p>
+        <ul class="mv-notes" id="mvNotes">
           <li><b>It may ask you</b> how to start the app, and for a test login or demo data if screens are behind one.</li>
           <li><b>Works on independent branch,</b> <code>stylist-review</code></li>
           <li><b>Fonts in screenshots:</b> the assistant’s browser can’t load web fonts. Type is reviewed live here instead.</li>
         </ul></div>
-      <div class="st-card mv-prog"><div class="mv-ph"><h3>Progress</h3><span>checks the repo every 15 s</span></div>
+      <div class="st-card mv-prog"><div class="mv-ph"><h3>Progress</h3><span id="mvChecked">checks the repo every 15 s</span><button class="st-lnk" id="mvCheck" type="button">Check now</button></div>
         <ol class="mv-steps" id="mvSteps" aria-live="polite"></ol>
-        <p class="mv-note" id="mvNote" hidden></p><p class="mv-note err" id="mvErr" hidden></p>
+        <p class="mv-note" id="mvNote" hidden></p><p class="mv-note err" id="mvErr" hidden></p><p class="mv-note stale" id="mvStale" hidden></p>
         <button class="btn pri mv-open" id="mvOpen" type="button" hidden>Open the review</button>
         <p class="mv-later" id="mvLater">You can close this tab: connecting the repo again brings you back here.</p></div>
     </div>
@@ -374,14 +375,6 @@
     </div>
     <div class="rv-panel"><h2 id="rvPanelT"></h2><p class="rv-hint">Each change applies everywhere it appears. One already decided on another screen shows here as decided.</p>
       <div class="rv-cards" id="rvCards"></div><span class="rv-sp"></span><button class="btn pri" id="rvNextCh" type="button">Next change</button></div>
-  </div>
-  <div class="xmod" id="rvDoneMod" hidden role="dialog" aria-modal="true" aria-labelledby="rvDoneT">
-    <div class="xcard ghc"><div class="xhead"><h2 id="rvDoneT">Review done</h2></div>
-      <div class="ghbody"><p class="ghwhy" id="rvDoneTxt"></p>
-        <div class="mv-line"><code id="rvLine"></code><button class="btn pri" id="rvCopy" type="button">Copy</button></div>
-        <p class="ghsafe">Only the changes you switched to Keep as is are listed: everything else uses the token.</p>
-        <ol class="mv-steps" id="rvApply" aria-live="polite"></ol></div>
-      <div class="sendact"><button class="btn" id="rvDoneBack" type="button">Back to the review</button></div></div>
   </div>
 </section>
 <div class="xmod" id="ghmod" hidden role="dialog" aria-modal="true" aria-labelledby="ghTokTitle">

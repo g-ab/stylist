@@ -11,7 +11,7 @@
       change (grouped by kind, from and to, with all its places); values that stayed the same are counted as
       matched. Writes <review dir>/review.json, the file Stylist's review mode reads.
 
-  python3 migrate.py progress <review dir> <started|captured|mapped|ready|applying|applied> [--screens N]
+  python3 migrate.py progress <review dir> <started|captured|mapped|ready|applying|applied|merging> [--screens N]
                               [--changes N] [--places N] [--note "text for the user"]
       Writes <review dir>/progress.json, which Stylist's Move onto Stylist screen reads every 15 s.
 
@@ -29,7 +29,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-STEPS = ["started", "captured", "mapped", "ready", "applying", "applied"]
+STEPS = ["started", "captured", "mapped", "ready", "applying", "applied", "merging"]
 # style kind → (review category, label)
 KINDS = {"color": ("colours", "Text colour"), "background": ("colours", "Background"), "border": ("colours", "Border colour"),
          "radius": ("corners", "Corners"), "shadow": ("shadows", "Shadow"), "font": ("type", "Font"), "size": ("type", "Type size"),

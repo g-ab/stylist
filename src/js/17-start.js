@@ -5,7 +5,7 @@ let stPick=0; // the preset a new app starts from
 // and review mode (19-review.js) covers the page.
 function renderStart(){const on=appLoaded();document.body.classList.toggle('noapp',!on);$('start').hidden=on;
   if(on){$('stHome').hidden=false;$('stNewForm').hidden=true}
-  const mv=!on&&!!MV&&MV.phase==='wait';$('stMove').hidden=!mv;
+  const mv=!on&&!!MV&&MV.phase!=='review';$('stMove').hidden=!mv;
   if(mv)renderMove();else if(!on&&$('stNewForm').hidden)$('stHome').hidden=false}
 $('stPre').innerHTML=PRESETS.map((p,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-i="${i}">${swatch(p)}<span>${escH(p.name)}</span></button>`).join('');
 $('stPre').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;stPick=+b.dataset.i;$('stPre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};

@@ -13,7 +13,7 @@
 .mv-line code{flex:1;min-width:0;background:#fff;border:1px solid #e3e3e3;border-radius:8px;padding:9px 11px;font:12px/1.5 var(--chrome-mono);color:#1a1a1a;overflow-wrap:anywhere;user-select:all}
 .mv-notes{margin:0;padding:12px 0 0;border-top:1px solid #e6e6e6;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#4d4d4d;line-height:1.5}
 .mv-notes b{font-weight:580;color:#1a1a1a}.mv-notes code{font:12px var(--chrome-mono)}
-.mv-ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mv-ph span{font-size:12px;color:#6b6b6b}
+.mv-ph{display:flex;align-items:baseline;gap:8px}.mv-ph h3{flex:1}.mv-ph span{font-size:12px;color:#6b6b6b}.mv-ph .st-lnk{font-size:12px;color:#4d4d4d}
 .mv-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
 .mv-steps li{display:flex;gap:10px;align-items:flex-start}
 .mv-steps li>span:not(.mv-dot):not(.sr-only){display:flex;flex-direction:column;gap:2px}
@@ -23,9 +23,14 @@
 .mv-steps li.done .mv-dot{background:#1a1a1a;border:0}
 .mv-steps li.done .mv-dot::after{content:'';width:8px;height:4px;border:solid #fff;border-width:0 0 1.5px 1.5px;transform:translateY(-1px) rotate(-45deg)}
 .mv-steps li.now .mv-dot{border:2px solid #1a1a1a}.mv-steps li.now .mv-dot::after{content:'';width:6px;height:6px;border-radius:50%;background:#1a1a1a}
+/* the step in progress breathes, so a waiting screen doesn't look frozen */
+@media (prefers-reduced-motion:no-preference){.mv-steps li.now .mv-dot::after{animation:mvPulse 1.6s ease-in-out infinite}}
+@keyframes mvPulse{50%{transform:scale(.45);opacity:.45}}
 .mv-steps li.note{font-size:12.5px;color:#4d4d4d;background:#fff;border-radius:8px;padding:8px 10px}
 .mv-note{font-size:12.5px;line-height:1.5;color:#1a1a1a;background:#fff;border-radius:8px;padding:8px 10px}
 .mv-note.err{color:#a1251f}
+.mv-note.stale{color:#6b4e00;background:#fdf6e3}
+.mv-sum{font-size:13px;line-height:1.5;color:#4d4d4d}.mv-sum b{color:#1a1a1a;font-weight:580}
 .mv-later{font-size:12px;color:#6b6b6b;line-height:1.5}
 .start .btn.mv-open{height:34px}
 
@@ -94,4 +99,3 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 .rv-dec{display:flex;align-items:center;gap:8px}.rv-dec small{font-size:11.5px;color:#6b6b6b}
 .rv-dec .seg button{height:24px;border-radius:5px}
 .rv-panel>.btn.pri{height:34px;border-radius:8px}
-#rvDoneMod .mv-steps{border-top:1px solid #ececec;padding-top:12px}

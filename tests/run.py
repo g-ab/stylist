@@ -269,18 +269,30 @@ async def main():
         check("review: Next change → next screen, decided changes carried over", r3["name"] == "Start · phone" and r3["cards"] == ["corners-9:Decided on Start", "type-10:Proposed"] and r3["segs"] == ["on", " cur"] and r3["next"] == "Finish the review" and r3["sample"], r3)
         await gh.click("#rvNextCh")
         await gh.wait_for_timeout(300)
-        r4 = await gh.evaluate("({mod:!$('rvDoneMod').hidden,line:$('rvLine').textContent,txt:$('rvDoneTxt').textContent,phase:MV.phase,steps:[...$('rvApply').children].map(li=>li.className)})")
-        check("review: Done gives the line, listing only what's kept as is", r4["mod"] and r4["line"] == "Apply the Stylist review on stylist-review (made 2026-12-02T10:00:00Z). Keep as is: corners-9 (9px → 8px)." and r4["phase"] == "apply" and r4["steps"][0] == "now", r4)
+        steps = "[...$('mvSteps').children].map(li=>li.className)"
+        r4 = await gh.evaluate("({rv:document.body.classList.contains('reviewing'),move:!$('stMove').hidden,title:$('mvTitle').textContent,line:$('mvLine').textContent,sum:$('mvSum').textContent,back:$('mvBack').textContent,phase:MV.phase,steps:" + steps + "})")
+        check("done: back on the Move layout, with the line to paste back", not r4["rv"] and r4["move"] and r4["title"] == "Applying your review to g-ab/plain" and r4["phase"] == "apply"
+              and r4["line"] == "Apply the Stylist review on stylist-review (made 2026-12-02T10:00:00Z). Keep as is: corners-9 (9px → 8px)." and "2 changes use Stylist’s tokens, 1 stays" in r4["sum"]
+              and r4["back"] == "← Back to the review" and r4["steps"] == ["done", "now", "todo", "todo", "todo"], r4)
         kept_store = await gh.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('stylist.review.v1:g-ab/plain'))")
         check("review: decisions kept in this browser", len(kept_store) == 1, kept_store)
-        push("progress.json", {"step": "applying"})
-        await gh.evaluate("mvPoll()")
-        await gh.wait_for_timeout(300)
-        r5 = await gh.evaluate("[...$('rvApply').children].map(li=>li.className)")
-        check("review: the assistant applying shows", r5[:2] == ["done", "now"], r5)
+        await gh.reload()
+        await gh.wait_for_timeout(700)
+        r4b = await gh.evaluate("({move:!$('stMove').hidden,title:$('mvTitle').textContent,line:$('mvLine').textContent,steps:" + steps + ",checked:$('mvChecked').textContent})")
+        check("done: a reload comes back to the same screen", r4b["move"] and r4b["title"] == r4["title"] and r4b["line"] == r4["line"] and r4b["steps"] == r4["steps"] and r4b["checked"].startswith("checked"), r4b)
+        for step, want, note in [("applying", ["done", "done", "now", "todo", "todo"], "Applying on stylist-review"),
+                                 ("applied", ["done", "done", "done", "now", "todo"], "1 value kept as the app’s own"),
+                                 ("merging", ["done", "done", "done", "now", "todo"], "Waiting for the merge")]:
+            push("progress.json", {"step": step, "note": "Pull request #3 is open" if step == "merging" else None})
+            await gh.click("#mvCheck")
+            await gh.wait_for_timeout(300)
+            rr = await gh.evaluate("({steps:" + steps + ",text:$('mvSteps').textContent,note:$('mvNote').textContent})")
+            check(f"done: the assistant's step '{step}' shows", rr["steps"] == want and note in rr["text"] and (step != "merging" or "Pull request #3 is open" in rr["note"]), rr)
+        stale = await gh.evaluate("MV.changedAt=Date.now()-11*60000;MV.prog.at=null;mvTick();({on:!$('mvStale').hidden,t:$('mvStale').textContent})")
+        check("waiting: a hint when the assistant has been quiet for 10 minutes", stale["on"] and "No news from your assistant for 11 minutes" in stale["t"], stale)
         plain_on_stylist = True
         await gh.evaluate("mvPoll()")
-        await gh.wait_for_timeout(800)
+        await gh.wait_for_timeout(1000)
         r6 = await gh.evaluate("({src:APP.source,rv:document.body.classList.contains('reviewing'),review:$('review').hidden,mv:MV,ss:sessionStorage.getItem('stylist.move.v1'),start:$('start').hidden})")
         check("move: Stylist files on the default branch → the editor opens", "g-ab/plain" in (r6["src"] or "") and not r6["rv"] and r6["review"] and r6["mv"] is None and r6["ss"] is None and r6["start"], r6)
         plain_on_stylist = False

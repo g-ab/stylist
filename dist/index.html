@@ -1081,7 +1081,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .mv-line code{flex:1;min-width:0;background:#fff;border:1px solid #e3e3e3;border-radius:8px;padding:9px 11px;font:12px/1.5 var(--chrome-mono);color:#1a1a1a;overflow-wrap:anywhere;user-select:all}
 .mv-notes{margin:0;padding:12px 0 0;border-top:1px solid #e6e6e6;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#4d4d4d;line-height:1.5}
 .mv-notes b{font-weight:580;color:#1a1a1a}.mv-notes code{font:12px var(--chrome-mono)}
-.mv-ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mv-ph span{font-size:12px;color:#6b6b6b}
+.mv-ph{display:flex;align-items:baseline;gap:8px}.mv-ph h3{flex:1}.mv-ph span{font-size:12px;color:#6b6b6b}.mv-ph .st-lnk{font-size:12px;color:#4d4d4d}
 .mv-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
 .mv-steps li{display:flex;gap:10px;align-items:flex-start}
 .mv-steps li>span:not(.mv-dot):not(.sr-only){display:flex;flex-direction:column;gap:2px}
@@ -1091,9 +1091,14 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .mv-steps li.done .mv-dot{background:#1a1a1a;border:0}
 .mv-steps li.done .mv-dot::after{content:'';width:8px;height:4px;border:solid #fff;border-width:0 0 1.5px 1.5px;transform:translateY(-1px) rotate(-45deg)}
 .mv-steps li.now .mv-dot{border:2px solid #1a1a1a}.mv-steps li.now .mv-dot::after{content:'';width:6px;height:6px;border-radius:50%;background:#1a1a1a}
+/* the step in progress breathes, so a waiting screen doesn't look frozen */
+@media (prefers-reduced-motion:no-preference){.mv-steps li.now .mv-dot::after{animation:mvPulse 1.6s ease-in-out infinite}}
+@keyframes mvPulse{50%{transform:scale(.45);opacity:.45}}
 .mv-steps li.note{font-size:12.5px;color:#4d4d4d;background:#fff;border-radius:8px;padding:8px 10px}
 .mv-note{font-size:12.5px;line-height:1.5;color:#1a1a1a;background:#fff;border-radius:8px;padding:8px 10px}
 .mv-note.err{color:#a1251f}
+.mv-note.stale{color:#6b4e00;background:#fdf6e3}
+.mv-sum{font-size:13px;line-height:1.5;color:#4d4d4d}.mv-sum b{color:#1a1a1a;font-weight:580}
 .mv-later{font-size:12px;color:#6b6b6b;line-height:1.5}
 .start .btn.mv-open{height:34px}
 
@@ -1162,7 +1167,6 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 .rv-dec{display:flex;align-items:center;gap:8px}.rv-dec small{font-size:11.5px;color:#6b6b6b}
 .rv-dec .seg button{height:24px;border-radius:5px}
 .rv-panel>.btn.pri{height:34px;border-radius:8px}
-#rvDoneMod .mv-steps{border-top:1px solid #ececec;padding-top:12px}
 </style>
 </head>
 <body>
@@ -1215,19 +1219,20 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
   <div class="st-move" id="stMove" hidden>
     <button class="st-back" id="mvBack" type="button">← Back</button>
     <div class="mv-head"><h2 id="mvTitle">Your app isn’t on Stylist yet</h2>
-      <p>Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.</p></div>
+      <p id="mvLead">Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.</p></div>
     <div class="mv-cols">
-      <div class="st-card mv-ask"><h3>Paste this in Claude Code</h3>
-        <p>Open a Claude Code session on <b id="mvRepo"></b> (web or desktop) and paste:</p>
+      <div class="st-card mv-ask"><h3 id="mvAskT">Paste this in Claude Code</h3>
+        <p id="mvAskP">Open a Claude Code session on <b id="mvRepo"></b> (web or desktop) and paste:</p>
         <div class="mv-line"><code id="mvLine"></code><button class="btn pri" id="mvCopy" type="button">Copy</button></div>
-        <ul class="mv-notes">
+        <p class="mv-sum" id="mvSum" hidden></p>
+        <ul class="mv-notes" id="mvNotes">
           <li><b>It may ask you</b> how to start the app, and for a test login or demo data if screens are behind one.</li>
           <li><b>Works on independent branch,</b> <code>stylist-review</code></li>
           <li><b>Fonts in screenshots:</b> the assistant’s browser can’t load web fonts. Type is reviewed live here instead.</li>
         </ul></div>
-      <div class="st-card mv-prog"><div class="mv-ph"><h3>Progress</h3><span>checks the repo every 15 s</span></div>
+      <div class="st-card mv-prog"><div class="mv-ph"><h3>Progress</h3><span id="mvChecked">checks the repo every 15 s</span><button class="st-lnk" id="mvCheck" type="button">Check now</button></div>
         <ol class="mv-steps" id="mvSteps" aria-live="polite"></ol>
-        <p class="mv-note" id="mvNote" hidden></p><p class="mv-note err" id="mvErr" hidden></p>
+        <p class="mv-note" id="mvNote" hidden></p><p class="mv-note err" id="mvErr" hidden></p><p class="mv-note stale" id="mvStale" hidden></p>
         <button class="btn pri mv-open" id="mvOpen" type="button" hidden>Open the review</button>
         <p class="mv-later" id="mvLater">You can close this tab: connecting the repo again brings you back here.</p></div>
     </div>
@@ -1530,14 +1535,6 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
     </div>
     <div class="rv-panel"><h2 id="rvPanelT"></h2><p class="rv-hint">Each change applies everywhere it appears. One already decided on another screen shows here as decided.</p>
       <div class="rv-cards" id="rvCards"></div><span class="rv-sp"></span><button class="btn pri" id="rvNextCh" type="button">Next change</button></div>
-  </div>
-  <div class="xmod" id="rvDoneMod" hidden role="dialog" aria-modal="true" aria-labelledby="rvDoneT">
-    <div class="xcard ghc"><div class="xhead"><h2 id="rvDoneT">Review done</h2></div>
-      <div class="ghbody"><p class="ghwhy" id="rvDoneTxt"></p>
-        <div class="mv-line"><code id="rvLine"></code><button class="btn pri" id="rvCopy" type="button">Copy</button></div>
-        <p class="ghsafe">Only the changes you switched to Keep as is are listed: everything else uses the token.</p>
-        <ol class="mv-steps" id="rvApply" aria-live="polite"></ol></div>
-      <div class="sendact"><button class="btn" id="rvDoneBack" type="button">Back to the review</button></div></div>
   </div>
 </section>
 <div class="xmod" id="ghmod" hidden role="dialog" aria-modal="true" aria-labelledby="ghTokTitle">
@@ -2983,7 +2980,7 @@ let stPick=0; // the preset a new app starts from
 // and review mode (19-review.js) covers the page.
 function renderStart(){const on=appLoaded();document.body.classList.toggle('noapp',!on);$('start').hidden=on;
   if(on){$('stHome').hidden=false;$('stNewForm').hidden=true}
-  const mv=!on&&!!MV&&MV.phase==='wait';$('stMove').hidden=!mv;
+  const mv=!on&&!!MV&&MV.phase!=='review';$('stMove').hidden=!mv;
   if(mv)renderMove();else if(!on&&$('stNewForm').hidden)$('stHome').hidden=false}
 $('stPre').innerHTML=PRESETS.map((p,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-i="${i}">${swatch(p)}<span>${escH(p.name)}</span></button>`).join('');
 $('stPre').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;stPick=+b.dataset.i;$('stPre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
@@ -3020,10 +3017,14 @@ renderStart();
 // assistant does the work on the app's `stylist-review` branch and leaves its progress and the review in
 // .stylist/review/ there (the format is in MIGRATE.md). While it waits, the tab reads progress.json every 15 s,
 // with the token when there is one. MV is kept in sessionStorage, so a reload carries on where it was.
+// The same screen shows both waits: before the review (phase 'wait') and after Done (phase 'apply', then 'opening'
+// once the Stylist files are on the default branch, until the editor is up).
 const MV_BRANCH='stylist-review',MV_DIR='.stylist/review/',MV_EVERY=15000,MV_KEY='stylist.move.v1';
 const MIGRATE_URL='https://github.com/g-ab/stylist/blob/main/MIGRATE.md';
-const MV_STEPS=['started','captured','mapped','ready','applying','applied']; // progress.json "step", in order
-var MV=null;try{MV=JSON.parse(sessionStorage.getItem(MV_KEY)||'null')}catch(e){} // {g, phase:'wait'|'review'|'apply', prog}
+const MV_STEPS=['started','captured','mapped','ready','applying','applied','merging']; // progress.json "step", in order
+const MV_STALE=10*60*1000; // no news from the assistant for this long: say it may be waiting for the user
+var MV=null;try{MV=JSON.parse(sessionStorage.getItem(MV_KEY)||'null')}catch(e){} // {g, phase:'wait'|'review'|'apply'|'opening', prog, changedAt, checkedAt, line, sum}
+if(MV&&MV.phase==='opening')MV.phase='apply'; // a reload while opening: look again
 let mvTimer=null;
 function mvSave(){try{MV?sessionStorage.setItem(MV_KEY,JSON.stringify(MV)):sessionStorage.removeItem(MV_KEY)}catch(e){}}
 const mvLabel=()=>MV?`${MV.g.owner}/${MV.g.repo}`:'';
@@ -3039,44 +3040,74 @@ async function ghRead(g,path,{ref=MV_BRANCH,as='json'}={}){
   return as==='blob'?r.blob():as==='text'?r.text():r.json()}
 
 // ---- The screen ----
-function mvStart(g){MV={g:{owner:g.owner,repo:g.repo,ref:g.ref,path:g.path},phase:'wait',prog:null};mvSave();renderStart();mvPoll()}
+function mvStart(g){MV={g:{owner:g.owner,repo:g.repo,ref:g.ref,path:g.path},phase:'wait',prog:null,since:Date.now()};mvSave();renderStart();mvPoll()}
 function mvStop(){clearTimeout(mvTimer);mvTimer=null}
 function mvLeave(){mvStop();MV=null;mvSave();rvClose();renderStart()}
-function renderMove(){const on=!!MV&&MV.phase==='wait'&&!appLoaded();$('stMove').hidden=!on;if(!on)return;
+const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<10?'just now':s<60?s+' s ago':Math.round(s/60)+' min ago'};
+function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'||ph==='opening')&&!appLoaded();$('stMove').hidden=!on;if(!on)return;
   $('stHome').hidden=true;$('stNewForm').hidden=true;
-  const r=mvLabel();$('mvTitle').textContent=`${r} isn’t on Stylist yet`;$('mvRepo').textContent=r;
-  $('mvLine').textContent=`Move github.com/${r}${MV.g.path?'/'+MV.g.path:''} onto Stylist: follow ${MIGRATE_URL}`;
-  const p=MV.prog||{},at=p.step==null?0:MV_STEPS.indexOf(p.step)+1,ready=at>=4&&!p.missing;
-  const n=(k,s)=>p[k]!=null?s:'';
-  const rows=[['Repo connected',ghTk?'Private · read with your token':'Read from GitHub'],
-    ['Assistant started',at>=1?'Working on '+MV_BRANCH:'It pushes '+MV_BRANCH+' when it begins'],
-    ['App running, screens captured',n('screens',`${p.screens} screen${p.screens===1?'':'s'}`)],
-    ['Values matched to tokens',n('changes',`${p.places!=null?p.places+' places → ':''}${p.changes} change${p.changes===1?'':'s'} to review`)],
-    ['Review ready',ready?'Saved on '+MV_BRANCH:'']];
-  const cur=Math.min(at+1,5);
-  $('mvSteps').innerHTML=rows.map((x,i)=>{const st=i<cur||ready?'done':i===cur?'now':'todo';
-    return `<li class="${st}"><span class="mv-dot" aria-hidden="true"></span><span><b>${escH(x[0])}</b><small>${escH(i<=cur||ready?(x[1]||(st==='now'?'In progress':'')):'Waiting')}</small></span><span class="sr-only">${st==='done'?'done':st==='now'?'in progress':'not yet'}</span></li>`}).join('');
+  const r=mvLabel(),p=MV.prog||{},at=p.step==null?0:MV_STEPS.indexOf(p.step)+1,wait=ph==='wait';
+  $('mvBack').textContent=wait?'← Back':'← Back to the review';
+  $('mvTitle').textContent=wait?`${r} isn’t on Stylist yet`:ph==='opening'?`Opening ${MV.g.repo} in the editor…`:`Applying your review to ${r}`;
+  $('mvLead').textContent=wait?'Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.'
+    :'Your assistant applies what you decided, then the Stylist files go to your default branch. This page follows along and opens the editor when they’re there.';
+  $('mvAskT').textContent=wait?'Paste this in Claude Code':'Paste this back in Claude Code';
+  $('mvAskP').innerHTML=wait?`Open a Claude Code session on <b>${escH(r)}</b> (web or desktop) and paste:`:'In the same Claude Code session:';
+  $('mvLine').textContent=wait?`Move github.com/${r}${MV.g.path?'/'+MV.g.path:''} onto Stylist: follow ${MIGRATE_URL}`:(MV.line||'');
+  $('mvNotes').hidden=!wait;$('mvSum').hidden=wait;if(!wait)$('mvSum').textContent=MV.sum||'';
+  let rows,cur,done;
+  if(wait){const ready=at>=4&&!p.missing,n=(k,s)=>p[k]!=null?s:'';
+    rows=[['Repo connected',ghTk?'Private · read with your token':'Read from GitHub'],
+      ['Assistant started',at>=1?'Working on '+MV_BRANCH:'It pushes '+MV_BRANCH+' when it begins'],
+      ['App running, screens captured',n('screens',`${p.screens} screen${p.screens===1?'':'s'}`)],
+      ['Values matched to tokens',n('changes',`${p.places!=null?p.places+' places → ':''}${p.changes} change${p.changes===1?'':'s'} to review`)],
+      ['Review ready',ready?'Saved on '+MV_BRANCH:'']];
+    cur=Math.min(at+1,5);done=ready;$('mvOpen').hidden=!ready;$('mvLater').hidden=ready}
+  else{const k=MV.kept||0;
+    rows=[['Review done',MV.sum0||''],
+      ['Line received',at>=5?'Applying on '+MV_BRANCH:'Waiting for you to paste the line'],
+      ['Kept values applied',at>=6?(k?`${k} value${k===1?'':'s'} kept as the app’s own`:'Nothing kept as is'):''],
+      ['Merged into your default branch',at>=7?'Waiting for the merge':''],
+      [`Opening ${MV.g.repo} in the editor`,ph==='opening'?'Reading the Stylist files…':'']];
+    cur=ph==='opening'?4:at>=6?3:at>=5?2:1;done=false;$('mvOpen').hidden=true;$('mvLater').hidden=false}
+  $('mvSteps').innerHTML=rows.map((x,i)=>{const st=i<cur||done?'done':i===cur?'now':'todo';
+    return `<li class="${st}"><span class="mv-dot" aria-hidden="true"></span><span><b>${escH(x[0])}</b><small>${escH(i<=cur||done?(x[1]||(st==='now'?'In progress':'')):'Waiting')}</small></span><span class="sr-only">${st==='done'?'done':st==='now'?'in progress':'not yet'}</span></li>`}).join('');
   $('mvNote').hidden=!p.note;$('mvNote').textContent=p.note?`From your assistant: ${p.note}`:'';
-  $('mvOpen').hidden=!ready;$('mvLater').hidden=ready;
-  $('mvErr').hidden=!MV.err;$('mvErr').textContent=MV.err||''}
-// read progress.json now, then every 15 s while the screen waits
-async function mvPoll(){mvStop();if(!MV||MV.phase==='review')return;
-  try{const p=await ghRead(MV.g,MV_DIR+'progress.json');MV.err='';
-    if(p&&typeof p==='object'){MV.prog=p;
+  $('mvErr').hidden=!MV.err;$('mvErr').textContent=MV.err||'';
+  mvTick()}
+// "checked 10 s ago", and a hint when the assistant has been quiet for a while (it may be waiting for the user)
+function mvTick(){if(!MV||$('stMove').hidden)return;const p=MV.prog||{};
+  $('mvChecked').textContent=MV.checkedAt?`checked ${ago(MV.checkedAt)}`:'checks the repo every 15 s';
+  const last=Date.parse(p.at||'')||MV.changedAt||MV.since,quiet=last&&Date.now()-last>MV_STALE;
+  const waiting=MV.phase==='wait'?!(MV_STEPS.indexOf(p.step)>=3&&!p.missing):MV.phase==='apply';
+  $('mvStale').hidden=!(quiet&&waiting);
+  if(quiet&&waiting)$('mvStale').textContent=`No news from your assistant for ${Math.round((Date.now()-last)/60000)} minutes. It may be waiting for you in Claude Code, or its session may have stopped: open it to check.`}
+setInterval(mvTick,5000);
+// read progress.json now, then every 15 s while a screen waits; after Done, also look for the Stylist files on the
+// default branch: when they're there, open them like any connected app
+async function mvPoll(){mvStop();if(!MV||MV.phase==='review'||MV.phase==='opening')return;
+  try{const p=await ghRead(MV.g,MV_DIR+'progress.json');MV.err='';MV.checkedAt=Date.now();
+    if(p&&typeof p==='object'){if(JSON.stringify(p)!==JSON.stringify({...MV.prog,missing:undefined}))MV.changedAt=Date.now();MV.prog=p;
       if(MV.phase==='wait'&&MV_STEPS.indexOf(p.step)>=3)MV.prog.missing=!(await ghRead(MV.g,MV_DIR+'review.json',{as:'text'}));}
-    if(MV.phase==='apply'&&await rvApplied())return}
+    if(MV.phase==='apply'&&await ghRead(MV.g,'stylist.json',{ref:'HEAD',as:'text'})){await mvFinish();return}}
   catch(e){MV.err=e.message==='badtoken'?'Your GitHub token stopped working (it may have expired). Add a new one to keep going.':'GitHub can’t be reached right now. Trying again…';
     if(e.message==='badtoken'){mvSave();renderMove();ghAsk(MV.g,'badtoken');return}}
-  mvSave();if(MV.phase==='wait')renderMove();else rvRenderApply();
+  mvSave();renderMove();
   mvTimer=setTimeout(mvPoll,MV_EVERY)}
-$('mvBack').onclick=mvLeave;
+// the last step stays on screen until the editor is up; if opening fails, say so and look again
+async function mvFinish(){const g=MV.g;MV.phase='opening';MV.err='';mvSave();renderMove();
+  let out;try{out=await ghOpen(g)}catch(e){out='offline'}
+  if(out==='opened'){MV=null;mvSave();renderStart();renderAppBar();toast(`${g.repo} is on Stylist`);return}
+  MV.phase='apply';MV.err='The Stylist files are there, but they couldn’t be opened yet. Trying again…';mvSave();renderMove();mvTimer=setTimeout(mvPoll,MV_EVERY)}
+$('mvBack').onclick=()=>{if(MV&&MV.phase!=='wait'){mvStop();MV.phase='review';MV.err='';mvSave();renderStart();rvOpen()}else mvLeave()};
+$('mvCheck').onclick=()=>{if(MV&&MV.phase!=='opening')mvPoll()};
 $('mvCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('mvLine').textContent);$('mvCopy').textContent='Copied';setTimeout(()=>{$('mvCopy').textContent='Copy'},1600)}catch(e){toast('Select the line and copy it')}};
 $('mvOpen').onclick=()=>{MV.phase='review';mvStop();mvSave();renderStart();rvOpen()};
 // ---- Review mode: the user goes through the assistant's proposal screen by screen (agreed in the canvas, 30 Nov) ----
 // review.json lists the captured screens (each as it is and with the changes) and the changes, each with its places
 // in pixels of the capture. Every change starts on "Use token"; the user can switch it to "Keep as is" (the value
 // stays the app's own). Decisions are kept in this browser per review. Done gives one line to paste back, listing
-// only the changes kept as is; then the tab waits for the Stylist files on the app's default branch and opens them.
+// only the changes kept as is; then review mode closes and the Move onto Stylist screen follows the assistant (18-move.js).
 let RV=null; // {g, data, urls:{path:objectURL}, at, view, show, split, sel, decided:{id:screenId}, keep:{id:true}, reviewed:{screenId:true}}
 const rvKey=()=>`stylist.review.v1:${RV.g.owner}/${RV.g.repo}:${RV.data.made||''}`;
 function rvStore(){try{localStorage.setItem(rvKey(),JSON.stringify({at:RV.at,decided:RV.decided,keep:RV.keep,reviewed:RV.reviewed}))}catch(e){}}
@@ -3098,7 +3129,7 @@ async function rvOpen(){if(!MV)return;document.body.classList.add('reviewing');$
   await Promise.all(rvShots().flatMap(s=>[s.before,s.after]).filter(Boolean).map(async p=>{
     try{const b=await ghRead(RV.g,MV_DIR+p,{as:'blob'});if(b)RV.urls[p]=URL.createObjectURL(b)}catch(e){}}));
   $('rvLoading').hidden=true;$('rvBody').hidden=false;rvGo(RV.at)}
-function rvClose(){document.body.classList.remove('reviewing');if($('review'))$('review').hidden=true;$('rvDoneMod').hidden=true;
+function rvClose(){document.body.classList.remove('reviewing');if($('review'))$('review').hidden=true;
   if(RV)for(const u of Object.values(RV.urls))URL.revokeObjectURL(u);RV=null}
 function rvGo(i){const s=rvShots()[i];if(!s)return;RV.at=i;const h=rvHere(s);if(!h.some(c=>c.id===RV.sel))RV.sel=h[0]?h[0].id:null;rvStore();rvRender()}
 
@@ -3142,22 +3173,13 @@ function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.d
 function rvConfirm(){const s=rvShots()[RV.at];for(const c of rvHere(s))if(!RV.decided[c.id])RV.decided[c.id]=s.id;RV.reviewed[s.id]=true;
   if(RV.at<rvShots().length-1)rvGo(RV.at+1);else{rvStore();rvRender();rvDone()}}
 
-// ---- Done: the line to paste back, then wait for the Stylist files on the default branch ----
+// ---- Done: the line to paste back; the Move onto Stylist screen then follows the assistant to the end ----
 function rvLine(){const kept=(RV.data.changes||[]).filter(c=>RV.keep[c.id]);
   return `Apply the Stylist review on ${MV_BRANCH}${RV.data.made?` (made ${RV.data.made})`:''}. Keep as is: ${kept.length?kept.map(c=>`${c.id} (${c.from} → ${c.to})`).join(', '):'nothing'}.`}
-function rvDone(){const all=RV.data.changes||[],kept=all.filter(c=>RV.keep[c.id]).length,open=all.filter(c=>!RV.decided[c.id]).length;
-  const use=all.length-kept;$('rvDoneTxt').textContent=(kept?`${use} change${use===1?' uses':'s use'} Stylist’s tokens, ${kept} stay${kept===1?'s':''} as the app’s own value${kept===1?'':'s'}.`:`All ${use} change${use===1?'':'s'} use Stylist’s tokens.`)
-    +(open?` ${open} you didn’t look at will use the token.`:'')+' Paste this back in the same Claude Code session:';
-  $('rvLine').textContent=rvLine();$('rvDoneMod').hidden=false;MV.phase='apply';MV.prog=MV.prog||{};mvSave();rvRenderApply();mvPoll();$('rvCopy').focus()}
-function rvRenderApply(){if(!MV||MV.phase!=='apply'||!$('rvDoneMod'))return;const p=MV.prog||{},at=MV_STEPS.indexOf(p.step);
-  const rows=[['Waiting for the line','Stylist checks the repo every 15 s'],['Applying on '+MV_BRANCH,'Writes the Stylist files and connects the app’s CSS'],
-    ['On your default branch','The Stylist files arrive and the review branch is deleted']];
-  const cur=at>=5?2:at>=4?1:0;
-  $('rvApply').innerHTML=rows.map((x,i)=>`<li class="${i<cur?'done':i===cur?'now':'todo'}"><span class="mv-dot" aria-hidden="true"></span><span><b>${escH(x[0])}</b><small>${escH(x[1])}</small></span></li>`).join('')
-    +(p.note?`<li class="note">From your assistant: ${escH(p.note)}</li>`:'')+(MV.err?`<li class="note">${escH(MV.err)}</li>`:'')}
-// the move is finished when the app's default branch has Stylist files: open them like any connected app
-async function rvApplied(){const has=await ghRead(MV.g,'stylist.json',{ref:'HEAD',as:'text'});if(!has)return false;
-  const g=MV.g;mvStop();MV=null;mvSave();rvClose();const out=await ghConnect(g);if(out==='opened')toast(`${g.repo} is on Stylist`);return true}
+function rvDone(){const all=RV.data.changes||[],kept=all.filter(c=>RV.keep[c.id]).length,open=all.filter(c=>!RV.decided[c.id]).length,use=all.length-kept;
+  MV.sum0=kept?`${use} change${use===1?' uses':'s use'} Stylist’s tokens, ${kept} stay${kept===1?'s':''} as the app’s own value${kept===1?'':'s'}`:`All ${use} change${use===1?'':'s'} use Stylist’s tokens`;
+  MV.sum=MV.sum0+(open?`. ${open} you didn’t look at will use the token`:'')+'. Only the changes kept as is are in the line: everything else uses the token.';
+  MV.line=rvLine();MV.kept=kept;MV.phase='apply';MV.changedAt=Date.now();MV.err='';mvSave();rvClose();renderStart();mvPoll();$('mvCopy').focus()}
 
 // ---- Wiring ----
 $('rvPrev').onclick=()=>rvGo(RV.at-1);$('rvNext').onclick=()=>rvGo(RV.at+1);
@@ -3170,10 +3192,8 @@ $('rvCards').onclick=e=>{const card=e.target.closest('.rv-card');if(!card)return
 $('rvCards').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('rv-card')){e.preventDefault();RV.sel=e.target.dataset.id;rvRender()}};
 $('rvNextCh').onclick=rvConfirm;$('rvDone').onclick=rvDone;
 $('rvBack').onclick=()=>{rvClose();MV.phase='wait';mvSave();renderStart();mvPoll()};
-$('rvDoneBack').onclick=()=>{$('rvDoneMod').hidden=true;MV.phase='review';mvStop();mvSave()};
-$('rvCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('rvLine').textContent);$('rvCopy').textContent='Copied';setTimeout(()=>{$('rvCopy').textContent='Copy'},1600)}catch(e){toast('Select the line and copy it')}};
-// carry on after a reload: waiting, reviewing or applying
-if(MV&&!appLoaded()){if(MV.phase==='review')rvOpen();else if(MV.phase==='apply'){rvOpen().then(()=>{if(RV)rvDone()})}else mvPoll()}
+// carry on after a reload: the review reopens; the waits (before and after the review) pick up from what was last read
+if(MV&&!appLoaded()){if(MV.phase==='review')rvOpen();else mvPoll()}
 renderStart();
 </script>
 </body>

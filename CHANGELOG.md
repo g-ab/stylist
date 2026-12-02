@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2 Dec 2026
+- **After the review, the same screen as before it:** Done takes you back to the Move onto Stylist layout, "Applying your review", with the line to paste back and a step for each thing your assistant does (line received, kept values applied, merged), then "Opening <app> in the editor…" until the editor is up. Reloading the page comes straight back to it.
+- **Waiting screens look alive:** "checked 10 s ago", a Check now button, the current step pulses, and after 10 minutes without news a hint says your assistant may be waiting for you in Claude Code.
 - **Moving an app onto Stylist:** connecting a repo with no Stylist files now opens Move onto Stylist (no more Start new dialog): a line to paste in Claude Code, and progress that updates as your assistant works on a `stylist-review` branch.
 - **Review mode:** go through the assistant's proposal screen by screen: Now or Overlay (with the changes, a divider to drag), Show changes to outline the places, Use token or Keep as is for each change, a strip of all the screens and a progress bar. Done gives one line to paste back; when the Stylist files reach your default branch, the editor opens.
 

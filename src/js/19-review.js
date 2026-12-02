@@ -2,7 +2,7 @@
 // review.json lists the captured screens (each as it is and with the changes) and the changes, each with its places
 // in pixels of the capture. Every change starts on "Use token"; the user can switch it to "Keep as is" (the value
 // stays the app's own). Decisions are kept in this browser per review. Done gives one line to paste back, listing
-// only the changes kept as is; then the tab waits for the Stylist files on the app's default branch and opens them.
+// only the changes kept as is; then review mode closes and the Move onto Stylist screen follows the assistant (18-move.js).
 let RV=null; // {g, data, urls:{path:objectURL}, at, view, show, split, sel, decided:{id:screenId}, keep:{id:true}, reviewed:{screenId:true}}
 const rvKey=()=>`stylist.review.v1:${RV.g.owner}/${RV.g.repo}:${RV.data.made||''}`;
 function rvStore(){try{localStorage.setItem(rvKey(),JSON.stringify({at:RV.at,decided:RV.decided,keep:RV.keep,reviewed:RV.reviewed}))}catch(e){}}
@@ -24,7 +24,7 @@ async function rvOpen(){if(!MV)return;document.body.classList.add('reviewing');$
   await Promise.all(rvShots().flatMap(s=>[s.before,s.after]).filter(Boolean).map(async p=>{
     try{const b=await ghRead(RV.g,MV_DIR+p,{as:'blob'});if(b)RV.urls[p]=URL.createObjectURL(b)}catch(e){}}));
   $('rvLoading').hidden=true;$('rvBody').hidden=false;rvGo(RV.at)}
-function rvClose(){document.body.classList.remove('reviewing');if($('review'))$('review').hidden=true;$('rvDoneMod').hidden=true;
+function rvClose(){document.body.classList.remove('reviewing');if($('review'))$('review').hidden=true;
   if(RV)for(const u of Object.values(RV.urls))URL.revokeObjectURL(u);RV=null}
 function rvGo(i){const s=rvShots()[i];if(!s)return;RV.at=i;const h=rvHere(s);if(!h.some(c=>c.id===RV.sel))RV.sel=h[0]?h[0].id:null;rvStore();rvRender()}
 
@@ -68,22 +68,13 @@ function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.d
 function rvConfirm(){const s=rvShots()[RV.at];for(const c of rvHere(s))if(!RV.decided[c.id])RV.decided[c.id]=s.id;RV.reviewed[s.id]=true;
   if(RV.at<rvShots().length-1)rvGo(RV.at+1);else{rvStore();rvRender();rvDone()}}
 
-// ---- Done: the line to paste back, then wait for the Stylist files on the default branch ----
+// ---- Done: the line to paste back; the Move onto Stylist screen then follows the assistant to the end ----
 function rvLine(){const kept=(RV.data.changes||[]).filter(c=>RV.keep[c.id]);
   return `Apply the Stylist review on ${MV_BRANCH}${RV.data.made?` (made ${RV.data.made})`:''}. Keep as is: ${kept.length?kept.map(c=>`${c.id} (${c.from} → ${c.to})`).join(', '):'nothing'}.`}
-function rvDone(){const all=RV.data.changes||[],kept=all.filter(c=>RV.keep[c.id]).length,open=all.filter(c=>!RV.decided[c.id]).length;
-  const use=all.length-kept;$('rvDoneTxt').textContent=(kept?`${use} change${use===1?' uses':'s use'} Stylist’s tokens, ${kept} stay${kept===1?'s':''} as the app’s own value${kept===1?'':'s'}.`:`All ${use} change${use===1?'':'s'} use Stylist’s tokens.`)
-    +(open?` ${open} you didn’t look at will use the token.`:'')+' Paste this back in the same Claude Code session:';
-  $('rvLine').textContent=rvLine();$('rvDoneMod').hidden=false;MV.phase='apply';MV.prog=MV.prog||{};mvSave();rvRenderApply();mvPoll();$('rvCopy').focus()}
-function rvRenderApply(){if(!MV||MV.phase!=='apply'||!$('rvDoneMod'))return;const p=MV.prog||{},at=MV_STEPS.indexOf(p.step);
-  const rows=[['Waiting for the line','Stylist checks the repo every 15 s'],['Applying on '+MV_BRANCH,'Writes the Stylist files and connects the app’s CSS'],
-    ['On your default branch','The Stylist files arrive and the review branch is deleted']];
-  const cur=at>=5?2:at>=4?1:0;
-  $('rvApply').innerHTML=rows.map((x,i)=>`<li class="${i<cur?'done':i===cur?'now':'todo'}"><span class="mv-dot" aria-hidden="true"></span><span><b>${escH(x[0])}</b><small>${escH(x[1])}</small></span></li>`).join('')
-    +(p.note?`<li class="note">From your assistant: ${escH(p.note)}</li>`:'')+(MV.err?`<li class="note">${escH(MV.err)}</li>`:'')}
-// the move is finished when the app's default branch has Stylist files: open them like any connected app
-async function rvApplied(){const has=await ghRead(MV.g,'stylist.json',{ref:'HEAD',as:'text'});if(!has)return false;
-  const g=MV.g;mvStop();MV=null;mvSave();rvClose();const out=await ghConnect(g);if(out==='opened')toast(`${g.repo} is on Stylist`);return true}
+function rvDone(){const all=RV.data.changes||[],kept=all.filter(c=>RV.keep[c.id]).length,open=all.filter(c=>!RV.decided[c.id]).length,use=all.length-kept;
+  MV.sum0=kept?`${use} change${use===1?' uses':'s use'} Stylist’s tokens, ${kept} stay${kept===1?'s':''} as the app’s own value${kept===1?'':'s'}`:`All ${use} change${use===1?'':'s'} use Stylist’s tokens`;
+  MV.sum=MV.sum0+(open?`. ${open} you didn’t look at will use the token`:'')+'. Only the changes kept as is are in the line: everything else uses the token.';
+  MV.line=rvLine();MV.kept=kept;MV.phase='apply';MV.changedAt=Date.now();MV.err='';mvSave();rvClose();renderStart();mvPoll();$('mvCopy').focus()}
 
 // ---- Wiring ----
 $('rvPrev').onclick=()=>rvGo(RV.at-1);$('rvNext').onclick=()=>rvGo(RV.at+1);
@@ -96,8 +87,6 @@ $('rvCards').onclick=e=>{const card=e.target.closest('.rv-card');if(!card)return
 $('rvCards').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('rv-card')){e.preventDefault();RV.sel=e.target.dataset.id;rvRender()}};
 $('rvNextCh').onclick=rvConfirm;$('rvDone').onclick=rvDone;
 $('rvBack').onclick=()=>{rvClose();MV.phase='wait';mvSave();renderStart();mvPoll()};
-$('rvDoneBack').onclick=()=>{$('rvDoneMod').hidden=true;MV.phase='review';mvStop();mvSave()};
-$('rvCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('rvLine').textContent);$('rvCopy').textContent='Copied';setTimeout(()=>{$('rvCopy').textContent='Copy'},1600)}catch(e){toast('Select the line and copy it')}};
-// carry on after a reload: waiting, reviewing or applying
-if(MV&&!appLoaded()){if(MV.phase==='review')rvOpen();else if(MV.phase==='apply'){rvOpen().then(()=>{if(RV)rvDone()})}else mvPoll()}
+// carry on after a reload: the review reopens; the waits (before and after the review) pick up from what was last read
+if(MV&&!appLoaded()){if(MV.phase==='review')rvOpen();else mvPoll()}
 renderStart();
