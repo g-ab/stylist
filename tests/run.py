@@ -618,6 +618,19 @@ async def main():
                 check("small app components keep the old columns", all(len(set(v["widths"])) == 1 and v["widths"][0] < v["view"] / 2 and not v["overlaps"] for v in s2.values()), s2)
             await pg.close()
 
+        # 6c. Stylist's controls draw with core tokens only, so they show for any app, not just one that defines Cast's
+        # --axis: checkbox and radio outlines, a switch's off track
+        pg, errors = await open_page(browser, 1440, 900)
+        r = await pg.evaluate("""async()=>{localStorage.clear();APP=appDefault();S={...PRESETS[0]};apply();const pk=buildPackage('css');
+            await openFiles(pk.files.filter(f=>!f.name.endsWith('components.json')).map(f=>new File([f.text],f.name.split('/').pop())));
+            const pv=document.querySelector('.pv'),noAxis=!getComputedStyle(pv).getPropertyValue('--axis').trim();showView('mot');await new Promise(r=>setTimeout(r,100));
+            const out={noAxis,motion:getComputedStyle($('mSlow')).borderTopWidth};showView('comp');await new Promise(r=>setTimeout(r,100));
+            const g=s=>{const e=document.querySelector('.gal '+s+':not(:checked)');return e?getComputedStyle(e):null},ck=g('.k-check'),rd=g('.k-radio'),sw=g('.k-switch');
+            Object.assign(out,{check:ck&&ck.borderTopWidth,radio:rd&&rd.borderTopWidth,switchOff:sw&&sw.backgroundColor});return out}""")
+        check("controls show for an app without --axis", r["noAxis"] and r["motion"] != "0px" and r["check"] not in (None, "0px") and r["radio"] not in (None, "0px")
+              and r["switchOff"] not in (None, "rgba(0, 0, 0, 0)"), {**r, "errors": errors[:2]})
+        await pg.close()
+
         # 7. The export dialog keeps its download button in view, even in small windows
         for w, h in [(1440, 900), (820, 650), (560, 800)]:
             pg, errors = await open_page(browser, w, h)

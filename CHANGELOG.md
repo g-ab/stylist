@@ -2,6 +2,8 @@
 
 ## 4 Dec 2026
 - **App preview looks like the other tabs:** no more solid background and outline around everything; its components sit in one card on the workspace, like Custom, and the Background picker shows behind it.
+- **Motion too:** its cards now sit straight on the workspace, without the solid background and outline behind them.
+- **Checkboxes, radios and switches show for every app:** their outline and the switch's off track used Cast's own `--axis` token, so apps without it (g-ab/website) got invisible ones. They use the core `--gray-8` now; Cast looks the same.
 - **Custom starts with your changes:** the first card (the app's name, Export package… and the area to drop files) is gone. Export package is in Export… at the top, and you open an app from the start screen or the app menu.
 
 ## 2 Dec 2026
