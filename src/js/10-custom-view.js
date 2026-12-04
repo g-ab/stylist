@@ -45,9 +45,7 @@ function fitComps(grid,key){if(!grid)return;let runs=0,since=0;
 function renderCustom(){
   const el=$('cusBody');if(!el||$('vCus').hidden)return;
   const t=tokens(),T=APP.tokens,tg=APP.target,R=APP.review||[],sw=v=>isColor(v)?`<span class="c-sw" style="background:${escH(v)}"></span>`:'';
-  let h=`<div class="k-card c-card"><div class="blk-h"><div><h4>${escH(APP.name)}</h4><p>${escH((APP.source||''))}${APP.exported?` · last exported ${new Date(APP.exported).toLocaleDateString()}`:''}</p></div>
-    <div class="k-row" style="gap:8px;flex-wrap:nowrap"><button class="k-btn pri" data-act="pkg">Export package…</button></div></div>
-    <div class="c-drop">Drop the app’s files here: stylist.json, stylist-theme.css, app-tokens.css, components.json, and brand SVGs (logo, mark, favicon)</div></div>`;
+  let h='';
   // changes + pins
   const pins=[];for(const m of ['light','dark'])for(const k in APP.pins[m]||{})pins.push({m,k,v:APP.pins[m][k]});
   if(R.length||pins.length){
@@ -91,8 +89,7 @@ function renderCustom(){
 const cus=$('vCus');
 cus.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   const a=b.dataset.act;
-  if(a==='pkg')openPkg();
-  else if(a==='addtok'){const n=$('newTok').value.trim().replace(/^--/,'').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-|-$/g,'');
+  if(a==='addtok'){const n=$('newTok').value.trim().replace(/^--/,'').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-|-$/g,'');
     if(!n){toast('Give the token a name');return}if(APP.tokens[n]){toast(`--${n} already exists`);return}
     if(coreNames().includes(n)){toast(`--${n} is a core token. Pick another name`);return}
     APP.tokens[n]={ref:'accent-9'};saveApp();apply()}
@@ -105,6 +102,3 @@ cus.addEventListener('change',e=>{const x=e.target;
     APP.tokens[n]=x.value==='@pin'?{light:resolveApp(d,'light',t.light),dark:resolveApp(d,'dark',t.dark)}:{ref:x.value,...(d.ref&&d.pct?{pct:d.pct}:{})};saveApp();apply()}
   else if(x.dataset.pct){const d=APP.tokens[x.dataset.pct],v=Math.max(1,Math.min(100,Math.round(+x.value||100)));if(v>=100)delete d.pct;else d.pct=v;saveApp();apply()}
   else if(x.dataset.raw){const [n,m]=x.dataset.raw.split('|');APP.tokens[n][m]=x.value.trim();saveApp();apply()}});
-cus.addEventListener('dragover',e=>{e.preventDefault();$('cusBody').classList.add('drag')});
-cus.addEventListener('dragleave',e=>{if(!cus.contains(e.relatedTarget))$('cusBody').classList.remove('drag')});
-cus.addEventListener('drop',e=>{e.preventDefault();$('cusBody').classList.remove('drag');if(e.dataTransfer.files.length)openFiles(e.dataTransfer.files)});
