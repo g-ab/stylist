@@ -139,8 +139,7 @@ function swatch(p){const c=p.exact?p.exact.light:(()=>{const s=S;S={...p};const 
 // saturation, warmth and support colour; exact colours pinned in Stylist keep winning over them). Picking it again
 // after trying a theme brings that palette back. The preset id stored with the app's settings doesn't change.
 function appPalette(){const o=APP.origin,b=o&&!o.new&&o.base&&o.base.settings;if(!appLoaded()||!b||!TW[b.fam])return null;
-  const pins=Object.keys((APP.pins&&APP.pins.light)||{}).filter(k=>k[0]!=='@').length;
-  return {id:'app',baseId:b.id,name:'Current',desc:`${APP.name||'Your app'}’s palette · ${b.fam[0].toUpperCase()+b.fam.slice(1)} accent${pins?` · ${pins} exact colour${pins===1?'':'s'}`:''}`,
+  return {id:'app',baseId:b.id,name:'Current',desc:'Your app’s palette',
     fam:b.fam,sat:b.sat,warm:b.warm,sup:b.sup,supFam:b.supFam??null}}
 let presetListKey='';
 function renderPresetList(sel){const ap=appPalette(),list=[...(ap?[ap]:[]),...PRESETS],key=JSON.stringify([ap,sel]);
