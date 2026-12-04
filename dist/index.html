@@ -596,12 +596,13 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 .sendact .btn{flex:none;width:auto;padding:8px 16px}
 .sendact .btn[hidden]{display:none}
 /* App preview */
-.apv{padding:28px}
+.pv.apv{padding:8px 8px 28px;display:grid;gap:20px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.apv .ap-card{display:grid;gap:16px;padding:20px;max-width:none}
 .ap-empty{max-width:440px;margin:48px auto;text-align:center;color:#4d4d4d;font:14px/1.55 var(--chrome-sans)}
 .ap-empty h3,.pv .ap-empty h3{margin:0 0 8px;font:580 17px/1.3 var(--chrome-sans);letter-spacing:0;text-transform:none;font-size:17px;font-weight:580;color:#1a1a1a}
 .ap-empty p{margin:0 0 10px}.ap-empty code{font:12.5px var(--chrome-mono)}
 .ap-acts{display:flex;justify-content:center;gap:8px;margin-top:18px}.ap-acts .btn{flex:none;padding:8px 16px}
-.ap-head h4{margin:0;font:580 15px var(--chrome-sans);color:var(--ink)}.ap-head p{margin:2px 0 18px;font-size:12.5px;color:var(--muted)}
+.ap-head h4{margin:0;font-size:var(--fs);font-weight:600;color:var(--ink)}.ap-head p{margin:2px 0 0;font-size:calc(var(--fs) - 2px);color:var(--muted)}
 .ap-grid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 .ap-item{margin:0;display:grid;gap:8px;flex:1 1 280px;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}.ap-host{max-width:100%;min-width:0;box-sizing:border-box;contain:layout}.ap-item figcaption{font:480 11.5px var(--chrome-mono);color:var(--muted)}
 .xcard.closec{width:min(460px,92vw);height:auto;grid-template-rows:auto auto auto}
@@ -2980,11 +2981,11 @@ $('sendDl').onclick=sendDownload;
 $('ver').textContent='Stylist v'+VERSION;
 // ---- App preview: the loaded app's own components (its components.json), styled live; a note while the app has none ----
 function renderAppPreview(){const el=$('appBody');if(!el)return;const comps=APP.components||[];
-  if(!comps.length){el.innerHTML=`<div class="ap-empty"><h3>No components from ${escH(APP.name||'this app')} yet</h3>
+  if(!comps.length){el.innerHTML=`<div class="k-card ap-card"><div class="ap-empty"><h3>No components from ${escH(APP.name||'this app')} yet</h3>
       <p>App preview shows the components listed in the app’s <code>components.json</code>, styled live. ${APP.origin&&APP.origin.new?'A new app has none until its agent adds them.':'This app’s files have none.'}</p>
-      <p>Meanwhile, the Components view shows Stylist’s own components with your style.</p></div>`;return}
-  el.innerHTML=`<div class="ap-head"><h4>${escH(APP.name)}</h4><p>${comps.length} component${comps.length>1?'s':''} from the app, styled exactly as its files style it.</p></div>
-    <div class="ap-grid">${comps.map((c,i)=>`<figure class="ap-item"><div class="ap-host" data-ci="${i}"></div><figcaption>${escH(c.name)}</figcaption></figure>`).join('')}</div>`;
+      <p>Meanwhile, the Components view shows Stylist’s own components with your style.</p></div></div>`;return}
+  el.innerHTML=`<div class="k-card ap-card"><div class="ap-head"><h4>${escH(APP.name)}</h4><p>${comps.length} component${comps.length>1?'s':''} from the app, styled exactly as its files style it.</p></div>
+    <div class="ap-grid">${comps.map((c,i)=>`<figure class="ap-item"><div class="ap-host" data-ci="${i}"></div><figcaption>${escH(c.name)}</figcaption></figure>`).join('')}</div></div>`;
   const tv=themeVars(APP.target);el.querySelectorAll('.ap-host').forEach(h=>mountComp(h,comps[+h.dataset.ci],tv));fitComps(el.querySelector('.ap-grid'),'app')}
 // ---- App bar: which app is being styled, where it came from, and what can be done with it ----
 // The menu reads APP and APP.origin (see 02-app-layer.js): source, load date, the style as loaded (for Revert).

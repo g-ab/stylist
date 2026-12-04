@@ -1,6 +1,7 @@
 # Changelog
 
 ## 4 Dec 2026
+- **App preview looks like the other tabs:** no more solid background and outline around everything; its components sit in one card on the workspace, like Custom, and the Background picker shows behind it.
 - **Custom starts with your changes:** the first card (the app's name, Export package… and the area to drop files) is gone. Export package is in Export… at the top, and you open an app from the start screen or the app menu.
 
 ## 2 Dec 2026
