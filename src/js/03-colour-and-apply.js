@@ -56,6 +56,8 @@ function deriveRaw(m){
     accent:A(9),'accent-strong':A(10),'on-accent':a.on,'fill-sel':A(3),'accent-text':A(11),'accent-line':a.line,...support,
     fill:ok(g.L[11],g.C*1.6,Math.round(g.h),.05),danger:D?'#f08a5d':'#b4400f',...scales};
 }
+// undo history of the style settings (S); see 20-undo.js
+const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
 function apply(){
   const c=derive(mode),r=radiusScale(),d=DENS[S.dens],hp=effHpx(),fo=effFocus();
   const bg=BG.mode==='paper'?c.paper:BG.mode==='custom'?BG.color:(mode==='dark'?c.sheet:'#ffffff');
@@ -116,6 +118,7 @@ function apply(){
   if(typeof renderCustom==='function')renderCustom();
   if(typeof renderAppPreview==='function'&&!$('vApp').hidden)renderAppPreview();
   try{localStorage.setItem('stylist.style.v1',JSON.stringify(S))}catch(e){}
+  undoNote();
 }
 function setupText(d){ // short: a request line, the settings (compact) and any changed logos; the steps live in APPLY.md
   d=d||brandDelta();

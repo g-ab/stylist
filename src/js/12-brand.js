@@ -141,7 +141,7 @@ async function copySwatch(el){const hx=colorHex(el.dataset.copy);toast(await cop
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#tokBody [data-copy]');if(el)copySwatch(el)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#tokBody [data-copy]')){e.preventDefault();copySwatch(e.target)}});
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
-// =================== Styles: switching or resetting puts the style's values back; if you changed any, a dialog lists what goes ===================
+// =================== Styles: switching or resetting puts the style's values back at once; undo takes it back ===================
 const radLab=(r,p)=>p?`${r}px, pill controls`:`${r}px`;
 function styleEdits(){const st=stOf(S.dens),u=unitOf(),out=[];
   if(S.radius!==st.radius||!!S.pill!==st.pill)out.push(['Radius',radLab(S.radius,S.pill),radLab(st.radius,st.pill)]);
@@ -150,23 +150,9 @@ function styleEdits(){const st=stOf(S.dens),u=unitOf(),out=[];
   const h=hOf();for(const k of HK)if(h[k]!==st.h[k])out.push([`${k} height`,h[k]*u+'px',st.h[k]*st.unit+'px']);
   return out}
 function setStyle(k){const d=stOf(k);S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;loadFont(d.ui);apply()}
-// Switching always asks first and lists every value that changes; the ones you set yourself are marked, since those are the ones you lose.
-// Resetting the current style asks only when you changed something.
-function styleRows(k){const cur=stOf(S.dens),to=stOf(k),u=unitOf(),h=hOf(),mine=new Set(styleEdits().map(r=>r[0])),rows=[];
-  const add=(l,a,b)=>{if(a!==b)rows.push([l,a,b,mine.has(l)])};
-  add('Typeface',S.ui,to.ui);add('Radius',radLab(S.radius,S.pill),radLab(to.radius,to.pill));add('Spacing unit',u+'px',to.unit+'px');
-  for(const x of HK)add(`${x} height`,h[x]*u+'px',to.h[x]*to.unit+'px');
-  add('Text size',cur.fs+'px',to.fs+'px');add('Card padding',cur.pad*u+'px',to.pad*to.unit+'px');add('Inset',cur.inset+'px',to.inset+'px');
-  return rows}
-function switchStyle(k){const d=stOf(k),same=k===S.dens;
-  const rows=same?styleEdits().map(([l,a,b])=>[l,a,b,true]):styleRows(k);if(!rows.length){if(!same){setStyle(k);toast(`Style: ${d.name}`)}return}
-  const dl=$('stDlg'),n=rows.filter(r=>r[3]).length;
-  dl.querySelector('h3').textContent=same?`Reset ${d.name}?`:`Switch to ${d.name}?`;
-  dl.querySelector('p').textContent=same?'These changes will go back to the style’s values:':n?`These values will change. ${n===1?'The one marked “yours” is a change you made, and it’ll be lost.':`The ${n} marked “yours” are changes you made, and they’ll be lost.`}`:`These values will change:`;
-  dl.querySelector('ul').innerHTML=rows.map(([l,a,b,m])=>`<li${m?' class="mine"':''}><b>${escH(l)}${m&&!same?' <em>yours</em>':''}</b> <span>${escH(a)}</span></li>`).join('');
-  dl.querySelector('[data-ok]').textContent=same?'Reset':'Switch';
-  dl.onclose=()=>{if(dl.returnValue==='ok'){setStyle(k);toast(same?`${d.name}: back to its own values`:`Style: ${d.name}`)}};dl.returnValue='';dl.showModal()}
-{const dl=document.createElement('dialog');dl.id='stDlg';dl.innerHTML='<form method="dialog"><h3></h3><p></p><ul></ul><div class="sd-b"><button value="cancel" class="sd-c">Cancel</button><button value="ok" data-ok class="sd-o"></button></div></form>';document.body.append(dl)}
+// Switching or resetting a style applies at once; ⌘Z / Ctrl+Z takes it back (20-undo.js).
+function switchStyle(k){const d=stOf(k),same=k===S.dens;if(same&&!styleEdits().length)return;
+  setStyle(k);toast(`${same?`${d.name}: back to its own values`:`Style: ${d.name}`} · ${UNDO_KEY} to undo`)}
 // =================== Motion view: the three springs drawn as curves, and live demos that use the tokens ===================
 let motBuilt=false;
 function curveSVG(k){const t=motionTokens()[k],d=t.duration,W=200,H=80,top=14,x=d>0?springX(d,t.bounce):()=>1,N=60;let en='',ex='';

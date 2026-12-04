@@ -631,6 +631,41 @@ async def main():
               and r["switchOff"] not in (None, "rgba(0, 0, 0, 0)"), {**r, "errors": errors[:2]})
         await pg.close()
 
+        # 6d. Undo: ⌘Z / Ctrl+Z takes back style edits one step at a time (a slider drag is one step, a Style switch is one
+        # step with no dialog), ⇧⌘Z redoes; typing in a text field keeps its own undo; loading another app starts afresh
+        pg, errors = await open_page(browser, 1440, 900)
+        await pg.evaluate("""async()=>{localStorage.clear();APP=appDefault();S={...PRESETS[0]};apply();const pk=buildPackage('css');
+            await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));showTab('col')}""")
+        await pg.wait_for_timeout(450)
+        snap = "()=>({fam:S.fam,sat:S.sat,dens:S.dens,radius:S.radius,dlg:!!document.querySelector('dialog[open]')})"
+        s0 = await pg.evaluate(snap)
+        other = await pg.evaluate("()=>[...document.querySelectorAll('#swatches button')].map(b=>b.dataset.f).find(f=>f!==S.fam)")
+        await pg.click(f'#swatches button[data-f="{other}"]'); await pg.wait_for_timeout(450)
+        s1 = await pg.evaluate(snap)
+        for v in (90, 80, 70, 60):  # one drag
+            await pg.evaluate(f"()=>{{const r=$('sat');r.value={v};r.dispatchEvent(new Event('input',{{bubbles:true}}))}}"); await pg.wait_for_timeout(40)
+        await pg.wait_for_timeout(450)
+        s2 = await pg.evaluate(snap)
+        to = await pg.evaluate("()=>[...document.querySelectorAll('#dens button')].map(b=>b.dataset.v).find(v=>v!==S.dens)")
+        await pg.evaluate("showTab('style')"); await pg.click(f'#dens button[data-v="{to}"]'); await pg.wait_for_timeout(450)
+        s3 = await pg.evaluate(snap)
+        mod = "Meta" if await pg.evaluate("MAC") else "Control"
+        await pg.locator("body").click(position={"x": 700, "y": 5}, force=True)
+        und = []
+        for _ in range(3):
+            await pg.keyboard.press(f"{mod}+z"); await pg.wait_for_timeout(60); und.append(await pg.evaluate(snap))
+        await pg.keyboard.press(f"{mod}+Shift+z"); await pg.wait_for_timeout(60); red = await pg.evaluate(snap)
+        await pg.evaluate("()=>{const i=document.createElement('input');i.id='tUndo';document.body.append(i);i.focus()}")
+        await pg.keyboard.press(f"{mod}+z"); await pg.wait_for_timeout(60); typed = await pg.evaluate(snap)
+        await pg.evaluate("async()=>{$('tUndo').remove();const pk=buildPackage('css');await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())))}")
+        await pg.wait_for_timeout(450)
+        fresh = await pg.evaluate("()=>[UNDO.past.length,UNDO.future.length]")
+        ok = (s1["fam"] == other and s2["sat"] == 60 and s3["dens"] == to and not s3["dlg"]
+              and und[0] == s2 and und[1] == s1 and und[2] == s0 and red == s1 and typed == red and fresh == [0, 0])
+        check("undo and redo style edits with the keyboard, Style switch without a dialog", ok and not errors,
+              {"s0": s0, "s1": s1, "s2": s2, "s3": s3, "undo": und, "redo": red, "typed": typed, "fresh": fresh, "errors": errors[:2]})
+        await pg.close()
+
         # 7. The export dialog keeps its download button in view, even in small windows
         for w, h in [(1440, 900), (820, 650), (560, 800)]:
             pg, errors = await open_page(browser, w, h)

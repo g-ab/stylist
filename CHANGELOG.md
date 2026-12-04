@@ -1,6 +1,8 @@
 # Changelog
 
 ## 4 Dec 2026
+- **Undo:** ⌘Z (Ctrl+Z) takes back the last style edit, one step at a time: any panel control, a colour theme or Style switch (a slider drag is one step); ⇧⌘Z (Ctrl+Y) redoes. Opening, starting or closing an app starts afresh.
+- **Switching Style applies at once:** no more confirmation dialog listing what changes; the toast says ⌘Z undoes it.
 - **Colour theme:** Current's subtitle is now just "Your app's palette".
 - **App preview looks like the other tabs:** no more solid background and outline around everything; its components sit in one card on the workspace, like Custom, and the Background picker shows behind it.
 - **Motion too:** its cards now sit straight on the workspace, without the solid background and outline behind them.

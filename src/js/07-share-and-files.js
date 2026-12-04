@@ -62,7 +62,7 @@ function diffCore(a,b){const out=[],nz=s=>String(s).replace(/\s+/g,' ').trim().t
     for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const x=A[k],y=B[k];
       if(x==null)out.push({kind:'added',mode:m,v:k,to:y});else if(y==null)out.push({kind:'removed',mode:m,v:k,from:x});else if(nz(x)!==nz(y))out.push({kind:'changed',mode:m,v:k,from:x,to:y})}}
   return out.map((r,i)=>({...r,id:'r'+i}))}
-async function openFiles(list){
+async function openFiles(list){undoReset();
   const files=await Promise.all([...list].map(f=>f.text().then(text=>({name:f.name,text}))));
   let cj=null,comps=null,core=null,app=null,brIn=null;const css=[],svgs=[];
   for(const f of files){if(/\.json$/i.test(f.name)){let o;try{o=JSON.parse(f.text)}catch(e){toast(`${f.name} isn't valid JSON`);continue}

@@ -27,7 +27,7 @@ $('stNew').onclick=()=>{$('stHome').hidden=true;$('stNewForm').hidden=false;$('s
 const stHomeBack=()=>{$('stNewForm').hidden=true;$('stHome').hidden=false;$('stNew').focus()};
 $('stBack').onclick=stHomeBack;$('stCancel').onclick=stHomeBack;
 // as the preset picker does, a preset sets the colours
-function startNew(name,target,pi){const p=PRESETS[pi]||PRESETS[0];S={...PRESETS[0],id:p.id,fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null};
+function startNew(name,target,pi){undoReset();const p=PRESETS[pi]||PRESETS[0];S={...PRESETS[0],id:p.id,fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null};
   APP=appDefault();APP.name=name;APP.target=TGT[target]?target:'css';APP.source='New app, not exported yet';
   APP.origin={new:true,style:[],sent:[],loaded:today(),base:{settings:{...S},pins:{light:{},dark:{}}}};saveApp();apply();showView('comp');toast(`${name}: ready to style`)}
 $('stNewForm').onsubmit=e=>{e.preventDefault();const n=$('stName').value.trim();if(!n){$('stName').focus();return}

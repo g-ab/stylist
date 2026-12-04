@@ -207,13 +207,6 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .bbtn .rdot{margin:0 3px 0 0}
 #rtip{position:fixed;z-index:1000;pointer-events:none;background:#fff;color:#1a1a1a;border:1px solid #e3e3e3;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.1);padding:6px 10px;font:12.5px/1.35 var(--chrome-sans);max-width:260px}
 #rtip[hidden]{display:none}
-#stDlg{border:0;border-radius:12px;padding:20px 22px;width:min(380px,calc(100vw - 32px));box-shadow:0 12px 40px rgba(0,0,0,.18);font:13px/1.45 var(--chrome-sans);color:#1a1a1a}
-#stDlg::backdrop{background:rgba(20,24,30,.28)}
-#stDlg h3{margin:0 0 6px;font-size:15px;font-weight:580}#stDlg p{margin:0 0 10px;color:#4d4d4d}
-#stDlg ul{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:6px}
-#stDlg li em{font-style:normal;font-weight:480;font-size:11px;color:#b45309;background:#fdf3e2;border-radius:4px;padding:1px 5px;margin-left:6px}#stDlg li.mine{box-shadow:inset 2px 0 0 #d9a441}
-#stDlg ul{max-height:50vh;overflow:auto}
-#stDlg li{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;background:#f5f5f5;border-radius:7px}#stDlg li span{color:#4d4d4d;font-family:var(--chrome-mono);font-size:12px;text-align:right}
 .sd-b{display:flex;justify-content:flex-end;gap:8px}.sd-b button{height:32px;padding:0 14px;border-radius:7px;font:inherit;font-weight:480;cursor:pointer}
 .sd-c{border:1px solid #dcdcdc;background:#fff;color:#1a1a1a}.sd-o{border:1px solid #1a1a1a;background:#1a1a1a;color:#fff}
 .bbtn .th .emp{width:14px;height:14px;fill:none;stroke:#a3a3a3;stroke-width:1.3}
@@ -1831,6 +1824,8 @@ function deriveRaw(m){
     accent:A(9),'accent-strong':A(10),'on-accent':a.on,'fill-sel':A(3),'accent-text':A(11),'accent-line':a.line,...support,
     fill:ok(g.L[11],g.C*1.6,Math.round(g.h),.05),danger:D?'#f08a5d':'#b4400f',...scales};
 }
+// undo history of the style settings (S); see 20-undo.js
+const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
 function apply(){
   const c=derive(mode),r=radiusScale(),d=DENS[S.dens],hp=effHpx(),fo=effFocus();
   const bg=BG.mode==='paper'?c.paper:BG.mode==='custom'?BG.color:(mode==='dark'?c.sheet:'#ffffff');
@@ -1891,6 +1886,7 @@ function apply(){
   if(typeof renderCustom==='function')renderCustom();
   if(typeof renderAppPreview==='function'&&!$('vApp').hidden)renderAppPreview();
   try{localStorage.setItem('stylist.style.v1',JSON.stringify(S))}catch(e){}
+  undoNote();
 }
 function setupText(d){ // short: a request line, the settings (compact) and any changed logos; the steps live in APPLY.md
   d=d||brandDelta();
@@ -2225,7 +2221,7 @@ function diffCore(a,b){const out=[],nz=s=>String(s).replace(/\s+/g,' ').trim().t
     for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const x=A[k],y=B[k];
       if(x==null)out.push({kind:'added',mode:m,v:k,to:y});else if(y==null)out.push({kind:'removed',mode:m,v:k,from:x});else if(nz(x)!==nz(y))out.push({kind:'changed',mode:m,v:k,from:x,to:y})}}
   return out.map((r,i)=>({...r,id:'r'+i}))}
-async function openFiles(list){
+async function openFiles(list){undoReset();
   const files=await Promise.all([...list].map(f=>f.text().then(text=>({name:f.name,text}))));
   let cj=null,comps=null,core=null,app=null,brIn=null;const css=[],svgs=[];
   for(const f of files){if(/\.json$/i.test(f.name)){let o;try{o=JSON.parse(f.text)}catch(e){toast(`${f.name} isn't valid JSON`);continue}
@@ -2721,7 +2717,7 @@ async function copySwatch(el){const hx=colorHex(el.dataset.copy);toast(await cop
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#tokBody [data-copy]');if(el)copySwatch(el)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#tokBody [data-copy]')){e.preventDefault();copySwatch(e.target)}});
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
-// =================== Styles: switching or resetting puts the style's values back; if you changed any, a dialog lists what goes ===================
+// =================== Styles: switching or resetting puts the style's values back at once; undo takes it back ===================
 const radLab=(r,p)=>p?`${r}px, pill controls`:`${r}px`;
 function styleEdits(){const st=stOf(S.dens),u=unitOf(),out=[];
   if(S.radius!==st.radius||!!S.pill!==st.pill)out.push(['Radius',radLab(S.radius,S.pill),radLab(st.radius,st.pill)]);
@@ -2730,23 +2726,9 @@ function styleEdits(){const st=stOf(S.dens),u=unitOf(),out=[];
   const h=hOf();for(const k of HK)if(h[k]!==st.h[k])out.push([`${k} height`,h[k]*u+'px',st.h[k]*st.unit+'px']);
   return out}
 function setStyle(k){const d=stOf(k);S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;loadFont(d.ui);apply()}
-// Switching always asks first and lists every value that changes; the ones you set yourself are marked, since those are the ones you lose.
-// Resetting the current style asks only when you changed something.
-function styleRows(k){const cur=stOf(S.dens),to=stOf(k),u=unitOf(),h=hOf(),mine=new Set(styleEdits().map(r=>r[0])),rows=[];
-  const add=(l,a,b)=>{if(a!==b)rows.push([l,a,b,mine.has(l)])};
-  add('Typeface',S.ui,to.ui);add('Radius',radLab(S.radius,S.pill),radLab(to.radius,to.pill));add('Spacing unit',u+'px',to.unit+'px');
-  for(const x of HK)add(`${x} height`,h[x]*u+'px',to.h[x]*to.unit+'px');
-  add('Text size',cur.fs+'px',to.fs+'px');add('Card padding',cur.pad*u+'px',to.pad*to.unit+'px');add('Inset',cur.inset+'px',to.inset+'px');
-  return rows}
-function switchStyle(k){const d=stOf(k),same=k===S.dens;
-  const rows=same?styleEdits().map(([l,a,b])=>[l,a,b,true]):styleRows(k);if(!rows.length){if(!same){setStyle(k);toast(`Style: ${d.name}`)}return}
-  const dl=$('stDlg'),n=rows.filter(r=>r[3]).length;
-  dl.querySelector('h3').textContent=same?`Reset ${d.name}?`:`Switch to ${d.name}?`;
-  dl.querySelector('p').textContent=same?'These changes will go back to the style’s values:':n?`These values will change. ${n===1?'The one marked “yours” is a change you made, and it’ll be lost.':`The ${n} marked “yours” are changes you made, and they’ll be lost.`}`:`These values will change:`;
-  dl.querySelector('ul').innerHTML=rows.map(([l,a,b,m])=>`<li${m?' class="mine"':''}><b>${escH(l)}${m&&!same?' <em>yours</em>':''}</b> <span>${escH(a)}</span></li>`).join('');
-  dl.querySelector('[data-ok]').textContent=same?'Reset':'Switch';
-  dl.onclose=()=>{if(dl.returnValue==='ok'){setStyle(k);toast(same?`${d.name}: back to its own values`:`Style: ${d.name}`)}};dl.returnValue='';dl.showModal()}
-{const dl=document.createElement('dialog');dl.id='stDlg';dl.innerHTML='<form method="dialog"><h3></h3><p></p><ul></ul><div class="sd-b"><button value="cancel" class="sd-c">Cancel</button><button value="ok" data-ok class="sd-o"></button></div></form>';document.body.append(dl)}
+// Switching or resetting a style applies at once; ⌘Z / Ctrl+Z takes it back (20-undo.js).
+function switchStyle(k){const d=stOf(k),same=k===S.dens;if(same&&!styleEdits().length)return;
+  setStyle(k);toast(`${same?`${d.name}: back to its own values`:`Style: ${d.name}`} · ${UNDO_KEY} to undo`)}
 // =================== Motion view: the three springs drawn as curves, and live demos that use the tokens ===================
 let motBuilt=false;
 function curveSVG(k){const t=motionTokens()[k],d=t.duration,W=200,H=80,top=14,x=d>0?springX(d,t.bounce):()=>1,N=60;let en='',ex='';
@@ -3030,7 +3012,7 @@ $('mRename').onclick=()=>{const box=$('appInfo'),cur=APP.name||'';box.innerHTML=
   const done=ok=>{if(ok&&i.value.trim()){APP.name=i.value.trim();saveApp();apply()}renderAppBar();$('mRename').focus()};
   i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();i.onblur=null;done(true);appClose();$('appBtn').focus()}else if(e.key==='Escape'){e.preventDefault();i.onblur=null;done(false)}};
   i.onblur=()=>done(true)};
-function closeApp(){APP=appDefault();S={...PRESETS[0]};saveApp();apply();appClose();toast('App closed')}
+function closeApp(){undoReset();APP=appDefault();S={...PRESETS[0]};saveApp();apply();appClose();toast('App closed')}
 // closing with changes the app's agent never got: say so first
 const closeDlg=()=>{$('closemod').hidden=true};
 $('mClose').onclick=()=>{appClose();if(!unsent()){closeApp();return}const n=escH(APP.name||'this app');
@@ -3071,7 +3053,7 @@ $('stNew').onclick=()=>{$('stHome').hidden=true;$('stNewForm').hidden=false;$('s
 const stHomeBack=()=>{$('stNewForm').hidden=true;$('stHome').hidden=false;$('stNew').focus()};
 $('stBack').onclick=stHomeBack;$('stCancel').onclick=stHomeBack;
 // as the preset picker does, a preset sets the colours
-function startNew(name,target,pi){const p=PRESETS[pi]||PRESETS[0];S={...PRESETS[0],id:p.id,fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null};
+function startNew(name,target,pi){undoReset();const p=PRESETS[pi]||PRESETS[0];S={...PRESETS[0],id:p.id,fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null};
   APP=appDefault();APP.name=name;APP.target=TGT[target]?target:'css';APP.source='New app, not exported yet';
   APP.origin={new:true,style:[],sent:[],loaded:today(),base:{settings:{...S},pins:{light:{},dark:{}}}};saveApp();apply();showView('comp');toast(`${name}: ready to style`)}
 $('stNewForm').onsubmit=e=>{e.preventDefault();const n=$('stName').value.trim();if(!n){$('stName').focus();return}
