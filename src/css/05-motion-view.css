@@ -1,5 +1,5 @@
 /* ---- Motion view ---- */
-.mot{--slowmo:1;--motion-move:1;display:grid;gap:22px;padding:28px 32px 40px;color:var(--ink);font-family:var(--font-ui)}
+.mot{--slowmo:1;--motion-move:1;display:grid;gap:22px;padding:8px 8px 28px;color:var(--ink);font-family:var(--font-ui)}
 .mot h3{margin:0 0 -8px;font:600 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .mot .m-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mot .m-bar .sp{flex:1}
@@ -81,3 +81,4 @@
 .toks .t-use em.cu{color:var(--accent-text)}
 .toks [data-name]:not([data-copy]){border-radius:6px;outline:none}
 .toks [data-name]:not([data-copy]):focus-visible{box-shadow:0 0 0 2px var(--accent-line)}
+.pv.mot{background:transparent;box-shadow:none;border-radius:0;overflow:visible}
