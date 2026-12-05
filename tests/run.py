@@ -299,7 +299,7 @@ async def main():
         r6 = await gh.evaluate("({pr:!$('appBranchPr').hidden&&[$('appBranchPr').textContent,$('appBranchPr').href],menuPr:(renderAppBar(),($('appInfo').querySelector('a')||{}).href||null),src:APP.source,from:APP.origin&&APP.origin.from,rv:document.body.classList.contains('reviewing'),review:$('review').hidden,mv:MV,ss:sessionStorage.getItem('stylist.move.v1'),start:$('start').hidden,info:(renderAppBar(),$('appInfo').textContent),bar:!$('appBranch').hidden&&$('appBranchNm').textContent,setup:setupText()})")
         check("move: kept values applied → the editor opens from stylist-review, not merged", r6["from"] == "github:g-ab/plain/tree/stylist-review" and "branch stylist-review" in (r6["src"] or "")
               and not r6["rv"] and r6["review"] and r6["mv"] is None and r6["ss"] is None and r6["start"] and "not merged yet" in r6["info"] and r6["bar"] == "stylist-review", {k: v for k, v in r6.items() if k != "setup"})
-        check("move: the branch line and the app menu link to the pull request", r6["pr"] == ["Pull request #3", "https://github.com/g-ab/plain/pull/3"] and r6["menuPr"] == "https://github.com/g-ab/plain/pull/3", (r6["pr"], r6["menuPr"]))
+        check("move: the branch chip and the app menu link to the pull request", r6["pr"] == ["Pull request #3 ↗", "https://github.com/g-ab/plain/pull/3"] and r6["menuPr"] == "https://github.com/g-ab/plain/pull/3", (r6["pr"], r6["menuPr"]))
         check("move: a setup made before merging names the branch", r6["setup"].startswith("Apply this Stylist setup to ") and "on its stylist-review branch (not merged yet: check it out first)" in r6["setup"].split("\n")[0] and "plain/tree/stylist-review" in r6["setup"], r6["setup"][:200])
         t1 = await gh.evaluate("({btn:$('preBtn').textContent,first:$('presets').firstElementChild.dataset.id})")
         check("colour theme: a loaded app's palette shows as Current", t1["btn"].startswith("Current") and "’s palette" in t1["btn"] and "edited" not in t1["btn"] and t1["first"] == "app", t1)
@@ -331,8 +331,8 @@ async def main():
         plain_on_stylist = True
         await gh.evaluate("$('mReload').click()")
         await gh.wait_for_timeout(1200)
-        c3 = await gh.evaluate("({from:APP.origin&&APP.origin.from,info:(renderAppBar(),$('appInfo').textContent),bar:!$('appBranch').hidden})")
-        check("reload: merged and the branch deleted → reads the default branch, no branch line", c3["from"] == "github:g-ab/plain" and "not merged" not in c3["info"] and not c3["bar"], c3)
+        c3 = await gh.evaluate("({from:APP.origin&&APP.origin.from,info:(renderAppBar(),$('appInfo').textContent),bar:!$('appBranch').hidden&&[$('appBranchNm').textContent,$('appBranch').classList.contains('rev'),$('appBranchSt').hidden,$('appBranchPr').hidden]})")
+        check("reload: merged and the branch deleted → reads the default branch, the chip says so", c3["from"] == "github:g-ab/plain" and "not merged" not in c3["info"] and c3["bar"] == ["default branch", False, True, True], c3)
         plain_on_stylist = False
         await gh.evaluate("closeApp()")
         m4 = await gh.evaluate("({home:!$('stHome').hidden,move:$('stMove').hidden})")

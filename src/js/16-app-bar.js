@@ -14,9 +14,10 @@ function renderAppBar(){const on=appLoaded(),o=APP.origin,gh=!!(o&&String(o.from
     (o?`<span>${o.new?'New app, not exported yet':gh?`From GitHub · <code>${escH((g=>g?`${g.owner}/${g.repo}${g.path?'/'+g.path:''}`:o.from.slice(7))(ghFrom()))}</code>`:'Opened from files'}</span>`+(gh&&ghBranch()?`<span>Branch <code>${escH(ghBranch())}</code> · not merged yet: ${o.pr?`merge <a href="${escH(o.pr)}" target="_blank" rel="noopener">its pull request</a>`:'ask your assistant to merge it'} when you’re ready</span>`:'')+(o.loaded?`<span>${o.new?'Started':'Loaded'} ${escH(dateLabel(o.loaded))}${made?` · made with Stylist ${escH(String(made))}`:''}</span>`:''):`<span>${escH(APP.source||'')}</span>`)
     :'<b class="ai-n">No app loaded</b><span>Open your app’s style, or start a new one.</span>';
   $('mReload').hidden=!gh;$('mLink').hidden=!gh;$('mForget').hidden=!ghTk;
-  {const br=on&&gh?ghBranch():'';$('appBranch').hidden=!br;$('appBranchNm').textContent=br;
-    $('appBranchPr').hidden=!(br&&o&&o.pr);if(br&&o&&o.pr){$('appBranchPr').href=o.pr;$('appBranchPr').textContent='Pull request #'+o.pr.split('/').pop()}
-    $('appBranch').title=br?`Stylist reads this app from its ${br} branch. Merge it into your default branch when you’re ready: until then, setups you send name the branch.`:''}
+  // the branch chip in the top bar: amber for a branch that isn't merged yet (a move onto Stylist), quiet for the default one
+  {const br=on&&gh?ghBranch():'',c=$('appBranch');c.hidden=!(on&&gh);c.classList.toggle('rev',!!br);$('appBranchNm').textContent=br||'default branch';
+    $('appBranchSt').hidden=!br;$('appBranchPr').hidden=!(br&&o&&o.pr);if(br&&o&&o.pr){$('appBranchPr').href=o.pr;$('appBranchPr').textContent='Pull request #'+o.pr.split('/').pop()+' ↗'}
+    c.title=br?`Stylist reads this app from its ${br} branch. Merge it into your default branch when you’re ready: until then, setups you send name the branch.`:'Stylist reads this app from its default branch.'}
   $('mRevert').hidden=!(o&&o.base);$('mRevertL').textContent=o&&o.new?'Back to the start':'Revert to loaded style';
   $('mRename').hidden=!on;$('mClose').hidden=!on;
   document.querySelectorAll('#libSeg button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.t===APP.target)))}

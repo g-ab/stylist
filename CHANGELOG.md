@@ -1,5 +1,8 @@
 # Changelog
 
+## 5 Dec 2026
+- **Heading bar is back:** a full-width bar on top holds the app menu and a **branch chip** (amber "stylist-review · Not merged · Pull request #1" while a move isn't merged, a quiet "default branch" otherwise), with Export… and Send to agent on the right. The panel sits flush below it on the left; the yellow branch strip in the panel is gone.
+
 ## 4 Dec 2026
 - **Undo:** ⌘Z (Ctrl+Z) takes back the last style edit, one step at a time: any panel control, a colour theme or Style switch (a slider drag is one step); ⇧⌘Z (Ctrl+Y) redoes. Opening, starting or closing an app starts afresh.
 - **Switching Style applies at once:** no more confirmation dialog listing what changes; the toast says ⌘Z undoes it.

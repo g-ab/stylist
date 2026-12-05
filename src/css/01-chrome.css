@@ -398,24 +398,35 @@ aside input[type=range]:focus-visible{outline:none}
 aside input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px #fff,0 0 0 4px #1a1a1a}
 aside input[type=range]:disabled{cursor:not-allowed;opacity:.5}
 
-/* ---------- floating layout (28 Nov): with an app loaded, the panel and the actions float over the workspace ----------
-   No app loaded: the top bar and the start screen, as before. */
+/* ---------- heading bar layout (5 Dec): with an app loaded, a full-width bar on top (Stylist's symbol, the app menu, the
+   branch chip; Export… and Send to agent on the right), the panel flush on the left, the workspace beside it.
+   No app loaded: the start screen, its actions floating as before. */
 :root{--float:0 0 0 1px rgba(0,0,0,.06),0 2px 4px rgba(0,0,0,.04),0 10px 28px rgba(0,0,0,.08)}
 body:not(.noapp){display:block}
-body:not(.noapp)>main{position:fixed;inset:0;padding-left:324px}
-body:not(.noapp)>aside{position:fixed;left:12px;top:12px;bottom:12px;width:300px;z-index:20;border:0;border-radius:14px;box-shadow:var(--float)}
-body:not(.noapp)>.topbar{position:fixed;top:12px;right:12px;z-index:30;padding:6px;border-radius:14px;background:#f7f7f7;box-shadow:var(--float)}
-body:not(.noapp)>.topbar .tb-l{display:none}
+body:not(.noapp)>.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:30;display:flex;align-items:center;gap:12px;padding:0 12px 0 16px;background:#f7f7f7;border-bottom:1px solid #e6e6e6;box-sizing:border-box}
+body:not(.noapp)>.topbar .tb-l{display:flex;align-items:center;gap:10px;min-width:0}
+body:not(.noapp)>aside{position:fixed;left:0;top:56px;bottom:0;width:300px;z-index:20;border-right:1px solid #e6e6e6}
+body:not(.noapp)>main{position:fixed;top:56px;left:300px;right:0;bottom:0}
 .tb-r{margin-left:auto;gap:6px}
-body:not(.noapp) .mh{padding:18px 240px 10px 20px}
-/* panel head: Stylist's symbol and the app menu */
-.phead{flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 12px 0 16px}
-.phead .logo{display:flex;color:#7a7a7a}.phead .logo svg{width:20px;height:20px;fill:currentColor}
-.phead .appdd{margin-left:0;min-width:0}
-.appbtn{height:30px;max-width:230px;gap:8px;padding:0 9px 0 10px;background:#ececec;box-shadow:none;border-radius:7px}
+body:not(.noapp) .mh{padding:18px 20px 10px}
+/* a narrow window: the view tabs scroll sideways, Background and the mode button stay on the row */
+.mh .views{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.mh .views::-webkit-scrollbar{display:none}.mh .views button{flex:none}
+.mh .sp{min-width:8px}.mh .bgpick,.mh .modebtn{flex:none}
+/* the app menu */
+.appdd{min-width:0}
+.appbtn{height:30px;max-width:260px;gap:8px;padding:0 9px 0 10px;background:#ececec;box-shadow:none;border-radius:7px}
 .appbtn:hover,.appbtn[aria-expanded="true"]{background:var(--ghost-active);box-shadow:none}
 .appbtn b{font-size:14px;font-weight:580}
-.phead .applist{left:0;right:auto;transform:none}
+.tb-l .applist{left:0;right:auto;transform:none}
+/* the branch chip */
+.brchip{display:inline-flex;align-items:center;gap:7px;height:30px;margin:0;padding:0 10px;border-radius:7px;box-sizing:border-box;white-space:nowrap;min-width:0;
+  font:480 12.5px var(--chrome-sans);color:#555;box-shadow:inset 0 0 0 1px #e3e3e3}
+.brchip[hidden]{display:none}
+.brchip svg{flex:none;width:14px;height:14px;fill:currentColor}
+.brchip code{font:12px var(--chrome-mono);overflow:hidden;text-overflow:ellipsis}
+.brchip.rev{color:#6b4e00;background:#fdf6e3;box-shadow:inset 0 0 0 1px #f1e2b8}
+.brchip .br-st{font-weight:580}.brchip .br-st[hidden]{display:none}
+.brchip a{color:inherit;padding-left:9px;border-left:1px solid #e9d8a6;text-underline-offset:2px}.brchip a[hidden]{display:none}
 /* preview background swatches: the size of the panel's colour swatches */
 .bgpick{gap:7px}
 .bgpick button,.bgpick label{width:18px;height:18px}
@@ -441,9 +452,3 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 .st-drop{border-color:#dcdcdc;border-radius:10px}
 .st-head h2{font-size:30px}
 .st-lnk{border:0;background:none;padding:0;font:inherit;color:#1a1a1a;text-decoration:underline;cursor:pointer}
-/* the branch the app is read from, when it isn't the default one (a move onto Stylist not merged yet) */
-.brbar{display:flex;align-items:center;gap:6px;margin:-4px 0 4px;padding:5px 8px;border-radius:7px;background:#fdf6e3;color:#6b4e00;font-size:12px;line-height:1.3}
-.brbar[hidden]{display:none}
-.brbar svg{flex:none;width:14px;height:14px;fill:currentColor}
-.brbar code{font:12px var(--chrome-mono)}
-.brbar span{flex:1;min-width:0}.brbar a{flex:none;color:inherit;font-weight:580}.brbar a[hidden]{display:none}

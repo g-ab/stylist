@@ -407,24 +407,35 @@ aside input[type=range]:focus-visible{outline:none}
 aside input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px #fff,0 0 0 4px #1a1a1a}
 aside input[type=range]:disabled{cursor:not-allowed;opacity:.5}
 
-/* ---------- floating layout (28 Nov): with an app loaded, the panel and the actions float over the workspace ----------
-   No app loaded: the top bar and the start screen, as before. */
+/* ---------- heading bar layout (5 Dec): with an app loaded, a full-width bar on top (Stylist's symbol, the app menu, the
+   branch chip; Export… and Send to agent on the right), the panel flush on the left, the workspace beside it.
+   No app loaded: the start screen, its actions floating as before. */
 :root{--float:0 0 0 1px rgba(0,0,0,.06),0 2px 4px rgba(0,0,0,.04),0 10px 28px rgba(0,0,0,.08)}
 body:not(.noapp){display:block}
-body:not(.noapp)>main{position:fixed;inset:0;padding-left:324px}
-body:not(.noapp)>aside{position:fixed;left:12px;top:12px;bottom:12px;width:300px;z-index:20;border:0;border-radius:14px;box-shadow:var(--float)}
-body:not(.noapp)>.topbar{position:fixed;top:12px;right:12px;z-index:30;padding:6px;border-radius:14px;background:#f7f7f7;box-shadow:var(--float)}
-body:not(.noapp)>.topbar .tb-l{display:none}
+body:not(.noapp)>.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:30;display:flex;align-items:center;gap:12px;padding:0 12px 0 16px;background:#f7f7f7;border-bottom:1px solid #e6e6e6;box-sizing:border-box}
+body:not(.noapp)>.topbar .tb-l{display:flex;align-items:center;gap:10px;min-width:0}
+body:not(.noapp)>aside{position:fixed;left:0;top:56px;bottom:0;width:300px;z-index:20;border-right:1px solid #e6e6e6}
+body:not(.noapp)>main{position:fixed;top:56px;left:300px;right:0;bottom:0}
 .tb-r{margin-left:auto;gap:6px}
-body:not(.noapp) .mh{padding:18px 240px 10px 20px}
-/* panel head: Stylist's symbol and the app menu */
-.phead{flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 12px 0 16px}
-.phead .logo{display:flex;color:#7a7a7a}.phead .logo svg{width:20px;height:20px;fill:currentColor}
-.phead .appdd{margin-left:0;min-width:0}
-.appbtn{height:30px;max-width:230px;gap:8px;padding:0 9px 0 10px;background:#ececec;box-shadow:none;border-radius:7px}
+body:not(.noapp) .mh{padding:18px 20px 10px}
+/* a narrow window: the view tabs scroll sideways, Background and the mode button stay on the row */
+.mh .views{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.mh .views::-webkit-scrollbar{display:none}.mh .views button{flex:none}
+.mh .sp{min-width:8px}.mh .bgpick,.mh .modebtn{flex:none}
+/* the app menu */
+.appdd{min-width:0}
+.appbtn{height:30px;max-width:260px;gap:8px;padding:0 9px 0 10px;background:#ececec;box-shadow:none;border-radius:7px}
 .appbtn:hover,.appbtn[aria-expanded="true"]{background:var(--ghost-active);box-shadow:none}
 .appbtn b{font-size:14px;font-weight:580}
-.phead .applist{left:0;right:auto;transform:none}
+.tb-l .applist{left:0;right:auto;transform:none}
+/* the branch chip */
+.brchip{display:inline-flex;align-items:center;gap:7px;height:30px;margin:0;padding:0 10px;border-radius:7px;box-sizing:border-box;white-space:nowrap;min-width:0;
+  font:480 12.5px var(--chrome-sans);color:#555;box-shadow:inset 0 0 0 1px #e3e3e3}
+.brchip[hidden]{display:none}
+.brchip svg{flex:none;width:14px;height:14px;fill:currentColor}
+.brchip code{font:12px var(--chrome-mono);overflow:hidden;text-overflow:ellipsis}
+.brchip.rev{color:#6b4e00;background:#fdf6e3;box-shadow:inset 0 0 0 1px #f1e2b8}
+.brchip .br-st{font-weight:580}.brchip .br-st[hidden]{display:none}
+.brchip a{color:inherit;padding-left:9px;border-left:1px solid #e9d8a6;text-underline-offset:2px}.brchip a[hidden]{display:none}
 /* preview background swatches: the size of the panel's colour swatches */
 .bgpick{gap:7px}
 .bgpick button,.bgpick label{width:18px;height:18px}
@@ -450,12 +461,6 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 .st-drop{border-color:#dcdcdc;border-radius:10px}
 .st-head h2{font-size:30px}
 .st-lnk{border:0;background:none;padding:0;font:inherit;color:#1a1a1a;text-decoration:underline;cursor:pointer}
-/* the branch the app is read from, when it isn't the default one (a move onto Stylist not merged yet) */
-.brbar{display:flex;align-items:center;gap:6px;margin:-4px 0 4px;padding:5px 8px;border-radius:7px;background:#fdf6e3;color:#6b4e00;font-size:12px;line-height:1.3}
-.brbar[hidden]{display:none}
-.brbar svg{flex:none;width:14px;height:14px;fill:currentColor}
-.brbar code{font:12px var(--chrome-mono)}
-.brbar span{flex:1;min-width:0}.brbar a{flex:none;color:inherit;font-weight:580}.brbar a[hidden]{display:none}
 /* ---------- preview (themed by variables) ---------- */
 .pv{letter-spacing:var(--tracking,0em);--icon-stroke:2;--ctl-xs:24px;--ctl-sm:28px;--ctl-lg:44px;--focus-width:2px;--focus-offset:2px;--focus-ring:0 0 #0000;--focus-outline:none;--r-xs:3px;--r-2xl:16px;--r-round:0px;--r-sm:4px;--r-md:6px;--r-lg:8px;--r-xl:12px;--bar:44px;--ctl:36px;--inset:4px;--gap:8px;--fs:14px;
   background:var(--paper);color:var(--ink);font:var(--fs)/1.45 var(--font-ui);border-radius:10px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
@@ -1172,7 +1177,25 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 </head>
 <body>
 <header class="topbar">
-  <div class="tb-l"><h1 class="logo" title="Stylist"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.92391 4.39383C9.0759 4.39383 11.6875 4.92625 14.0571 6.11103L11.9049 8.84317L4.57841 6.57066L4.36142 7.27195L12.1959 9.71411L12.1978 9.71016C12.8141 9.90855 13.2121 10.1247 13.5057 10.3424C14.4783 11.1381 15 12.216 15 13.3892C15 14.3804 14.6373 15.2988 13.9604 16H2.54756C1.55644 15.2022 1.0001 14.1629 1 13.1475C1 12.132 1.58081 11.3581 2.62054 10.9954C3.2733 11.6239 4.07109 12.2039 5.03804 12.7116C8.1089 14.3558 11.3738 14.6462 11.3496 13.0745C11.3494 11.9382 9.05194 10.681 6.24729 10.1491C5.54607 10.0282 4.91705 9.97943 4.38509 9.97943C3.82902 9.97945 3.2969 10.0519 2.83754 10.1728C2.0882 9.32662 1.67768 8.45638 1.67761 7.61026C1.67761 5.7001 3.78067 4.3939 6.92391 4.39383Z"/><path d="M4.38509 10.7054C4.89287 10.7054 5.47362 10.7531 6.1023 10.874C8.4233 11.2851 10.6233 12.4217 10.6236 13.0745C10.6236 13.7757 7.60136 13.2685 5.40101 12.0596C4.65148 11.6727 3.99876 11.2368 3.46682 10.7774C3.75681 10.7291 4.07096 10.7054 4.38509 10.7054Z"/></svg><span class="vh">Stylist</span></h1></div>
+  <div class="tb-l"><h1 class="logo" title="Stylist"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.92391 4.39383C9.0759 4.39383 11.6875 4.92625 14.0571 6.11103L11.9049 8.84317L4.57841 6.57066L4.36142 7.27195L12.1959 9.71411L12.1978 9.71016C12.8141 9.90855 13.2121 10.1247 13.5057 10.3424C14.4783 11.1381 15 12.216 15 13.3892C15 14.3804 14.6373 15.2988 13.9604 16H2.54756C1.55644 15.2022 1.0001 14.1629 1 13.1475C1 12.132 1.58081 11.3581 2.62054 10.9954C3.2733 11.6239 4.07109 12.2039 5.03804 12.7116C8.1089 14.3558 11.3738 14.6462 11.3496 13.0745C11.3494 11.9382 9.05194 10.681 6.24729 10.1491C5.54607 10.0282 4.91705 9.97943 4.38509 9.97943C3.82902 9.97945 3.2969 10.0519 2.83754 10.1728C2.0882 9.32662 1.67768 8.45638 1.67761 7.61026C1.67761 5.7001 3.78067 4.3939 6.92391 4.39383Z"/><path d="M4.38509 10.7054C4.89287 10.7054 5.47362 10.7531 6.1023 10.874C8.4233 11.2851 10.6233 12.4217 10.6236 13.0745C10.6236 13.7757 7.60136 13.2685 5.40101 12.0596C4.65148 11.6727 3.99876 11.2368 3.46682 10.7774C3.75681 10.7291 4.07096 10.7054 4.38509 10.7054Z"/></svg><span class="vh">Stylist</span></h1>
+    <div class="amenu appdd">
+    <button class="appbtn" id="appBtn" aria-haspopup="menu" aria-expanded="false"><span class="an"><b id="appNm">No app loaded</b></span><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button>
+    <div class="amlist applist" id="appList" role="menu" aria-label="App" hidden>
+      <div class="ainfo" id="appInfo"></div>
+      <hr>
+      <button role="menuitem" id="mLink"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M240,88.23a54.43,54.43,0,0,1-16,37L189.25,160a54.27,54.27,0,0,1-38.63,16h-.05A54.63,54.63,0,0,1,96,119.84a8,8,0,0,1,16,.45A38.62,38.62,0,0,0,150.58,160h0a38.39,38.39,0,0,0,27.31-11.31l34.75-34.75a38.63,38.63,0,0,0-54.63-54.63l-11,11A8,8,0,0,1,135.7,59l11-11A54.65,54.65,0,0,1,224,48,54.86,54.86,0,0,1,240,88.23ZM109,185.66l-11,11A38.41,38.41,0,0,1,70.6,208h0a38.63,38.63,0,0,1-27.29-65.94L78,107.31A38.63,38.63,0,0,1,144,135.71a8,8,0,0,0,16,.45A54.86,54.86,0,0,0,144,96a54.65,54.65,0,0,0-77.27,0L32,130.75A54.62,54.62,0,0,0,70.56,224h0a54.28,54.28,0,0,0,38.64-16l11-11A8,8,0,0,0,109,185.66Z"/></svg>Copy link to this app</button>
+      <button role="menuitem" id="mReload"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg>Reload from GitHub</button>
+      <button role="menuitem" id="mForget"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></svg>Forget GitHub token</button>
+      <button role="menuitem" id="mRevert"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z"/></svg><span id="mRevertL">Revert to loaded style</span></button>
+      <button role="menuitem" id="mRename"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></svg>Rename…</button>
+      <hr>
+      <div class="lh" id="destH">Destination</div>
+      <div class="dest" id="libSeg" role="group" aria-labelledby="destH"><button role="menuitemradio" aria-checked="false" data-t="css"><b>CSS</b><small>Plain CSS variables, no component library</small></button><button role="menuitemradio" aria-checked="false" data-t="shadcn"><b>shadcn</b><small>shadcn/ui on Tailwind v4</small></button><button role="menuitemradio" aria-checked="false" data-t="radix"><b>Radix</b><small>Radix Themes</small></button></div>
+      <hr>
+      <button role="menuitem" id="mClose"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/></svg>Close app…</button>
+    </div>
+  </div>
+    <p class="brchip" id="appBranch" hidden><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></svg><code id="appBranchNm"></code><span class="br-st" id="appBranchSt">Not merged</span><a id="appBranchPr" target="_blank" rel="noopener" hidden></a></p></div>
   <div class="tb-r"><a class="tb-what" href="https://github.com/g-ab/stylist#readme" target="_blank" rel="noopener">What is Stylist?</a>
     <div class="amenu"><button class="btn tbb" id="amBtn" aria-haspopup="menu" aria-expanded="false">Export…<svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button>
       <div class="amlist" id="amList" hidden role="menu">
@@ -1240,27 +1263,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
   </div>
 </section>
 <aside>
-  <div class="phead"><span class="logo" role="img" aria-label="Stylist" title="Stylist"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.92391 4.39383C9.0759 4.39383 11.6875 4.92625 14.0571 6.11103L11.9049 8.84317L4.57841 6.57066L4.36142 7.27195L12.1959 9.71411L12.1978 9.71016C12.8141 9.90855 13.2121 10.1247 13.5057 10.3424C14.4783 11.1381 15 12.216 15 13.3892C15 14.3804 14.6373 15.2988 13.9604 16H2.54756C1.55644 15.2022 1.0001 14.1629 1 13.1475C1 12.132 1.58081 11.3581 2.62054 10.9954C3.2733 11.6239 4.07109 12.2039 5.03804 12.7116C8.1089 14.3558 11.3738 14.6462 11.3496 13.0745C11.3494 11.9382 9.05194 10.681 6.24729 10.1491C5.54607 10.0282 4.91705 9.97943 4.38509 9.97943C3.82902 9.97945 3.2969 10.0519 2.83754 10.1728C2.0882 9.32662 1.67768 8.45638 1.67761 7.61026C1.67761 5.7001 3.78067 4.3939 6.92391 4.39383Z"/><path d="M4.38509 10.7054C4.89287 10.7054 5.47362 10.7531 6.1023 10.874C8.4233 11.2851 10.6233 12.4217 10.6236 13.0745C10.6236 13.7757 7.60136 13.2685 5.40101 12.0596C4.65148 11.6727 3.99876 11.2368 3.46682 10.7774C3.75681 10.7291 4.07096 10.7054 4.38509 10.7054Z"/></svg></span>
-  <div class="amenu appdd">
-    <button class="appbtn" id="appBtn" aria-haspopup="menu" aria-expanded="false"><span class="an"><b id="appNm">No app loaded</b></span><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button>
-    <div class="amlist applist" id="appList" role="menu" aria-label="App" hidden>
-      <div class="ainfo" id="appInfo"></div>
-      <hr>
-      <button role="menuitem" id="mLink"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M240,88.23a54.43,54.43,0,0,1-16,37L189.25,160a54.27,54.27,0,0,1-38.63,16h-.05A54.63,54.63,0,0,1,96,119.84a8,8,0,0,1,16,.45A38.62,38.62,0,0,0,150.58,160h0a38.39,38.39,0,0,0,27.31-11.31l34.75-34.75a38.63,38.63,0,0,0-54.63-54.63l-11,11A8,8,0,0,1,135.7,59l11-11A54.65,54.65,0,0,1,224,48,54.86,54.86,0,0,1,240,88.23ZM109,185.66l-11,11A38.41,38.41,0,0,1,70.6,208h0a38.63,38.63,0,0,1-27.29-65.94L78,107.31A38.63,38.63,0,0,1,144,135.71a8,8,0,0,0,16,.45A54.86,54.86,0,0,0,144,96a54.65,54.65,0,0,0-77.27,0L32,130.75A54.62,54.62,0,0,0,70.56,224h0a54.28,54.28,0,0,0,38.64-16l11-11A8,8,0,0,0,109,185.66Z"/></svg>Copy link to this app</button>
-      <button role="menuitem" id="mReload"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg>Reload from GitHub</button>
-      <button role="menuitem" id="mForget"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></svg>Forget GitHub token</button>
-      <button role="menuitem" id="mRevert"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z"/></svg><span id="mRevertL">Revert to loaded style</span></button>
-      <button role="menuitem" id="mRename"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></svg>Rename…</button>
-      <hr>
-      <div class="lh" id="destH">Destination</div>
-      <div class="dest" id="libSeg" role="group" aria-labelledby="destH"><button role="menuitemradio" aria-checked="false" data-t="css"><b>CSS</b><small>Plain CSS variables, no component library</small></button><button role="menuitemradio" aria-checked="false" data-t="shadcn"><b>shadcn</b><small>shadcn/ui on Tailwind v4</small></button><button role="menuitemradio" aria-checked="false" data-t="radix"><b>Radix</b><small>Radix Themes</small></button></div>
-      <hr>
-      <button role="menuitem" id="mClose"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/></svg>Close app…</button>
-    </div>
-  </div>
-  </div>
-  <p class="brbar" id="appBranch" hidden><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></svg><span>Branch <code id="appBranchNm"></code> · not merged yet</span><a id="appBranchPr" target="_blank" rel="noopener" hidden></a></p>
-  <div class="setup" id="setup" hidden></div>
+      <div class="setup" id="setup" hidden></div>
   <div class="ptabs" id="ptabs" role="tablist" aria-label="Style controls"><button role="tab" data-tab="style" aria-label="Style" title="Style"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="40" width="176" height="176" rx="24"/><rect x="80" y="80" width="96" height="40" rx="20"/><path d="M80 168H176"/></g></svg></button><button role="tab" data-tab="col" aria-label="Colour" title="Colour"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg></button><button role="tab" data-tab="type" aria-label="Typeface" title="Typeface"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/></svg></button><button role="tab" data-tab="rad" aria-label="Radius" title="Radius"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M40 216V120a80 80 0 0 1 80-80h96" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="120" r="12"/></svg></button><button role="tab" data-tab="sh" aria-label="Shadows" title="Shadows"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg></button><button role="tab" data-tab="ico" aria-label="Icons" title="Icons"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M71.59,61.47a8,8,0,0,0-15.18,0l-40,120A8,8,0,0,0,24,192h80a8,8,0,0,0,7.59-10.53ZM35.1,176,64,89.3,92.9,176ZM208,76a52,52,0,1,0-52,52A52.06,52.06,0,0,0,208,76Zm-88,0a36,36,0,1,1,36,36A36,36,0,0,1,120,76Zm104,68H136a8,8,0,0,0-8,8v56a8,8,0,0,0,8,8h88a8,8,0,0,0,8-8V152A8,8,0,0,0,224,144Zm-8,56H144V160h72Z"/></svg></button><button role="tab" data-tab="brand" aria-label="Brand" title="Brand"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/></svg></button><button role="tab" data-tab="dens" aria-label="Density" title="Density"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z"/></svg></button><button role="tab" data-tab="motion" aria-label="Motion" title="Motion"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M239.24,131.4c-22,46.8-41.4,68.6-61.2,68.6-25.1,0-40.73-33.32-57.28-68.6C107.7,103.56,92.9,72,78,72c-16.4,0-36.31,37.21-46.72,59.4a8,8,0,0,1-14.48-6.8C38.71,77.8,58.16,56,78,56c25.1,0,40.73,33.32,57.28,68.6C148.3,152.44,163.1,184,178,184c16.4,0,36.31-37.21,46.72-59.4a8,8,0,0,1,14.48,6.8Z"/></svg></button><button role="tab" data-tab="space" aria-label="Spacing" title="Spacing"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M237.66,133.66l-32,32a8,8,0,0,1-11.32-11.32L212.69,136H43.31l18.35,18.34a8,8,0,0,1-11.32,11.32l-32-32a8,8,0,0,1,0-11.32l32-32a8,8,0,0,1,11.32,11.32L43.31,120H212.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,237.66,133.66Z"/></svg></button></div>
   <div class="ctl">
     <div class="grp" data-tab="col"><h2>Colour theme</h2><div class="pdd"><button class="pre ptrig" id="preBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Colour theme"></button><div class="presets plist" id="presets" role="listbox" aria-label="Colour themes" hidden></div></div></div>
@@ -2985,9 +2988,10 @@ function renderAppBar(){const on=appLoaded(),o=APP.origin,gh=!!(o&&String(o.from
     (o?`<span>${o.new?'New app, not exported yet':gh?`From GitHub · <code>${escH((g=>g?`${g.owner}/${g.repo}${g.path?'/'+g.path:''}`:o.from.slice(7))(ghFrom()))}</code>`:'Opened from files'}</span>`+(gh&&ghBranch()?`<span>Branch <code>${escH(ghBranch())}</code> · not merged yet: ${o.pr?`merge <a href="${escH(o.pr)}" target="_blank" rel="noopener">its pull request</a>`:'ask your assistant to merge it'} when you’re ready</span>`:'')+(o.loaded?`<span>${o.new?'Started':'Loaded'} ${escH(dateLabel(o.loaded))}${made?` · made with Stylist ${escH(String(made))}`:''}</span>`:''):`<span>${escH(APP.source||'')}</span>`)
     :'<b class="ai-n">No app loaded</b><span>Open your app’s style, or start a new one.</span>';
   $('mReload').hidden=!gh;$('mLink').hidden=!gh;$('mForget').hidden=!ghTk;
-  {const br=on&&gh?ghBranch():'';$('appBranch').hidden=!br;$('appBranchNm').textContent=br;
-    $('appBranchPr').hidden=!(br&&o&&o.pr);if(br&&o&&o.pr){$('appBranchPr').href=o.pr;$('appBranchPr').textContent='Pull request #'+o.pr.split('/').pop()}
-    $('appBranch').title=br?`Stylist reads this app from its ${br} branch. Merge it into your default branch when you’re ready: until then, setups you send name the branch.`:''}
+  // the branch chip in the top bar: amber for a branch that isn't merged yet (a move onto Stylist), quiet for the default one
+  {const br=on&&gh?ghBranch():'',c=$('appBranch');c.hidden=!(on&&gh);c.classList.toggle('rev',!!br);$('appBranchNm').textContent=br||'default branch';
+    $('appBranchSt').hidden=!br;$('appBranchPr').hidden=!(br&&o&&o.pr);if(br&&o&&o.pr){$('appBranchPr').href=o.pr;$('appBranchPr').textContent='Pull request #'+o.pr.split('/').pop()+' ↗'}
+    c.title=br?`Stylist reads this app from its ${br} branch. Merge it into your default branch when you’re ready: until then, setups you send name the branch.`:'Stylist reads this app from its default branch.'}
   $('mRevert').hidden=!(o&&o.base);$('mRevertL').textContent=o&&o.new?'Back to the start':'Revert to loaded style';
   $('mRename').hidden=!on;$('mClose').hidden=!on;
   document.querySelectorAll('#libSeg button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.t===APP.target)))}
