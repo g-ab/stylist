@@ -47,7 +47,7 @@ function renderTokens(){
   const nums=`<div class="t-strip t-nums"><span class="t-sn"></span>${Array.from({length:12},(_,i)=>`<span>${i+1}</span>`).join('')}</div>`;
   const jobs=`<div class="t-strip t-jobs"><span class="t-sn"></span><span style="grid-column:span 2">Backgrounds</span><span style="grid-column:span 3">Elements</span><span style="grid-column:span 3">Borders</span><span style="grid-column:span 2">Solid</span><span style="grid-column:span 2">Text</span></div>`;
   const scl=['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${nums}${strip(m,'accent','Accent')}${strip(m,'support','Support')}${strip(m,'gray','Gray')}${jobs}</div>`).join('');
-  el.innerHTML=`<div class="k-card t-card"><div class="blk-h"><div><h4>Scales</h4></div><span class="k-badge">Tailwind ${S.fam} + ${supFam()}</span></div><div class="t-scls">${scl}</div>${USE_FOOT('step')}</div>
+  el.innerHTML=`<div class="k-card t-card"><div class="blk-h"><div><h4>Scales</h4></div><span class="k-badge">${isBlack()?'Black from neutrals + Tailwind '+supFam():`Tailwind ${S.fam} + ${supFam()}`}</span></div><div class="t-scls">${scl}</div>${USE_FOOT('step')}</div>
   ${modes}
    <div class="k-card t-card"><div class="blk-h"><div><h4>Typography</h4></div></div>
      <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>

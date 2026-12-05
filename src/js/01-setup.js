@@ -128,11 +128,29 @@ function hueScale(fam,D,g){
   const line=cr(Yx(st[8]),D?g.Y[1]:g.Y[0])>=3&&cr(Yx(st[8]),D?g.Y[0]:g.Y[1])>=3?st[8]:st[10];
   return {css:st.map(twx),on,line:twx(line),src:src.map(s=>fam+'-'+s)};
 }
+// Black: the accent with no hue. Vivid is the darkest step of the neutrals (gray-12; near-white in dark mode, where the
+// neutrals flip), so a warm app gets a warm black. Towards Muted it moves along the same neutral hue towards the page,
+// stopping at the last shade where the text on it (white; in dark mode the darkest neutral) still reads at 4.5:1.
+// The range is worked out from the current neutrals, on the values as written (3 decimals, whole-degree hue).
+function blackRange(D,g){const h=Math.round(g.h),C=+(g.C*GCF[11]).toFixed(3),Lv=+g.L[11].toFixed(3),
+    onY=D?Y(+g.L[0].toFixed(3),+(g.C*GCF[0]).toFixed(3),h):1,st=D?-.001:.001,yo=L=>cr(Y(+L.toFixed(3),C,h),onY);
+  let f=Lv;while(f+st>0&&f+st<1&&yo(f+st)>=4.5)f+=st;
+  return {h,C,Lv,floor:+f.toFixed(3),onY,css:L=>ok(L,C,h)}}
+const blackL=(r,sat)=>+(r.floor+(r.Lv-r.floor)*(Math.max(10,Math.min(100,sat))-10)/90).toFixed(3); // Muted (10) = the floor, Vivid (100) = black
+function blackScale(D,g){const r=blackRange(D,g),L9=blackL(r,S.sat),L10=+(D?Math.min(.99,L9+.03):Math.max(.12,L9-.04)).toFixed(3); // hover: further from the page
+  const y9=Y(L9,r.C,r.h),bg=[g.Y[0],g.Y[1],g.Y[2]],pass=ys=>ys.every(y=>cr(y9,y)>=4.5);
+  const css=g.css.slice(),src=g.css.map((_,i)=>'gray-'+(i+1));
+  css[8]=r.css(L9);css[9]=r.css(L10);src[8]='black·'+S.sat+'%';src[9]='black·hover';
+  if(pass(bg)){css[10]=css[8];src[10]=src[8]}else{css[10]=g.css[11];src[10]='gray-12'} // accent text: black itself where it reads, else the ink
+  const line=cr(y9,D?g.Y[1]:g.Y[0])>=3&&cr(y9,D?g.Y[0]:g.Y[1])>=3?css[8]:css[10];
+  return {css,on:D?g.css[0]:'#ffffff',line,src,range:r}}
+const isBlack=()=>S.accent==='black';
+const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 const PRESETS=[
- {id:'current',sup:'analogous',supFam:null,name:'Default',desc:'Stylist’s default palette',ui:'Schibsted Grotesk',mono:'IBM Plex Mono',fam:'blue',sat:100,warm:22,radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},exact:CURRENT},
- {id:'warm',sup:'split',supFam:null,name:'Warm paper',desc:'Sketchbook cream, emerald',fam:'emerald',sat:100,warm:88},
- {id:'ink',sup:'analogous',supFam:null,name:'Ink',desc:'Near-monochrome, quiet',fam:'blue',sat:22,warm:50},
- {id:'kiln',sup:'split',supFam:null,name:'Teal',desc:'Warm greys, teal',fam:'teal',sat:100,warm:70}
+ {id:'current',accent:'hue',sup:'analogous',supFam:null,name:'Default',desc:'Stylist’s default palette',ui:'Schibsted Grotesk',mono:'IBM Plex Mono',fam:'blue',sat:100,warm:22,radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},exact:CURRENT},
+ {id:'warm',accent:'hue',sup:'split',supFam:null,name:'Warm paper',desc:'Sketchbook cream, emerald',fam:'emerald',sat:100,warm:88},
+ {id:'ink',accent:'hue',sup:'analogous',supFam:null,name:'Ink',desc:'Near-monochrome, quiet',fam:'blue',sat:22,warm:50},
+ {id:'kiln',accent:'hue',sup:'split',supFam:null,name:'Teal',desc:'Warm greys, teal',fam:'teal',sat:100,warm:70}
 ];
-const KEYS=['fam','sat','warm','sup','supFam']; // a colour theme sets only these; fonts, corners and density stay as you set them
+const KEYS=['accent','fam','sat','warm','sup','supFam']; // a colour theme sets only these; fonts, corners and density stay as you set them
 let S={...PRESETS[0]},mode='light';

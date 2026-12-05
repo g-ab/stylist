@@ -1,6 +1,7 @@
 # Changelog
 
 ## 5 Dec 2026
+- **Black accent (Stylist 1.6):** the Accent row starts with a black swatch, set apart from the hues. It's the darkest of your neutrals, so a warm app gets a warm black, and it flips to near-white in dark mode. Muted–Vivid still works: towards Muted, black lightens to a grey, never past where white text (dark text in dark mode) drops below 4.5:1, and the track shows that range. Exports: the accent tokens in Plain CSS, `--primary` in shadcn, and `accentColor="gray"` in Radix with the black steps on its accent scale (components set to `color="gray"` stay grey). Existing apps keep their hue exactly; picking a hue again after black brings it back.
 - **Heading bar is back:** a full-width bar on top holds the app menu and a **branch chip** (amber "stylist-review · Not merged · Pull request #1" while a move isn't merged, a quiet "default branch" otherwise), with Export… and Send to agent on the right. The panel sits flush below it on the left; the yellow branch strip in the panel is gone.
 
 ## 4 Dec 2026

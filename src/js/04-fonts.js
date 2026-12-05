@@ -59,7 +59,7 @@ $('dens').onclick=e=>{const b=e.target.closest('button');if(b)switchStyle(b.data
 // the unit field: arrow keys step 2px (0.125rem); typed values round to whole pixels
 $('unit').oninput=e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;S.unit=qUnit(v*16);apply()};
 $('unit').onchange=$('unit').onblur=()=>{$('unit').value=+(unitOf()/16).toFixed(4)};
-$('swatches').onclick=e=>{const b=e.target.closest('button');if(b){S.fam=b.dataset.f;apply()}};
+$('swatches').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f==='black')S.accent='black';else{S.accent='hue';S.fam=b.dataset.f}apply()}; // black keeps fam: the last hue comes back when picked again
 $('supMode').innerHTML=Object.entries(SUP).map(([k,v])=>`<button data-v="${k}" title="${k==='custom'?'Pick its own colour below':'Follows the accent ('+v.name.toLowerCase()+')'}">${v.name}</button>`).join('');
 $('supSw').innerHTML=FAMS.map(f=>`<button data-f="${f}" title="${f}" aria-label="${f}" style="background:${solidOf(f)}"></button>`).join('');
 $('supMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='custom'){S.supFam=supFam();S.sup='custom'}else{S.sup=b.dataset.v;S.supFam=null}apply()};

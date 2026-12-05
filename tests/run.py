@@ -64,8 +64,10 @@ async def main():
         for d in sorted(fx.glob("v*-*")):
             files = [[f.name, f.read_text(encoding="utf-8")] for f in sorted(d.iterdir())]
             v = await pg.evaluate("""async(files)=>{S={...PRESETS[0]};apply();await openFiles(files.map(([n,t])=>new File([t],n)));
-                return {review:APP.review.length,radius:S.radius,track:trackOf().base}}""", files)
+                return {review:APP.review.length,radius:S.radius,track:trackOf().base,accent:S.accent,fam:S.fam,sat:S.sat}}""", files)
+            want = json.loads((d / "stylist.json").read_text())["settings"]
             check(f"opens package {d.name}", v["review"] == 0 and v["radius"] == 12 and v["track"] == 0.01, v)
+            check(f"keeps its hue ({d.name})", v["accent"] == "hue" and v["fam"] == want["fam"] and v["sat"] == want["sat"], v)
 
         # 4. Old recipes migrate: framework 1 gets the later defaults
         mig = await pg.evaluate("""async()=>{const cj=JSON.parse(buildPackage('css').files[0].text);
@@ -77,6 +79,40 @@ async def main():
         ls = await pg.evaluate("""()=>{S={...PRESETS[0],track:{base:0.02}};apply();
             return {css:/--tracking: 0.02em/.test(coreCSS('css')),shadcn:/--tracking-wide: 0.045em/.test(coreCSS('shadcn')),radix:/--default-letter-spacing: 0.02em/.test(coreCSS('radix'))}}""")
         check("letter spacing exported", all(ls.values()), ls)
+
+        # 5b. Black accent (framework 6): Vivid = the neutrals' darkest step, Muted stops at the last grey where the text on it
+        # reads at 4.5:1 (white in light mode; the darkest neutral on near-white in dark mode), for cool, grey and warm neutrals
+        bk = await pg.evaluate("""()=>{const yv=v=>{const o=toOK(v);return Y(o[0],o[1],o[2])},o={};
+            for(const warm of [0,50,100]){S={...PRESETS[0],accent:'black',warm,sat:10};apply();
+              const l=derive('light'),d=derive('dark'),gl=grayScale(false),gd=grayScale(true),rl=blackRange(false,gl),rd=blackRange(true,gd);
+              const lighter=r=>cr(Y(+(r.floor+(r.Lv>r.floor?-.001:.001)).toFixed(3),r.C,r.h),r.onY);
+              S={...S,sat:100};apply();const lv=derive('light'),dv=derive('dark');
+              o[warm]={floorL:cr(yv(l.accent),yv(l['on-accent'])),floorD:cr(yv(d.accent),yv(d['on-accent'])),onL:l['on-accent'],onD:d['on-accent']===gd.css[0],
+                tightL:lighter(rl)<4.5,tightD:lighter(rd)<4.5,vividL:lv.accent===gl.css[11],vividD:dv.accent===gd.css[11],
+                warmBlack:toOK(lv.accent)[2],chroma:toOK(lv.accent)[1]}}
+            return o}""")
+        check("black accent: Muted stops at 4.5:1 in light and dark", all(v["floorL"] >= 4.5 and v["floorD"] >= 4.5 and v["tightL"] and v["tightD"] and v["onL"] == "#ffffff" and v["onD"] for v in bk.values()), bk)
+        check("black accent: Vivid is the neutrals' darkest step (warm app, warm black)", all(v["vividL"] and v["vividD"] for v in bk.values()) and bk["50"]["chroma"] == 0 and abs(bk["100"]["warmBlack"] - 75) < 1, bk)
+        bx = await pg.evaluate("""async()=>{S={...PRESETS[0],accent:'black',sat:60,warm:70,radius:12,track:{base:0.01}};apply();const l=derive('light'),d=derive('dark'),o={};
+            const v=(css,sel,n)=>{const m=css.split(sel+' {')[1];return m&&(m.split('}')[0].match(new RegExp('--'+n+': ([^;]+);'))||[])[1]};
+            const css=coreCSS('css'),sh=coreCSS('shadcn'),rx=coreCSS('radix');
+            o.css=v(css,':root','accent')===l.accent&&v(css,':root','on-accent')==='#ffffff'&&v(css,':root[data-theme="dark"]','accent')===d.accent;
+            o.shadcn=v(sh,':root','primary')===l.accent&&v(sh,':root','primary-foreground')==='#ffffff'&&v(sh,'.dark','primary')===d.accent&&v(sh,'.dark','primary-foreground')===d['on-accent'];
+            const g9=hx(toRGB(l['gray-9']));
+            o.radix=/accentColor="gray"/.test(FMT.radix.note)&&v(rx,RX_BLACK,'accent-9')===hx(toRGB(l.accent))&&v(rx,RX_BLACK,'accent-contrast')==='#ffffff'
+              &&v(rx,RX_BLACK_DARK,'accent-9')===hx(toRGB(d.accent))&&v(rx,RX_BLACK_DARK,'accent-contrast')===d['on-accent']&&v(rx,RX_LIGHT,'gray-9')===g9&&!/--gray-9: [^;]+;[\s\S]*--gray-9:/.test(rx.split(RT)[0].split(RX_DARK)[0]);
+            for(const tg of ['css','shadcn','radix']){const pk=buildPackage(tg);S={...PRESETS[0]};apply();
+              await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));o['rt_'+tg]=APP.review.length===0&&S.accent==='black'&&S.sat===60&&S.fam==='blue';
+              S={...PRESETS[0],accent:'black',sat:60,warm:70,radius:12,track:{base:0.01}};apply()}
+            return o}""")
+        check("black accent exported: Plain CSS, shadcn --primary, Radix accentColor gray", bx["css"] and bx["shadcn"] and bx["radix"], bx)
+        check("black accent round trips in every library", bx["rt_css"] and bx["rt_shadcn"] and bx["rt_radix"], bx)
+        ui = await pg.evaluate("""()=>{S={...PRESETS[0],fam:'teal'};apply();const sw=$('swatches'),first=sw.firstElementChild,o={first:first.dataset.f,sep:first.nextElementSibling.classList.contains('sep')};
+            first.click();o.black=S.accent==='black'&&S.fam==='teal'&&first.getAttribute('aria-pressed')==='true'&&$('hueOut').textContent.startsWith('black')&&$('sat').classList.contains('blk')&&/gradient/.test($('sat').style.getPropertyValue('--trk'));
+            sw.querySelector('[data-f="teal"]').click();o.back=S.accent==='hue'&&S.fam==='teal'&&!$('sat').classList.contains('blk');return o}""")
+        check("black swatch first, set apart; picking a hue again brings it back", ui["first"] == "black" and ui["sep"] and ui["black"] and ui["back"], ui)
+        mg = await pg.evaluate("""()=>{const cj=JSON.parse(buildPackage('css').files[0].text);cj.framework=5;delete cj.settings.accent;cj.settings.fam='teal';return migrate(cj).settings.accent}""")
+        check("framework 5 recipes keep their hue", mg == "hue", mg)
 
         # 6. Every swatch in the Tokens view copies as a hex code
         hx = await pg.evaluate("""()=>{showView('tok');const bad=[...document.querySelectorAll('#tokBody [data-copy]')].map(e=>colorHex(e.dataset.copy)).filter(h=>!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h));
@@ -639,7 +675,7 @@ async def main():
         await pg.wait_for_timeout(450)
         snap = "()=>({fam:S.fam,sat:S.sat,dens:S.dens,radius:S.radius,dlg:!!document.querySelector('dialog[open]')})"
         s0 = await pg.evaluate(snap)
-        other = await pg.evaluate("()=>[...document.querySelectorAll('#swatches button')].map(b=>b.dataset.f).find(f=>f!==S.fam)")
+        other = await pg.evaluate("()=>[...document.querySelectorAll('#swatches button')].map(b=>b.dataset.f).find(f=>f!==S.fam&&f!=='black')")
         await pg.click(f'#swatches button[data-f="{other}"]'); await pg.wait_for_timeout(450)
         s1 = await pg.evaluate(snap)
         for v in (90, 80, 70, 60):  # one drag

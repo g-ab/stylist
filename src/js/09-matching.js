@@ -10,7 +10,7 @@ function toOK(s){s=String(s).trim();let m=s.match(/^oklch\(\s*([\d.]+)(%?)\s+([\
 const fname=v=>{const m=String(v).match(/^\s*["']?([^"',]+)["']?/);return m?m[1].trim():null};
 const near=(obj,f,x)=>Object.entries(obj).reduce((a,[k,o])=>Math.abs(f(o)-x)<Math.abs(f(obj[a])-x)?k:a,Object.keys(obj)[0]);
 const ABSORB={
-  accent:v=>{const o=toOK(v);if(!o||o[1]<.02)return null;const f=nearestFam(o[2]);const sat=Math.round(Math.max(10,Math.min(100,o[1]/TW[f][6][1]*100)));S.fam=f;S.sat=sat;return `accent set to ${f}, ${sat}%`},
+  accent:v=>{const o=toOK(v);if(!o||o[1]<.02)return null;const f=nearestFam(o[2]);const sat=Math.round(Math.max(10,Math.min(100,o[1]/TW[f][6][1]*100)));S.accent='hue';S.fam=f;S.sat=sat;return `accent set to ${f}, ${sat}%`},
   support:v=>{const o=toOK(v);if(!o||o[1]<.02)return null;const f=nearestFam(o[2],S.fam);S.sup='custom';S.supFam=f;return `support set to ${f}`},
   'font-ui':v=>{const n=fname(v);if(!n)return null;S.ui=n;return `interface font set to ${n}`},
   'font-mono':v=>{const n=fname(v);if(!n)return null;S.mono=n;return `mono font set to ${n}`},

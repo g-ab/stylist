@@ -6,7 +6,7 @@ const GCF=[.5,.7,.8,.9,1,1,1.1,1.2,1.3,1.3,1.4,1.6];
 const AL=[.99,.975,.955,.93,.90,.865,.81,.73,0,0,0,.30], AD=[.18,.21,.25,.29,.33,.38,.44,.52,0,0,0,.93];
 const ACL=[.06,.13,.24,.34,.44,.52,.6,.75,1,1,.85,.45], ACD=[.15,.2,.35,.45,.55,.62,.7,.85,1,1,.85,.3];
 function grayScale(D){
-  const w=S.warm,k=S.sat/100,nh=w<50?250:75,nc=Math.abs(w-50)/50*.022,tint=.006*k;
+  const w=S.warm,k=isBlack()?0:S.sat/100,nh=w<50?250:75,nc=Math.abs(w-50)/50*.022,tint=.006*k;
   const a=nc*Math.cos(nh*Math.PI/180)+tint*Math.cos(accHue()*Math.PI/180),b=nc*Math.sin(nh*Math.PI/180)+tint*Math.sin(accHue()*Math.PI/180);
   const C=Math.hypot(a,b),h=((Math.atan2(b,a)*180/Math.PI)+360)%360;
   const L=(D?GD:GL).slice(),y=i=>Y(L[i],C*GCF[i],h);
@@ -42,7 +42,7 @@ function shadowAt(e,D,g,inset){const s=shOf();if(s.op<=0)return 'none';
 function shadowSet(D,g){const o={'shadow-inset':shadowAt(0,D,g,true)};for(const n in SH_LEVELS)o['shadow-'+n]=shadowAt(SH_LEVELS[n],D,g);return o}
 const isShadow=k=>k.startsWith('shadow-');
 function deriveRaw(m){
-  const D=m==='dark',g=grayScale(D),a=hueScale(S.fam,D,g),sp=hueScale(supFam(),D,g),G=i=>g.css[i-1],A=i=>a.css[i-1],P=i=>sp.css[i-1];
+  const D=m==='dark',g=grayScale(D),a=accScale(D,g),sp=hueScale(supFam(),D,g),G=i=>g.css[i-1],A=i=>a.css[i-1],P=i=>sp.css[i-1];
   const scales={};for(let i=1;i<=12;i++){scales['gray-'+i]=G(i);scales['accent-'+i]=A(i);scales['support-'+i]=P(i)}
   const support={support:P(9),'support-strong':P(10),'on-support':sp.on,'support-soft':P(3),'support-text':P(11),'support-line':sp.line};SRC.accent=a.src;SRC.support=sp.src;
   if(colorsUntouched()){const x=preset().exact[m];
@@ -83,8 +83,9 @@ function apply(){
     for(const k in extra)el.style.setProperty('--'+k,extra[k]);
   });
   $('sat').value=S.sat;$('warm').value=S.warm;
-  $('hueOut').textContent=`${S.fam} · ${S.sat}%`;
-  document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.fam));
+  $('hueOut').textContent=`${isBlack()?'black':S.fam} · ${S.sat}%`;
+  document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(isBlack()?'black':S.fam)));
+  renderBlackCtl();
   document.querySelectorAll('#supMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sup));
   document.querySelectorAll('#supSw button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===supFam());b.classList.toggle('linked',S.sup!=='custom')});
   $('supOut').innerHTML=`<span class="pair"><i style="background:${c.accent}"></i><i style="background:${c.support}"></i></span>${supFam()} · ${S.sup==='custom'?'unlinked':'linked'}`;
@@ -96,7 +97,7 @@ function apply(){
     // the loaded app's palette shows as Current (not as the preset id stored with it); edits to it are "Current edited"
     const cur=ap&&same(S,ap)?ap:ap&&S.id===ap.baseId&&!(p&&same(S,p))?{...ap,edited:true}:p&&{...p,edited:KEYS.some(k=>S[k]!==p[k])};
     renderPresetList(cur&&cur.id);
-    if(cur)$('preBtn').innerHTML=`${swatch({...cur,...(cur.edited||cur.id==='app'?{exact:null,fam:S.fam,sat:S.sat,warm:S.warm,sup:S.sup,supFam:S.supFam}:{})})}<span><b>${escH(cur.name)}${cur.edited?' <em>edited</em>':''}</b><small>${escH(cur.desc)}</small></span><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>`}
+    if(cur)$('preBtn').innerHTML=`${swatch({...cur,...(cur.edited||cur.id==='app'?{exact:null,accent:S.accent,fam:S.fam,sat:S.sat,warm:S.warm,sup:S.sup,supFam:S.supFam}:{})})}<span><b>${escH(cur.name)}${cur.edited?' <em>edited</em>':''}</b><small>${escH(cur.desc)}</small></span><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>`}
   loadFont(S.ui);loadFont(S.mono);
   document.querySelectorAll('.fbtn').forEach(b=>{const n=S[b.dataset.k];b.innerHTML=`<span class="fn" style="font-family:${fam(n)},system-ui">${n}</span>${custom[n]?'<span class="cu">File</span>':''}<svg viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>`});
   document.querySelectorAll('#round button').forEach(b=>{const c=CORNERS[+b.dataset.i];b.setAttribute('aria-pressed',c.r===S.radius&&!!c.pill===!!S.pill)});$('rOut').textContent=`${cornerName()} · ${r.sm}/${r.md}/${r.lg}/${r.xl}px`;
@@ -143,7 +144,7 @@ function swatch(p){const c=p.exact?p.exact.light:(()=>{const s=S;S={...p};const 
 // after trying a theme brings that palette back. The preset id stored with the app's settings doesn't change.
 function appPalette(){const o=APP.origin,b=o&&!o.new&&o.base&&o.base.settings;if(!appLoaded()||!b||!TW[b.fam])return null;
   return {id:'app',baseId:b.id,name:'Current',desc:'Your app’s palette',
-    fam:b.fam,sat:b.sat,warm:b.warm,sup:b.sup,supFam:b.supFam??null}}
+    accent:b.accent==='black'?'black':'hue',fam:b.fam,sat:b.sat,warm:b.warm,sup:b.sup,supFam:b.supFam??null}}
 let presetListKey='';
 function renderPresetList(sel){const ap=appPalette(),list=[...(ap?[ap]:[]),...PRESETS],key=JSON.stringify([ap,sel]);
   if(key!==presetListKey){presetListKey=key;
@@ -151,12 +152,17 @@ function renderPresetList(sel){const ap=appPalette(),list=[...(ap?[ap]:[]),...PR
   document.querySelectorAll('#presets .pre').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.id===sel));b.removeAttribute('aria-pressed')})}
 $('round').innerHTML=CORNERS.map((c,i)=>`<button data-i="${i}" title="${c.name}${c.pill?': XL radius, pill-shaped buttons and fields':' · '+c.r+'px'}"><i style="border-radius:${c.pill?'999px':Math.min(c.r*1.25,11)+'px'}"></i>${c.name}</button>`).join('');
 $('dens').innerHTML=Object.entries(DENS).filter(([k,v])=>!v.legacy).map(([k,v])=>`<button data-v="${k}" title="${v.desc}">${v.name}</button>`).join('');
-$('swatches').innerHTML=FAMS.map(f=>`<button data-f="${f}" title="${f}" aria-label="${f}" style="background:${solidOf(f)}"></button>`).join('');
+// Black comes first, set apart from the hues by a hairline; it shows the black of the current neutrals (renderBlackCtl)
+$('swatches').innerHTML=`<button data-f="black" class="blk" title="Black: the darkest of your neutrals (near-white in dark mode)" aria-label="Black"></button><i class="sep" aria-hidden="true"></i>`+FAMS.map(f=>`<button data-f="${f}" title="${f}" aria-label="${f}" style="background:${solidOf(f)}"></button>`).join('');
+// the black swatch follows the neutrals; with black chosen, the Muted–Vivid track shows its range (the floor at Muted, black at Vivid)
+function renderBlackCtl(){const lg=grayScale(false),r=blackRange(mode==='dark',grayScale(mode==='dark'));
+  $('swatches').querySelector('.blk').style.background=lg.css[11];
+  $('sat').classList.toggle('blk',isBlack());if(isBlack())$('sat').style.setProperty('--trk',`linear-gradient(90deg, ${r.css(r.floor)}, ${r.css(r.Lv)})`);else $('sat').style.removeProperty('--trk')}
 const preClose=()=>{$('presets').hidden=true;$('preBtn').setAttribute('aria-expanded','false')};
 $('preBtn').onclick=e=>{e.stopPropagation();const o=$('presets').hidden;$('presets').hidden=!o;$('preBtn').setAttribute('aria-expanded',String(o));if(o)($('presets').querySelector('[aria-selected="true"]')||$('presets').firstElementChild).focus()};
 $('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;const ap=appPalette();
-  if(b.dataset.id==='app'&&ap)S={...S,id:ap.baseId,fam:ap.fam,sat:ap.sat,warm:ap.warm,sup:ap.sup,supFam:ap.supFam};
-  else{const p=PRESETS.find(p=>p.id===b.dataset.id);S={...S,id:p.id,fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null}}
+  if(b.dataset.id==='app'&&ap)S={...S,id:ap.baseId,accent:ap.accent,fam:ap.fam,sat:ap.sat,warm:ap.warm,sup:ap.sup,supFam:ap.supFam};
+  else{const p=PRESETS.find(p=>p.id===b.dataset.id);S={...S,id:p.id,accent:p.accent||'hue',fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null}}
   preClose();apply();$('preBtn').focus()};
 $('presets').onkeydown=e=>{const bs=[...$('presets').children],i=bs.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}else if(e.key==='Escape'){preClose();$('preBtn').focus()}};
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.pdd'))preClose()});
