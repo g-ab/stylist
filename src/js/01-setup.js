@@ -144,13 +144,28 @@ function blackScale(D,g){const r=blackRange(D,g),L9=blackL(r,S.sat),L10=+(D?Math
   if(pass(bg)){css[10]=css[8];src[10]=src[8]}else{css[10]=g.css[11];src[10]='gray-12'} // accent text: black itself where it reads, else the ink
   const line=cr(y9,D?g.Y[1]:g.Y[0])>=3&&cr(y9,D?g.Y[0]:g.Y[1])>=3?css[8]:css[10];
   return {css,on:D?g.css[0]:'#ffffff',line,src,range:r}}
+// Support from neutrals: the greys, one step stronger for each job, never too light to read. Steps 1–2 = gray 1–2;
+// 3–8 = gray 4–9 (soft, subtle and the borders a step heavier than the page's own); 9 (strong) = the muted-text grey,
+// darkened (lightened in dark mode) until its text, white or the darkest neutral, reads at 4.5:1; 10 = its hover, further
+// from the page; 11 (text) = halfway from strong to the ink, then towards the ink until it reads at 4.5:1 on the page,
+// cards, soft and subtle; 12 = the ink. Values are checked as written (3 decimals, whole-degree hue).
+function neutralSupport(D,g){const h=Math.round(g.h),G=i=>g.css[i-1],out=D?.005:-.005,yr=(L,C)=>Y(+L.toFixed(3),+C.toFixed(3),h);
+  const on=D?G(1):'#ffffff',onY=D?yr(g.L[0],g.C*GCF[0]):1,Cs=g.C*GCF[10],Ct=g.C*GCF[11];
+  let Ls=g.L[10];for(let i=0;i<80&&cr(yr(Ls,Cs),onY)<4.5;i++)Ls+=out;
+  const Lh=Ls+(D?.03:-.04);
+  const bg=[g.Y[0],g.Y[1],g.Y[3],g.Y[5]];let Lt=(Ls+g.L[11])/2;for(let i=0;i<80&&bg.some(y=>cr(yr(Lt,Ct),y)<4.5);i++)Lt+=out;
+  const css=[G(1),G(2),G(4),G(5),G(6),G(7),G(8),G(9),ok(Ls,Cs,h),ok(Lh,Cs,h),ok(Lt,Ct,h),G(12)];
+  const ys=yr(Ls,Cs),line=cr(ys,D?g.Y[1]:g.Y[0])>=3&&cr(ys,D?g.Y[0]:g.Y[1])>=3?css[8]:css[10];
+  return {css,on,line,src:['gray-1','gray-2','gray-4','gray-5','gray-6','gray-7','gray-8','gray-9','gray-11·strong','strong·hover','strong–gray-12','gray-12']}}
+const fromNeutrals=()=>S.support==='neutrals';
+const supScale=(D,g)=>fromNeutrals()?neutralSupport(D,g):hueScale(supFam(),D,g);
 const isBlack=()=>S.accent==='black';
 const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 const PRESETS=[
- {id:'current',accent:'hue',sup:'analogous',supFam:null,name:'Default',desc:'Stylist’s default palette',ui:'Schibsted Grotesk',mono:'IBM Plex Mono',fam:'blue',sat:100,warm:22,radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},exact:CURRENT},
- {id:'warm',accent:'hue',sup:'split',supFam:null,name:'Warm paper',desc:'Sketchbook cream, emerald',fam:'emerald',sat:100,warm:88},
- {id:'ink',accent:'hue',sup:'analogous',supFam:null,name:'Ink',desc:'Near-monochrome, quiet',fam:'blue',sat:22,warm:50},
- {id:'kiln',accent:'hue',sup:'split',supFam:null,name:'Teal',desc:'Warm greys, teal',fam:'teal',sat:100,warm:70}
+ {id:'current',accent:'hue',support:'harmony',sup:'analogous',supFam:null,name:'Default',desc:'Stylist’s default palette',ui:'Schibsted Grotesk',mono:'IBM Plex Mono',fam:'blue',sat:100,warm:22,radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},exact:CURRENT},
+ {id:'warm',accent:'hue',support:'harmony',sup:'split',supFam:null,name:'Warm paper',desc:'Sketchbook cream, emerald',fam:'emerald',sat:100,warm:88},
+ {id:'ink',accent:'hue',support:'harmony',sup:'analogous',supFam:null,name:'Ink',desc:'Near-monochrome, quiet',fam:'blue',sat:22,warm:50},
+ {id:'kiln',accent:'hue',support:'harmony',sup:'split',supFam:null,name:'Teal',desc:'Warm greys, teal',fam:'teal',sat:100,warm:70}
 ];
-const KEYS=['accent','fam','sat','warm','sup','supFam']; // a colour theme sets only these; fonts, corners and density stay as you set them
+const KEYS=['accent','fam','sat','warm','support','sup','supFam']; // a colour theme sets only these; fonts, corners and density stay as you set them
 let S={...PRESETS[0]},mode='light';

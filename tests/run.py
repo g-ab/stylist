@@ -114,6 +114,40 @@ async def main():
         mg = await pg.evaluate("""()=>{const cj=JSON.parse(buildPackage('css').files[0].text);cj.framework=5;delete cj.settings.accent;cj.settings.fam='teal';return migrate(cj).settings.accent}""")
         check("framework 5 recipes keep their hue", mg == "hue", mg)
 
+        # 5c. Support from neutrals (framework 7): stronger shades of the greys, its text roles at 4.5:1 or more in light and
+        # dark for cool, grey and warm neutrals; Harmony keeps working exactly and comes back unchanged after a switch
+        sn = await pg.evaluate("""()=>{const yv=v=>v==='#ffffff'?1:(o=>Y(o[0],o[1],o[2]))(toOK(v)),o={};
+            for(const warm of [0,50,100])for(const accent of ['hue','black'])for(const m of ['light','dark']){S={...PRESETS[0],support:'neutrals',accent,warm};apply();const c=derive(m),g=grayScale(m==='dark');
+              o[m+warm+accent]={on:Math.min(cr(yv(c.support),yv(c['on-support'])),cr(yv(c['support-strong']),yv(c['on-support']))),
+                text:Math.min(...[c.paper,c.sheet,c['support-soft'],c['support-5']].map(b=>cr(yv(c['support-text']),yv(b)))),
+                shades:c['support-soft']===g.css[3]&&c['support-5']===g.css[5]&&c['support-12']===g.css[11]&&c['support-1']===g.css[0]}}
+            return o}""")
+        check("support from neutrals: text roles at 4.5:1 in light and dark", all(v["on"] >= 4.5 and v["text"] >= 4.5 for v in sn.values()), {k: (round(v["on"], 2), round(v["text"], 2)) for k, v in sn.items()})
+        check("support from neutrals: shades of the greys, a step stronger", all(v["shades"] for v in sn.values()), sn)
+        sx = await pg.evaluate("""async()=>{const set={...PRESETS[0],support:'neutrals',fam:'teal',sat:80,warm:70,radius:12,track:{base:0.01}};S={...set};apply();const l=derive('light'),d=derive('dark'),o={};
+            const v=(css,sel,n)=>{const m=css.split(sel+' {')[1];return m&&(m.split('}')[0].match(new RegExp('--'+n+': ([^;]+);'))||[])[1]};
+            const css=coreCSS('css'),sh=coreCSS('shadcn'),rx=coreCSS('radix'),{s:rn}=radixNames();
+            o.css=v(css,':root','support')===l.support&&v(css,':root','support-text')===l['support-text']&&v(css,':root','on-support')==='#ffffff'&&v(css,':root[data-theme="dark"]','support')===d.support;
+            o.shadcn=v(sh,':root','secondary')===l['support-5']&&v(sh,':root','secondary-foreground')===l['support-text']&&v(sh,':root','accent')===l['support-soft']
+              &&v(sh,'.dark','secondary')===d['support-5']&&v(sh,'.dark','accent')===d['support-soft'];
+            o.radix=v(rx,RX_LIGHT,rn+'-9')===hx(toRGB(l.support))&&v(rx,RX_DARK,rn+'-9')===hx(toRGB(d.support))&&v(rx,RX_LIGHT,rn+'-contrast')==='#ffffff'&&/Support from neutrals/.test(FMT.radix.note);
+            for(const tg of ['css','shadcn','radix']){const pk=buildPackage(tg);S={...PRESETS[0]};apply();
+              await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));o['rt_'+tg]=APP.review.length===0&&S.support==='neutrals'&&S.sup==='analogous';S={...set};apply()}
+            // Harmony: shadcn as before, and switching to neutrals and back changes nothing, a custom support colour included
+            const hm={};for(const sup of Object.keys(SUP)){S={...PRESETS[0],id:'kiln',support:'harmony',fam:'blue',sat:70,warm:40,sup,supFam:sup==='custom'?'lime':null};apply();
+              const a=JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')]),c0=derive('light');
+              $('supFrom').querySelector('[data-v=neutrals]').click();const n=derive('light').support;$('supFrom').querySelector('[data-v=harmony]').click();
+              hm[sup]=a===JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')])&&n!==c0.support&&v(coreCSS('shadcn'),':root','secondary')===c0.paper&&v(coreCSS('shadcn'),':root','accent')===c0.hover&&S.sup===sup}
+            o.harmony=hm;o.ui=(()=>{S={...PRESETS[0],support:'neutrals'};apply();const a=!$('supN').hidden&&$('supHarm').hidden&&$('supN').querySelectorAll('i').length===4&&$('supOut').textContent==='from neutrals';
+              S={...S,support:'harmony'};apply();return a&&$('supN').hidden&&!$('supHarm').hidden})();
+            return o}""")
+        check("support from neutrals exported: Plain CSS, shadcn --secondary/--accent, Radix support scale", sx["css"] and sx["shadcn"] and sx["radix"], sx)
+        check("support from neutrals round trips in every library", sx["rt_css"] and sx["rt_shadcn"] and sx["rt_radix"], sx)
+        check("harmonies unchanged, and unchanged after switching to neutrals and back", all(sx["harmony"].values()), sx["harmony"])
+        check("support switch shows the neutral shades or the harmony controls", sx["ui"], sx["ui"])
+        mg7 = await pg.evaluate("""()=>{const cj=JSON.parse(buildPackage('css').files[0].text);cj.framework=6;delete cj.settings.support;return migrate(cj).settings.support}""")
+        check("framework 6 recipes keep their harmony", mg7 == "harmony", mg7)
+
         # 6. Every swatch in the Tokens view copies as a hex code
         hx = await pg.evaluate("""()=>{showView('tok');const bad=[...document.querySelectorAll('#tokBody [data-copy]')].map(e=>colorHex(e.dataset.copy)).filter(h=>!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h));
             return {n:document.querySelectorAll('#tokBody [data-copy]').length,bad:bad.length}}""")

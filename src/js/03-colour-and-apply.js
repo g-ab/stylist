@@ -42,7 +42,7 @@ function shadowAt(e,D,g,inset){const s=shOf();if(s.op<=0)return 'none';
 function shadowSet(D,g){const o={'shadow-inset':shadowAt(0,D,g,true)};for(const n in SH_LEVELS)o['shadow-'+n]=shadowAt(SH_LEVELS[n],D,g);return o}
 const isShadow=k=>k.startsWith('shadow-');
 function deriveRaw(m){
-  const D=m==='dark',g=grayScale(D),a=accScale(D,g),sp=hueScale(supFam(),D,g),G=i=>g.css[i-1],A=i=>a.css[i-1],P=i=>sp.css[i-1];
+  const D=m==='dark',g=grayScale(D),a=accScale(D,g),sp=supScale(D,g),G=i=>g.css[i-1],A=i=>a.css[i-1],P=i=>sp.css[i-1];
   const scales={};for(let i=1;i<=12;i++){scales['gray-'+i]=G(i);scales['accent-'+i]=A(i);scales['support-'+i]=P(i)}
   const support={support:P(9),'support-strong':P(10),'on-support':sp.on,'support-soft':P(3),'support-text':P(11),'support-line':sp.line};SRC.accent=a.src;SRC.support=sp.src;
   if(colorsUntouched()){const x=preset().exact[m];
@@ -86,9 +86,13 @@ function apply(){
   $('hueOut').textContent=`${isBlack()?'black':S.fam} · ${S.sat}%`;
   document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(isBlack()?'black':S.fam)));
   renderBlackCtl();
+  document.querySelectorAll('#supFrom button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(fromNeutrals()?'neutrals':'harmony')));
+  $('supHarm').hidden=fromNeutrals();$('supN').hidden=!fromNeutrals();
+  // the shades From neutrals uses, as they stand in the current mode
+  if(fromNeutrals())$('supN').innerHTML=[['soft','support-soft'],['subtle','support-5'],['strong','support'],['text','support-text']].map(([n,k])=>`<span title="--${k}"><i style="background:${c[k]}"></i><code>${n}</code></span>`).join('');
   document.querySelectorAll('#supMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sup));
   document.querySelectorAll('#supSw button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===supFam());b.classList.toggle('linked',S.sup!=='custom')});
-  $('supOut').innerHTML=`<span class="pair"><i style="background:${c.accent}"></i><i style="background:${c.support}"></i></span>${supFam()} · ${S.sup==='custom'?'unlinked':'linked'}`;
+  $('supOut').innerHTML=fromNeutrals()?'from neutrals':`<span class="pair"><i style="background:${c.accent}"></i><i style="background:${c.support}"></i></span>${supFam()} · ${S.sup==='custom'?'unlinked':'linked'}`;
   $('warmOut').textContent=S.warm<45?'cool':S.warm>55?'warm':'grey';
   $('tint').value=S.tint;renderShadowCtl();renderMotionCtl();
   $('tintOut').textContent=S.tint===0?'white':S.tint===50?'as today':S.tint<50?'barely tinted':'tinted';
@@ -97,7 +101,7 @@ function apply(){
     // the loaded app's palette shows as Current (not as the preset id stored with it); edits to it are "Current edited"
     const cur=ap&&same(S,ap)?ap:ap&&S.id===ap.baseId&&!(p&&same(S,p))?{...ap,edited:true}:p&&{...p,edited:KEYS.some(k=>S[k]!==p[k])};
     renderPresetList(cur&&cur.id);
-    if(cur)$('preBtn').innerHTML=`${swatch({...cur,...(cur.edited||cur.id==='app'?{exact:null,accent:S.accent,fam:S.fam,sat:S.sat,warm:S.warm,sup:S.sup,supFam:S.supFam}:{})})}<span><b>${escH(cur.name)}${cur.edited?' <em>edited</em>':''}</b><small>${escH(cur.desc)}</small></span><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>`}
+    if(cur)$('preBtn').innerHTML=`${swatch({...cur,...(cur.edited||cur.id==='app'?{exact:null,accent:S.accent,support:S.support,fam:S.fam,sat:S.sat,warm:S.warm,sup:S.sup,supFam:S.supFam}:{})})}<span><b>${escH(cur.name)}${cur.edited?' <em>edited</em>':''}</b><small>${escH(cur.desc)}</small></span><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>`}
   loadFont(S.ui);loadFont(S.mono);
   document.querySelectorAll('.fbtn').forEach(b=>{const n=S[b.dataset.k];b.innerHTML=`<span class="fn" style="font-family:${fam(n)},system-ui">${n}</span>${custom[n]?'<span class="cu">File</span>':''}<svg viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>`});
   document.querySelectorAll('#round button').forEach(b=>{const c=CORNERS[+b.dataset.i];b.setAttribute('aria-pressed',c.r===S.radius&&!!c.pill===!!S.pill)});$('rOut').textContent=`${cornerName()} · ${r.sm}/${r.md}/${r.lg}/${r.xl}px`;
@@ -144,7 +148,7 @@ function swatch(p){const c=p.exact?p.exact.light:(()=>{const s=S;S={...p};const 
 // after trying a theme brings that palette back. The preset id stored with the app's settings doesn't change.
 function appPalette(){const o=APP.origin,b=o&&!o.new&&o.base&&o.base.settings;if(!appLoaded()||!b||!TW[b.fam])return null;
   return {id:'app',baseId:b.id,name:'Current',desc:'Your app’s palette',
-    accent:b.accent==='black'?'black':'hue',fam:b.fam,sat:b.sat,warm:b.warm,sup:b.sup,supFam:b.supFam??null}}
+    accent:b.accent==='black'?'black':'hue',support:b.support==='neutrals'?'neutrals':'harmony',fam:b.fam,sat:b.sat,warm:b.warm,sup:b.sup,supFam:b.supFam??null}}
 let presetListKey='';
 function renderPresetList(sel){const ap=appPalette(),list=[...(ap?[ap]:[]),...PRESETS],key=JSON.stringify([ap,sel]);
   if(key!==presetListKey){presetListKey=key;
@@ -161,8 +165,8 @@ function renderBlackCtl(){const lg=grayScale(false),r=blackRange(mode==='dark',g
 const preClose=()=>{$('presets').hidden=true;$('preBtn').setAttribute('aria-expanded','false')};
 $('preBtn').onclick=e=>{e.stopPropagation();const o=$('presets').hidden;$('presets').hidden=!o;$('preBtn').setAttribute('aria-expanded',String(o));if(o)($('presets').querySelector('[aria-selected="true"]')||$('presets').firstElementChild).focus()};
 $('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;const ap=appPalette();
-  if(b.dataset.id==='app'&&ap)S={...S,id:ap.baseId,accent:ap.accent,fam:ap.fam,sat:ap.sat,warm:ap.warm,sup:ap.sup,supFam:ap.supFam};
-  else{const p=PRESETS.find(p=>p.id===b.dataset.id);S={...S,id:p.id,accent:p.accent||'hue',fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null}}
+  if(b.dataset.id==='app'&&ap)S={...S,id:ap.baseId,accent:ap.accent,support:ap.support,fam:ap.fam,sat:ap.sat,warm:ap.warm,sup:ap.sup,supFam:ap.supFam};
+  else{const p=PRESETS.find(p=>p.id===b.dataset.id);S={...S,id:p.id,accent:p.accent||'hue',support:p.support||'harmony',fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null}}
   preClose();apply();$('preBtn').focus()};
 $('presets').onkeydown=e=>{const bs=[...$('presets').children],i=bs.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}else if(e.key==='Escape'){preClose();$('preBtn').focus()}};
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.pdd'))preClose()});

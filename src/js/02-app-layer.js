@@ -1,11 +1,11 @@
 // ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and pins, never component code ----
 const SCHEMA=1;     // stylist.json format version
-const FRAMEWORK=6;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. Bump when a property is added (e.g. shadows) and fill its default in migrate().
+const FRAMEWORK=7;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. Bump when a property is added (e.g. shadows) and fill its default in migrate().
 // Stylist's version: <format>.<framework>. Bump the second number with FRAMEWORK, and also when a token is renamed.
 // Shown in the header and written into every app's files (stylist.json, the theme's header), so an upgrade knows where it starts.
-const VERSION='1.6';
+const VERSION='1.7';
 // what each framework added: an upgrade lists what's new since the app's version
-const FRAMEWORK_NOTES={2:'container tint and shadows',3:'control heights and focus',4:'icon sets',5:'letter spacing and motion',6:'black as an accent choice'};
+const FRAMEWORK_NOTES={2:'container tint and shadows',3:'control heights and focus',4:'icon sets',5:'letter spacing and motion',6:'black as an accent choice',7:'support from the neutrals'};
 // Tokens renamed over time, e.g. {since:'1.6',from:'sheet',to:'surface'} (Stylist's own names, no --).
 // Exports keep each old name pointing to the new one, so app code written for an older version keeps working;
 // export.py lists where the app's code still uses an old name. Remove an entry only in a new major version.
@@ -56,7 +56,7 @@ const saveBG=()=>{try{localStorage.setItem('stylist.bg.v1',JSON.stringify(BG))}c
 function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)<.18}
 try{const s=JSON.parse(localStorage.getItem('stylist.style.v1')||'null');if(s)S={...S,...s};}catch(e){}
 if(S.round){S.radius=OLD_ROUND[S.round]??8;S.pill=false}delete S.round;if(S.unit==null)S.unit=(DENS[S.dens]||DENS.default).unit;if(!S.h)S.h={...(DENS[S.dens]||DENS.default).h};if(!S.focus)S.focus={...FOCUS_DEFAULT};if(!S.icons)S.icons={...ICON_DEFAULT};if(S.tint==null)S.tint=0;if(S.shStr==null)S.shStr=50;if(S.shSoft==null)S.shSoft=50;if(!S.motion)S.motion=JSON.parse(JSON.stringify(MOTION_DEFAULT));if(!S.sh)S.sh={...SH_DEFAULT,op:+(S.shStr*8/50).toFixed(1),blur:+(3*(.5+S.shSoft/100)).toFixed(1)}; // framework 2 defaults: white containers
-if(!PRESETS.some(p=>p.id===S.id)||!S.ui)S={...PRESETS[0]};if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(!S.fam||!TW[S.fam])S.fam=nearestFam(S.hue??258);delete S.hue;delete S.supHue;delete S.font;
+if(!PRESETS.some(p=>p.id===S.id)||!S.ui)S={...PRESETS[0]};if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(S.support!=='neutrals')S.support='harmony';if(!S.fam||!TW[S.fam])S.fam=nearestFam(S.hue??258);delete S.hue;delete S.supHue;delete S.font;
 const $=id=>document.getElementById(id);
 const ok=(l,c,h,a)=>`oklch(${l.toFixed(3)} ${c.toFixed(3)} ${h}${a!=null?' / '+a:''})`;
 function preset(){return PRESETS.find(p=>p.id===S.id)}

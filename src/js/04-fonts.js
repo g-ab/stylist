@@ -63,6 +63,7 @@ $('swatches').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.d
 $('supMode').innerHTML=Object.entries(SUP).map(([k,v])=>`<button data-v="${k}" title="${k==='custom'?'Pick its own colour below':'Follows the accent ('+v.name.toLowerCase()+')'}">${v.name}</button>`).join('');
 $('supSw').innerHTML=FAMS.map(f=>`<button data-f="${f}" title="${f}" aria-label="${f}" style="background:${solidOf(f)}"></button>`).join('');
 $('supMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='custom'){S.supFam=supFam();S.sup='custom'}else{S.sup=b.dataset.v;S.supFam=null}apply()};
+$('supFrom').onclick=e=>{const b=e.target.closest('button');if(b){S.support=b.dataset.v;apply()}}; // Harmony keeps its own settings (sup, supFam) while neutrals are used
 $('supSw').onclick=e=>{const b=e.target.closest('button');if(b){S.sup='custom';S.supFam=b.dataset.f;apply()}};
 ['sat','warm','tint'].forEach(k=>$(k).oninput=e=>{S[k]=+e.target.value;apply()});
 // motion controls

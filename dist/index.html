@@ -373,6 +373,12 @@ body.noapp .tb-what{display:inline}
 .swatches button{width:18px;height:18px}
 .swatches button[aria-pressed="true"]{box-shadow:0 0 0 2px #fff,0 0 0 3px #1a1a1a}
 .swatches button.linked[aria-pressed="true"]{box-shadow:0 0 0 2px #fff,0 0 0 3px #a3a3a3}
+/* Support from neutrals: the shades it uses, under the switch */
+.supn{display:flex;gap:6px;margin-top:10px}
+.supn[hidden]{display:none}
+.supn span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.supn i{width:100%;height:24px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.supn code{font:11px var(--chrome-mono);color:#7a7a7a}
 /* Accent: black first, set apart by a hairline, spanning both rows of hues */
 #swatches{grid-template-columns:18px 1px repeat(9,18px)}
 #swatches .blk{grid-row:1/3;align-self:center}
@@ -1293,8 +1299,10 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
     </div>
     <div class="grp" data-tab="col">
       <h2>Support <output id="supOut"></output></h2>
-      <div class="chips" id="supMode" role="group" aria-label="How support relates to the accent"></div>
-      <div class="swatches" id="supSw" style="margin-top:10px"></div>
+      <div class="segs" id="supFrom" role="group" aria-label="Where support comes from"><button data-v="neutrals">From neutrals</button><button data-v="harmony">Harmony</button></div>
+      <div id="supHarm" style="margin-top:10px"><div class="chips" id="supMode" role="group" aria-label="How support relates to the accent"></div>
+      <div class="swatches" id="supSw" style="margin-top:10px"></div></div>
+      <div class="supn" id="supN" hidden></div>
     </div>
     <div class="grp" data-tab="col">
       <h2>Neutrals <output id="warmOut"></output></h2>
@@ -1718,24 +1726,39 @@ function blackScale(D,g){const r=blackRange(D,g),L9=blackL(r,S.sat),L10=+(D?Math
   if(pass(bg)){css[10]=css[8];src[10]=src[8]}else{css[10]=g.css[11];src[10]='gray-12'} // accent text: black itself where it reads, else the ink
   const line=cr(y9,D?g.Y[1]:g.Y[0])>=3&&cr(y9,D?g.Y[0]:g.Y[1])>=3?css[8]:css[10];
   return {css,on:D?g.css[0]:'#ffffff',line,src,range:r}}
+// Support from neutrals: the greys, one step stronger for each job, never too light to read. Steps 1–2 = gray 1–2;
+// 3–8 = gray 4–9 (soft, subtle and the borders a step heavier than the page's own); 9 (strong) = the muted-text grey,
+// darkened (lightened in dark mode) until its text, white or the darkest neutral, reads at 4.5:1; 10 = its hover, further
+// from the page; 11 (text) = halfway from strong to the ink, then towards the ink until it reads at 4.5:1 on the page,
+// cards, soft and subtle; 12 = the ink. Values are checked as written (3 decimals, whole-degree hue).
+function neutralSupport(D,g){const h=Math.round(g.h),G=i=>g.css[i-1],out=D?.005:-.005,yr=(L,C)=>Y(+L.toFixed(3),+C.toFixed(3),h);
+  const on=D?G(1):'#ffffff',onY=D?yr(g.L[0],g.C*GCF[0]):1,Cs=g.C*GCF[10],Ct=g.C*GCF[11];
+  let Ls=g.L[10];for(let i=0;i<80&&cr(yr(Ls,Cs),onY)<4.5;i++)Ls+=out;
+  const Lh=Ls+(D?.03:-.04);
+  const bg=[g.Y[0],g.Y[1],g.Y[3],g.Y[5]];let Lt=(Ls+g.L[11])/2;for(let i=0;i<80&&bg.some(y=>cr(yr(Lt,Ct),y)<4.5);i++)Lt+=out;
+  const css=[G(1),G(2),G(4),G(5),G(6),G(7),G(8),G(9),ok(Ls,Cs,h),ok(Lh,Cs,h),ok(Lt,Ct,h),G(12)];
+  const ys=yr(Ls,Cs),line=cr(ys,D?g.Y[1]:g.Y[0])>=3&&cr(ys,D?g.Y[0]:g.Y[1])>=3?css[8]:css[10];
+  return {css,on,line,src:['gray-1','gray-2','gray-4','gray-5','gray-6','gray-7','gray-8','gray-9','gray-11·strong','strong·hover','strong–gray-12','gray-12']}}
+const fromNeutrals=()=>S.support==='neutrals';
+const supScale=(D,g)=>fromNeutrals()?neutralSupport(D,g):hueScale(supFam(),D,g);
 const isBlack=()=>S.accent==='black';
 const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 const PRESETS=[
- {id:'current',accent:'hue',sup:'analogous',supFam:null,name:'Default',desc:'Stylist’s default palette',ui:'Schibsted Grotesk',mono:'IBM Plex Mono',fam:'blue',sat:100,warm:22,radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},exact:CURRENT},
- {id:'warm',accent:'hue',sup:'split',supFam:null,name:'Warm paper',desc:'Sketchbook cream, emerald',fam:'emerald',sat:100,warm:88},
- {id:'ink',accent:'hue',sup:'analogous',supFam:null,name:'Ink',desc:'Near-monochrome, quiet',fam:'blue',sat:22,warm:50},
- {id:'kiln',accent:'hue',sup:'split',supFam:null,name:'Teal',desc:'Warm greys, teal',fam:'teal',sat:100,warm:70}
+ {id:'current',accent:'hue',support:'harmony',sup:'analogous',supFam:null,name:'Default',desc:'Stylist’s default palette',ui:'Schibsted Grotesk',mono:'IBM Plex Mono',fam:'blue',sat:100,warm:22,radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},exact:CURRENT},
+ {id:'warm',accent:'hue',support:'harmony',sup:'split',supFam:null,name:'Warm paper',desc:'Sketchbook cream, emerald',fam:'emerald',sat:100,warm:88},
+ {id:'ink',accent:'hue',support:'harmony',sup:'analogous',supFam:null,name:'Ink',desc:'Near-monochrome, quiet',fam:'blue',sat:22,warm:50},
+ {id:'kiln',accent:'hue',support:'harmony',sup:'split',supFam:null,name:'Teal',desc:'Warm greys, teal',fam:'teal',sat:100,warm:70}
 ];
-const KEYS=['accent','fam','sat','warm','sup','supFam']; // a colour theme sets only these; fonts, corners and density stay as you set them
+const KEYS=['accent','fam','sat','warm','support','sup','supFam']; // a colour theme sets only these; fonts, corners and density stay as you set them
 let S={...PRESETS[0]},mode='light';
 // ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and pins, never component code ----
 const SCHEMA=1;     // stylist.json format version
-const FRAMEWORK=6;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. Bump when a property is added (e.g. shadows) and fill its default in migrate().
+const FRAMEWORK=7;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. Bump when a property is added (e.g. shadows) and fill its default in migrate().
 // Stylist's version: <format>.<framework>. Bump the second number with FRAMEWORK, and also when a token is renamed.
 // Shown in the header and written into every app's files (stylist.json, the theme's header), so an upgrade knows where it starts.
-const VERSION='1.6';
+const VERSION='1.7';
 // what each framework added: an upgrade lists what's new since the app's version
-const FRAMEWORK_NOTES={2:'container tint and shadows',3:'control heights and focus',4:'icon sets',5:'letter spacing and motion',6:'black as an accent choice'};
+const FRAMEWORK_NOTES={2:'container tint and shadows',3:'control heights and focus',4:'icon sets',5:'letter spacing and motion',6:'black as an accent choice',7:'support from the neutrals'};
 // Tokens renamed over time, e.g. {since:'1.6',from:'sheet',to:'surface'} (Stylist's own names, no --).
 // Exports keep each old name pointing to the new one, so app code written for an older version keeps working;
 // export.py lists where the app's code still uses an old name. Remove an entry only in a new major version.
@@ -1786,7 +1809,7 @@ const saveBG=()=>{try{localStorage.setItem('stylist.bg.v1',JSON.stringify(BG))}c
 function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)<.18}
 try{const s=JSON.parse(localStorage.getItem('stylist.style.v1')||'null');if(s)S={...S,...s};}catch(e){}
 if(S.round){S.radius=OLD_ROUND[S.round]??8;S.pill=false}delete S.round;if(S.unit==null)S.unit=(DENS[S.dens]||DENS.default).unit;if(!S.h)S.h={...(DENS[S.dens]||DENS.default).h};if(!S.focus)S.focus={...FOCUS_DEFAULT};if(!S.icons)S.icons={...ICON_DEFAULT};if(S.tint==null)S.tint=0;if(S.shStr==null)S.shStr=50;if(S.shSoft==null)S.shSoft=50;if(!S.motion)S.motion=JSON.parse(JSON.stringify(MOTION_DEFAULT));if(!S.sh)S.sh={...SH_DEFAULT,op:+(S.shStr*8/50).toFixed(1),blur:+(3*(.5+S.shSoft/100)).toFixed(1)}; // framework 2 defaults: white containers
-if(!PRESETS.some(p=>p.id===S.id)||!S.ui)S={...PRESETS[0]};if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(!S.fam||!TW[S.fam])S.fam=nearestFam(S.hue??258);delete S.hue;delete S.supHue;delete S.font;
+if(!PRESETS.some(p=>p.id===S.id)||!S.ui)S={...PRESETS[0]};if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(S.support!=='neutrals')S.support='harmony';if(!S.fam||!TW[S.fam])S.fam=nearestFam(S.hue??258);delete S.hue;delete S.supHue;delete S.font;
 const $=id=>document.getElementById(id);
 const ok=(l,c,h,a)=>`oklch(${l.toFixed(3)} ${c.toFixed(3)} ${h}${a!=null?' / '+a:''})`;
 function preset(){return PRESETS.find(p=>p.id===S.id)}
@@ -1842,7 +1865,7 @@ function shadowAt(e,D,g,inset){const s=shOf();if(s.op<=0)return 'none';
 function shadowSet(D,g){const o={'shadow-inset':shadowAt(0,D,g,true)};for(const n in SH_LEVELS)o['shadow-'+n]=shadowAt(SH_LEVELS[n],D,g);return o}
 const isShadow=k=>k.startsWith('shadow-');
 function deriveRaw(m){
-  const D=m==='dark',g=grayScale(D),a=accScale(D,g),sp=hueScale(supFam(),D,g),G=i=>g.css[i-1],A=i=>a.css[i-1],P=i=>sp.css[i-1];
+  const D=m==='dark',g=grayScale(D),a=accScale(D,g),sp=supScale(D,g),G=i=>g.css[i-1],A=i=>a.css[i-1],P=i=>sp.css[i-1];
   const scales={};for(let i=1;i<=12;i++){scales['gray-'+i]=G(i);scales['accent-'+i]=A(i);scales['support-'+i]=P(i)}
   const support={support:P(9),'support-strong':P(10),'on-support':sp.on,'support-soft':P(3),'support-text':P(11),'support-line':sp.line};SRC.accent=a.src;SRC.support=sp.src;
   if(colorsUntouched()){const x=preset().exact[m];
@@ -1886,9 +1909,13 @@ function apply(){
   $('hueOut').textContent=`${isBlack()?'black':S.fam} · ${S.sat}%`;
   document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(isBlack()?'black':S.fam)));
   renderBlackCtl();
+  document.querySelectorAll('#supFrom button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(fromNeutrals()?'neutrals':'harmony')));
+  $('supHarm').hidden=fromNeutrals();$('supN').hidden=!fromNeutrals();
+  // the shades From neutrals uses, as they stand in the current mode
+  if(fromNeutrals())$('supN').innerHTML=[['soft','support-soft'],['subtle','support-5'],['strong','support'],['text','support-text']].map(([n,k])=>`<span title="--${k}"><i style="background:${c[k]}"></i><code>${n}</code></span>`).join('');
   document.querySelectorAll('#supMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sup));
   document.querySelectorAll('#supSw button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===supFam());b.classList.toggle('linked',S.sup!=='custom')});
-  $('supOut').innerHTML=`<span class="pair"><i style="background:${c.accent}"></i><i style="background:${c.support}"></i></span>${supFam()} · ${S.sup==='custom'?'unlinked':'linked'}`;
+  $('supOut').innerHTML=fromNeutrals()?'from neutrals':`<span class="pair"><i style="background:${c.accent}"></i><i style="background:${c.support}"></i></span>${supFam()} · ${S.sup==='custom'?'unlinked':'linked'}`;
   $('warmOut').textContent=S.warm<45?'cool':S.warm>55?'warm':'grey';
   $('tint').value=S.tint;renderShadowCtl();renderMotionCtl();
   $('tintOut').textContent=S.tint===0?'white':S.tint===50?'as today':S.tint<50?'barely tinted':'tinted';
@@ -1897,7 +1924,7 @@ function apply(){
     // the loaded app's palette shows as Current (not as the preset id stored with it); edits to it are "Current edited"
     const cur=ap&&same(S,ap)?ap:ap&&S.id===ap.baseId&&!(p&&same(S,p))?{...ap,edited:true}:p&&{...p,edited:KEYS.some(k=>S[k]!==p[k])};
     renderPresetList(cur&&cur.id);
-    if(cur)$('preBtn').innerHTML=`${swatch({...cur,...(cur.edited||cur.id==='app'?{exact:null,accent:S.accent,fam:S.fam,sat:S.sat,warm:S.warm,sup:S.sup,supFam:S.supFam}:{})})}<span><b>${escH(cur.name)}${cur.edited?' <em>edited</em>':''}</b><small>${escH(cur.desc)}</small></span><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>`}
+    if(cur)$('preBtn').innerHTML=`${swatch({...cur,...(cur.edited||cur.id==='app'?{exact:null,accent:S.accent,support:S.support,fam:S.fam,sat:S.sat,warm:S.warm,sup:S.sup,supFam:S.supFam}:{})})}<span><b>${escH(cur.name)}${cur.edited?' <em>edited</em>':''}</b><small>${escH(cur.desc)}</small></span><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>`}
   loadFont(S.ui);loadFont(S.mono);
   document.querySelectorAll('.fbtn').forEach(b=>{const n=S[b.dataset.k];b.innerHTML=`<span class="fn" style="font-family:${fam(n)},system-ui">${n}</span>${custom[n]?'<span class="cu">File</span>':''}<svg viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>`});
   document.querySelectorAll('#round button').forEach(b=>{const c=CORNERS[+b.dataset.i];b.setAttribute('aria-pressed',c.r===S.radius&&!!c.pill===!!S.pill)});$('rOut').textContent=`${cornerName()} · ${r.sm}/${r.md}/${r.lg}/${r.xl}px`;
@@ -1944,7 +1971,7 @@ function swatch(p){const c=p.exact?p.exact.light:(()=>{const s=S;S={...p};const 
 // after trying a theme brings that palette back. The preset id stored with the app's settings doesn't change.
 function appPalette(){const o=APP.origin,b=o&&!o.new&&o.base&&o.base.settings;if(!appLoaded()||!b||!TW[b.fam])return null;
   return {id:'app',baseId:b.id,name:'Current',desc:'Your app’s palette',
-    accent:b.accent==='black'?'black':'hue',fam:b.fam,sat:b.sat,warm:b.warm,sup:b.sup,supFam:b.supFam??null}}
+    accent:b.accent==='black'?'black':'hue',support:b.support==='neutrals'?'neutrals':'harmony',fam:b.fam,sat:b.sat,warm:b.warm,sup:b.sup,supFam:b.supFam??null}}
 let presetListKey='';
 function renderPresetList(sel){const ap=appPalette(),list=[...(ap?[ap]:[]),...PRESETS],key=JSON.stringify([ap,sel]);
   if(key!==presetListKey){presetListKey=key;
@@ -1961,8 +1988,8 @@ function renderBlackCtl(){const lg=grayScale(false),r=blackRange(mode==='dark',g
 const preClose=()=>{$('presets').hidden=true;$('preBtn').setAttribute('aria-expanded','false')};
 $('preBtn').onclick=e=>{e.stopPropagation();const o=$('presets').hidden;$('presets').hidden=!o;$('preBtn').setAttribute('aria-expanded',String(o));if(o)($('presets').querySelector('[aria-selected="true"]')||$('presets').firstElementChild).focus()};
 $('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;const ap=appPalette();
-  if(b.dataset.id==='app'&&ap)S={...S,id:ap.baseId,accent:ap.accent,fam:ap.fam,sat:ap.sat,warm:ap.warm,sup:ap.sup,supFam:ap.supFam};
-  else{const p=PRESETS.find(p=>p.id===b.dataset.id);S={...S,id:p.id,accent:p.accent||'hue',fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null}}
+  if(b.dataset.id==='app'&&ap)S={...S,id:ap.baseId,accent:ap.accent,support:ap.support,fam:ap.fam,sat:ap.sat,warm:ap.warm,sup:ap.sup,supFam:ap.supFam};
+  else{const p=PRESETS.find(p=>p.id===b.dataset.id);S={...S,id:p.id,accent:p.accent||'hue',support:p.support||'harmony',fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null}}
   preClose();apply();$('preBtn').focus()};
 $('presets').onkeydown=e=>{const bs=[...$('presets').children],i=bs.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}else if(e.key==='Escape'){preClose();$('preBtn').focus()}};
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.pdd'))preClose()});
@@ -2031,6 +2058,7 @@ $('swatches').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.d
 $('supMode').innerHTML=Object.entries(SUP).map(([k,v])=>`<button data-v="${k}" title="${k==='custom'?'Pick its own colour below':'Follows the accent ('+v.name.toLowerCase()+')'}">${v.name}</button>`).join('');
 $('supSw').innerHTML=FAMS.map(f=>`<button data-f="${f}" title="${f}" aria-label="${f}" style="background:${solidOf(f)}"></button>`).join('');
 $('supMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='custom'){S.supFam=supFam();S.sup='custom'}else{S.sup=b.dataset.v;S.supFam=null}apply()};
+$('supFrom').onclick=e=>{const b=e.target.closest('button');if(b){S.support=b.dataset.v;apply()}}; // Harmony keeps its own settings (sup, supFam) while neutrals are used
 $('supSw').onclick=e=>{const b=e.target.closest('button');if(b){S.sup='custom';S.supFam=b.dataset.f;apply()}};
 ['sat','warm','tint'].forEach(k=>$(k).oninput=e=>{S[k]=+e.target.value;apply()});
 // motion controls
@@ -2100,7 +2128,7 @@ function renderTokens(){
   const nums=`<div class="t-strip t-nums"><span class="t-sn"></span>${Array.from({length:12},(_,i)=>`<span>${i+1}</span>`).join('')}</div>`;
   const jobs=`<div class="t-strip t-jobs"><span class="t-sn"></span><span style="grid-column:span 2">Backgrounds</span><span style="grid-column:span 3">Elements</span><span style="grid-column:span 3">Borders</span><span style="grid-column:span 2">Solid</span><span style="grid-column:span 2">Text</span></div>`;
   const scl=['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${nums}${strip(m,'accent','Accent')}${strip(m,'support','Support')}${strip(m,'gray','Gray')}${jobs}</div>`).join('');
-  el.innerHTML=`<div class="k-card t-card"><div class="blk-h"><div><h4>Scales</h4></div><span class="k-badge">${isBlack()?'Black from neutrals + Tailwind '+supFam():`Tailwind ${S.fam} + ${supFam()}`}</span></div><div class="t-scls">${scl}</div>${USE_FOOT('step')}</div>
+  el.innerHTML=`<div class="k-card t-card"><div class="blk-h"><div><h4>Scales</h4></div><span class="k-badge">${isBlack()?'Black from neutrals + '+(fromNeutrals()?'neutrals':'Tailwind '+supFam()):`Tailwind ${S.fam} + ${fromNeutrals()?'neutrals':supFam()}`}</span></div><div class="t-scls">${scl}</div>${USE_FOOT('step')}</div>
   ${modes}
    <div class="k-card t-card"><div class="blk-h"><div><h4>Typography</h4></div></div>
      <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>
@@ -2177,11 +2205,13 @@ const FMT={
       return fontNote()+'@import "tailwindcss";\n\n@custom-variant dark (&:where(.dark, .dark *));\n\n'+block(':root',t.light)+'\n\n'+block('.dark',t.dark,'dark')+'\n\n'+
       `@theme inline {\n${names.map(n=>`  --color-${n}: var(--${n});`).join('\n')}\n${Object.entries(th).map(([k,v])=>`  --${k}: ${v};`).join('\n')}\n  --spacing: ${rem(t.unit)};\n}`}},
   shadcn:{note:'shadcn/ui theme (Tailwind v4). Replace the :root and .dark blocks in globals.css. Your colours and shadows are mapped to shadcn’s names (shadow-2xs to shadow-2xl, inset-shadow-sm), so its components pick them up. The @theme inline block at the end writes Stylist’s exact radius sizes: keep it after shadcn’s own. Its --spacing is Stylist’s unit, so shadcn’s heights (h-9) and widths scale with it too. shadcn buttons stay rounded-md with Full: add rounded-full to them for pill controls. Letter spacing: the tracking-tighter…widest classes use Stylist’s scale; for the default, add tracking-(--tracking) to body in @layer base. Nested corners: shadcn writes these radii into its components, so swap rounded-md for rounded-(--radius-menu) on DropdownMenuContent and similar popovers, and for rounded-(--radius-segmented) on TabsList.',
-    out:t=>{const m=(c,M)=>({background:c.paper,foreground:c.ink,card:c.sheet,'card-foreground':c.ink,popover:c.sheet,'popover-foreground':c.ink,primary:c.accent,'primary-foreground':c['on-accent'],secondary:c.paper,'secondary-foreground':c.ink,muted:c.paper,'muted-foreground':c.muted,accent:c.hover,'accent-foreground':c.ink,destructive:c.danger,border:c.rule,input:c.rule,ring:c.focus,'chart-1':c['accent-9'],'chart-2':c['support-9'],'chart-3':c['accent-7'],'chart-4':c['support-7'],'chart-5':c['gray-9'],...shadcnShadows(c,M)});
+    out:t=>{const m=(c,M)=>({background:c.paper,foreground:c.ink,card:c.sheet,'card-foreground':c.ink,popover:c.sheet,'popover-foreground':c.ink,primary:c.accent,'primary-foreground':c['on-accent'],secondary:c.paper,'secondary-foreground':c.ink,muted:c.paper,'muted-foreground':c.muted,accent:c.hover,'accent-foreground':c.ink,
+      // support from neutrals: secondary buttons and badges on the subtle shade with its text; hovered menu items on soft
+      ...(fromNeutrals()?{secondary:c['support-5'],'secondary-foreground':c['support-text'],accent:c['support-soft'],'accent-foreground':c.ink}:{}),destructive:c.danger,border:c.rule,input:c.rule,ring:c.focus,'chart-1':c['accent-9'],'chart-2':c['support-9'],'chart-3':c['accent-7'],'chart-4':c['support-7'],'chart-5':c['gray-9'],...shadcnShadows(c,M)});
       // Stylist-only tokens that app tokens point to ride along with a stylist- prefix, so app-tokens.css can reference them
       const ex=c=>Object.fromEntries(appRefs().filter(r=>!SHAD[r]&&c[r]!=null).map(r=>['stylist-'+r,c[r]]));
       return fontNote()+block(':root',{radius:t.radius.lg+'px',...m(t.light,'light'),'font-sans':t.font.ui,'font-mono':t.font.mono,...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),tracking:emS(t.track.base),...ex(t.light)})+'\n\n'+block('.dark',{...m(t.dark,'dark'),...ex(t.dark)},'dark')+'\n\n'+block('@theme inline',{...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),...nestVars(t),spacing:rem(t.unit),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))})}},
-  radix:{get note(){const {a,s:p}=radixNames();return `Radix Themes. Load after @radix-ui/themes/styles.css and use <Theme accentColor="${a}" grayColor="gray">.${isBlack()?' Black is Radix’s gray accent: Stylist writes its black steps onto that Theme’s accent scale, and components with color="gray" stay gray.':''} Stylist rewrites the ${isBlack()?'':a+', '}${p} and gray scales (with alpha steps), backgrounds, fonts, shadows 1–6, space 1–9, letter spacing (the default and each text size’s step, shifted by Stylist’s Tracking) and the radius factor, so the Theme's radius prop no longer matters. Dark mode: Radix's .dark / .dark-theme classes. Nested corners: Radix works them out itself from the radius factor, so Stylist’s nested radii aren’t written here.`},
+  radix:{get note(){const {a,s:p}=radixNames();return `Radix Themes. Load after @radix-ui/themes/styles.css and use <Theme accentColor="${a}" grayColor="gray">.${isBlack()?' Black is Radix’s gray accent: Stylist writes its black steps onto that Theme’s accent scale, and components with color="gray" stay gray.':''} ${fromNeutrals()?` Support from neutrals: the ${p} scale holds stronger shades of the greys (use color="${p}" for it).`:''} Stylist rewrites the ${isBlack()?'':a+', '}${p} and gray scales (with alpha steps), backgrounds, fonts, shadows 1–6, space 1–9, letter spacing (the default and each text size’s step, shifted by Stylist’s Tracking) and the radius factor, so the Theme's radius prop no longer matters. Dark mode: Radix's .dark / .dark-theme classes. Nested corners: Radix works them out itself from the radius factor, so Stylist’s nested radii aren’t written here.`},
     out:t=>radixCSS(t)},
   json:{note:'JSON with light and dark values side by side, for Figma variables or any other tool. App tokens are listed under "app".',
     out:t=>JSON.stringify({color:Object.fromEntries(Object.keys(t.light).filter(k=>!isShadow(k)).map(k=>[k,{light:t.light[k],dark:t.dark[k]}])),font:t.font,radius:t.radius,radiusNested:t.nest,motion:t.motion,size:t.size,controls:t.controls,focus:t.focus,icons:t.icons,tracking:t.track,shadow:Object.fromEntries(Object.keys(t.light).filter(isShadow).map(k=>[k.slice(7),{light:t.light[k],dark:t.dark[k]}])),
@@ -2248,13 +2278,14 @@ function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
   if(o.framework<2)o.settings={tint:50,shStr:50,shSoft:50,...o.settings};
   if(o.settings.round&&o.settings.radius==null){o.settings={...o.settings,radius:OLD_ROUND[o.settings.round]??8,pill:false}}delete o.settings.round; // Sharp/Soft/Round became one size
   if(o.settings.unit==null)o.settings={...o.settings,unit:(DENS[o.settings.dens]||DENS.default).unit};
+  if(o.framework<7)o.settings={support:'harmony',...o.settings}; // framework 7: support from neutrals (older files always used a harmony: keep it)
   if(o.framework<6)o.settings={accent:'hue',...o.settings}; // framework 6: black accent (older files always had a hue: keep it)
   if(o.framework<5)o.settings={track:{base:0},...o.settings}; // framework 5: letter spacing (older files had none)
   if(o.framework<4)o.settings={icons:{...ICON_DEFAULT},...o.settings}; // framework 4: icon set (older files used Stylist's hand-drawn icons; Lucide is the closest)
   if(o.framework<3)o.settings={h:{...(DENS[o.settings.dens]||DENS.default).h},focus:{...FOCUS_DEFAULT},...o.settings}; // framework 3: heights from the density preset, focus as before // older files: the unit their density had // framework 1 had today's tinted containers and Blueprint's fixed shadows
   if(v<SCHEMA)o.migratedFrom=v;return o}
 function sanitizeS(x){const s={...PRESETS[0],...x};if(!PRESETS.some(p=>p.id===s.id))s.id='current';if(!TW[s.fam])s.fam=nearestFam(+s.hue||258);
-  if(!SUP[s.sup])s.sup='analogous';s.accent=s.accent==='black'?'black':'hue';if(s.supFam&&!TW[s.supFam])s.supFam=null;if(!isFinite(+s.radius)){s.radius=8;s.pill=false}s.radius=Math.max(0,Math.min(32,+s.radius));s.pill=!!s.pill;delete s.round;if(!DENS[s.dens])s.dens='default';s.unit=+s.unit;if(!isFinite(s.unit))s.unit=DENS[s.dens].unit;s.unit=qUnit(s.unit);const ph=DENS[s.dens].h;s.h=Object.fromEntries(HK.map(k=>{const v=Math.round(+((s.h||{})[k]));return [k,isFinite(v)?Math.max(H_MIN,Math.min(H_MAX,v)):ph[k]]}));const f={...FOCUS_DEFAULT,...(s.focus||{})};s.focus={shape:f.shape==='outline'?'outline':'ring',w:Math.max(1,Math.min(6,Math.round(+f.w)||2)),off:Math.max(0,Math.min(6,Math.round(+f.off)||0)),str:Math.max(10,Math.min(100,Math.round(+f.str)||100))};const ic={...ICON_DEFAULT,...(s.icons||{})};s.icons={set:ICON_SETS[ic.set]?ic.set:'lucide',stroke:Math.max(1,Math.min(3,Math.round((+ic.stroke||2)*4)/4)),weight:PH_W.includes(ic.weight)?ic.weight:'regular'};
+  if(!SUP[s.sup])s.sup='analogous';s.accent=s.accent==='black'?'black':'hue';s.support=s.support==='neutrals'?'neutrals':'harmony';if(s.supFam&&!TW[s.supFam])s.supFam=null;if(!isFinite(+s.radius)){s.radius=8;s.pill=false}s.radius=Math.max(0,Math.min(32,+s.radius));s.pill=!!s.pill;delete s.round;if(!DENS[s.dens])s.dens='default';s.unit=+s.unit;if(!isFinite(s.unit))s.unit=DENS[s.dens].unit;s.unit=qUnit(s.unit);const ph=DENS[s.dens].h;s.h=Object.fromEntries(HK.map(k=>{const v=Math.round(+((s.h||{})[k]));return [k,isFinite(v)?Math.max(H_MIN,Math.min(H_MAX,v)):ph[k]]}));const f={...FOCUS_DEFAULT,...(s.focus||{})};s.focus={shape:f.shape==='outline'?'outline':'ring',w:Math.max(1,Math.min(6,Math.round(+f.w)||2)),off:Math.max(0,Math.min(6,Math.round(+f.off)||0)),str:Math.max(10,Math.min(100,Math.round(+f.str)||100))};const ic={...ICON_DEFAULT,...(s.icons||{})};s.icons={set:ICON_SETS[ic.set]?ic.set:'lucide',stroke:Math.max(1,Math.min(3,Math.round((+ic.stroke||2)*4)/4)),weight:PH_W.includes(ic.weight)?ic.weight:'regular'};
   s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;s.tint=n(s.tint,0);s.shStr=n(s.shStr,50);s.shSoft=n(s.shSoft,50);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=PRESETS[0].ui;if(!s.mono)s.mono=PRESETS[0].mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}return s}
 function diffCore(a,b){const out=[],nz=s=>String(s).replace(/\s+/g,' ').trim().toLowerCase();
   for(const m of ['light','dark']){const A=a[m]||{},B=b[m]||{};
@@ -2293,7 +2324,7 @@ async function openFiles(list){undoReset();
 // ---- the package ----
 let pTgt='css',pFile=0,pBuilt=null;
 // the settings a recipe carries (stylist.json, and "Send to your agent")
-const RECIPE_KEYS=['id','accent','fam','sat','warm','tint','shStr','shSoft','sh','motion','sup','supFam','ui','mono','radius','pill','dens','unit','h','focus','icons','track'];
+const RECIPE_KEYS=['id','accent','fam','sat','warm','support','tint','shStr','shSoft','sh','motion','sup','supFam','ui','mono','radius','pill','dens','unit','h','focus','icons','track'];
 function recipeSettings(){return Object.fromEntries(RECIPE_KEYS.map(k=>[k,k==='track'?{base:trackOf().base}:S[k]]))}
 function buildPackage(tg){const core=coreCSS(tg),snap=parseCSS(core);
   const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:tg,exported:new Date().toISOString(),
@@ -2376,7 +2407,7 @@ const fname=v=>{const m=String(v).match(/^\s*["']?([^"',]+)["']?/);return m?m[1]
 const near=(obj,f,x)=>Object.entries(obj).reduce((a,[k,o])=>Math.abs(f(o)-x)<Math.abs(f(obj[a])-x)?k:a,Object.keys(obj)[0]);
 const ABSORB={
   accent:v=>{const o=toOK(v);if(!o||o[1]<.02)return null;const f=nearestFam(o[2]);const sat=Math.round(Math.max(10,Math.min(100,o[1]/TW[f][6][1]*100)));S.accent='hue';S.fam=f;S.sat=sat;return `accent set to ${f}, ${sat}%`},
-  support:v=>{const o=toOK(v);if(!o||o[1]<.02)return null;const f=nearestFam(o[2],S.fam);S.sup='custom';S.supFam=f;return `support set to ${f}`},
+  support:v=>{const o=toOK(v);if(!o||o[1]<.02)return null;const f=nearestFam(o[2],S.fam);S.support='harmony';S.sup='custom';S.supFam=f;return `support set to ${f}`},
   'font-ui':v=>{const n=fname(v);if(!n)return null;S.ui=n;return `interface font set to ${n}`},
   'font-mono':v=>{const n=fname(v);if(!n)return null;S.mono=n;return `mono font set to ${n}`},
   spacing:v=>setU(v),'space-1':v=>setU(v),
@@ -2813,9 +2844,9 @@ function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;co
 function resetDefs(){const st=stOf(S.dens),p=preset()||PRESETS[0],P=PRESETS[0],F=FOCUS_DEFAULT,I=ICON_DEFAULT,D=DENS[S.dens],fo=focusOf(),ic=iconOf(),h2=id=>$(id)&&$(id).closest('h2');
   const row=sel=>document.querySelector(sel);
   return [
-   {at:()=>$('preBtn').closest('.grp').querySelector('h2'),what:'colour theme',def:P.name,ch:()=>S.id!==P.id,go:()=>{S={...S,id:P.id,accent:P.accent,fam:P.fam,sat:P.sat,warm:P.warm,sup:P.sup,supFam:null}}},
+   {at:()=>$('preBtn').closest('.grp').querySelector('h2'),what:'colour theme',def:P.name,ch:()=>S.id!==P.id,go:()=>{S={...S,id:P.id,accent:P.accent,support:P.support,fam:P.fam,sat:P.sat,warm:P.warm,sup:P.sup,supFam:null}}},
    {at:()=>h2('hueOut'),what:'accent',def:`${p.accent==='black'?'black':p.fam} · ${p.sat}%`,ch:()=>S.accent!==(p.accent||'hue')||S.fam!==p.fam||S.sat!==p.sat,go:()=>{S.accent=p.accent||'hue';S.fam=p.fam;S.sat=p.sat}},
-   {at:()=>h2('supOut'),what:'support',def:SUP[p.sup].name,ch:()=>S.sup!==p.sup||(S.supFam||null)!==(p.supFam||null),go:()=>{S.sup=p.sup;S.supFam=p.supFam||null}},
+   {at:()=>h2('supOut'),what:'support',def:p.support==='neutrals'?'from neutrals':SUP[p.sup].name,ch:()=>S.support!==(p.support||'harmony')||S.sup!==p.sup||(S.supFam||null)!==(p.supFam||null),go:()=>{S.support=p.support||'harmony';S.sup=p.sup;S.supFam=p.supFam||null}},
    {at:()=>h2('warmOut'),what:'neutrals',def:p.warm<45?'cool':p.warm>55?'warm':'grey',ch:()=>S.warm!==p.warm,go:()=>{S.warm=p.warm}},
    {at:()=>h2('tintOut'),what:'containers',def:P.tint===0?'white':P.tint+'%',ch:()=>S.tint!==P.tint,go:()=>{S.tint=P.tint}},
    {at:()=>row('.shr[data-k="color"]>span'),what:'shadow colour',def:'Auto · 8%',ch:()=>shOf().color!==SH_DEFAULT.color||shOf().op!==SH_DEFAULT.op,go:()=>{S.sh={...shOf(),color:SH_DEFAULT.color,op:SH_DEFAULT.op}}},
