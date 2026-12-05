@@ -67,7 +67,7 @@ async def main():
                 return {review:APP.review.length,radius:S.radius,track:trackOf().base,accent:S.accent,fam:S.fam,sat:S.sat}}""", files)
             want = json.loads((d / "stylist.json").read_text())["settings"]
             check(f"opens package {d.name}", v["review"] == 0 and v["radius"] == 12 and v["track"] == 0.01, v)
-            check(f"keeps its hue ({d.name})", v["accent"] == "hue" and v["fam"] == want["fam"] and v["sat"] == want["sat"], v)
+            check(f"keeps its accent ({d.name})", v["accent"] == want.get("accent", "hue") and v["fam"] == want["fam"] and v["sat"] == want["sat"], v)
 
         # 4. Old recipes migrate: framework 1 gets the later defaults
         mig = await pg.evaluate("""async()=>{const cj=JSON.parse(buildPackage('css').files[0].text);
