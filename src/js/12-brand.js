@@ -148,8 +148,17 @@ function styleEdits(){const st=stOf(S.dens),u=unitOf(),out=[];
   if(S.ui!==st.ui)out.push(['Typeface',S.ui,st.ui]);
   if(u!==st.unit)out.push(['Spacing unit',u+'px',st.unit+'px']);
   const h=hOf();for(const k of HK)if(h[k]!==st.h[k])out.push([`${k} height`,h[k]*u+'px',st.h[k]*st.unit+'px']);
+  const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y),sh=shOf(),fo=focusOf(),ic=iconOf(),mo=motionOf();
+  if(S.mono!==st.mono)out.push(['Numbers & labels font',S.mono,st.mono]);
+  if(trackOf().base!==st.track.base)out.push(['Tracking',trackOf().base+'em',st.track.base+'em']);
+  if(Object.keys(st.sh).some(k=>sh[k]!==st.sh[k]))out.push(['Shadows','edited',`${st.name}’s`]);
+  if(Object.keys(st.focus).some(k=>fo[k]!==st.focus[k]))out.push(['Focus','edited',`${st.name}’s`]);
+  if(Object.keys(st.icons).some(k=>ic[k]!==st.icons[k]))out.push(['Icons','edited',`${st.name}’s`]);
+  if(!same(MK.map(k=>mo[k]).concat(mo.exit,mo.reduced),MK.map(k=>st.motion[k]).concat(st.motion.exit,st.motion.reduced)))out.push(['Motion','edited',`${st.name}’s`]);
   return out}
-function setStyle(k){const d=stOf(k);S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;loadFont(d.ui);apply()}
+// picking a Style sets every control it holds (all but colour); ⌘Z takes it back
+function setStyle(k){const d=stOf(k),c=o=>JSON.parse(JSON.stringify(o));S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;S.mono=d.mono;
+  S.track=c(d.track);S.sh=c(d.sh);S.focus=c(d.focus);S.icons=c(d.icons);S.motion=c(d.motion);loadFont(d.ui);loadFont(d.mono);apply()}
 // Switching or resetting a style applies at once; ⌘Z / Ctrl+Z takes it back (20-undo.js).
 function switchStyle(k){const d=stOf(k),same=k===S.dens;if(same&&!styleEdits().length)return;
   setStyle(k);toast(`${same?`${d.name}: back to its own values`:`Style: ${d.name}`} · ${UNDO_KEY} to undo`)}
@@ -192,36 +201,40 @@ function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;co
   const red=$('mRedPrev').checked,m=motionOf();el.style.setProperty('--motion-move',red?0:1);
   for(const k of MK){if(red&&m.reduced==='none'){el.style.setProperty('--motion-'+k,'0ms');el.style.setProperty('--motion-'+k+'-exit','0ms')}if(red)el.style.setProperty('--ease-'+k,'ease-out')}
   el.querySelectorAll('.m-cv').forEach(c=>{const k=c.dataset.k,t=mt[k];c.querySelector('.cv').innerHTML=curveSVG(k);c.querySelector('code').textContent=`${t.duration}ms · ${t.bounce}% bounce · exit ${t.exit}ms`})}
-// =================== Reset dots: a control that differs from its default shows a dot; clicking it puts that control back ===================
-// Defaults: colour controls follow the chosen colour theme; heights and the spacing unit follow the density; the rest follow the app's current style.
-function resetDefs(){const st=stOf(S.dens),p=DEFAULTS,P=DEFAULTS,F=FOCUS_DEFAULT,I=ICON_DEFAULT,D=DENS[S.dens],fo=focusOf(),ic=iconOf(),h2=id=>$(id)&&$(id).closest('h2');
-  const row=sel=>document.querySelector(sel);
+// =================== Reset dots: a control that differs from its baseline shows a dot; clicking it puts that control back ===================
+// Two baselines, no others: colour controls (accent, support, neutrals, containers) compare with Stylist's colour defaults,
+// the same for every Style; every other control compares with the chosen Style (stOf). Brand compares with the app's files.
+const COLOUR_RESET=new Set(['accent','support','neutrals','containers']);
+function resetDefs(){const st=stOf(S.dens),C=DEFAULTS,h2=id=>$(id)&&$(id).closest('h2'),row=sel=>document.querySelector(sel);
+  const fo=focusOf(),ic=iconOf(),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),warmLab=w=>w<45?'cool':w>55?'warm':'grey';
   return [
-   {at:()=>h2('hueOut'),what:'accent',def:`${p.accent==='black'?'black':p.fam} · ${p.sat}%`,ch:()=>S.accent!==(p.accent||'hue')||S.fam!==p.fam||S.sat!==p.sat,go:()=>{S.accent=p.accent||'hue';S.fam=p.fam;S.sat=p.sat}},
-   {at:()=>h2('supOut'),what:'support',def:p.support==='neutrals'?'from neutrals':SUP[p.sup].name,ch:()=>S.support!==(p.support||'harmony')||S.sup!==p.sup||(S.supFam||null)!==(p.supFam||null),go:()=>{S.support=p.support||'harmony';S.sup=p.sup;S.supFam=p.supFam||null}},
-   {at:()=>h2('warmOut'),what:'neutrals',def:p.warm<45?'cool':p.warm>55?'warm':'grey',ch:()=>S.warm!==p.warm,go:()=>{S.warm=p.warm}},
-   {at:()=>h2('tintOut'),what:'containers',def:P.tint===0?'white':P.tint+'%',ch:()=>S.tint!==P.tint,go:()=>{S.tint=P.tint}},
-   {at:()=>row('.shr[data-k="color"]>span'),what:'shadow colour',def:'Auto · 8%',ch:()=>shOf().color!==SH_DEFAULT.color||shOf().op!==SH_DEFAULT.op,go:()=>{S.sh={...shOf(),color:SH_DEFAULT.color,op:SH_DEFAULT.op}}},
-   ...[['blur','shadow blur',v=>v+'px'],['spread','shadow spread',v=>v+'px'],['x','shadow offset X',v=>v+'px'],['y','shadow offset Y',v=>v+'px']].map(([k,w,f])=>({at:()=>row(`.shr[data-k="${k}"]>span`),what:w,def:f(SH_DEFAULT[k]),ch:()=>shOf()[k]!==SH_DEFAULT[k],go:()=>{S.sh={...shOf(),[k]:SH_DEFAULT[k]}}})),
-   ...[['fshape','shape',F.shape],['fw','w',F.w+'px'],['foff','off',F.off+'px'],['fstr','str',F.str+'%']].map(([c,k,d])=>({at:()=>row(`[data-lens-ctl="${c}"]>span`),what:'focus '+({shape:'shape',w:'width',off:'offset',str:'strength'})[k],def:d,ch:()=>fo[k]!==F[k],go:()=>{S.focus={...focusOf(),[k]:F[k]}}})),
+   // a hue's family only counts while a hue is used; a harmony only while support uses one
+   {at:()=>h2('hueOut'),what:'accent',def:`${C.accent==='black'?'black':C.fam} · ${C.sat}%`,ch:()=>S.accent!==C.accent||S.sat!==C.sat||(S.accent==='hue'&&S.fam!==C.fam),go:()=>{S.accent=C.accent;S.fam=C.fam;S.sat=C.sat}},
+   {at:()=>h2('supOut'),what:'support',def:C.support==='neutrals'?'from neutrals':SUP[C.sup].name,ch:()=>S.support!==C.support||(S.support==='harmony'&&(S.sup!==C.sup||(S.supFam||null)!==(C.supFam||null))),go:()=>{S.support=C.support;S.sup=C.sup;S.supFam=C.supFam||null}},
+   {at:()=>h2('warmOut'),what:'neutrals',def:warmLab(C.warm),ch:()=>S.warm!==C.warm,go:()=>{S.warm=C.warm}},
+   {at:()=>h2('tintOut'),what:'containers',def:C.tint===0?'white':C.tint+'%',ch:()=>S.tint!==C.tint,go:()=>{S.tint=C.tint}},
+   {at:()=>row('.shr[data-k="color"]>span'),what:'shadow colour',def:`${st.sh.color||'Auto'} · ${st.sh.op}%`,ch:()=>shOf().color!==st.sh.color||shOf().op!==st.sh.op,go:()=>{S.sh={...shOf(),color:st.sh.color,op:st.sh.op}}},
+   ...[['blur','shadow blur'],['spread','shadow spread'],['x','shadow offset X'],['y','shadow offset Y']].map(([k,w])=>({at:()=>row(`.shr[data-k="${k}"]>span`),what:w,def:st.sh[k]+'px',ch:()=>shOf()[k]!==st.sh[k],go:()=>{S.sh={...shOf(),[k]:st.sh[k]}}})),
+   ...[['fshape','shape',''],['fw','w','px'],['foff','off','px'],['fstr','str','%']].map(([c,k,u])=>({at:()=>row(`[data-lens-ctl="${c}"]>span`),what:'focus '+({shape:'shape',w:'width',off:'offset',str:'strength'})[k],def:st.focus[k]+u,ch:()=>fo[k]!==st.focus[k],go:()=>{S.focus={...focusOf(),[k]:st.focus[k]}}})),
    {at:()=>h2('rOut'),what:'radius',def:radLab(st.radius,st.pill),ch:()=>S.radius!==st.radius||!!S.pill!==st.pill,go:()=>{S.radius=st.radius;S.pill=st.pill}},
-   ...['ui','mono'].map(k=>{const dv=k==='ui'?st.ui:P[k];return {at:()=>row(`.frow[data-k="${k}"]>span`),what:k==='ui'?'interface font':'numbers & labels font',def:dv,ch:()=>S[k]!==dv,go:()=>{S[k]=dv;loadFont(dv)}}}),
-   {at:()=>row('.tf>span:first-child'),what:'tracking',def:'0em',ch:()=>trackOf().base!==0,go:()=>{delete S.track}},
-   {at:()=>h2('icOut'),what:'icon set',def:I.set[0].toUpperCase()+I.set.slice(1),ch:()=>ic.set!==I.set,go:()=>{S.icons={...iconOf(),set:I.set}}},
-   {at:()=>h2('icStrokeOut'),what:'icon stroke',def:I.stroke,ch:()=>ic.stroke!==I.stroke,go:()=>{S.icons={...iconOf(),stroke:I.stroke}}},
-   {at:()=>row('[data-ic="weight"] h2'),what:'icon weight',def:I.weight,ch:()=>ic.weight!==I.weight,go:()=>{S.icons={...iconOf(),weight:I.weight}}},
+   ...['ui','mono'].map(k=>({at:()=>row(`.frow[data-k="${k}"]>span`),what:k==='ui'?'interface font':'numbers & labels font',def:st[k],ch:()=>S[k]!==st[k],go:()=>{S[k]=st[k];loadFont(st[k])}})),
+   {at:()=>row('.tf>span:first-child'),what:'tracking',def:st.track.base+'em',ch:()=>trackOf().base!==st.track.base,go:()=>{S.track={...st.track}}},
+   {at:()=>h2('icOut'),what:'icon set',def:st.icons.set[0].toUpperCase()+st.icons.set.slice(1),ch:()=>ic.set!==st.icons.set,go:()=>{S.icons={...iconOf(),set:st.icons.set}}},
+   {at:()=>h2('icStrokeOut'),what:'icon stroke',def:st.icons.stroke,ch:()=>ic.stroke!==st.icons.stroke,go:()=>{S.icons={...iconOf(),stroke:st.icons.stroke}}},
+   {at:()=>row('[data-ic="weight"] h2'),what:'icon weight',def:st.icons.weight,ch:()=>ic.weight!==st.icons.weight,go:()=>{S.icons={...iconOf(),weight:st.icons.weight}}},
    {at:()=>h2('brOut'),what:'brand',def:APP.brandBase&&Object.keys(APP.brandBase).length?'the app’s files':'empty',ch:()=>brChanged(),go:()=>{brResetAll();saveApp()}},
-   ...MK.map(k=>({at:()=>row(`.mrow[data-k="${k}"]>span>b`),what:k+' motion',def:`${MOTION_DEFAULT[k].d}ms · ${MOTION_DEFAULT[k].b}% bounce`,ch:()=>{const m=motionOf()[k];return m.d!==MOTION_DEFAULT[k].d||m.b!==MOTION_DEFAULT[k].b},go:()=>{S.motion={...motionOf(),[k]:{...MOTION_DEFAULT[k]}}}})),
-   {at:()=>h2('mExOut'),what:'exit speed',def:MOTION_DEFAULT.exit+'%',ch:()=>motionOf().exit!==MOTION_DEFAULT.exit,go:()=>{S.motion={...motionOf(),exit:MOTION_DEFAULT.exit}}},
-   {at:()=>$('mRed').closest('.grp').querySelector('h2'),what:'reduced motion',def:'fades only',ch:()=>motionOf().reduced!==MOTION_DEFAULT.reduced,go:()=>{S.motion={...motionOf(),reduced:MOTION_DEFAULT.reduced}}},
+   ...MK.map(k=>({at:()=>row(`.mrow[data-k="${k}"]>span>b`),what:k+' motion',def:`${st.motion[k].d}ms · ${st.motion[k].b}% bounce`,ch:()=>!same(motionOf()[k],st.motion[k]),go:()=>{S.motion={...motionOf(),[k]:{...st.motion[k]}}}})),
+   {at:()=>h2('mExOut'),what:'exit speed',def:st.motion.exit+'%',ch:()=>motionOf().exit!==st.motion.exit,go:()=>{S.motion={...motionOf(),exit:st.motion.exit}}},
+   {at:()=>$('mRed').closest('.grp').querySelector('h2'),what:'reduced motion',def:st.motion.reduced==='fade'?'fades only':'no animation',ch:()=>motionOf().reduced!==st.motion.reduced,go:()=>{S.motion={...motionOf(),reduced:st.motion.reduced}}},
    {at:()=>h2('densOut'),what:'style',def:`${st.name}’s own values`,ch:()=>styleEdits().length>0,go:()=>{switchStyle(S.dens);return 'own'}},
-   ...HK.map(k=>({at:()=>row(`.hf input[data-h="${k}"]`)&&row(`.hf input[data-h="${k}"]`).closest('.hf').firstElementChild,what:`${k} height`,def:`${D.h[k]*unitOf()}px`,ch:()=>hOf()[k]!==D.h[k],go:()=>{S.h={...hOf(),[k]:D.h[k]}}})),
-   {at:()=>h2('unitOut'),what:'spacing unit',def:`${D.unit}px`,ch:()=>unitOf()!==D.unit,go:()=>{S.unit=D.unit}}]}
+   ...HK.map(k=>({at:()=>row(`.hf input[data-h="${k}"]`)&&row(`.hf input[data-h="${k}"]`).closest('.hf').firstElementChild,what:`${k} height`,def:`${st.h[k]*st.unit}px`,ch:()=>hOf()[k]!==st.h[k],go:()=>{S.h={...hOf(),[k]:st.h[k]}}})),
+   {at:()=>h2('unitOut'),what:'spacing unit',def:`${st.unit}px`,ch:()=>unitOf()!==st.unit,go:()=>{S.unit=st.unit}}]}
+const resetFrom=r=>r.what==='brand'?'the app’s files':COLOUR_RESET.has(r.what)?'default colours':stOf(S.dens).name;
 let RS=[];
 function renderResets(){RS=resetDefs();RS.forEach((r,i)=>{const el=r.at();if(!el)return;let d=el.querySelector(':scope>.rdot[data-ri]');
   if(!d){d=document.createElement('button');d.type='button';d.className='rdot';d.dataset.ri=i;const o=el.tagName==='H2'&&el.querySelector(':scope>output');o?el.insertBefore(d,o):el.append(d)}
-  d.dataset.ri=i;const on=r.ch();d.hidden=!on;const t=`Reset ${r.what} to the default (${r.def})`;d.dataset.tip=t;d.setAttribute('aria-label',t)})}
-document.addEventListener('click',e=>{const d=e.target.closest('.rdot[data-ri]');if(!d)return;e.preventDefault();e.stopPropagation();const r=RS[+d.dataset.ri];if(!r)return;hideTip();if(r.go()==='own')return;apply();toast(`${r.what[0].toUpperCase()+r.what.slice(1)} back to the default`)},true);
+  d.dataset.ri=i;const on=r.ch();d.hidden=!on;const t=r.what==='style'||r.what==='brand'?`Reset ${r.what} to ${r.def}`:`Reset ${r.what} to ${r.def} (${resetFrom(r)})`;d.dataset.tip=t;d.setAttribute('aria-label',t)})}
+document.addEventListener('click',e=>{const d=e.target.closest('.rdot[data-ri]');if(!d)return;e.preventDefault();e.stopPropagation();const r=RS[+d.dataset.ri];if(!r)return;hideTip();if(r.go()==='own')return;apply();toast(`${r.what[0].toUpperCase()+r.what.slice(1)} back to ${r.def}`)},true);
 document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('.rdot[data-rs]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();d.click()}});
 // one tooltip for every dot
 const rtip=document.createElement('div');rtip.id='rtip';rtip.hidden=true;document.body.append(rtip);

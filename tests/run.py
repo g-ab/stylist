@@ -91,7 +91,7 @@ async def main():
             o.shadcn=v(sh,':root','primary')===l.accent&&v(sh,':root','primary-foreground')==='#ffffff'&&v(sh,'.dark','primary')===d.accent&&v(sh,'.dark','primary-foreground')===d['on-accent'];
             const g9=hx(toRGB(l['gray-9']));
             o.radix=/accentColor="gray"/.test(FMT.radix.note)&&v(rx,RX_BLACK,'accent-9')===hx(toRGB(l.accent))&&v(rx,RX_BLACK,'accent-contrast')==='#ffffff'
-              &&v(rx,RX_BLACK_DARK,'accent-9')===hx(toRGB(d.accent))&&v(rx,RX_BLACK_DARK,'accent-contrast')===d['on-accent']&&v(rx,RX_LIGHT,'gray-9')===g9&&!/--gray-9: [^;]+;[\s\S]*--gray-9:/.test(rx.split(RT)[0].split(RX_DARK)[0]);
+              &&v(rx,RX_BLACK_DARK,'accent-9')===hx(toRGB(d.accent))&&v(rx,RX_BLACK_DARK,'accent-contrast')===d['on-accent']&&v(rx,RX_LIGHT,'gray-9')===g9&&!/--gray-9: [^;]+;[^]*--gray-9:/.test(rx.split(RT)[0].split(RX_DARK)[0]);
             for(const tg of ['css','shadcn','radix']){const pk=buildPackage(tg);S={...DEFAULTS};apply();
               await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));o['rt_'+tg]=APP.review.length===0&&S.accent==='black'&&S.sat===60&&S.fam==='blue';
               S={...DEFAULTS,accent:'black',sat:60,warm:70,radius:12,track:{base:0.01}};apply()}
@@ -706,6 +706,35 @@ async def main():
               and und[0] == s2 and und[1] == s1 and und[2] == s0 and red == s1 and typed == red and fresh == [0, 0])
         check("undo and redo style edits with the keyboard, Style switch without a dialog", ok and not errors,
               {"s0": s0, "s1": s1, "s2": s2, "s3": s3, "undo": und, "redo": red, "typed": typed, "fresh": fresh, "errors": errors[:2]})
+        await pg.close()
+
+        # 6g. Styles hold every control but colour; reset dots compare with the chosen Style (colour: the colour defaults)
+        pg, errors = await open_page(browser)
+        mod = "Meta" if await pg.evaluate("MAC") else "Control"
+        sk = await pg.evaluate("""()=>{const need=['unit','h','radius','pill','ui','mono','track','sh','focus','icons','motion','inset','fs','pad'],colour=['accent','fam','sat','warm','support','sup','supFam','tint'];
+            return Object.keys(DENS).filter(k=>!DENS[k].legacy).map(k=>[k,need.filter(n=>!(n in stOf(k))),colour.filter(n=>n in DENS[k])])}""")
+        check("every Style holds every control but colour", all(not m and not c for _, m, c in sk), sk)
+        sw = await pg.evaluate("""()=>{localStorage.clear();startNew('Styles','css');S={...S,accent:'hue',fam:'teal',warm:70,radius:3,mono:'Inter',track:{base:0.03},sh:{...shOf(),blur:9},focus:{...focusOf(),w:4},icons:{...iconOf(),set:'phosphor'},motion:{...motionOf(),exit:40}};apply();
+            setStyle('dense');const d=stOf('dense'),pick=x=>JSON.stringify([x.radius,x.pill,x.ui,x.mono,x.unit,x.h,trackOf().base,shOf(),focusOf(),iconOf(),motionOf()]);
+            return {all:pick(S)===JSON.stringify([d.radius,d.pill,d.ui,d.mono,d.unit,d.h,d.track.base,d.sh,d.focus,d.icons,d.motion]),colour:[S.accent,S.fam,S.warm],edits:styleEdits().length}}""")
+        check("picking a Style sets every control it holds and leaves colour alone", sw["all"] and sw["colour"] == ["hue", "teal", 70] and sw["edits"] == 0, sw)
+        dt = await pg.evaluate("""()=>{localStorage.clear();startNew('Dots','css');renderResets();const o={start:[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip)};
+            S={...S,radius:4,accent:'hue',fam:'teal',sh:{...shOf(),blur:9}};apply();o.edited=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip).sort();
+            setStyle('soft');o.soft=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip);S={...S,focus:{...focusOf(),w:3}};apply();o.softEdit=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip).sort();
+            $('densOut').closest('h2').querySelector('.rdot').click();o.back=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip);o.w=focusOf().w;
+            $('hueOut').closest('h2').querySelector('.rdot').click();o.end=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip);o.accent=S.accent;return o}""")
+        check("reset dots compare with the chosen Style; colour dots with the default colours",
+              dt["start"] == [] and dt["edited"] == ["Reset accent to black · 100% (default colours)", "Reset radius to 8px (Stylist)", "Reset shadow blur to 3px (Stylist)", "Reset style to Stylist’s own values"]
+              and dt["soft"] == ["Reset accent to black · 100% (default colours)"] and dt["softEdit"] == ["Reset accent to black · 100% (default colours)", "Reset focus width to 2px (Soft)", "Reset style to Soft’s own values"]
+              and dt["back"] == ["Reset accent to black · 100% (default colours)"] and dt["w"] == 2 and dt["end"] == [] and dt["accent"] == "black", dt)
+        files = [[f.name, f.read_text(encoding="utf-8")] for f in sorted((root / "tests" / "sample-app").iterdir())]
+        ex = await pg.evaluate("""async(files)=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();await openFiles(files.map(([n,t])=>new File([t],n)));renderResets();return [...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip)}""", files)
+        check("an opened app shows where it differs from its Style (the sample app's 12px corners and 0.01em tracking)", ex == ["Reset tracking to 0em (Stylist)", "Reset radius to 8px (Stylist)", "Reset style to Stylist’s own values"], ex)
+        await pg.wait_for_timeout(450)
+        await pg.evaluate("()=>{undoCommit();S={...S,sh:{...shOf(),blur:9},motion:{...motionOf(),exit:40}};apply();undoCommit();setStyle('soft');undoCommit();document.activeElement&&document.activeElement.blur()}")
+        await pg.keyboard.press(f"{mod}+z"); await pg.wait_for_timeout(60)
+        un = await pg.evaluate("()=>({dens:S.dens,blur:shOf().blur,exit:motionOf().exit,radius:S.radius})")
+        check("undo takes a Style switch back, shadows and motion included", un == {"dens": "default", "blur": 9, "exit": 40, "radius": 12} and not errors, (un, errors[:2]))
         await pg.close()
 
         # 7. The export dialog keeps its download button in view, even in small windows

@@ -59,7 +59,13 @@ const DENS={default:{name:'Stylist',desc:'Today’s look',inset:4,unit:4,fs:14,h
  soft:{name:'Soft',desc:'Rounded, generous spacing',inset:5,unit:4,fs:14,h:{xs:6,sm:8,md:9,lg:10},pad:6,radius:12,pill:true,ui:'Schibsted Grotesk'},
  dense:{name:'Dense',desc:'Compact, for dense screens',inset:3,unit:4,fs:12,h:{xs:5,sm:6,md:7,lg:8},pad:4,radius:8,pill:false,ui:'Schibsted Grotesk'},
  compact:{legacy:1,name:'Compact',inset:4,unit:3,fs:13,h:{xs:7,sm:8,md:10,lg:12}},roomy:{legacy:1,name:'Roomy',inset:5,unit:5,fs:15,h:{xs:6,sm:7,md:8,lg:10}}};
-const stOf=k=>{const d=DENS[k]||DENS.default;return {...d,pad:d.pad??5,radius:d.radius??8,pill:!!d.pill,ui:d.ui||'Schibsted Grotesk'}};
+// A Style is a preset of every control except colour (colour is the same for every Style: DEFAULTS). A Style lists only
+// what makes it different; stOf() fills the rest from Stylist's defaults (numbers font, tracking, shadows, focus, icons,
+// motion are the same for every Style until their per-Style values are decided).
+const stOf=k=>{const d=DENS[k]||DENS.default,m=d.motion||{};
+  return {...d,pad:d.pad??5,radius:d.radius??8,pill:!!d.pill,ui:d.ui||'Schibsted Grotesk',mono:d.mono||'IBM Plex Mono',track:{base:0,...(d.track||{})},
+    sh:{...SH_DEFAULT,...(d.sh||{})},focus:{...FOCUS_DEFAULT,...(d.focus||{})},icons:{...ICON_DEFAULT,...(d.icons||{})},
+    motion:{...MOTION_DEFAULT,...m,...Object.fromEntries(MK.map(x=>[x,{...MOTION_DEFAULT[x],...(m[x]||{})}]))}}};
 // Control heights: four sizes, each a whole multiple of the spacing unit (so Tailwind/shadcn h-N classes land exactly). Bar = md + 2 × inset.
 const HK=['xs','sm','md','lg'],H_MIN=3,H_MAX=24;
 const hOf=()=>({...DENS[S.dens].h,...(S.h||{})}), hPx=()=>{const u=unitOf(),h=hOf();return Object.fromEntries(HK.map(k=>[k,h[k]*u]))};
