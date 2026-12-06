@@ -296,7 +296,11 @@ async def main():
         await gh.wait_for_timeout(500)
         m1 = await gh.evaluate("({move:!$('stMove').hidden,home:$('stHome').hidden,mod:$('ghmod').hidden,title:$('mvTitle').textContent,line:$('mvLine').textContent,steps:[...$('mvSteps').children].map(li=>li.className),open:$('mvOpen').hidden,mv:JSON.parse(sessionStorage.getItem('stylist.move.v1')||'null')})")
         check("move: no Stylist files → Move onto Stylist, no dialog", m1["move"] and m1["home"] and m1["mod"] and "g-ab/plain isn’t on Stylist yet" == m1["title"], m1)
-        check("move: the line names the repo and MIGRATE.md", m1["line"] == "Move github.com/g-ab/plain onto Stylist: follow https://github.com/g-ab/stylist/blob/main/MIGRATE.md", m1["line"])
+        check("move: the line names the repo and MIGRATE.md, matching the app's look by default", m1["line"] == "Move github.com/g-ab/plain onto Stylist, matching its look: follow https://github.com/g-ab/stylist/blob/main/MIGRATE.md", m1["line"])
+        mp = await gh.evaluate("""()=>{const o={opts:[...$('mvPick').querySelectorAll('b')].map(b=>b.textContent)};$('mvPick').querySelector('[data-p="soft"]').click();o.soft=$('mvLine').textContent;
+            $('mvPick').querySelector('[data-p="match"]').click();o.back=$('mvLine').textContent;return o}""")
+        check("move: choosing how it starts (Match my app, or a Style) changes the line", mp["opts"] == ["Match my app", "Stylist", "Soft", "Dense"]
+              and mp["soft"] == 'Move github.com/g-ab/plain onto Stylist with the Soft Style ("dens": "soft"): follow https://github.com/g-ab/stylist/blob/main/MIGRATE.md' and mp["back"] == m1["line"], mp)
         check("move: waiting for the assistant, kept for a reload", m1["steps"] == ["done", "now", "todo", "todo", "todo"] and m1["open"] and m1["mv"]["phase"] == "wait", m1)
         push("progress.json", {"step": "captured", "screens": 2})
         await gh.evaluate("mvPoll()")
@@ -783,6 +787,33 @@ async def main():
                 return {dens:S.dens,name:$('densNm').textContent,fs:densOf().fs,review:APP.review.length,dots:[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip)}}""", files)
             check("a matched app opens on its own Style with no dots", o2 == {"dens": "app", "name": "Website", "fs": 15, "review": 0, "dots": []}, o2)
             await pg.close()
+
+        # 6i. A move's colour matching (migrate.py colours → suggestColours): greys → warm, accent → black or a hue, support
+        pg, errors = await open_page(browser)
+        cm = await pg.evaluate("""()=>{const g=cs=>cs.map(c=>{const x=toOK(c);return [x[0],x[1],x[2],1]}),o={};
+            o.round=[0,25,50,75,100].map(w=>{const s=S;S={...DEFAULTS,warm:w};const r=greysAsWarm(grayScale(false).css.map(c=>{const x=toOK(c);return [x[0],x[1],x[2],1]}));S=s;return r});
+            o.tw=[['#0f172a','#334155','#64748b','#e2e8f0','#f8fafc'],['#18181b','#3f3f46','#71717a','#e4e4e7','#fafafa'],['#171717','#404040','#737373','#e5e5e5','#fafafa'],['#1c1917','#44403c','#78716c','#e7e5e4','#fafaf9']].map(x=>greysAsWarm(g(x)));
+            const el=(v,h)=>({path:'x',box:[0,0,100,40],text:'',v:{...v,...(h?{height:'36px'}:{})}}),rep=(e,n)=>Array(n).fill(e);
+            o.teal=suggestColours({elements:{s:[...rep(el({background:'rgb(13, 148, 136)'},1),5),...rep(el({color:'#0f172a'}),20)]}}).settings;
+            o.black=suggestColours({elements:{s:[...rep(el({background:'#18181b'},1),6),...rep(el({color:'#27272a'}),20)]}}).settings;
+            o.two=suggestColours({elements:{s:[...rep(el({background:'#2563eb'},1),6),...rep(el({background:'#f59e0b'},1),3),...rep(el({color:'#111827'}),10)]}}).settings;
+            S={...DEFAULTS,accent:'hue'};o.absorb=[ABSORB.accent('#18181b'),S.accent,S.sat];return o}""")
+        check("colour matching: Stylist's own greys read back; Tailwind's slate < zinc < neutral < stone", cm["round"] == [0, 25, 50, 75, 100] and cm["tw"][0] < cm["tw"][1] < cm["tw"][2] < cm["tw"][3] and cm["tw"][2] == 50, cm)
+        check("colour matching: teal buttons → teal; zinc buttons → black; a second brand colour → harmony support",
+              cm["teal"].get("accent") == "hue" and cm["teal"].get("fam") == "teal" and cm["teal"].get("support") == "neutrals" and cm["teal"].get("warm", 50) < 50
+              and cm["black"].get("accent") == "black" and cm["black"].get("sat") == 100 and cm["two"].get("fam") == "blue" and cm["two"].get("support") == "harmony" and cm["two"].get("supFam") == "amber", cm)
+        check("the panel's accent matcher turns a near-black value into black", cm["absorb"][1] == "black" and cm["absorb"][2] == 100 and "black" in (cm["absorb"][0] or ""), cm["absorb"])
+        await pg.close()
+        with tempfile.TemporaryDirectory() as tmp:
+            el = lambda v, h=False: {"path": "x", "box": [0, 0, 100, 40], "text": "", "v": {**v, **({"height": "36px"} if h else {})}}
+            (Path(tmp) / "values.json").write_text(json.dumps({"elements": {"s": [el({"background": "rgb(13, 148, 136)"}, True)] * 5 + [el({"color": "#0f172a"})] * 20}}))
+            r = subprocess.run([sys.executable, str(root / "migrate.py"), "colours", tmp], capture_output=True, text=True)
+            first_line = r.stdout.splitlines()[0] if r.stdout else ""
+            try:
+                got = json.loads(first_line)
+            except ValueError:
+                got = {}
+            check("migrate.py colours prints Stylist colour settings for the setup", r.returncode == 0 and got.get("fam") == "teal" and got.get("support") == "neutrals" and "accent: teal" in r.stdout, r.stdout[-300:] + r.stderr[-200:])
 
         # 7. The export dialog keeps its download button in view, even in small windows
         for w, h in [(1440, 900), (820, 650), (560, 800)]:

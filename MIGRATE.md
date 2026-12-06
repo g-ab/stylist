@@ -4,8 +4,10 @@ For AI coding assistants (Claude Code on the web or desktop first). The user pas
 "Move github.com/<owner>/<repo> onto Stylist: follow …/MIGRATE.md" from Stylist's **Move onto Stylist** screen.
 Their Stylist tab stays open and reads the app's `stylist-review` branch every 15 seconds, so they see your progress there.
 
-**The goal:** the app has its own CSS and no Stylist files. Afterwards it reads Stylist's tokens, looks the same
-(apart from the changes the user approved in Stylist's review), and opens in Stylist like any app.
+**The goal:** the app has its own CSS and no Stylist files. Afterwards it reads Stylist's tokens and opens in Stylist like
+any app. The user's line says how it starts: **matching its look** (it looks the same, its values translated onto Stylist's
+steps, as the app's own Style) or **with one of Stylist's Styles** (Stylist, Soft or Dense: the Style gives corners, type,
+spacing and the rest; only colour is matched). Stylist's review shows what changed either way.
 
 **Rules**
 - Work only on a branch named `stylist-review`. **Never push to the default branch**: the move reaches it through a pull
@@ -35,13 +37,23 @@ app keeps its Stylist files in a sub-folder).
    Look at the screenshots in `$REVIEW/screens/`: fix `screens.json` and capture again if a screen is wrong or blank.
    Then `migrate.py progress $REVIEW captured --screens <n>`, commit and push.
    The browser can't load web fonts or other outside sites: screenshots use stand-in fonts. That's expected.
-6. **Choose Stylist settings that reproduce the look.** From `$REVIEW/values.json`, find the app's most used values:
-   accent colour, text and background greys, corner radius, shadows, fonts, control heights. Write a setup file,
-   `Apply this Stylist setup to <app>` followed by a JSON block
+6. **Choose Stylist settings.** The user's line says how the app starts:
+   - **"matching its look":** from `$REVIEW/values.json`, find the app's most used corner radius, shadows, fonts, control
+     heights, spacing unit and base text size. Settings: `"dens": "app"`, those controls (`radius`, `pill`, `ui`, `mono`,
+     `unit`, `h` in units of `unit`, `track`, `sh`, `focus`, `icons`) and `"appStyle": {"fs": <base text size in px>,
+     "inset": <px>, "pad": <card padding in units>}`. Stylist makes the app's own Style from them, named after the app.
+   - **"with the <name> Style ("dens": "<key>")":** put `"dens": "<key>"` and leave out the controls above: the Style
+     gives them. Only colour is matched.
+   - **Colour, either way:** `python3 <stylist>/migrate.py colours $REVIEW` prints colour settings worked out by Stylist:
+     `warm` (0 cool, 50 grey, 100 warm), `accent` (`"black"`, or `"hue"` with its family `fam`) with its Muted–Vivid
+     `sat`, and `support` (`"neutrals"`, or `"harmony"` with `"sup": "custom"` and `"supFam"` for a second brand colour).
+     Use them unless the app clearly says otherwise; set `tint` (0–100) if its cards and panels are tinted, not white.
+
+   Write a setup file, `Apply this Stylist setup to <app>` followed by a JSON block
    `{"app": "<name>", "target": "css" | "shadcn" | "radix", "settings": {…}}`. The settings keys are those of
    `stylist.json` (example: `tests/sample-app/stylist.json` in Stylist; defaults in `DEFAULTS`, `src/js/01-setup.js`); keys
-   you leave out keep Stylist's defaults. Run `python3 <stylist>/export.py <app> <setup file>`: the first time it
-   writes every Stylist file and a Stylist section in the app's `AGENTS.md`.
+   you leave out take the named Style's values, else Stylist's defaults. Run `python3 <stylist>/export.py <app> <setup file>`:
+   the first time it writes every Stylist file and a Stylist section in the app's `AGENTS.md`.
 7. **Connect the app to the tokens**, as in APPLY.md, "First time: connecting the app": load the files, then switch the
    app's styles to the tokens one area per commit, each hard-coded value to the nearest token. A value no token
    should replace (a one-off brand colour) goes in `app-tokens.css` with its exact value, so it doesn't change. Fill

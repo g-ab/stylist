@@ -11,6 +11,12 @@
       change (grouped by kind, from and to, with all its places); values that stayed the same are counted as
       matched. Writes <review dir>/review.json, the file Stylist's review mode reads.
 
+  python3 migrate.py colours  <review dir>
+      Reads values.json and prints Stylist colour settings that match the app, worked out by Stylist itself
+      (dist/index.html, so run build.py first): the neutrals' direction (warm), the accent (black or the nearest hue,
+      with its Muted-Vivid "sat") and support (from the neutrals, or a second brand colour). Paste them into the setup's
+      "settings" (MIGRATE.md step 6) and adjust if the app says otherwise.
+
   python3 migrate.py progress <review dir> <started|captured|mapped|ready|applying|applied> [--screens N]
                               [--changes N] [--places N] [--note "text for the user"] [--pr <pull request link>]
       Writes <review dir>/progress.json, which Stylist's Move onto Stylist screen reads every 15 s.
@@ -92,6 +98,28 @@ async def capture(url, screens_file, review_dir, after):
     f = out_dir / ("values-after.json" if after else "values.json")
     f.write_text(json.dumps(values), encoding="utf-8")
     print(f"wrote {f}")
+
+
+async def colours(review_dir):
+    from playwright.async_api import async_playwright
+    page_file = Path(__file__).resolve().parent / "dist" / "index.html"
+    if not page_file.exists():
+        die(f"{page_file} is missing: run python3 build.py in Stylist first")
+    values = json.loads((Path(review_dir) / "values.json").read_text(encoding="utf-8"))
+    async with async_playwright() as p:
+        try:
+            browser = await p.chromium.launch(args=["--no-sandbox"])
+        except Exception:
+            browser = await p.chromium.launch(channel="chrome", args=["--no-sandbox"])
+        page = await browser.new_page()
+        await page.route(re.compile(r"https://fonts\..*"), lambda r: r.abort())
+        await page.goto(page_file.as_uri())
+        await page.wait_for_timeout(300)
+        out = await page.evaluate("v => suggestColours(v)", values)
+        await browser.close()
+    print(json.dumps(out["settings"]))
+    for line in out["why"]:
+        print("  " + line)
 
 
 def slug(x):
@@ -194,6 +222,10 @@ def main():
         if len(rest) != 1 or "app" not in o:
             die("review <review dir> --app owner/repo")
         review(rest[0], o["app"], o.get("made"))
+    elif cmd == "colours":
+        if len(args) != 1:
+            die("colours <review dir>")
+        asyncio.run(colours(args[0]))
     elif cmd == "progress":
         o, rest = opts(args, {"screens": int, "changes": int, "places": int, "note": str, "pr": str})
         if len(rest) != 2:
@@ -202,7 +234,7 @@ def main():
             die("--pr must be the pull request's link, like https://github.com/owner/repo/pull/12")
         progress(rest[0], rest[1], o)
     else:
-        die(f"unknown command {cmd!r}: capture, review or progress")
+        die(f"unknown command {cmd!r}: capture, colours, review or progress")
 
 
 if __name__ == "__main__":

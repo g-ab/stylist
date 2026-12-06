@@ -7,10 +7,44 @@ function toOK(s){s=String(s).trim();let m=s.match(/^oklch\(\s*([\d.]+)(%?)\s+([\
   const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),mm=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),ss=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
   const L=.2104542553*l+.793617785*mm-.0040720468*ss,A=1.9779984951*l-2.428592205*mm+.4505937099*ss,B=.0259040371*l+.7827717662*mm-.808675766*ss;
   return [L,Math.hypot(A,B),((Math.atan2(B,A)*180/Math.PI)+360)%360]}
+// ---- an app's colours as Stylist's colour settings (the accent matcher above, and a move's step 6: migrate.py colours) ----
+// A colour as the accent: nearly colourless (chroma under 0.05) is black, its Muted–Vivid from how light it is against the
+// current neutrals (null when too light to carry white text); otherwise the nearest hue family, its Muted–Vivid from how
+// colourful it is next to that family's 600.
+function colourAsAccent(v){const o=toOK(v);if(!o)return null;
+  if(o[1]<.05){const r=blackRange(false,grayScale(false));if(o[0]>r.floor+.005)return null;
+    return {accent:'black',sat:Math.round(Math.max(10,Math.min(100,10+90*(r.floor-o[0])/Math.max(.001,r.floor-r.Lv))))}}
+  const f=nearestFam(o[2]);return {accent:'hue',fam:f,sat:Math.round(Math.max(10,Math.min(100,o[1]/TW[f][6][1]*100)))}}
+// The neutrals' direction from an app's greys: tinted towards blue → Cool (0), none → Grey (50), towards yellow-orange → Warm (100)
+// each grey's tint is read against the tint Stylist's own grey of that lightness carries (GCF: darker steps carry more)
+function greysAsWarm(gs){let a=0,b=0,n=0;for(const [L,C,h,w] of gs){if(C<.003||L<.15||L>.99)continue;const i=GL.reduce((bi,x,j)=>Math.abs(x-L)<Math.abs(GL[bi]-L)?j:bi,0),c=C/GCF[i];
+    a+=w*c*Math.cos(h*Math.PI/180);b+=w*c*Math.sin(h*Math.PI/180);n+=w}
+  if(!n)return 50;const C=Math.hypot(a,b)/n,h=((Math.atan2(b,a)*180/Math.PI)+360)%360,toward=Math.cos((h-75)*Math.PI/180); // +1 warm axis, -1 cool axis
+  return Math.round(Math.max(0,Math.min(100,50+50*Math.max(-1,Math.min(1,toward*C/.022)))))}
+// A move's colour settings from migrate.py's values.json: the accent is the colour filled controls and links use most
+// (black when they're dark and colourless); support is a second family used at least a quarter as much (else from the
+// neutrals); the neutrals' direction comes from every grey. Containers start white (tint 0).
+function suggestColours(values){const o0=S;try{S={...S,warm:greysAsWarmOf(values),accent:'black'};return suggestColoursIn(values)}finally{S=o0}}
+const greysAsWarmOf=values=>{const g=[];for(const e of Object.values(values.elements||{}).flat())for(const [k,x] of Object.entries(e.v||{})){if(!['color','background','border'].includes(k))continue;const o=toOK(x);if(o&&o[1]<.05)g.push([o[0],o[1],o[2],1])}return greysAsWarm(g)};
+function suggestColoursIn(values){const els=Object.values(values.elements||{}).flat(),greys=[],fams={},why=[];let black=0,blackL=[];
+  const add=(f,w,v)=>{(fams[f]=fams[f]||{w:0,vs:{}}).w+=w;fams[f].vs[v]=(fams[f].vs[v]||0)+w};
+  for(const e of els){const v=e.v||{},area=e.box?Math.max(1,e.box[2]*e.box[3]/1e4):1;
+    for(const [k,x] of Object.entries(v)){if(!['color','background','border'].includes(k))continue;const o=toOK(x);if(!o)continue;
+      if(o[1]<.05){greys.push([o[0],o[1],o[2],k==='background'?Math.min(area,50):1]);if(k==='background'&&v.height&&o[0]<.6){black+=3;blackL.push(x)}continue}
+      const f=nearestFam(o[2]),w=k==='background'?(v.height?3:1):k==='color'?1:.5;add(f,w,x)}}
+  const top=Object.entries(fams).sort((a,b)=>b[1].w-a[1].w),pick=([f,o])=>Object.entries(o.vs).sort((a,b)=>b[1]-a[1])[0][0];
+  const set={warm:greysAsWarm(greys),tint:0};why.push(`neutrals: warm ${set.warm} (0 cool, 50 grey, 100 warm), from ${greys.length} greys`);
+  if(top.length&&top[0][1].w>=black){Object.assign(set,colourAsAccent(pick(top[0])));why.push(`accent: ${set.fam} ${set.sat}% (${pick(top[0])}, weight ${top[0][1].w})`)}
+  else if(black){const mode=blackL.sort((a,b)=>blackL.filter(x=>x===b).length-blackL.filter(x=>x===a).length)[0];Object.assign(set,{accent:'black',sat:100},colourAsAccent(mode)||{});why.push(`accent: black ${set.sat}% (dark filled controls, ${mode})`)}
+  else{set.accent='black';set.sat=100;why.push('accent: black (no clear accent colour found)')}
+  const sec=top.find(([f,o])=>f!==set.fam&&o.w>=(set.accent==='hue'?top[0][1].w:black)/4);
+  if(sec){set.support='harmony';set.sup='custom';set.supFam=sec[0];why.push(`support: ${sec[0]} (a second brand colour, weight ${sec[1].w})`)}
+  else{set.support='neutrals';why.push('support: from neutrals (no second brand colour)')}
+  why.push('containers: white (tint 0); set "tint" if the app’s cards are tinted');return {settings:set,why}}
 const fname=v=>{const m=String(v).match(/^\s*["']?([^"',]+)["']?/);return m?m[1].trim():null};
 const near=(obj,f,x)=>Object.entries(obj).reduce((a,[k,o])=>Math.abs(f(o)-x)<Math.abs(f(obj[a])-x)?k:a,Object.keys(obj)[0]);
 const ABSORB={
-  accent:v=>{const o=toOK(v);if(!o||o[1]<.02)return null;const f=nearestFam(o[2]);const sat=Math.round(Math.max(10,Math.min(100,o[1]/TW[f][6][1]*100)));S.accent='hue';S.fam=f;S.sat=sat;return `accent set to ${f}, ${sat}%`},
+  accent:v=>{const a=colourAsAccent(v);if(!a)return null;Object.assign(S,a);return a.accent==='black'?`accent set to black, ${a.sat}%`:`accent set to ${a.fam}, ${a.sat}%`},
   support:v=>{const o=toOK(v);if(!o||o[1]<.02)return null;const f=nearestFam(o[2],S.fam);S.support='harmony';S.sup='custom';S.supFam=f;return `support set to ${f}`},
   'font-ui':v=>{const n=fname(v);if(!n)return null;S.ui=n;return `interface font set to ${n}`},
   'font-mono':v=>{const n=fname(v);if(!n)return null;S.mono=n;return `mono font set to ${n}`},

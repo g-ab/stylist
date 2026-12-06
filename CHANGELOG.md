@@ -1,6 +1,7 @@
 # Changelog
 
 ## 6 Dec 2026
+- **Moving an app: choose how it starts.** The Move onto Stylist screen asks first: **Match my app** (it keeps its look, as its own Style) or start from Stylist, Soft or Dense. The line you paste carries the choice. The assistant's new `migrate.py colours` works out the app's colours in Stylist's terms (neutrals, black or a hue for the accent, support) with Stylist's own maths.
 - **Style is a dropdown,** with Stylist's Styles and, for an app moved with "Match my app", the app's own Style (named after it). That Style keeps the matched look, colour included: no dots right after the move, and a dot after an edit puts the matched value back ("Reset accent to teal · 60% (Website)").
 - **Start new asks for a Style:** Stylist, Soft or Dense, next to Destination. The app starts on that Style; colour starts the same for all.
 - **Styles cover every control but colour:** picking Stylist, Soft or Dense now also sets the numbers font, tracking, shadows, focus, icons and motion (for now the same in every Style, until each Style's values are decided); ⌘Z takes a switch back. **Reset dots** compare with the chosen Style, and colour dots with the default colours (black, grey, support from neutrals): hover says which, e.g. "Reset radius to 12px (Soft)".
