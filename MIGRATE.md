@@ -4,10 +4,9 @@ For AI coding assistants (Claude Code on the web or desktop first). The user pas
 "Move github.com/<owner>/<repo> onto Stylist: follow …/MIGRATE.md" from Stylist's **Move onto Stylist** screen.
 Their Stylist tab stays open and reads the app's `stylist-review` branch every 15 seconds, so they see your progress there.
 
-**The goal:** the app has its own CSS and no Stylist files. Afterwards it reads Stylist's tokens and opens in Stylist like
-any app. The user's line says how it starts: **matching its look** (it looks the same, its values translated onto Stylist's
-steps, as the app's own Style) or **with one of Stylist's Styles** (Stylist, Soft or Dense: the Style gives corners, type,
-spacing and the rest; only colour is matched). Stylist's review shows what changed either way.
+**The goal:** the app has its own CSS and no Stylist files. Afterwards it reads Stylist's tokens, looks the same (its values
+translated onto Stylist's steps, which become the app's own Style), and opens in Stylist like any app. Stylist's review shows
+where those steps differ from the app. The user can switch to one of Stylist's Styles later, in the editor.
 
 **Rules**
 - Work only on a branch named `stylist-review`. **Never push to the default branch**: the move reaches it through a pull
@@ -37,22 +36,20 @@ app keeps its Stylist files in a sub-folder).
    Look at the screenshots in `$REVIEW/screens/`: fix `screens.json` and capture again if a screen is wrong or blank.
    Then `migrate.py progress $REVIEW captured --screens <n>`, commit and push.
    The browser can't load web fonts or other outside sites: screenshots use stand-in fonts. That's expected.
-6. **Choose Stylist settings.** The user's line says how the app starts:
-   - **"matching its look":** from `$REVIEW/values.json`, find the app's most used corner radius, shadows, fonts, control
+6. **Choose Stylist settings that reproduce the look** (the user's line says "matching its look"):
+   - **Style controls:** from `$REVIEW/values.json`, find the app's most used corner radius, shadows, fonts, control
      heights, spacing unit and base text size. Settings: `"dens": "app"`, those controls (`radius`, `pill`, `ui`, `mono`,
      `unit`, `h` in units of `unit`, `track`, `sh`, `focus`, `icons`) and `"appStyle": {"fs": <base text size in px>,
      "inset": <px>, "pad": <card padding in units>}`. Stylist makes the app's own Style from them, named after the app.
-   - **"with the <name> Style ("dens": "<key>")":** put `"dens": "<key>"` and leave out the controls above: the Style
-     gives them. Only colour is matched.
-   - **Colour, either way:** `python3 <stylist>/migrate.py colours $REVIEW` prints colour settings worked out by Stylist:
-     `warm` (0 cool, 50 grey, 100 warm), `accent` (`"black"`, or `"hue"` with its family `fam`) with its Muted–Vivid
-     `sat`, and `support` (`"neutrals"`, or `"harmony"` with `"sup": "custom"` and `"supFam"` for a second brand colour).
-     Use them unless the app clearly says otherwise; set `tint` (0–100) if its cards and panels are tinted, not white.
+   - **Colour:** `python3 <stylist>/migrate.py colours $REVIEW` prints colour settings worked out by Stylist: `warm`
+     (0 cool, 50 grey, 100 warm), `accent` (`"black"`, or `"hue"` with its family `fam`) with its Muted–Vivid `sat`, and
+     `support` (`"neutrals"`, or `"harmony"` with `"sup": "custom"` and `"supFam"` for a second brand colour). Use them
+     unless the app clearly says otherwise; set `tint` (0–100) if its cards and panels are tinted, not white.
 
    Write a setup file, `Apply this Stylist setup to <app>` followed by a JSON block
    `{"app": "<name>", "target": "css" | "shadcn" | "radix", "settings": {…}}`. The settings keys are those of
    `stylist.json` (example: `tests/sample-app/stylist.json` in Stylist; defaults in `DEFAULTS`, `src/js/01-setup.js`); keys
-   you leave out take the named Style's values, else Stylist's defaults. Run `python3 <stylist>/export.py <app> <setup file>`:
+   you leave out take Stylist's defaults. Run `python3 <stylist>/export.py <app> <setup file>`:
    the first time it writes every Stylist file and a Stylist section in the app's `AGENTS.md`.
 7. **Connect the app to the tokens**, as in APPLY.md, "First time: connecting the app": load the files, then switch the
    app's styles to the tokens one area per commit, each hard-coded value to the nearest token. A value no token
@@ -62,9 +59,8 @@ app keeps its Stylist files in a sub-folder).
    `python3 <stylist>/migrate.py capture <app url> $REVIEW/screens.json $REVIEW --after`, then
    `python3 <stylist>/migrate.py review $REVIEW --app <owner>/<repo>`. Every value that differs between the two
    captures becomes a change in `review.json`, with its places. The review is awareness only: the user sees where
-   Stylist's steps (or the Style they picked) differ from the app; every change uses the token. Read its summary and
-   the list: each change should be a deliberate move to a token (small when matching; the Style's own values when the
-   user picked a Style). If anything else changed (layout, a value for no reason), fix the code and
+   Stylist's steps differ from the app; every change uses the token. Read its summary and the list: each change should
+   be a small, deliberate move to a token. If anything else changed (layout, a value for no reason), fix the code and
    capture `--after` again. Don't commit `values.json` or `values-after.json` (they're large; add them to the
    app's `.gitignore`). Then
    `migrate.py progress $REVIEW ready --screens <n> --changes <n> --places <n>`, commit ("Stylist review: ready")
@@ -76,7 +72,7 @@ app keeps its Stylist files in a sub-folder).
     so the user's tab shows the line arrived. Every change already uses its token. Remove the review's screenshots and
     `review.json` (keep `progress.json`), commit and push.
 11. **Open a draft pull request** from `stylist-review` into the default branch, titled "Move <app> onto Stylist", with
-    the commits by area, how it started (matched, or the Style picked) and the changes applied. Then
+    the commits by area and the changes applied. Then
     `migrate.py progress $REVIEW applied --pr <its link>`, commit and push: the user's Stylist tab opens the app in the
     editor from `stylist-review`, with a link to the pull request. **Don't merge it.** Tell the user they can restyle
     it as much as they like and merge when they're ready.

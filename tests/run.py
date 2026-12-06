@@ -296,11 +296,8 @@ async def main():
         await gh.wait_for_timeout(500)
         m1 = await gh.evaluate("({move:!$('stMove').hidden,home:$('stHome').hidden,mod:$('ghmod').hidden,title:$('mvTitle').textContent,line:$('mvLine').textContent,steps:[...$('mvSteps').children].map(li=>li.className),open:$('mvOpen').hidden,mv:JSON.parse(sessionStorage.getItem('stylist.move.v1')||'null')})")
         check("move: no Stylist files → Move onto Stylist, no dialog", m1["move"] and m1["home"] and m1["mod"] and "g-ab/plain isn’t on Stylist yet" == m1["title"], m1)
-        check("move: the line names the repo and MIGRATE.md, matching the app's look by default", m1["line"] == "Move github.com/g-ab/plain onto Stylist, matching its look: follow https://github.com/g-ab/stylist/blob/main/MIGRATE.md", m1["line"])
-        mp = await gh.evaluate("""()=>{const o={opts:[...$('mvPick').querySelectorAll('b')].map(b=>b.textContent)};$('mvPick').querySelector('[data-p="soft"]').click();o.soft=$('mvLine').textContent;
-            $('mvPick').querySelector('[data-p="match"]').click();o.back=$('mvLine').textContent;return o}""")
-        check("move: choosing how it starts (Match my app, or a Style) changes the line", mp["opts"] == ["Match my app", "Stylist", "Soft", "Dense"]
-              and mp["soft"] == 'Move github.com/g-ab/plain onto Stylist with the Soft Style ("dens": "soft"): follow https://github.com/g-ab/stylist/blob/main/MIGRATE.md' and mp["back"] == m1["line"], mp)
+        check("move: the line names the repo and MIGRATE.md, matching the app's look", m1["line"] == "Move github.com/g-ab/plain onto Stylist, matching its look: follow https://github.com/g-ab/stylist/blob/main/MIGRATE.md", m1["line"])
+        check("move: no choice before the move (every move matches the app)", await gh.evaluate("!document.getElementById('mvPick')"), "mvPick present")
         check("move: waiting for the assistant, kept for a reload", m1["steps"] == ["done", "now", "todo", "todo", "todo"] and m1["open"] and m1["mv"]["phase"] == "wait", m1)
         push("progress.json", {"step": "captured", "screens": 2})
         await gh.evaluate("mvPoll()")
@@ -763,7 +760,7 @@ async def main():
         await pg.close()
 
         # 6h. Hand-written setups (a move's step 6) through export.py: a named Style fills what the setup leaves out;
-        # "dens":"app" (Match my app) makes the app's own Style from the matched settings
+        # "dens":"app" (a move's matching) makes the app's own Style from the matched settings
         with tempfile.TemporaryDirectory() as tmp:
             def first(name, settings):
                 d = Path(tmp) / name; d.mkdir()
@@ -778,7 +775,7 @@ async def main():
                                         "accent": "hue", "fam": "teal", "sat": 60, "warm": 30, "support": "neutrals"})
             s2 = json.loads((d2 / "stylist.json").read_text())["settings"] if (d2 / "stylist.json").exists() else {}
             a2 = s2.get("appStyle") or {}
-            check("a 'Match my app' setup makes the app's own Style, named after the app, colour included", r2.returncode == 0 and s2.get("dens") == "app" and a2.get("name") == "Website"
+            check("a move's matching setup makes the app's own Style, named after the app, colour included", r2.returncode == 0 and s2.get("dens") == "app" and a2.get("name") == "Website"
                   and a2.get("fs") == 15 and a2.get("radius") == 6 and a2.get("ui") == "Inter" and (a2.get("colour") or {}).get("fam") == "teal" and (a2.get("colour") or {}).get("support") == "neutrals", (r2.stdout[-300:], a2))
             files = [[f.name, f.read_text(encoding="utf-8")] for f in sorted(d2.iterdir()) if f.is_file()]
             pg, errors = await open_page(browser)

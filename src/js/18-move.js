@@ -45,7 +45,6 @@ function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'|
     :`Your assistant applies the review on ${MV_BRANCH}. Then the editor opens with your app from that branch: restyle it as much as you like, and merge into your default branch when you’re ready.`;
   $('mvAskT').textContent=wait?'Paste this in Claude Code':'Paste this back in Claude Code';
   $('mvAskP').innerHTML=wait?`Open a Claude Code session on <b>${escH(r)}</b> (web or desktop) and paste:`:'In the same Claude Code session:';
-  $('mvPickF').hidden=!wait;if(wait)renderMvPick();
   $('mvLine').textContent=wait?mvAskLine(r):(MV.line||'');
   $('mvNotes').hidden=!wait;$('mvSum').hidden=wait;if(!wait)$('mvSum').textContent=MV.sum||'';
   let rows,cur,done;
@@ -95,18 +94,8 @@ async function mvFinish(ref){const g=MV.g;MV.phase='opening';MV.err='';mvSave();
   MV.phase='apply';MV.err='The Stylist files are there, but they couldn’t be opened yet. Trying again…';mvSave();renderMove();mvTimer=setTimeout(mvPoll,MV_EVERY)}
 $('mvBack').onclick=()=>{if(MV&&MV.phase!=='wait'){mvStop();MV.phase='review';MV.err='';mvSave();renderStart();rvOpen()}else mvLeave()};
 $('mvCheck').onclick=()=>{if(MV&&MV.phase!=='opening')mvPoll()};
-// How the moved app starts (6 Dec 2026): matched (its own Style, every value translated onto Stylist's steps) or on one
-// of Stylist's Styles (the Style gives corners, type, spacing and the rest; matching covers colour). The choice rides in the
-// line the user pastes; MIGRATE.md step 6 reads it.
-let mvPick='match';
-function mvAskLine(r){const at=`github.com/${r}${MV.g.path?'/'+MV.g.path:''}`;
-  return mvPick==='match'?`Move ${at} onto Stylist, matching its look: follow ${MIGRATE_URL}`
-    :`Move ${at} onto Stylist with the ${DENS[mvPick].name} Style ("dens": "${mvPick}"): follow ${MIGRATE_URL}`}
-function renderMvPick(){const it=(k,b,s)=>`<button type="button" role="radio" aria-checked="${k===mvPick}" data-p="${k}"><b>${escH(b)}</b><small>${escH(s)}</small></button>`;
-  $('mvPick').innerHTML=it('match','Match my app','Keeps its look, as its own Style')+Object.keys(DENS).filter(k=>!DENS[k].legacy).map(k=>it(k,DENS[k].name,DENS[k].desc||'')).join('')}
-$('mvPick').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;mvPick=b.dataset.p;renderMvPick();$('mvLine').textContent=mvAskLine(mvLabel());$('mvPick').querySelector(`[data-p="${mvPick}"]`).focus()};
-$('mvPick').onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
-  const ks=[...$('mvPick').querySelectorAll('button')].map(b=>b.dataset.p),i=ks.indexOf(mvPick);mvPick=ks[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+ks.length)%ks.length];
-  renderMvPick();$('mvLine').textContent=mvAskLine(mvLabel());$('mvPick').querySelector(`[data-p="${mvPick}"]`).focus()};
+// A move always matches the app (6 Dec 2026): its values are translated onto Stylist's steps and become the app's own Style
+// (dens "app"); Stylist's Styles stay one click away in the editor. MIGRATE.md step 6 reads "matching its look".
+const mvAskLine=r=>`Move github.com/${r}${MV.g.path?'/'+MV.g.path:''} onto Stylist, matching its look: follow ${MIGRATE_URL}`;
 $('mvCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('mvLine').textContent);$('mvCopy').textContent='Copied';setTimeout(()=>{$('mvCopy').textContent='Copy'},1600)}catch(e){toast('Select the line and copy it')}};
 $('mvOpen').onclick=()=>{MV.phase='review';mvStop();mvSave();renderStart();rvOpen()};

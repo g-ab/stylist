@@ -322,9 +322,7 @@ body.noapp .tb-what{display:inline}
 .st-dest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .st-dest button{display:grid;gap:1px;text-align:left;padding:12px;border:1px solid #d4d4d4;border-radius:10px;background:#fff;font:inherit;color:#1a1a1a;cursor:pointer}
 .st-dest b{font-size:14px;font-weight:580}
-.mv-pick{grid-template-columns:repeat(2,minmax(0,1fr))}
-.mv-pickf{margin-bottom:16px}
-.mv-pickf[hidden]{display:none}.st-dest small{font-size:12px;color:#6b6b6b}
+.st-dest small{font-size:12px;color:#6b6b6b}
 .st-dest button[aria-checked="true"]{border:1.5px solid #1a1a1a}
 .st-acts{display:flex;justify-content:flex-end;gap:8px;padding-top:16px;border-top:1px solid #ebebeb}
 .start [hidden]{display:none!important}
@@ -1240,8 +1238,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
     <div class="mv-head"><h2 id="mvTitle">Your app isn’t on Stylist yet</h2>
       <p id="mvLead">Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.</p></div>
     <div class="mv-cols">
-      <div class="st-card mv-ask"><div class="st-f mv-pickf" id="mvPickF"><span id="mvPickH">How should it start?</span><div class="st-dest mv-pick" id="mvPick" role="radiogroup" aria-labelledby="mvPickH"></div></div>
-        <h3 id="mvAskT">Paste this in Claude Code</h3>
+      <div class="st-card mv-ask"><h3 id="mvAskT">Paste this in Claude Code</h3>
         <p id="mvAskP">Open a Claude Code session on <b id="mvRepo"></b> (web or desktop) and paste:</p>
         <div class="mv-line"><code id="mvLine"></code><button class="btn pri" id="mvCopy" type="button">Copy</button></div>
         <p class="mv-sum" id="mvSum" hidden></p>
@@ -2242,7 +2239,7 @@ function validAppStyle(a){if(!a||typeof a!=='object'||!isFinite(+a.unit)||!a.h||
 // A Style's values as settings (what picking it sets), for filling in what a setup leaves out
 const styleSettings=d=>JSON.parse(JSON.stringify({unit:d.unit,h:d.h,radius:d.radius,pill:d.pill,ui:d.ui,mono:d.mono,track:d.track,sh:d.sh,focus:d.focus,icons:d.icons,motion:d.motion}));
 // A setup or a file's settings over the current ones: settings it leaves out take its Style's values (a setup naming Soft
-// without corners gets Soft's corners). With "dens":"app" and no snapshot (a move's "Match my app"), sanitizeS makes the
+// without corners gets Soft's corners). With "dens":"app" and no snapshot (every move: the app matched), sanitizeS makes the
 // app's own Style from the settings themselves.
 function settingsIn(cur,set,name){const k=set&&set.dens;return sanitizeS({...cur,...(k&&k!=='app'&&DENS[k]?styleSettings(stOf(k)):{}),...set},name)}
 // the app's own Style from settings: every Style control and the colour; inset, text size and card padding as given
@@ -2254,7 +2251,7 @@ function appStyleFrom(s,name,part={}){const n=(v,d)=>isFinite(+v)&&v!==''&&v!=nu
 function sanitizeS(x,name){const s={...DEFAULTS,...x},part=x&&x.appStyle&&typeof x.appStyle==='object'?x.appStyle:{};delete s.id;if(!TW[s.fam])s.fam=DEFAULTS.fam;
   if(!SUP[s.sup])s.sup='analogous';s.accent=s.accent==='black'?'black':'hue';s.support=s.support==='neutrals'?'neutrals':'harmony';if(s.supFam&&!TW[s.supFam])s.supFam=null;if(!isFinite(+s.radius)){s.radius=8;s.pill=false}s.radius=Math.max(0,Math.min(32,+s.radius));s.pill=!!s.pill;delete s.round;s.appStyle=validAppStyle(s.appStyle);const wantApp=s.dens==='app';if(!wantApp&&!DENS[s.dens])s.dens='default';const sd=wantApp?s.appStyle||DENS.default:DENS[s.dens];s.unit=+s.unit;if(!isFinite(s.unit))s.unit=sd.unit;s.unit=qUnit(s.unit);const ph=sd.h;s.h=Object.fromEntries(HK.map(k=>{const v=Math.round(+((s.h||{})[k]));return [k,isFinite(v)?Math.max(H_MIN,Math.min(H_MAX,v)):ph[k]]}));const f={...FOCUS_DEFAULT,...(s.focus||{})};s.focus={shape:f.shape==='outline'?'outline':'ring',w:Math.max(1,Math.min(6,Math.round(+f.w)||2)),off:Math.max(0,Math.min(6,Math.round(+f.off)||0)),str:Math.max(10,Math.min(100,Math.round(+f.str)||100))};const ic={...ICON_DEFAULT,...(s.icons||{})};s.icons={set:ICON_SETS[ic.set]?ic.set:'lucide',stroke:Math.max(1,Math.min(3,Math.round((+ic.stroke||2)*4)/4)),weight:PH_W.includes(ic.weight)?ic.weight:'regular'};
   s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;s.tint=n(s.tint,0);s.shStr=n(s.shStr,50);s.shSoft=n(s.shSoft,50);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=DEFAULTS.ui;if(!s.mono)s.mono=DEFAULTS.mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}
-  if(wantApp&&!s.appStyle)s.appStyle=appStyleFrom(s,name,part); // "Match my app": the matched settings become the app's own Style
+  if(wantApp&&!s.appStyle)s.appStyle=appStyleFrom(s,name,part); // a move: the matched settings become the app's own Style
   return s}
 function diffCore(a,b){const out=[],nz=s=>String(s).replace(/\s+/g,' ').trim().toLowerCase();
   for(const m of ['light','dark']){const A=a[m]||{},B=b[m]||{};
@@ -2812,7 +2809,7 @@ function styleEdits(){const st=stOf(S.dens),u=unitOf(),out=[];
 const COLOUR_KEYS=['accent','fam','sat','warm','support','sup','supFam','tint'];
 const styleColour=(k=S.dens)=>k==='app'&&S.appStyle&&S.appStyle.colour?{...S.appStyle.colour}:null;
 // The app's own Style: a snapshot of the app as it is now (every Style control and its colour), named after the app.
-// Made when a move matches an app ("Match my app"); picking it again restores that look.
+// Made when a move matches an app; picking it again restores that look.
 function makeAppStyle(name){const d=stOf(S.dens==='app'?'default':S.dens);
   return appStyleFrom({...S,unit:unitOf(),h:{...hOf()},track:{base:trackOf().base},focus:focusOf(),icons:iconOf()},name||APP.name,{inset:d.inset,fs:d.fs,pad:d.pad})}
 function styleInto(k){const d=stOf(k),c=o=>JSON.parse(JSON.stringify(o)),col=styleColour(k);if(col)Object.assign(S,col);S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;S.mono=d.mono;
@@ -3207,7 +3204,6 @@ function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'|
     :`Your assistant applies the review on ${MV_BRANCH}. Then the editor opens with your app from that branch: restyle it as much as you like, and merge into your default branch when you’re ready.`;
   $('mvAskT').textContent=wait?'Paste this in Claude Code':'Paste this back in Claude Code';
   $('mvAskP').innerHTML=wait?`Open a Claude Code session on <b>${escH(r)}</b> (web or desktop) and paste:`:'In the same Claude Code session:';
-  $('mvPickF').hidden=!wait;if(wait)renderMvPick();
   $('mvLine').textContent=wait?mvAskLine(r):(MV.line||'');
   $('mvNotes').hidden=!wait;$('mvSum').hidden=wait;if(!wait)$('mvSum').textContent=MV.sum||'';
   let rows,cur,done;
@@ -3257,19 +3253,9 @@ async function mvFinish(ref){const g=MV.g;MV.phase='opening';MV.err='';mvSave();
   MV.phase='apply';MV.err='The Stylist files are there, but they couldn’t be opened yet. Trying again…';mvSave();renderMove();mvTimer=setTimeout(mvPoll,MV_EVERY)}
 $('mvBack').onclick=()=>{if(MV&&MV.phase!=='wait'){mvStop();MV.phase='review';MV.err='';mvSave();renderStart();rvOpen()}else mvLeave()};
 $('mvCheck').onclick=()=>{if(MV&&MV.phase!=='opening')mvPoll()};
-// How the moved app starts (6 Dec 2026): matched (its own Style, every value translated onto Stylist's steps) or on one
-// of Stylist's Styles (the Style gives corners, type, spacing and the rest; matching covers colour). The choice rides in the
-// line the user pastes; MIGRATE.md step 6 reads it.
-let mvPick='match';
-function mvAskLine(r){const at=`github.com/${r}${MV.g.path?'/'+MV.g.path:''}`;
-  return mvPick==='match'?`Move ${at} onto Stylist, matching its look: follow ${MIGRATE_URL}`
-    :`Move ${at} onto Stylist with the ${DENS[mvPick].name} Style ("dens": "${mvPick}"): follow ${MIGRATE_URL}`}
-function renderMvPick(){const it=(k,b,s)=>`<button type="button" role="radio" aria-checked="${k===mvPick}" data-p="${k}"><b>${escH(b)}</b><small>${escH(s)}</small></button>`;
-  $('mvPick').innerHTML=it('match','Match my app','Keeps its look, as its own Style')+Object.keys(DENS).filter(k=>!DENS[k].legacy).map(k=>it(k,DENS[k].name,DENS[k].desc||'')).join('')}
-$('mvPick').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;mvPick=b.dataset.p;renderMvPick();$('mvLine').textContent=mvAskLine(mvLabel());$('mvPick').querySelector(`[data-p="${mvPick}"]`).focus()};
-$('mvPick').onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
-  const ks=[...$('mvPick').querySelectorAll('button')].map(b=>b.dataset.p),i=ks.indexOf(mvPick);mvPick=ks[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+ks.length)%ks.length];
-  renderMvPick();$('mvLine').textContent=mvAskLine(mvLabel());$('mvPick').querySelector(`[data-p="${mvPick}"]`).focus()};
+// A move always matches the app (6 Dec 2026): its values are translated onto Stylist's steps and become the app's own Style
+// (dens "app"); Stylist's Styles stay one click away in the editor. MIGRATE.md step 6 reads "matching its look".
+const mvAskLine=r=>`Move github.com/${r}${MV.g.path?'/'+MV.g.path:''} onto Stylist, matching its look: follow ${MIGRATE_URL}`;
 $('mvCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('mvLine').textContent);$('mvCopy').textContent='Copied';setTimeout(()=>{$('mvCopy').textContent='Copy'},1600)}catch(e){toast('Select the line and copy it')}};
 $('mvOpen').onclick=()=>{MV.phase='review';mvStop();mvSave();renderStart();rvOpen()};
 // ---- Review mode: the user goes through the assistant's proposal screen by screen (agreed in the canvas, 30 Nov) ----
