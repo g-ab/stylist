@@ -135,11 +135,12 @@ async def main():
         check("harmonies unchanged, and unchanged after switching to neutrals and back", all(sx["harmony"].values()), sx["harmony"])
         check("support switch shows the neutral shades or the harmony controls", sx["ui"], sx["ui"])
 
-        # 5d. Stylist's defaults live in DEFAULTS (every saved setting has one); THEMES only hold colours, for old files' ids.
-        # track: no default yet (trackOf() reads a missing one as 0, and new apps' stylist.json leave it out); given one with phase 3's Start new
-        dt = await pg.evaluate("""()=>({missing:RECIPE_KEYS.filter(k=>!(k in DEFAULTS)&&k!=='track'),extra:THEMES.flatMap(t=>Object.keys(t).filter(k=>!KEYS.includes(k)&&!['id','name','desc','exact'].includes(k))),
-            current:THEMES.some(t=>t.id===DEFAULTS.id)})""")
-        check("defaults cover every setting; themes hold colours only", not dt["missing"] and not dt["extra"] and dt["current"], dt)
+        # 5d. One set of defaults, no colour themes: every saved setting has a default; the colour tab is Neutrals,
+        # Containers, Accent and Support with no theme picker
+        dt = await pg.evaluate("""()=>({missing:RECIPE_KEYS.filter(k=>!(k in DEFAULTS)),themes:typeof THEMES,picker:!!document.getElementById('preBtn'),
+            col:[...document.querySelectorAll('aside .grp[data-tab=col] h2')].map(h=>h.firstChild.textContent.trim()),id:RECIPE_KEYS.includes('id')})""")
+        check("defaults cover every setting; no colour themes", not dt["missing"] and dt["themes"] == "undefined" and not dt["picker"] and not dt["id"], dt)
+        check("colour tab: Neutrals, Containers, Accent, Support", dt["col"] == ["Neutrals", "Containers", "Accent", "Support"], dt["col"])
 
         # 6. Every swatch in the Tokens view copies as a hex code
         hx = await pg.evaluate("""()=>{showView('tok');const bad=[...document.querySelectorAll('#tokBody [data-copy]')].map(e=>colorHex(e.dataset.copy)).filter(h=>!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h));
@@ -364,13 +365,6 @@ async def main():
               and not r6["rv"] and r6["review"] and r6["mv"] is None and r6["ss"] is None and r6["start"] and "not merged yet" in r6["info"] and r6["bar"] == "stylist-review", {k: v for k, v in r6.items() if k != "setup"})
         check("move: the branch chip and the app menu link to the pull request", r6["pr"] == ["Pull request #3 ↗", "https://github.com/g-ab/plain/pull/3"] and r6["menuPr"] == "https://github.com/g-ab/plain/pull/3", (r6["pr"], r6["menuPr"]))
         check("move: a setup made before merging names the branch", r6["setup"].startswith("Apply this Stylist setup to ") and "on its stylist-review branch (not merged yet: check it out first)" in r6["setup"].split("\n")[0] and "plain/tree/stylist-review" in r6["setup"], r6["setup"][:200])
-        t1 = await gh.evaluate("({btn:$('preBtn').textContent,first:$('presets').firstElementChild.dataset.id})")
-        check("colour theme: a loaded app's palette shows as Current", t1["btn"].startswith("Current") and "’s palette" in t1["btn"] and "edited" not in t1["btn"] and t1["first"] == "app", t1)
-        await gh.evaluate("$('presets').querySelector('[data-id=warm]').click()")
-        t2 = await gh.evaluate("$('preBtn').textContent")
-        await gh.evaluate("$('presets').querySelector('[data-id=app]').click()")
-        t3 = await gh.evaluate("({btn:$('preBtn').textContent,id:S.id,base:APP.origin.base.settings.id})")
-        check("colour theme: another theme, then Current brings the app's palette back", t2.startswith("Warm paper") and t3["btn"].startswith("Current") and t3["id"] == t3["base"], (t2, t3))
         # connecting the repo again before merging: the finished move opens from its branch (no new move)
         await gh.evaluate("closeApp()")
         await gh.fill("#stRepo", "g-ab/plain")
@@ -500,9 +494,8 @@ async def main():
         await st.click("#stNew")
         await st.fill("#stName", "Kiln journal")
         await st.click('#stDest [data-t="shadcn"]')
-        await st.click('#stPre [data-i="3"]')
         await st.click('#stNewForm button[type="submit"]')
-        s1 = await st.evaluate("({start:!$('start').hidden||getComputedStyle($('start')).display!=='none'||$('start').getBoundingClientRect().height>0,name:$('appNm').textContent,src:(renderAppBar(),$('appInfo').textContent),t:APP.target,id:S.id,isNew:!!APP.origin.new})")
+        s1 = await st.evaluate("({start:!$('start').hidden||getComputedStyle($('start')).display!=='none'||$('start').getBoundingClientRect().height>0,name:$('appNm').textContent,src:(renderAppBar(),$('appInfo').textContent),t:APP.target,col:[S.accent,S.support,S.warm,S.dens],stPre:!!$('stPre'),isNew:!!APP.origin.new})")
         await st.evaluate("S={...S,radius:20};apply()")
         await st.click("#appBtn")
         await st.click("#mRevert")
@@ -526,7 +519,7 @@ async def main():
         check("close app: warns only when changes weren't sent", w1["dlg"] and w1["title"] == "Close Kiln?" and w1["loaded"] and not w2["dlg"] and not w2["loaded"], (w1, w2))
         s4 = await st.evaluate("({start:!$('start').hidden,loaded:appLoaded()})")
         check("start screen: shown with no app, hides the workspace", s0["start"] and s0["aside"] == "none" and s0["bar"], s0)
-        check("start new: name, destination and preset, then the workspace", not s1["start"] and s1["name"] == "Kiln journal" and s1["t"] == "shadcn" and s1["id"] == (await st.evaluate("THEMES[3].id")) and s1["isNew"] and "New app" in s1["src"], s1)
+        check("start new: name and destination, then the workspace on the defaults (grey, black, support from neutrals)", not s1["start"] and s1["name"] == "Kiln journal" and s1["t"] == "shadcn" and s1["col"] == ["black", "neutrals", 50, "default"] and not s1["stPre"] and s1["isNew"] and "New app" in s1["src"], s1)
         check("app menu: revert, destination, rename, close", s2 and s3["t"] == "radix" and s3["name"] == "Kiln" and s3["reload"] and s4["start"] and not s4["loaded"], (s2, s3, s4))
         check("no page errors (start screen)", not sterr, sterr[:3])
         await st.close()

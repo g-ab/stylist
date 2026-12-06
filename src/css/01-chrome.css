@@ -32,24 +32,6 @@ aside{background:#f7f7f7;border-right:1px solid #e3e3e3;display:flex;flex-direct
 .grp:last-child{border-bottom:0}
 .grp h2{margin:0 0 10px;font:580 12.5px var(--chrome-sans);color:#1a1a1a;display:flex;justify-content:space-between;align-items:center}
 .grp h2 output{font:400 11.5px var(--chrome-mono);color:#7a7a7a}
-.presets{display:grid;gap:6px}
-.pre{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid #e3e3e3;border-radius:8px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
-.pre:hover{border-color:#c9c9c9}
-.pre[aria-pressed="true"]{border-color:#1a1a1a;box-shadow:inset 0 0 0 1px #1a1a1a}
-.pre .sw{display:flex;width:44px;height:26px;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
-.pre .sw i{flex:1}
-.pre b{display:block;font-weight:480}
-.pre small{display:block;color:#7a7a7a;font-size:11.5px}
-.pdd{position:relative}
-.ptrig{width:100%;grid-template-columns:auto 1fr auto auto}
-.ptrig[aria-expanded="true"]{border-color:#1a1a1a}
-.ptrig .chev{width:10px;height:10px;fill:none;stroke:#7a7a7a;stroke-width:1.4}
-.ptrig b em{font-style:normal;font-weight:400;color:#7a7a7a;font-size:11.5px;margin-left:4px}
-.plist{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border:1px solid #e3e3e3;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:6px}
-.plist[hidden]{display:none}
-.plist .pre[aria-selected="true"]{border-color:#1a1a1a;box-shadow:inset 0 0 0 1px #1a1a1a}
-.plist .pre:focus-visible{outline:2px solid #1a1a1a;outline-offset:1px}
-.pre .tag{font:480 11.5px var(--chrome-sans);color:#7a7a7a;border:1px solid #e3e3e3;border-radius:4px;padding:1px 5px}
 .fpick{display:grid;gap:8px}
 .frow{display:grid;gap:4px}
 .frow>span{font-size:11.5px;color:#7a7a7a}
@@ -328,14 +310,11 @@ body.noapp .tb-what{display:inline}
 .st-dest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .st-dest button{display:grid;gap:1px;text-align:left;padding:12px;border:1px solid #d4d4d4;border-radius:10px;background:#fff;font:inherit;color:#1a1a1a;cursor:pointer}
 .st-dest b{font-size:14px;font-weight:580}.st-dest small{font-size:12px;color:#6b6b6b}
-.st-dest button[aria-checked="true"],.st-pre button[aria-checked="true"]{border:1.5px solid #1a1a1a}
-.st-pre{display:flex;flex-wrap:wrap;gap:8px}
-.st-pre button{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 8px;border:1px solid #d4d4d4;border-radius:999px;background:#fff;font:480 13px var(--chrome-sans);color:#1a1a1a;cursor:pointer}
+.st-dest button[aria-checked="true"]{border:1.5px solid #1a1a1a}
 .st-acts{display:flex;justify-content:flex-end;gap:8px;padding-top:16px;border-top:1px solid #ebebeb}
 .start [hidden]{display:none!important}
 .tb-r{grid-column:3}
 .st-f input{flex:none;height:40px}
-.st-pre .sw{display:flex;width:28px;height:18px;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.st-pre .sw i{flex:1}
 .start[hidden]{display:none!important}
 .topbar b,aside b,.start b,.xmod b,.amlist b,.topbar strong,aside strong{font-weight:580} /* Inter: bold a step lighter, as San Francisco reads */
 
@@ -460,7 +439,6 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 .start .btn{height:30px;padding:0 12px;font-size:13px;border-radius:7px}
 .st-row input,.st-f input{height:30px;border-radius:7px;border-color:#dcdcdc;background:#fff;font-size:13px}
 .st-f input{font:13px var(--chrome-sans)}
-.st-pre button{height:30px;border-color:#dcdcdc}
 .st-dest button{border-color:#dcdcdc;border-radius:7px}
 .st-drop{border-color:#dcdcdc;border-radius:10px}
 .st-head h2{font-size:30px}

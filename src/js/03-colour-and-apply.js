@@ -45,11 +45,6 @@ function deriveRaw(m){
   const D=m==='dark',g=grayScale(D),a=accScale(D,g),sp=supScale(D,g),G=i=>g.css[i-1],A=i=>a.css[i-1],P=i=>sp.css[i-1];
   const scales={};for(let i=1;i<=12;i++){scales['gray-'+i]=G(i);scales['accent-'+i]=A(i);scales['support-'+i]=P(i)}
   const support={support:P(9),'support-strong':P(10),'on-support':sp.on,'support-soft':P(3),'support-text':P(11),'support-line':sp.line};SRC.accent=a.src;SRC.support=sp.src;
-  if(colorsUntouched()){const x=preset().exact[m];
-    // the app's own colours, pinned onto the matching steps
-    const pin=D?{1:'paper',2:'sheet',3:'grid',5:'grid-major',6:'rule',8:'axis',10:'pencil',11:'muted',12:'ink'}:{1:'sheet',2:'paper',3:'grid',5:'grid-major',6:'rule',8:'axis',10:'pencil',11:'muted',12:'ink'};
-    for(const s in pin)scales['gray-'+s]=x[pin[s]];scales['accent-9']=x.accent;scales['accent-10']=x['accent-strong'];
-    return {...x,'accent-text':x.accent,'accent-line':x.accent,...support,...scales}}
   const ink=g.css[11];
   const roles=D?{paper:G(1),sheet:G(2),hover:G(4)}:{paper:G(2),sheet:G(1),hover:G(3)};
   return {...roles,ink,muted:G(11),rule:G(6),grid:G(3),'grid-major':G(5),axis:G(8),pencil:G(10),
@@ -97,11 +92,6 @@ function apply(){
   $('tint').value=S.tint;renderShadowCtl();renderMotionCtl();
   $('tintOut').textContent=S.tint===0?'white':S.tint===50?'as today':S.tint<50?'barely tinted':'tinted';
   {const s=shOf();$('shOut').textContent=s.op?`blur ${s.blur} · y ${s.y} · ${s.op}%`:'none'}
-  {const ap=appPalette(),same=(a,b)=>KEYS.every(k=>(a[k]??null)===(b[k]??null)),p=preset();
-    // the loaded app's palette shows as Current (not as the preset id stored with it); edits to it are "Current edited"
-    const cur=ap&&same(S,ap)?ap:ap&&S.id===ap.baseId&&!(p&&same(S,p))?{...ap,edited:true}:p&&{...p,edited:KEYS.some(k=>S[k]!==p[k])};
-    renderPresetList(cur&&cur.id);
-    if(cur)$('preBtn').innerHTML=`${swatch({...cur,...(cur.edited||cur.id==='app'?{exact:null,accent:S.accent,support:S.support,fam:S.fam,sat:S.sat,warm:S.warm,sup:S.sup,supFam:S.supFam}:{})})}<span><b>${escH(cur.name)}${cur.edited?' <em>edited</em>':''}</b><small>${escH(cur.desc)}</small></span><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>`}
   loadFont(S.ui);loadFont(S.mono);
   document.querySelectorAll('.fbtn').forEach(b=>{const n=S[b.dataset.k];b.innerHTML=`<span class="fn" style="font-family:${fam(n)},system-ui">${n}</span>${custom[n]?'<span class="cu">File</span>':''}<svg viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>`});
   document.querySelectorAll('#round button').forEach(b=>{const c=CORNERS[+b.dataset.i];b.setAttribute('aria-pressed',c.r===S.radius&&!!c.pill===!!S.pill)});$('rOut').textContent=`${cornerName()} · ${r.sm}/${r.md}/${r.lg}/${r.xl}px`;
@@ -118,7 +108,6 @@ function apply(){
   if(document.activeElement!==$('unit'))$('unit').value=+(U/16).toFixed(4);
   $('unitOut').textContent=pxs(U);
   $('uscale').innerHTML=[1,2,4,6,8].map(n=>`<div><span>×${n}</span><i style="width:${n*U}px"></i><span>${rem(n*U)} (${pxs(n*U)})</span></div>`).join('');
-  const p=preset(),edited=p&&KEYS.some(k=>S[k]!==p[k]);
   if(typeof renderTokens==='function')renderTokens();
   if(typeof renderCustom==='function')renderCustom();
   if(typeof renderAppPreview==='function'&&!$('vApp').hidden)renderAppPreview();
@@ -142,18 +131,6 @@ function setupText(d){ // short: a request line, the settings (compact) and any 
     ...(notes.length?['',...notes]:[]),'','```json',JSON.stringify(cj),'```',
     ...(d.files.length?d.files.flatMap(f=>['',`<!-- stylist-file ${f.name} -->`,'````'+(/\.svg$/.test(f.name)?'svg':/\.css$/.test(f.name)?'css':'markdown'),f.text.replace(/\r\n/g,'\n').trim(),'````']):[]),''].join('\n');
 }
-function swatch(p){const c=p.exact?p.exact.light:(()=>{const s=S;S={...p};const d=derive('light');S=s;return d})();return `<span class="sw"><i style="background:${c.paper}"></i><i style="background:${c.sheet}"></i><i style="background:${c.ink}"></i><i style="background:${c.accent}"></i></span>`}
-// With an app loaded, the list starts with Current: the app's palette as it was when it was loaded (its accent family,
-// saturation, warmth and support colour; exact colours pinned in Stylist keep winning over them). Picking it again
-// after trying a theme brings that palette back. The preset id stored with the app's settings doesn't change.
-function appPalette(){const o=APP.origin,b=o&&!o.new&&o.base&&o.base.settings;if(!appLoaded()||!b||!TW[b.fam])return null;
-  return {id:'app',baseId:b.id,name:'Current',desc:'Your app’s palette',
-    accent:b.accent==='black'?'black':'hue',support:b.support==='neutrals'?'neutrals':'harmony',fam:b.fam,sat:b.sat,warm:b.warm,sup:b.sup,supFam:b.supFam??null}}
-let presetListKey='';
-function renderPresetList(sel){const ap=appPalette(),list=[...(ap?[ap]:[]),...THEMES],key=JSON.stringify([ap,sel]);
-  if(key!==presetListKey){presetListKey=key;
-    $('presets').innerHTML=list.map(p=>`<button class="pre" role="option" data-id="${p.id}">${swatch(p.id==='app'?{...p,exact:null}:p)}<span><b>${escH(p.name)}</b><small>${escH(p.desc)}</small></span></button>`).join('')}
-  document.querySelectorAll('#presets .pre').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.id===sel));b.removeAttribute('aria-pressed')})}
 $('round').innerHTML=CORNERS.map((c,i)=>`<button data-i="${i}" title="${c.name}${c.pill?': XL radius, pill-shaped buttons and fields':' · '+c.r+'px'}"><i style="border-radius:${c.pill?'999px':Math.min(c.r*1.25,11)+'px'}"></i>${c.name}</button>`).join('');
 $('dens').innerHTML=Object.entries(DENS).filter(([k,v])=>!v.legacy).map(([k,v])=>`<button data-v="${k}" title="${v.desc}">${v.name}</button>`).join('');
 // Black comes first, set apart from the hues by a hairline; it shows the black of the current neutrals (renderBlackCtl)
@@ -162,11 +139,3 @@ $('swatches').innerHTML=`<button data-f="black" class="blk" title="Black: the da
 function renderBlackCtl(){const lg=grayScale(false),r=blackRange(mode==='dark',grayScale(mode==='dark'));
   $('swatches').querySelector('.blk').style.background=lg.css[11];
   $('sat').classList.toggle('blk',isBlack());if(isBlack())$('sat').style.setProperty('--trk',`linear-gradient(90deg, ${r.css(r.floor)}, ${r.css(r.Lv)})`);else $('sat').style.removeProperty('--trk')}
-const preClose=()=>{$('presets').hidden=true;$('preBtn').setAttribute('aria-expanded','false')};
-$('preBtn').onclick=e=>{e.stopPropagation();const o=$('presets').hidden;$('presets').hidden=!o;$('preBtn').setAttribute('aria-expanded',String(o));if(o)($('presets').querySelector('[aria-selected="true"]')||$('presets').firstElementChild).focus()};
-$('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;const ap=appPalette();
-  if(b.dataset.id==='app'&&ap)S={...S,id:ap.baseId,accent:ap.accent,support:ap.support,fam:ap.fam,sat:ap.sat,warm:ap.warm,sup:ap.sup,supFam:ap.supFam};
-  else{const p=THEMES.find(p=>p.id===b.dataset.id);S={...S,id:p.id,accent:p.accent||'hue',support:p.support||'harmony',fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null}}
-  preClose();apply();$('preBtn').focus()};
-$('presets').onkeydown=e=>{const bs=[...$('presets').children],i=bs.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}else if(e.key==='Escape'){preClose();$('preBtn').focus()}};
-document.addEventListener('mousedown',e=>{if(!e.target.closest('.pdd'))preClose()});

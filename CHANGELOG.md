@@ -1,6 +1,7 @@
 # Changelog
 
 ## 6 Dec 2026
+- **No more colour themes:** the Colour theme picker (and its Current entry) is gone, and so is "Start from" on the start screen. Colour is just Neutrals, Containers, Accent and Support, in that order. **Start new** begins on grey neutrals, a black accent and support from the neutrals.
 - **No compatibility before the first release:** no app has been styled with Stylist yet, so files from earlier versions are no longer translated when opened or upgraded: settings they lack just take Stylist's defaults. The saved packages from 1.5 and 1.6 and the upgrade steps for them are gone; from the first release on, upgrades keep every value again.
 
 ## 5 Dec 2026

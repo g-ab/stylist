@@ -194,10 +194,9 @@ function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;co
   el.querySelectorAll('.m-cv').forEach(c=>{const k=c.dataset.k,t=mt[k];c.querySelector('.cv').innerHTML=curveSVG(k);c.querySelector('code').textContent=`${t.duration}ms · ${t.bounce}% bounce · exit ${t.exit}ms`})}
 // =================== Reset dots: a control that differs from its default shows a dot; clicking it puts that control back ===================
 // Defaults: colour controls follow the chosen colour theme; heights and the spacing unit follow the density; the rest follow the app's current style.
-function resetDefs(){const st=stOf(S.dens),p=preset()||THEMES[0],P=DEFAULTS,F=FOCUS_DEFAULT,I=ICON_DEFAULT,D=DENS[S.dens],fo=focusOf(),ic=iconOf(),h2=id=>$(id)&&$(id).closest('h2');
+function resetDefs(){const st=stOf(S.dens),p=DEFAULTS,P=DEFAULTS,F=FOCUS_DEFAULT,I=ICON_DEFAULT,D=DENS[S.dens],fo=focusOf(),ic=iconOf(),h2=id=>$(id)&&$(id).closest('h2');
   const row=sel=>document.querySelector(sel);
   return [
-   {at:()=>$('preBtn').closest('.grp').querySelector('h2'),what:'colour theme',def:THEMES.find(t=>t.id===P.id).name,ch:()=>S.id!==P.id,go:()=>{S={...S,id:P.id,accent:P.accent,support:P.support,fam:P.fam,sat:P.sat,warm:P.warm,sup:P.sup,supFam:null}}},
    {at:()=>h2('hueOut'),what:'accent',def:`${p.accent==='black'?'black':p.fam} · ${p.sat}%`,ch:()=>S.accent!==(p.accent||'hue')||S.fam!==p.fam||S.sat!==p.sat,go:()=>{S.accent=p.accent||'hue';S.fam=p.fam;S.sat=p.sat}},
    {at:()=>h2('supOut'),what:'support',def:p.support==='neutrals'?'from neutrals':SUP[p.sup].name,ch:()=>S.support!==(p.support||'harmony')||S.sup!==p.sup||(S.supFam||null)!==(p.supFam||null),go:()=>{S.support=p.support||'harmony';S.sup=p.sup;S.supFam=p.supFam||null}},
    {at:()=>h2('warmOut'),what:'neutrals',def:p.warm<45?'cool':p.warm>55?'warm':'grey',ch:()=>S.warm!==p.warm,go:()=>{S.warm=p.warm}},

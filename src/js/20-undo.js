@@ -1,4 +1,4 @@
-// =================== Undo: ⌘Z / Ctrl+Z takes back the last style edit (any panel control, a Style or colour theme switch), ⇧⌘Z / Ctrl+Y redoes it ===================
+// =================== Undo: ⌘Z / Ctrl+Z takes back the last style edit (any panel control, a Style switch), ⇧⌘Z / Ctrl+Y redoes it ===================
 // apply() runs after every change and calls undoNote(); a step is recorded once things settle, so a slider drag is one step.
 // History starts again when another app is loaded. Typing in a text field keeps the field's own undo.
 const MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent),UNDO_KEY=MAC?'⌘Z':'Ctrl+Z';

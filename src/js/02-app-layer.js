@@ -54,11 +54,9 @@ let BG={mode:'white',color:'#f3efe8'};try{const b=JSON.parse(localStorage.getIte
 const saveBG=()=>{try{localStorage.setItem('stylist.bg.v1',JSON.stringify(BG))}catch(e){}};
 function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)<.18}
 try{const s=JSON.parse(localStorage.getItem('stylist.style.v1')||'null');if(s)S={...S,...s};}catch(e){}
-if(!THEMES.some(p=>p.id===S.id)||!S.ui)S={...DEFAULTS};if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(S.support!=='neutrals')S.support='harmony';if(!TW[S.fam])S.fam=DEFAULTS.fam;
+if(!S.ui)S={...DEFAULTS};delete S.id;if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(S.support!=='neutrals')S.support='harmony';if(!TW[S.fam])S.fam=DEFAULTS.fam;
 const $=id=>document.getElementById(id);
 const ok=(l,c,h,a)=>`oklch(${l.toFixed(3)} ${c.toFixed(3)} ${h}${a!=null?' / '+a:''})`;
-function preset(){return THEMES.find(p=>p.id===S.id)}
-function colorsUntouched(){const p=preset();return p&&p.exact&&!isBlack()&&['fam','sat','warm'].every(k=>S[k]===p[k])}
 // OKLCH -> relative luminance (sRGB, clipped), for the contrast guard
 function Y(L,C,h){const a=C*Math.cos(h*Math.PI/180),b=C*Math.sin(h*Math.PI/180);
   const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
