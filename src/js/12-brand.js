@@ -163,9 +163,8 @@ const COLOUR_KEYS=['accent','fam','sat','warm','support','sup','supFam','tint'];
 const styleColour=(k=S.dens)=>k==='app'&&S.appStyle&&S.appStyle.colour?{...S.appStyle.colour}:null;
 // The app's own Style: a snapshot of the app as it is now (every Style control and its colour), named after the app.
 // Made when a move matches an app ("Match my app"); picking it again restores that look.
-function makeAppStyle(name){const d=stOf(S.dens==='app'?'default':S.dens),c=o=>JSON.parse(JSON.stringify(o));
-  return validAppStyle({name:name||APP.name||'App style',desc:'Matched from the app',inset:d.inset,fs:d.fs,pad:d.pad,unit:unitOf(),h:{...hOf()},radius:S.radius,pill:!!S.pill,
-    ui:S.ui,mono:S.mono,track:{base:trackOf().base},sh:c(shOf()),focus:c(focusOf()),icons:c(iconOf()),motion:c(motionOf()),colour:Object.fromEntries(COLOUR_KEYS.map(k=>[k,S[k]??null]))})}
+function makeAppStyle(name){const d=stOf(S.dens==='app'?'default':S.dens);
+  return appStyleFrom({...S,unit:unitOf(),h:{...hOf()},track:{base:trackOf().base},focus:focusOf(),icons:iconOf()},name||APP.name,{inset:d.inset,fs:d.fs,pad:d.pad})}
 function styleInto(k){const d=stOf(k),c=o=>JSON.parse(JSON.stringify(o)),col=styleColour(k);if(col)Object.assign(S,col);S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;S.mono=d.mono;
   S.track=c(d.track);S.sh=c(d.sh);S.focus=c(d.focus);S.icons=c(d.icons);S.motion=c(d.motion);loadFont(d.ui);loadFont(d.mono)}
 function setStyle(k){styleInto(k);apply()}

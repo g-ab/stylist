@@ -53,9 +53,23 @@ function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
 // the app's own Style as stored: kept only when it has what a Style needs (anything missing is filled by stOf())
 function validAppStyle(a){if(!a||typeof a!=='object'||!isFinite(+a.unit)||!a.h||typeof a.h!=='object')return null;
   const n=String(a.name||'').trim().slice(0,60)||'App style';return {...a,name:n,app:true}}
-function sanitizeS(x){const s={...DEFAULTS,...x};delete s.id;if(!TW[s.fam])s.fam=DEFAULTS.fam;
-  if(!SUP[s.sup])s.sup='analogous';s.accent=s.accent==='black'?'black':'hue';s.support=s.support==='neutrals'?'neutrals':'harmony';if(s.supFam&&!TW[s.supFam])s.supFam=null;if(!isFinite(+s.radius)){s.radius=8;s.pill=false}s.radius=Math.max(0,Math.min(32,+s.radius));s.pill=!!s.pill;delete s.round;s.appStyle=validAppStyle(s.appStyle);if(s.dens==='app'?!s.appStyle:!DENS[s.dens])s.dens='default';const sd=s.dens==='app'?s.appStyle:DENS[s.dens];s.unit=+s.unit;if(!isFinite(s.unit))s.unit=sd.unit;s.unit=qUnit(s.unit);const ph=sd.h;s.h=Object.fromEntries(HK.map(k=>{const v=Math.round(+((s.h||{})[k]));return [k,isFinite(v)?Math.max(H_MIN,Math.min(H_MAX,v)):ph[k]]}));const f={...FOCUS_DEFAULT,...(s.focus||{})};s.focus={shape:f.shape==='outline'?'outline':'ring',w:Math.max(1,Math.min(6,Math.round(+f.w)||2)),off:Math.max(0,Math.min(6,Math.round(+f.off)||0)),str:Math.max(10,Math.min(100,Math.round(+f.str)||100))};const ic={...ICON_DEFAULT,...(s.icons||{})};s.icons={set:ICON_SETS[ic.set]?ic.set:'lucide',stroke:Math.max(1,Math.min(3,Math.round((+ic.stroke||2)*4)/4)),weight:PH_W.includes(ic.weight)?ic.weight:'regular'};
-  s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;s.tint=n(s.tint,0);s.shStr=n(s.shStr,50);s.shSoft=n(s.shSoft,50);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=DEFAULTS.ui;if(!s.mono)s.mono=DEFAULTS.mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}return s}
+// A Style's values as settings (what picking it sets), for filling in what a setup leaves out
+const styleSettings=d=>JSON.parse(JSON.stringify({unit:d.unit,h:d.h,radius:d.radius,pill:d.pill,ui:d.ui,mono:d.mono,track:d.track,sh:d.sh,focus:d.focus,icons:d.icons,motion:d.motion}));
+// A setup or a file's settings over the current ones: settings it leaves out take its Style's values (a setup naming Soft
+// without corners gets Soft's corners). With "dens":"app" and no snapshot (a move's "Match my app"), sanitizeS makes the
+// app's own Style from the settings themselves.
+function settingsIn(cur,set,name){const k=set&&set.dens;return sanitizeS({...cur,...(k&&k!=='app'&&DENS[k]?styleSettings(stOf(k)):{}),...set},name)}
+// the app's own Style from settings: every Style control and the colour; inset, text size and card padding as given
+// (part), else Stylist's
+function appStyleFrom(s,name,part={}){const n=(v,d)=>isFinite(+v)&&v!==''&&v!=null?+v:d,D=DENS.default,c=o=>JSON.parse(JSON.stringify(o)),m=s.motion||{};
+  return validAppStyle({name:part.name||name||'App style',desc:'Matched from the app',inset:n(part.inset,D.inset),fs:n(part.fs,D.fs),pad:n(part.pad,D.pad),unit:s.unit,h:c(s.h),
+    radius:s.radius,pill:!!s.pill,ui:s.ui,mono:s.mono,track:c(s.track),sh:{...SH_DEFAULT,...(s.sh||{})},focus:c(s.focus),icons:c(s.icons),
+    motion:{...MOTION_DEFAULT,...m,...Object.fromEntries(MK.map(x=>[x,{...MOTION_DEFAULT[x],...(m[x]||{})}]))},colour:Object.fromEntries(COLOUR_KEYS.map(k=>[k,s[k]??null]))})}
+function sanitizeS(x,name){const s={...DEFAULTS,...x},part=x&&x.appStyle&&typeof x.appStyle==='object'?x.appStyle:{};delete s.id;if(!TW[s.fam])s.fam=DEFAULTS.fam;
+  if(!SUP[s.sup])s.sup='analogous';s.accent=s.accent==='black'?'black':'hue';s.support=s.support==='neutrals'?'neutrals':'harmony';if(s.supFam&&!TW[s.supFam])s.supFam=null;if(!isFinite(+s.radius)){s.radius=8;s.pill=false}s.radius=Math.max(0,Math.min(32,+s.radius));s.pill=!!s.pill;delete s.round;s.appStyle=validAppStyle(s.appStyle);const wantApp=s.dens==='app';if(!wantApp&&!DENS[s.dens])s.dens='default';const sd=wantApp?s.appStyle||DENS.default:DENS[s.dens];s.unit=+s.unit;if(!isFinite(s.unit))s.unit=sd.unit;s.unit=qUnit(s.unit);const ph=sd.h;s.h=Object.fromEntries(HK.map(k=>{const v=Math.round(+((s.h||{})[k]));return [k,isFinite(v)?Math.max(H_MIN,Math.min(H_MAX,v)):ph[k]]}));const f={...FOCUS_DEFAULT,...(s.focus||{})};s.focus={shape:f.shape==='outline'?'outline':'ring',w:Math.max(1,Math.min(6,Math.round(+f.w)||2)),off:Math.max(0,Math.min(6,Math.round(+f.off)||0)),str:Math.max(10,Math.min(100,Math.round(+f.str)||100))};const ic={...ICON_DEFAULT,...(s.icons||{})};s.icons={set:ICON_SETS[ic.set]?ic.set:'lucide',stroke:Math.max(1,Math.min(3,Math.round((+ic.stroke||2)*4)/4)),weight:PH_W.includes(ic.weight)?ic.weight:'regular'};
+  s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;s.tint=n(s.tint,0);s.shStr=n(s.shStr,50);s.shSoft=n(s.shSoft,50);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=DEFAULTS.ui;if(!s.mono)s.mono=DEFAULTS.mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}
+  if(wantApp&&!s.appStyle)s.appStyle=appStyleFrom(s,name,part); // "Match my app": the matched settings become the app's own Style
+  return s}
 function diffCore(a,b){const out=[],nz=s=>String(s).replace(/\s+/g,' ').trim().toLowerCase();
   for(const m of ['light','dark']){const A=a[m]||{},B=b[m]||{};
     for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const x=A[k],y=B[k];
@@ -78,7 +92,7 @@ async function openFiles(list){undoReset();
   cj=migrate(cj);
   if(cj&&cj.framework>FRAMEWORK)toast('Made with a newer Stylist: some settings may be ignored');
   const tg=cj&&TGT[cj.target]?cj.target:detectTarget(core?core.text:'');
-  if(cj)S=sanitizeS({...S,...cj.settings});
+  if(cj)S=settingsIn(S,cj.settings,cj.app);
   APP={...APP,name:cj&&cj.app||APP.name,target:tg,pins:cj?cj.pins:{light:{},dark:{}},changelog:cj?cj.changelog:APP.changelog,snapshot:cj&&cj.snapshot||null,exported:cj&&cj.exported||null};
   if(app){const T=parseAppTokens(app.text,tg),cn=new Set(coreNames());for(const n in T)if(cn.has(n)){delete T[n];toast(`--${n} is a core token, so it was left out of the app tokens`)}APP.tokens=T}
   if(comps)APP.components=normComps(comps);

@@ -255,7 +255,7 @@ async def run(app_dir, setup, brand_files=(), removed=()):
             if(!first)await openFiles(files.map(([n,t])=>new File([t],n)));
             if(APP.review.length)return {review:APP.review.map(r=>`${r.kind} --${r.v}: ${r.from??'(none)'} → ${r.to??'(none)'}`)};
             const before=first?{light:{},dark:{}}:(APP.snapshot||parseCSS(coreCSS(APP.target)));
-            if(setup){const cj=migrate({stylist:1,framework:FRAMEWORK,...setup});S=sanitizeS({...S,...cj.settings});
+            if(setup){const cj=migrate({stylist:1,framework:FRAMEWORK,...setup});S=settingsIn(S,cj.settings,cj.app);
               if(cj.pins)APP.pins={light:{},dark:{},...cj.pins};if(cj.target&&TGT[cj.target])APP.target=cj.target;if(cj.app)APP.name=cj.app;apply()}
             const pk=buildPackage(APP.target),after=pk.snap,changed=[];
             for(const m of ['light','dark'])for(const k of new Set([...Object.keys(before[m]||{}),...Object.keys(after[m]||{})])){

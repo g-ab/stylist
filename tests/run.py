@@ -759,6 +759,31 @@ async def main():
         check("without its own Style, the dropdown lists only Stylist's Styles", none == ["Stylist’s Styles"], none)
         await pg.close()
 
+        # 6h. Hand-written setups (a move's step 6) through export.py: a named Style fills what the setup leaves out;
+        # "dens":"app" (Match my app) makes the app's own Style from the matched settings
+        with tempfile.TemporaryDirectory() as tmp:
+            def first(name, settings):
+                d = Path(tmp) / name; d.mkdir()
+                (Path(tmp) / f"{name}.md").write_text(f"Apply this Stylist setup to {name}\n```json\n" + json.dumps({"app": name, "target": "css", "settings": settings}) + "\n```\n")
+                r = subprocess.run([sys.executable, str(root / "export.py"), str(d), str(Path(tmp) / f"{name}.md")], capture_output=True, text=True)
+                return r, d
+            r1, d1 = first("Softapp", {"dens": "soft", "accent": "hue", "fam": "teal", "sat": 70})
+            s1 = json.loads((d1 / "stylist.json").read_text())["settings"] if (d1 / "stylist.json").exists() else {}
+            check("a setup naming a Style takes that Style's values for what it leaves out", r1.returncode == 0 and s1.get("dens") == "soft" and s1.get("radius") == 12 and s1.get("pill") is True
+                  and s1.get("h") == {"xs": 6, "sm": 8, "md": 9, "lg": 10} and s1.get("fam") == "teal" and s1.get("accent") == "hue" and not s1.get("appStyle"), (r1.stdout[-300:], {k: s1.get(k) for k in ("dens", "radius", "pill", "h", "fam")}))
+            r2, d2 = first("Website", {"dens": "app", "appStyle": {"fs": 15}, "radius": 6, "ui": "Inter", "unit": 4, "h": {"xs": 6, "sm": 7, "md": 9, "lg": 11},
+                                        "accent": "hue", "fam": "teal", "sat": 60, "warm": 30, "support": "neutrals"})
+            s2 = json.loads((d2 / "stylist.json").read_text())["settings"] if (d2 / "stylist.json").exists() else {}
+            a2 = s2.get("appStyle") or {}
+            check("a 'Match my app' setup makes the app's own Style, named after the app, colour included", r2.returncode == 0 and s2.get("dens") == "app" and a2.get("name") == "Website"
+                  and a2.get("fs") == 15 and a2.get("radius") == 6 and a2.get("ui") == "Inter" and (a2.get("colour") or {}).get("fam") == "teal" and (a2.get("colour") or {}).get("support") == "neutrals", (r2.stdout[-300:], a2))
+            files = [[f.name, f.read_text(encoding="utf-8")] for f in sorted(d2.iterdir()) if f.is_file()]
+            pg, errors = await open_page(browser)
+            o2 = await pg.evaluate("""async(files)=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();await openFiles(files.map(([n,t])=>new File([t],n)));renderResets();
+                return {dens:S.dens,name:$('densNm').textContent,fs:densOf().fs,review:APP.review.length,dots:[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip)}}""", files)
+            check("a matched app opens on its own Style with no dots", o2 == {"dens": "app", "name": "Website", "fs": 15, "review": 0, "dots": []}, o2)
+            await pg.close()
+
         # 7. The export dialog keeps its download button in view, even in small windows
         for w, h in [(1440, 900), (820, 650), (560, 800)]:
             pg, errors = await open_page(browser, w, h)
