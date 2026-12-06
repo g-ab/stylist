@@ -1,7 +1,7 @@
 // ---- the package ----
 let pTgt='css',pFile=0,pBuilt=null;
 // the settings a recipe carries (stylist.json, and "Send to your agent")
-const RECIPE_KEYS=['accent','fam','sat','warm','support','tint','shStr','shSoft','sh','motion','sup','supFam','ui','mono','radius','pill','dens','unit','h','focus','icons','track'];
+const RECIPE_KEYS=['appStyle','accent','fam','sat','warm','support','tint','shStr','shSoft','sh','motion','sup','supFam','ui','mono','radius','pill','dens','unit','h','focus','icons','track'];
 function recipeSettings(){return Object.fromEntries(RECIPE_KEYS.map(k=>[k,k==='track'?{base:trackOf().base}:S[k]]))}
 function buildPackage(tg){const core=coreCSS(tg),snap=parseCSS(core);
   const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:tg,exported:new Date().toISOString(),

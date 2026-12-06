@@ -37,7 +37,7 @@ document.querySelectorAll('.frow').forEach(r=>{
   r.ondrop=e=>{e.preventDefault();r.classList.remove('drop');useFile(e.dataTransfer.files[0],r.dataset.k)}});
 $('round').onclick=e=>{const b=e.target.closest('button');if(b){const c=CORNERS[+b.dataset.i];S.radius=c.r;S.pill=!!c.pill;apply()}};
 // what density touches: read-only, with a preview of the change when hovering a preset
-function renderDensSpec(alt){const d=DENS[S.dens],u=unitOf(),a=alt?DENS[alt]:null,cur={bar:effBar(),ctl:effHpx().md},nx=a&&{bar:presetBar(a),ctl:a.h.md*a.unit};
+function renderDensSpec(alt){const d=densOf(),u=unitOf(),a=alt?densOf(alt):null,cur={bar:effBar(),ctl:effHpx().md},nx=a&&{bar:presetBar(a),ctl:a.h.md*a.unit};
   const rows=[
    ['bar','Bar height','Title bar, toolbars, tab bars (md + 2 × inset)',cur.bar,nx&&nx.bar,v=>`<i style="width:40px;height:${v/2}px"></i>`],
    ['ctl','Control height (md)','Buttons, fields, selects, segmented controls · all four sizes below',cur.ctl,nx&&nx.ctl,v=>`<i style="width:34px;height:${v/2}px;border-radius:5px"></i>`],
@@ -55,7 +55,14 @@ $('dens').addEventListener('mouseover',e=>{const b=e.target.closest('button');if
 $('dens').addEventListener('mouseleave',()=>renderDensSpec());
 $('dens').addEventListener('focusin',e=>{const b=e.target.closest('button');if(b)renderDensSpec(b.dataset.v)});
 $('dens').addEventListener('focusout',()=>renderDensSpec());
-$('dens').onclick=e=>{const b=e.target.closest('button');if(b)switchStyle(b.dataset.v)};
+const densClose=(focus)=>{$('dens').hidden=true;$('densBtn').setAttribute('aria-expanded','false');renderDensSpec();if(focus)$('densBtn').focus()};
+$('densBtn').onclick=e=>{e.stopPropagation();const o=$('dens').hidden;if(!o){densClose();return}renderDensList();$('dens').hidden=false;$('densBtn').setAttribute('aria-expanded','true');
+  ($('dens').querySelector('[aria-selected="true"]')||$('dens').querySelector('button')).focus()};
+$('dens').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;densClose(true);switchStyle(b.dataset.v)};
+$('dens').addEventListener('keydown',e=>{const bs=[...$('dens').querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}
+  else if(e.key==='Escape'){e.preventDefault();densClose(true)}else if(e.key==='Tab')densClose()});
+document.addEventListener('mousedown',e=>{if(!$('dens').hidden&&!e.target.closest('.styledd'))densClose()});
 // the unit field: arrow keys step 2px (0.125rem); typed values round to whole pixels
 $('unit').oninput=e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;S.unit=qUnit(v*16);apply()};
 $('unit').onchange=$('unit').onblur=()=>{$('unit').value=+(unitOf()/16).toFixed(4)};

@@ -112,6 +112,9 @@ input[type=range]{width:100%;margin:0;accent-color:#1a1a1a}
 .ttl:hover,.ttl[aria-expanded="true"]{background:#ececec}
 .ttl svg{width:10px;height:10px;fill:none;stroke:#7a7a7a;stroke-width:1.4}
 .libdd .amlist{left:0;right:auto}
+/* the Style dropdown: a 30px control as wide as the panel; its list as wide as the button */
+.styledd .libbtn{width:100%;height:30px;justify-content:space-between;font-size:13px}
+.styledd .liblist{width:100%;box-sizing:border-box}
 .liblist .lh{padding:6px 9px 4px;font:580 12px var(--chrome-sans);color:#7a7a7a}
 .libbtn{display:flex;align-items:center;gap:6px;height:32px;padding:0 8px 0 10px;border:1px solid #e3e3e3;border-radius:7px;background:#fff;font:inherit;font-size:12.5px;color:#1a1a1a;cursor:pointer}
 .libbtn:hover,.libbtn[aria-expanded="true"]{border-color:#c9c9c9;background:#f5f5f5}
@@ -1324,7 +1327,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <button class="btn brdl" id="brDl" type="button">Download brand files</button>
       <p class="hint">The fitted SVGs, the light/dark switch and how to use them, as a .zip. Give it to your app’s AI to replace its brand/ folder.</p>
       <input type="file" id="brFile" accept=".svg,image/svg+xml" hidden></div>
-    <div class="grp" data-tab="style"><h2>Style <output id="densOut"></output></h2><div class="segs" id="dens"></div><p class="hint">Controls global elements such as text size, spacing, card padding, borders and typeface.</p><div class="dspec" id="dspec" aria-live="polite"></div></div>
+    <div class="grp" data-tab="style"><h2>Style <output id="densOut"></output></h2><div class="amenu libdd styledd"><button class="libbtn" id="densBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="densNm"></span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><div class="amlist liblist" id="dens" role="listbox" aria-label="Style" hidden></div></div><p class="hint">Controls global elements such as text size, spacing, card padding, borders and typeface.</p><div class="dspec" id="dspec" aria-live="polite"></div></div>
     <div class="grp" data-tab="dens"><h2>Control heights <output id="hOut"></output></h2>
       <div class="hfields" id="hfields" data-lens-ctl="h"></div><small class="why hwhy"></small>
       <p class="hint">Every control at a size uses the same height, so a button and a field next to each other line up. The arrow keys move one spacing unit.</p></div>
@@ -1591,7 +1594,7 @@ const CORNERS=[{name:'None',r:0},{name:'XS',r:2},{name:'S',r:4},{name:'M',r:6},{
 const RSTEP={xs:.375,sm:.5,md:.75,lg:1,xl:1.5,'2xl':2};
 // Nested radius: something sitting close inside a container (inset ≤ 8px) gets corners parallel to its own: outer = inner + inset + border.
 // Pill inside → pill outside. Cards and dialogs (big padding) keep their scale step: the rule would make them bloated.
-const NEST={bar:{inner:'lg',inset:()=>DENS[S.dens].inset,border:0,pill:true,label:'bar · lg + inset'},segmented:{inner:'md',inset:()=>2,border:1,pill:true,label:'segmented · md + 2 + 1px border'},menu:{inner:'md',inset:()=>4,border:1,pill:false,label:'menu · md + 4 + 1px border'}};
+const NEST={bar:{inner:'lg',inset:()=>densOf().inset,border:0,pill:true,label:'bar · lg + inset'},segmented:{inner:'md',inset:()=>2,border:1,pill:true,label:'segmented · md + 2 + 1px border'},menu:{inner:'md',inset:()=>4,border:1,pill:false,label:'menu · md + 4 + 1px border'}};
 function nestScale(){const r=radiusScale(),o={};for(const k in NEST){const n=NEST[k];o[k]=S.pill&&n.pill?9999:+(r[n.inner]+n.inset()+n.border).toFixed(2)}return o}
 const nestVars=t=>Object.fromEntries(Object.entries(t.nest).map(([k,v])=>['radius-'+k,v>=9999?'9999px':v+'px']));
 // =================== Motion: three spring speeds + quicker tween exits. Independent of Style. ===================
@@ -1621,14 +1624,17 @@ const DENS={default:{name:'Stylist',desc:'Today’s look',inset:4,unit:4,fs:14,h
 // A Style is a preset of every control except colour (colour is the same for every Style: DEFAULTS). A Style lists only
 // what makes it different; stOf() fills the rest from Stylist's defaults (numbers font, tracking, shadows, focus, icons,
 // motion are the same for every Style until their per-Style values are decided).
-const stOf=k=>{const d=DENS[k]||DENS.default,m=d.motion||{};
+// The Style in use: one of Stylist's (DENS) or the app's own ('app': S.appStyle, a snapshot of a matched app's values,
+// colour included, saved in its stylist.json). Read a Style through densOf()/stOf(), never DENS[S.dens] directly.
+const densOf=(k=S.dens)=>k==='app'&&S.appStyle?S.appStyle:(DENS[k]||DENS.default);
+const stOf=k=>{const d=densOf(k),m=d.motion||{};
   return {...d,pad:d.pad??5,radius:d.radius??8,pill:!!d.pill,ui:d.ui||'Schibsted Grotesk',mono:d.mono||'IBM Plex Mono',track:{base:0,...(d.track||{})},
     sh:{...SH_DEFAULT,...(d.sh||{})},focus:{...FOCUS_DEFAULT,...(d.focus||{})},icons:{...ICON_DEFAULT,...(d.icons||{})},
     motion:{...MOTION_DEFAULT,...m,...Object.fromEntries(MK.map(x=>[x,{...MOTION_DEFAULT[x],...(m[x]||{})}]))}}};
 // Control heights: four sizes, each a whole multiple of the spacing unit (so Tailwind/shadcn h-N classes land exactly). Bar = md + 2 × inset.
 const HK=['xs','sm','md','lg'],H_MIN=3,H_MAX=24;
-const hOf=()=>({...DENS[S.dens].h,...(S.h||{})}), hPx=()=>{const u=unitOf(),h=hOf();return Object.fromEntries(HK.map(k=>[k,h[k]*u]))};
-const barOf=()=>hPx().md+2*DENS[S.dens].inset, presetBar=d=>d.h.md*d.unit+2*d.inset;
+const hOf=()=>({...densOf().h,...(S.h||{})}), hPx=()=>{const u=unitOf(),h=hOf();return Object.fromEntries(HK.map(k=>[k,h[k]*u]))};
+const barOf=()=>hPx().md+2*densOf().inset, presetBar=d=>d.h.md*d.unit+2*d.inset;
 // Focus: Stylist's own terms; libraries that fix part of it get those controls greyed out (see LENS_OFF)
 const FOCUS_DEFAULT={shape:'ring',w:2,off:2,str:100};
 const focusOf=()=>({...FOCUS_DEFAULT,...(S.focus||{})});
@@ -1645,10 +1651,10 @@ const RX_H=[6,8,10,12]; // Radix sizes 1–4 = --space-5…8 = these multiples o
 const LIB_FOCUS={shadcn:{shape:'ring',w:3,off:0},radix:{shape:'outline',w:2,off:2}};
 const effFocus=()=>({...focusOf(),...(LIB_FOCUS[APP.target]||{})});
 const effHpx=()=>APP.target==='radix'?Object.fromEntries(HK.map((k,i)=>[k,RX_H[i]*unitOf()])):hPx();
-const effBar=()=>effHpx().md+2*DENS[S.dens].inset;
+const effBar=()=>effHpx().md+2*densOf().inset;
 // Spacing: one base unit (px, whole pixels) × a fixed scale. A density preset sets heights, text and the unit; editing the unit makes it Custom.
 const SPACE=[1,2,3,4,6,8,12,16],RX_SPACE=[1,2,3,4,6,8,10,12,16],UNIT_MIN=2,UNIT_MAX=12;
-const unitOf=()=>S.unit??DENS[S.dens].unit, densCustom=()=>unitOf()!==DENS[S.dens].unit||HK.some(k=>hOf()[k]!==DENS[S.dens].h[k]);
+const unitOf=()=>S.unit??densOf().unit, densCustom=()=>unitOf()!==densOf().unit||HK.some(k=>hOf()[k]!==densOf().h[k]);
 const rem=px=>+(px/16).toFixed(4)+'rem';
 // the unit is whole pixels: arrow keys step 0.125rem (2px), typed values round to the nearest pixel
 const qUnit=px=>Math.max(UNIT_MIN,Math.min(UNIT_MAX,Math.round(px))), pxs=v=>+v.toFixed(2)+'px';
@@ -1723,7 +1729,7 @@ const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 // Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.
 // Colour: grey neutrals, the black accent, support from the neutrals (fam and sup are kept for when a hue or a harmony is picked).
 const DEFAULTS={accent:'black',support:'neutrals',sup:'analogous',supFam:null,fam:'blue',sat:100,warm:50,
- ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0}};
+ ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
 let S={...DEFAULTS},mode='light';
 // ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and pins, never component code ----
 const SCHEMA=1;     // stylist.json format version
@@ -1847,7 +1853,7 @@ function deriveRaw(m){
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
 function apply(){
-  const c=derive(mode),r=radiusScale(),d=DENS[S.dens],hp=effHpx(),fo=effFocus();
+  const c=derive(mode),r=radiusScale(),d=densOf(),hp=effHpx(),fo=effFocus();
   const bg=BG.mode==='paper'?c.paper:BG.mode==='custom'?BG.color:(mode==='dark'?c.sheet:'#ffffff');
   const mn=document.querySelector('main');mn.style.setProperty('--mainbg',bg);
   mn.classList.toggle('dk',BG.mode==='custom'?isDarkHex(BG.color):mode==='dark');
@@ -1888,7 +1894,7 @@ function apply(){
   loadFont(S.ui);loadFont(S.mono);
   document.querySelectorAll('.fbtn').forEach(b=>{const n=S[b.dataset.k];b.innerHTML=`<span class="fn" style="font-family:${fam(n)},system-ui">${n}</span>${custom[n]?'<span class="cu">File</span>':''}<svg viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>`});
   document.querySelectorAll('#round button').forEach(b=>{const c=CORNERS[+b.dataset.i];b.setAttribute('aria-pressed',c.r===S.radius&&!!c.pill===!!S.pill)});$('rOut').textContent=`${cornerName()} · ${r.sm}/${r.md}/${r.lg}/${r.xl}px`;
-  const U=unitOf();document.querySelectorAll('#dens button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.dens));
+  const U=unitOf();renderDensList();
   {const n=typeof styleEdits==='function'?styleEdits().length:0;$('densOut').textContent=n?`${n} change${n>1?'s':''}`:''}
   renderDensSpec();
   if(typeof renderLens==='function'){renderHeights();renderFocus();renderLens();renderHeightGuides();renderAppBar();if(typeof renderStart==='function')renderStart()}
@@ -1925,7 +1931,11 @@ function setupText(d){ // short: a request line, the settings (compact) and any 
     ...(d.files.length?d.files.flatMap(f=>['',`<!-- stylist-file ${f.name} -->`,'````'+(/\.svg$/.test(f.name)?'svg':/\.css$/.test(f.name)?'css':'markdown'),f.text.replace(/\r\n/g,'\n').trim(),'````']):[]),''].join('\n');
 }
 $('round').innerHTML=CORNERS.map((c,i)=>`<button data-i="${i}" title="${c.name}${c.pill?': XL radius, pill-shaped buttons and fields':' · '+c.r+'px'}"><i style="border-radius:${c.pill?'999px':Math.min(c.r*1.25,11)+'px'}"></i>${c.name}</button>`).join('');
-$('dens').innerHTML=Object.entries(DENS).filter(([k,v])=>!v.legacy).map(([k,v])=>`<button data-v="${k}" title="${v.desc}">${v.name}</button>`).join('');
+// The Style dropdown: Stylist's Styles, then the app's own when it has one (a matched app)
+function renderDensList(){const it=(k,v)=>`<button type="button" role="option" data-v="${k}" aria-selected="${k===S.dens}"><b>${escH(v.name)}</b><small>${escH(v.desc||'')}</small></button>`;
+  $('dens').innerHTML=`<div class="lh">Stylist’s Styles</div>`+Object.entries(DENS).filter(([k,v])=>!v.legacy).map(([k,v])=>it(k,v)).join('')
+    +(S.appStyle?`<hr><div class="lh">Your app</div>`+it('app',S.appStyle):'');
+  $('densNm').textContent=densOf().name}
 // Black comes first, set apart from the hues by a hairline; it shows the black of the current neutrals (renderBlackCtl)
 $('swatches').innerHTML=`<button data-f="black" class="blk" title="Black: the darkest of your neutrals (near-white in dark mode)" aria-label="Black"></button><i class="sep" aria-hidden="true"></i>`+FAMS.map(f=>`<button data-f="${f}" title="${f}" aria-label="${f}" style="background:${solidOf(f)}"></button>`).join('');
 // the black swatch follows the neutrals; with black chosen, the Muted–Vivid track shows its range (the floor at Muted, black at Vivid)
@@ -1971,7 +1981,7 @@ document.querySelectorAll('.frow').forEach(r=>{
   r.ondrop=e=>{e.preventDefault();r.classList.remove('drop');useFile(e.dataTransfer.files[0],r.dataset.k)}});
 $('round').onclick=e=>{const b=e.target.closest('button');if(b){const c=CORNERS[+b.dataset.i];S.radius=c.r;S.pill=!!c.pill;apply()}};
 // what density touches: read-only, with a preview of the change when hovering a preset
-function renderDensSpec(alt){const d=DENS[S.dens],u=unitOf(),a=alt?DENS[alt]:null,cur={bar:effBar(),ctl:effHpx().md},nx=a&&{bar:presetBar(a),ctl:a.h.md*a.unit};
+function renderDensSpec(alt){const d=densOf(),u=unitOf(),a=alt?densOf(alt):null,cur={bar:effBar(),ctl:effHpx().md},nx=a&&{bar:presetBar(a),ctl:a.h.md*a.unit};
   const rows=[
    ['bar','Bar height','Title bar, toolbars, tab bars (md + 2 × inset)',cur.bar,nx&&nx.bar,v=>`<i style="width:40px;height:${v/2}px"></i>`],
    ['ctl','Control height (md)','Buttons, fields, selects, segmented controls · all four sizes below',cur.ctl,nx&&nx.ctl,v=>`<i style="width:34px;height:${v/2}px;border-radius:5px"></i>`],
@@ -1989,7 +1999,14 @@ $('dens').addEventListener('mouseover',e=>{const b=e.target.closest('button');if
 $('dens').addEventListener('mouseleave',()=>renderDensSpec());
 $('dens').addEventListener('focusin',e=>{const b=e.target.closest('button');if(b)renderDensSpec(b.dataset.v)});
 $('dens').addEventListener('focusout',()=>renderDensSpec());
-$('dens').onclick=e=>{const b=e.target.closest('button');if(b)switchStyle(b.dataset.v)};
+const densClose=(focus)=>{$('dens').hidden=true;$('densBtn').setAttribute('aria-expanded','false');renderDensSpec();if(focus)$('densBtn').focus()};
+$('densBtn').onclick=e=>{e.stopPropagation();const o=$('dens').hidden;if(!o){densClose();return}renderDensList();$('dens').hidden=false;$('densBtn').setAttribute('aria-expanded','true');
+  ($('dens').querySelector('[aria-selected="true"]')||$('dens').querySelector('button')).focus()};
+$('dens').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;densClose(true);switchStyle(b.dataset.v)};
+$('dens').addEventListener('keydown',e=>{const bs=[...$('dens').querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}
+  else if(e.key==='Escape'){e.preventDefault();densClose(true)}else if(e.key==='Tab')densClose()});
+document.addEventListener('mousedown',e=>{if(!$('dens').hidden&&!e.target.closest('.styledd'))densClose()});
 // the unit field: arrow keys step 2px (0.125rem); typed values round to whole pixels
 $('unit').oninput=e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;S.unit=qUnit(v*16);apply()};
 $('unit').onchange=$('unit').onblur=()=>{$('unit').value=+(unitOf()/16).toFixed(4)};
@@ -2073,17 +2090,17 @@ function renderTokens(){
      <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>
      <div class="t-tys">${type}</div>
      <div class="t-sub" style="margin-top:14px">Letter spacing · Tracking ${t.track.base}em on all text · the steps follow it</div>
-     ${USE_FOOT('font')}<div class="t-trs">${TK.map(k=>`<div class="t-tr"><span class="t-tn"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>--tracking-${k} · ${t.track[k]}em</small></span><span style="letter-spacing:var(--tracking-${k});font:600 ${DENS[S.dens].fs+5}px/1.3 var(--font-ui)">Spring campaign</span><span style="letter-spacing:var(--tracking-${k});font:600 11px var(--font-mono);text-transform:uppercase;color:var(--muted)">Front W × H</span></div>`).join('')}</div></div>
+     ${USE_FOOT('font')}<div class="t-trs">${TK.map(k=>`<div class="t-tr"><span class="t-tn"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>--tracking-${k} · ${t.track[k]}em</small></span><span style="letter-spacing:var(--tracking-${k});font:600 ${densOf().fs+5}px/1.3 var(--font-ui)">Spring campaign</span><span style="letter-spacing:var(--tracking-${k});font:600 11px var(--font-mono);text-transform:uppercase;color:var(--muted)">Front W × H</span></div>`).join('')}</div></div>
    <div class="k-card t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
      <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
    <div class="t-cols three">
      <div class="k-card t-card"><div class="blk-h"><div><h4>Spacing</h4><p>Steps of ${t.space[1]}px</p></div></div><div class="t-sps">${sp}</div>${USE_FOOT('step')}</div>
      <div class="k-card t-card"><div class="blk-h"><div><h4>Radius</h4><p>${cornerName()} · one choice sets every step</p></div></div><div class="t-rds">${rd}</div>${USE_FOOT('step')}</div>
-     <div class="k-card t-card"><div class="blk-h"><div><h4>Sizes</h4><p>${densCustom()?'Custom':DENS[S.dens].name} density</p></div></div><div class="t-szs">${sz}</div></div>
+     <div class="k-card t-card"><div class="blk-h"><div><h4>Sizes</h4><p>${densCustom()?'Custom':densOf().name} density</p></div></div><div class="t-szs">${sz}</div></div>
    </div>`;
 }
 // ---- export: one set of tokens, written for each destination ----
-function tokens(){const d=DENS[S.dens];
+function tokens(){const d=densOf();
   return {light:derive('light'),dark:derive('dark'),
     font:{ui:`"${S.ui}", system-ui, sans-serif`,mono:`"${S.mono}", ui-monospace, monospace`},
     radius:radiusScale(),nest:nestScale(),motion:motionTokens(),round:S.pill?'9999px':'0px',
@@ -2217,8 +2234,11 @@ function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
   // no app was styled before the first release, so files from earlier versions get no translation: settings they
   // lack fall back to DEFAULTS (sanitizeS). From the release on, a new setting adds a line here that keeps older files' look.
   if(v<SCHEMA)o.migratedFrom=v;return o}
+// the app's own Style as stored: kept only when it has what a Style needs (anything missing is filled by stOf())
+function validAppStyle(a){if(!a||typeof a!=='object'||!isFinite(+a.unit)||!a.h||typeof a.h!=='object')return null;
+  const n=String(a.name||'').trim().slice(0,60)||'App style';return {...a,name:n,app:true}}
 function sanitizeS(x){const s={...DEFAULTS,...x};delete s.id;if(!TW[s.fam])s.fam=DEFAULTS.fam;
-  if(!SUP[s.sup])s.sup='analogous';s.accent=s.accent==='black'?'black':'hue';s.support=s.support==='neutrals'?'neutrals':'harmony';if(s.supFam&&!TW[s.supFam])s.supFam=null;if(!isFinite(+s.radius)){s.radius=8;s.pill=false}s.radius=Math.max(0,Math.min(32,+s.radius));s.pill=!!s.pill;delete s.round;if(!DENS[s.dens])s.dens='default';s.unit=+s.unit;if(!isFinite(s.unit))s.unit=DENS[s.dens].unit;s.unit=qUnit(s.unit);const ph=DENS[s.dens].h;s.h=Object.fromEntries(HK.map(k=>{const v=Math.round(+((s.h||{})[k]));return [k,isFinite(v)?Math.max(H_MIN,Math.min(H_MAX,v)):ph[k]]}));const f={...FOCUS_DEFAULT,...(s.focus||{})};s.focus={shape:f.shape==='outline'?'outline':'ring',w:Math.max(1,Math.min(6,Math.round(+f.w)||2)),off:Math.max(0,Math.min(6,Math.round(+f.off)||0)),str:Math.max(10,Math.min(100,Math.round(+f.str)||100))};const ic={...ICON_DEFAULT,...(s.icons||{})};s.icons={set:ICON_SETS[ic.set]?ic.set:'lucide',stroke:Math.max(1,Math.min(3,Math.round((+ic.stroke||2)*4)/4)),weight:PH_W.includes(ic.weight)?ic.weight:'regular'};
+  if(!SUP[s.sup])s.sup='analogous';s.accent=s.accent==='black'?'black':'hue';s.support=s.support==='neutrals'?'neutrals':'harmony';if(s.supFam&&!TW[s.supFam])s.supFam=null;if(!isFinite(+s.radius)){s.radius=8;s.pill=false}s.radius=Math.max(0,Math.min(32,+s.radius));s.pill=!!s.pill;delete s.round;s.appStyle=validAppStyle(s.appStyle);if(s.dens==='app'?!s.appStyle:!DENS[s.dens])s.dens='default';const sd=s.dens==='app'?s.appStyle:DENS[s.dens];s.unit=+s.unit;if(!isFinite(s.unit))s.unit=sd.unit;s.unit=qUnit(s.unit);const ph=sd.h;s.h=Object.fromEntries(HK.map(k=>{const v=Math.round(+((s.h||{})[k]));return [k,isFinite(v)?Math.max(H_MIN,Math.min(H_MAX,v)):ph[k]]}));const f={...FOCUS_DEFAULT,...(s.focus||{})};s.focus={shape:f.shape==='outline'?'outline':'ring',w:Math.max(1,Math.min(6,Math.round(+f.w)||2)),off:Math.max(0,Math.min(6,Math.round(+f.off)||0)),str:Math.max(10,Math.min(100,Math.round(+f.str)||100))};const ic={...ICON_DEFAULT,...(s.icons||{})};s.icons={set:ICON_SETS[ic.set]?ic.set:'lucide',stroke:Math.max(1,Math.min(3,Math.round((+ic.stroke||2)*4)/4)),weight:PH_W.includes(ic.weight)?ic.weight:'regular'};
   s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;s.tint=n(s.tint,0);s.shStr=n(s.shStr,50);s.shSoft=n(s.shSoft,50);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=DEFAULTS.ui;if(!s.mono)s.mono=DEFAULTS.mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}return s}
 function diffCore(a,b){const out=[],nz=s=>String(s).replace(/\s+/g,' ').trim().toLowerCase();
   for(const m of ['light','dark']){const A=a[m]||{},B=b[m]||{};
@@ -2257,7 +2277,7 @@ async function openFiles(list){undoReset();
 // ---- the package ----
 let pTgt='css',pFile=0,pBuilt=null;
 // the settings a recipe carries (stylist.json, and "Send to your agent")
-const RECIPE_KEYS=['accent','fam','sat','warm','support','tint','shStr','shSoft','sh','motion','sup','supFam','ui','mono','radius','pill','dens','unit','h','focus','icons','track'];
+const RECIPE_KEYS=['appStyle','accent','fam','sat','warm','support','tint','shStr','shSoft','sh','motion','sup','supFam','ui','mono','radius','pill','dens','unit','h','focus','icons','track'];
 function recipeSettings(){return Object.fromEntries(RECIPE_KEYS.map(k=>[k,k==='track'?{base:trackOf().base}:S[k]]))}
 function buildPackage(tg){const core=coreCSS(tg),snap=parseCSS(core);
   const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:tg,exported:new Date().toISOString(),
@@ -2735,13 +2755,22 @@ function styleEdits(){const st=stOf(S.dens),u=unitOf(),out=[];
   if(Object.keys(st.focus).some(k=>fo[k]!==st.focus[k]))out.push(['Focus','edited',`${st.name}’s`]);
   if(Object.keys(st.icons).some(k=>ic[k]!==st.icons[k]))out.push(['Icons','edited',`${st.name}’s`]);
   if(!same(MK.map(k=>mo[k]).concat(mo.exit,mo.reduced),MK.map(k=>st.motion[k]).concat(st.motion.exit,st.motion.reduced)))out.push(['Motion','edited',`${st.name}’s`]);
+  const col=styleColour();if(col&&COLOUR_KEYS.some(k=>(S[k]??null)!==(col[k]??null)))out.push(['Colour','edited',`${st.name}’s`]);
   return out}
 // picking a Style sets every control it holds (all but colour); ⌘Z takes it back
-function styleInto(k){const d=stOf(k),c=o=>JSON.parse(JSON.stringify(o));S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;S.mono=d.mono;
+// the colour a Style carries: only the app's own Style has colour; Stylist's Styles leave colour as it is
+const COLOUR_KEYS=['accent','fam','sat','warm','support','sup','supFam','tint'];
+const styleColour=(k=S.dens)=>k==='app'&&S.appStyle&&S.appStyle.colour?{...S.appStyle.colour}:null;
+// The app's own Style: a snapshot of the app as it is now (every Style control and its colour), named after the app.
+// Made when a move matches an app ("Match my app"); picking it again restores that look.
+function makeAppStyle(name){const d=stOf(S.dens==='app'?'default':S.dens),c=o=>JSON.parse(JSON.stringify(o));
+  return validAppStyle({name:name||APP.name||'App style',desc:'Matched from the app',inset:d.inset,fs:d.fs,pad:d.pad,unit:unitOf(),h:{...hOf()},radius:S.radius,pill:!!S.pill,
+    ui:S.ui,mono:S.mono,track:{base:trackOf().base},sh:c(shOf()),focus:c(focusOf()),icons:c(iconOf()),motion:c(motionOf()),colour:Object.fromEntries(COLOUR_KEYS.map(k=>[k,S[k]??null]))})}
+function styleInto(k){const d=stOf(k),c=o=>JSON.parse(JSON.stringify(o)),col=styleColour(k);if(col)Object.assign(S,col);S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;S.mono=d.mono;
   S.track=c(d.track);S.sh=c(d.sh);S.focus=c(d.focus);S.icons=c(d.icons);S.motion=c(d.motion);loadFont(d.ui);loadFont(d.mono)}
 function setStyle(k){styleInto(k);apply()}
 // Switching or resetting a style applies at once; ⌘Z / Ctrl+Z takes it back (20-undo.js).
-function switchStyle(k){const d=stOf(k),same=k===S.dens;if(same&&!styleEdits().length)return;
+function switchStyle(k){if(k==='app'&&!S.appStyle||k!=='app'&&!DENS[k])return;const d=stOf(k),same=k===S.dens;if(same&&!styleEdits().length)return;
   setStyle(k);toast(`${same?`${d.name}: back to its own values`:`Style: ${d.name}`} · ${UNDO_KEY} to undo`)}
 // =================== Motion view: the three springs drawn as curves, and live demos that use the tokens ===================
 let motBuilt=false;
@@ -2784,9 +2813,10 @@ function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;co
   el.querySelectorAll('.m-cv').forEach(c=>{const k=c.dataset.k,t=mt[k];c.querySelector('.cv').innerHTML=curveSVG(k);c.querySelector('code').textContent=`${t.duration}ms · ${t.bounce}% bounce · exit ${t.exit}ms`})}
 // =================== Reset dots: a control that differs from its baseline shows a dot; clicking it puts that control back ===================
 // Two baselines, no others: colour controls (accent, support, neutrals, containers) compare with Stylist's colour defaults,
-// the same for every Style; every other control compares with the chosen Style (stOf). Brand compares with the app's files.
+// the same for every Style, or, on the app's own Style, with its matched colours; every other control compares with the
+// chosen Style (stOf). Brand compares with the app's files.
 const COLOUR_RESET=new Set(['accent','support','neutrals','containers']);
-function resetDefs(){const st=stOf(S.dens),C=DEFAULTS,h2=id=>$(id)&&$(id).closest('h2'),row=sel=>document.querySelector(sel);
+function resetDefs(){const st=stOf(S.dens),C={...DEFAULTS,...(styleColour()||{})},h2=id=>$(id)&&$(id).closest('h2'),row=sel=>document.querySelector(sel);
   const fo=focusOf(),ic=iconOf(),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),warmLab=w=>w<45?'cool':w>55?'warm':'grey';
   return [
    // a hue's family only counts while a hue is used; a harmony only while support uses one
@@ -2810,7 +2840,7 @@ function resetDefs(){const st=stOf(S.dens),C=DEFAULTS,h2=id=>$(id)&&$(id).closes
    {at:()=>h2('densOut'),what:'style',def:`${st.name}’s own values`,ch:()=>styleEdits().length>0,go:()=>{switchStyle(S.dens);return 'own'}},
    ...HK.map(k=>({at:()=>row(`.hf input[data-h="${k}"]`)&&row(`.hf input[data-h="${k}"]`).closest('.hf').firstElementChild,what:`${k} height`,def:`${st.h[k]*st.unit}px`,ch:()=>hOf()[k]!==st.h[k],go:()=>{S.h={...hOf(),[k]:st.h[k]}}})),
    {at:()=>h2('unitOut'),what:'spacing unit',def:`${st.unit}px`,ch:()=>unitOf()!==st.unit,go:()=>{S.unit=st.unit}}]}
-const resetFrom=r=>r.what==='brand'?'the app’s files':COLOUR_RESET.has(r.what)?'default colours':stOf(S.dens).name;
+const resetFrom=r=>r.what==='brand'?'the app’s files':COLOUR_RESET.has(r.what)?(styleColour()?stOf(S.dens).name:'default colours'):stOf(S.dens).name;
 let RS=[];
 function renderResets(){RS=resetDefs();RS.forEach((r,i)=>{const el=r.at();if(!el)return;let d=el.querySelector(':scope>.rdot[data-ri]');
   if(!d){d=document.createElement('button');d.type='button';d.className='rdot';d.dataset.ri=i;const o=el.tagName==='H2'&&el.querySelector(':scope>output');o?el.insertBefore(d,o):el.append(d)}

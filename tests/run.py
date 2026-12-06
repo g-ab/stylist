@@ -689,7 +689,7 @@ async def main():
         await pg.wait_for_timeout(450)
         s2 = await pg.evaluate(snap)
         to = await pg.evaluate("()=>[...document.querySelectorAll('#dens button')].map(b=>b.dataset.v).find(v=>v!==S.dens)")
-        await pg.evaluate("showTab('style')"); await pg.click(f'#dens button[data-v="{to}"]'); await pg.wait_for_timeout(450)
+        await pg.evaluate("showTab('style')"); await pg.click("#densBtn"); await pg.click(f'#dens button[data-v="{to}"]'); await pg.wait_for_timeout(450)
         s3 = await pg.evaluate(snap)
         mod = "Meta" if await pg.evaluate("MAC") else "Control"
         await pg.locator("body").click(position={"x": 700, "y": 5}, force=True)
@@ -740,6 +740,23 @@ async def main():
         await pg.keyboard.press(f"{mod}+z"); await pg.wait_for_timeout(60)
         un = await pg.evaluate("()=>({dens:S.dens,blur:shOf().blur,exit:motionOf().exit,radius:S.radius})")
         check("undo takes a Style switch back, shadows and motion included", un == {"dens": "default", "blur": 9, "exit": 40, "radius": 12} and not errors, (un, errors[:2]))
+        # the app's own Style (a matched app): a snapshot, colour included; no dots as matched; edits reset to it
+        ap = await pg.evaluate("""()=>{localStorage.clear();startNew('Website','css');S={...S,accent:'hue',fam:'teal',sat:60,warm:30,radius:6,ui:'Inter',sh:{...shOf(),blur:7}};
+            S.appStyle=makeAppStyle('Website');S.dens='app';apply();renderResets();const o={matched:[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip),name:$('densNm').textContent,
+              list:[...$('dens').querySelectorAll('.lh,button')].map(e=>e.classList.contains('lh')?'#'+e.textContent:e.dataset.v)};
+            S={...S,fam:'blue',radius:10};apply();o.edited=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip).sort();o.count=$('densOut').textContent;
+            switchStyle('soft');o.soft={dots:[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip).sort(),fam:S.fam,radius:S.radius};
+            switchStyle('app');o.back={dots:[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip),fam:S.fam,sat:S.sat,warm:S.warm,radius:S.radius,ui:S.ui,blur:shOf().blur};return o}""")
+        check("the app's own Style: listed under 'Your app', no dots as matched, edits reset to its values (colour too)",
+              ap["matched"] == [] and ap["name"] == "Website" and ap["list"] == ["#Stylist’s Styles", "default", "soft", "dense", "#Your app", "app"]
+              and ap["edited"] == ["Reset accent to teal · 60% (Website)", "Reset radius to 6px (Website)", "Reset style to Website’s own values"] and ap["count"] == "2 changes"
+              and ap["soft"]["fam"] == "blue" and ap["soft"]["radius"] == 12 and "Reset accent to black · 100% (default colours)" in ap["soft"]["dots"]
+              and ap["back"] == {"dots": [], "fam": "teal", "sat": 60, "warm": 30, "radius": 6, "ui": "Inter", "blur": 7}, ap)
+        rt = await pg.evaluate("""async()=>{const pk=buildPackage('css');S={...DEFAULTS};apply();await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));renderResets();
+            return {dens:S.dens,name:S.appStyle&&S.appStyle.name,review:APP.review.length,dots:[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip)}}""")
+        check("the app's own Style is saved in stylist.json and opens as it was", rt == {"dens": "app", "name": "Website", "review": 0, "dots": []}, rt)
+        none = await pg.evaluate("()=>{localStorage.clear();startNew('Plain','css');return [...$('dens').querySelectorAll('.lh')].map(e=>e.textContent)}")
+        check("without its own Style, the dropdown lists only Stylist's Styles", none == ["Stylist’s Styles"], none)
         await pg.close()
 
         # 7. The export dialog keeps its download button in view, even in small windows

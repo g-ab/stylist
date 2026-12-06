@@ -53,12 +53,12 @@ function renderTokens(){
      <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>
      <div class="t-tys">${type}</div>
      <div class="t-sub" style="margin-top:14px">Letter spacing · Tracking ${t.track.base}em on all text · the steps follow it</div>
-     ${USE_FOOT('font')}<div class="t-trs">${TK.map(k=>`<div class="t-tr"><span class="t-tn"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>--tracking-${k} · ${t.track[k]}em</small></span><span style="letter-spacing:var(--tracking-${k});font:600 ${DENS[S.dens].fs+5}px/1.3 var(--font-ui)">Spring campaign</span><span style="letter-spacing:var(--tracking-${k});font:600 11px var(--font-mono);text-transform:uppercase;color:var(--muted)">Front W × H</span></div>`).join('')}</div></div>
+     ${USE_FOOT('font')}<div class="t-trs">${TK.map(k=>`<div class="t-tr"><span class="t-tn"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>--tracking-${k} · ${t.track[k]}em</small></span><span style="letter-spacing:var(--tracking-${k});font:600 ${densOf().fs+5}px/1.3 var(--font-ui)">Spring campaign</span><span style="letter-spacing:var(--tracking-${k});font:600 11px var(--font-mono);text-transform:uppercase;color:var(--muted)">Front W × H</span></div>`).join('')}</div></div>
    <div class="k-card t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
      <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
    <div class="t-cols three">
      <div class="k-card t-card"><div class="blk-h"><div><h4>Spacing</h4><p>Steps of ${t.space[1]}px</p></div></div><div class="t-sps">${sp}</div>${USE_FOOT('step')}</div>
      <div class="k-card t-card"><div class="blk-h"><div><h4>Radius</h4><p>${cornerName()} · one choice sets every step</p></div></div><div class="t-rds">${rd}</div>${USE_FOOT('step')}</div>
-     <div class="k-card t-card"><div class="blk-h"><div><h4>Sizes</h4><p>${densCustom()?'Custom':DENS[S.dens].name} density</p></div></div><div class="t-szs">${sz}</div></div>
+     <div class="k-card t-card"><div class="blk-h"><div><h4>Sizes</h4><p>${densCustom()?'Custom':densOf().name} density</p></div></div><div class="t-szs">${sz}</div></div>
    </div>`;
 }

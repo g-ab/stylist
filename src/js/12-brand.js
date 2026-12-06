@@ -155,13 +155,22 @@ function styleEdits(){const st=stOf(S.dens),u=unitOf(),out=[];
   if(Object.keys(st.focus).some(k=>fo[k]!==st.focus[k]))out.push(['Focus','edited',`${st.name}’s`]);
   if(Object.keys(st.icons).some(k=>ic[k]!==st.icons[k]))out.push(['Icons','edited',`${st.name}’s`]);
   if(!same(MK.map(k=>mo[k]).concat(mo.exit,mo.reduced),MK.map(k=>st.motion[k]).concat(st.motion.exit,st.motion.reduced)))out.push(['Motion','edited',`${st.name}’s`]);
+  const col=styleColour();if(col&&COLOUR_KEYS.some(k=>(S[k]??null)!==(col[k]??null)))out.push(['Colour','edited',`${st.name}’s`]);
   return out}
 // picking a Style sets every control it holds (all but colour); ⌘Z takes it back
-function styleInto(k){const d=stOf(k),c=o=>JSON.parse(JSON.stringify(o));S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;S.mono=d.mono;
+// the colour a Style carries: only the app's own Style has colour; Stylist's Styles leave colour as it is
+const COLOUR_KEYS=['accent','fam','sat','warm','support','sup','supFam','tint'];
+const styleColour=(k=S.dens)=>k==='app'&&S.appStyle&&S.appStyle.colour?{...S.appStyle.colour}:null;
+// The app's own Style: a snapshot of the app as it is now (every Style control and its colour), named after the app.
+// Made when a move matches an app ("Match my app"); picking it again restores that look.
+function makeAppStyle(name){const d=stOf(S.dens==='app'?'default':S.dens),c=o=>JSON.parse(JSON.stringify(o));
+  return validAppStyle({name:name||APP.name||'App style',desc:'Matched from the app',inset:d.inset,fs:d.fs,pad:d.pad,unit:unitOf(),h:{...hOf()},radius:S.radius,pill:!!S.pill,
+    ui:S.ui,mono:S.mono,track:{base:trackOf().base},sh:c(shOf()),focus:c(focusOf()),icons:c(iconOf()),motion:c(motionOf()),colour:Object.fromEntries(COLOUR_KEYS.map(k=>[k,S[k]??null]))})}
+function styleInto(k){const d=stOf(k),c=o=>JSON.parse(JSON.stringify(o)),col=styleColour(k);if(col)Object.assign(S,col);S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;S.mono=d.mono;
   S.track=c(d.track);S.sh=c(d.sh);S.focus=c(d.focus);S.icons=c(d.icons);S.motion=c(d.motion);loadFont(d.ui);loadFont(d.mono)}
 function setStyle(k){styleInto(k);apply()}
 // Switching or resetting a style applies at once; ⌘Z / Ctrl+Z takes it back (20-undo.js).
-function switchStyle(k){const d=stOf(k),same=k===S.dens;if(same&&!styleEdits().length)return;
+function switchStyle(k){if(k==='app'&&!S.appStyle||k!=='app'&&!DENS[k])return;const d=stOf(k),same=k===S.dens;if(same&&!styleEdits().length)return;
   setStyle(k);toast(`${same?`${d.name}: back to its own values`:`Style: ${d.name}`} · ${UNDO_KEY} to undo`)}
 // =================== Motion view: the three springs drawn as curves, and live demos that use the tokens ===================
 let motBuilt=false;
@@ -204,9 +213,10 @@ function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;co
   el.querySelectorAll('.m-cv').forEach(c=>{const k=c.dataset.k,t=mt[k];c.querySelector('.cv').innerHTML=curveSVG(k);c.querySelector('code').textContent=`${t.duration}ms · ${t.bounce}% bounce · exit ${t.exit}ms`})}
 // =================== Reset dots: a control that differs from its baseline shows a dot; clicking it puts that control back ===================
 // Two baselines, no others: colour controls (accent, support, neutrals, containers) compare with Stylist's colour defaults,
-// the same for every Style; every other control compares with the chosen Style (stOf). Brand compares with the app's files.
+// the same for every Style, or, on the app's own Style, with its matched colours; every other control compares with the
+// chosen Style (stOf). Brand compares with the app's files.
 const COLOUR_RESET=new Set(['accent','support','neutrals','containers']);
-function resetDefs(){const st=stOf(S.dens),C=DEFAULTS,h2=id=>$(id)&&$(id).closest('h2'),row=sel=>document.querySelector(sel);
+function resetDefs(){const st=stOf(S.dens),C={...DEFAULTS,...(styleColour()||{})},h2=id=>$(id)&&$(id).closest('h2'),row=sel=>document.querySelector(sel);
   const fo=focusOf(),ic=iconOf(),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),warmLab=w=>w<45?'cool':w>55?'warm':'grey';
   return [
    // a hue's family only counts while a hue is used; a harmony only while support uses one
@@ -230,7 +240,7 @@ function resetDefs(){const st=stOf(S.dens),C=DEFAULTS,h2=id=>$(id)&&$(id).closes
    {at:()=>h2('densOut'),what:'style',def:`${st.name}’s own values`,ch:()=>styleEdits().length>0,go:()=>{switchStyle(S.dens);return 'own'}},
    ...HK.map(k=>({at:()=>row(`.hf input[data-h="${k}"]`)&&row(`.hf input[data-h="${k}"]`).closest('.hf').firstElementChild,what:`${k} height`,def:`${st.h[k]*st.unit}px`,ch:()=>hOf()[k]!==st.h[k],go:()=>{S.h={...hOf(),[k]:st.h[k]}}})),
    {at:()=>h2('unitOut'),what:'spacing unit',def:`${st.unit}px`,ch:()=>unitOf()!==st.unit,go:()=>{S.unit=st.unit}}]}
-const resetFrom=r=>r.what==='brand'?'the app’s files':COLOUR_RESET.has(r.what)?'default colours':stOf(S.dens).name;
+const resetFrom=r=>r.what==='brand'?'the app’s files':COLOUR_RESET.has(r.what)?(styleColour()?stOf(S.dens).name:'default colours'):stOf(S.dens).name;
 let RS=[];
 function renderResets(){RS=resetDefs();RS.forEach((r,i)=>{const el=r.at();if(!el)return;let d=el.querySelector(':scope>.rdot[data-ri]');
   if(!d){d=document.createElement('button');d.type='button';d.className='rdot';d.dataset.ri=i;const o=el.tagName==='H2'&&el.querySelector(':scope>output');o?el.insertBefore(d,o):el.append(d)}

@@ -32,7 +32,7 @@ const CORNERS=[{name:'None',r:0},{name:'XS',r:2},{name:'S',r:4},{name:'M',r:6},{
 const RSTEP={xs:.375,sm:.5,md:.75,lg:1,xl:1.5,'2xl':2};
 // Nested radius: something sitting close inside a container (inset ≤ 8px) gets corners parallel to its own: outer = inner + inset + border.
 // Pill inside → pill outside. Cards and dialogs (big padding) keep their scale step: the rule would make them bloated.
-const NEST={bar:{inner:'lg',inset:()=>DENS[S.dens].inset,border:0,pill:true,label:'bar · lg + inset'},segmented:{inner:'md',inset:()=>2,border:1,pill:true,label:'segmented · md + 2 + 1px border'},menu:{inner:'md',inset:()=>4,border:1,pill:false,label:'menu · md + 4 + 1px border'}};
+const NEST={bar:{inner:'lg',inset:()=>densOf().inset,border:0,pill:true,label:'bar · lg + inset'},segmented:{inner:'md',inset:()=>2,border:1,pill:true,label:'segmented · md + 2 + 1px border'},menu:{inner:'md',inset:()=>4,border:1,pill:false,label:'menu · md + 4 + 1px border'}};
 function nestScale(){const r=radiusScale(),o={};for(const k in NEST){const n=NEST[k];o[k]=S.pill&&n.pill?9999:+(r[n.inner]+n.inset()+n.border).toFixed(2)}return o}
 const nestVars=t=>Object.fromEntries(Object.entries(t.nest).map(([k,v])=>['radius-'+k,v>=9999?'9999px':v+'px']));
 // =================== Motion: three spring speeds + quicker tween exits. Independent of Style. ===================
@@ -62,14 +62,17 @@ const DENS={default:{name:'Stylist',desc:'Today’s look',inset:4,unit:4,fs:14,h
 // A Style is a preset of every control except colour (colour is the same for every Style: DEFAULTS). A Style lists only
 // what makes it different; stOf() fills the rest from Stylist's defaults (numbers font, tracking, shadows, focus, icons,
 // motion are the same for every Style until their per-Style values are decided).
-const stOf=k=>{const d=DENS[k]||DENS.default,m=d.motion||{};
+// The Style in use: one of Stylist's (DENS) or the app's own ('app': S.appStyle, a snapshot of a matched app's values,
+// colour included, saved in its stylist.json). Read a Style through densOf()/stOf(), never DENS[S.dens] directly.
+const densOf=(k=S.dens)=>k==='app'&&S.appStyle?S.appStyle:(DENS[k]||DENS.default);
+const stOf=k=>{const d=densOf(k),m=d.motion||{};
   return {...d,pad:d.pad??5,radius:d.radius??8,pill:!!d.pill,ui:d.ui||'Schibsted Grotesk',mono:d.mono||'IBM Plex Mono',track:{base:0,...(d.track||{})},
     sh:{...SH_DEFAULT,...(d.sh||{})},focus:{...FOCUS_DEFAULT,...(d.focus||{})},icons:{...ICON_DEFAULT,...(d.icons||{})},
     motion:{...MOTION_DEFAULT,...m,...Object.fromEntries(MK.map(x=>[x,{...MOTION_DEFAULT[x],...(m[x]||{})}]))}}};
 // Control heights: four sizes, each a whole multiple of the spacing unit (so Tailwind/shadcn h-N classes land exactly). Bar = md + 2 × inset.
 const HK=['xs','sm','md','lg'],H_MIN=3,H_MAX=24;
-const hOf=()=>({...DENS[S.dens].h,...(S.h||{})}), hPx=()=>{const u=unitOf(),h=hOf();return Object.fromEntries(HK.map(k=>[k,h[k]*u]))};
-const barOf=()=>hPx().md+2*DENS[S.dens].inset, presetBar=d=>d.h.md*d.unit+2*d.inset;
+const hOf=()=>({...densOf().h,...(S.h||{})}), hPx=()=>{const u=unitOf(),h=hOf();return Object.fromEntries(HK.map(k=>[k,h[k]*u]))};
+const barOf=()=>hPx().md+2*densOf().inset, presetBar=d=>d.h.md*d.unit+2*d.inset;
 // Focus: Stylist's own terms; libraries that fix part of it get those controls greyed out (see LENS_OFF)
 const FOCUS_DEFAULT={shape:'ring',w:2,off:2,str:100};
 const focusOf=()=>({...FOCUS_DEFAULT,...(S.focus||{})});
@@ -86,10 +89,10 @@ const RX_H=[6,8,10,12]; // Radix sizes 1–4 = --space-5…8 = these multiples o
 const LIB_FOCUS={shadcn:{shape:'ring',w:3,off:0},radix:{shape:'outline',w:2,off:2}};
 const effFocus=()=>({...focusOf(),...(LIB_FOCUS[APP.target]||{})});
 const effHpx=()=>APP.target==='radix'?Object.fromEntries(HK.map((k,i)=>[k,RX_H[i]*unitOf()])):hPx();
-const effBar=()=>effHpx().md+2*DENS[S.dens].inset;
+const effBar=()=>effHpx().md+2*densOf().inset;
 // Spacing: one base unit (px, whole pixels) × a fixed scale. A density preset sets heights, text and the unit; editing the unit makes it Custom.
 const SPACE=[1,2,3,4,6,8,12,16],RX_SPACE=[1,2,3,4,6,8,10,12,16],UNIT_MIN=2,UNIT_MAX=12;
-const unitOf=()=>S.unit??DENS[S.dens].unit, densCustom=()=>unitOf()!==DENS[S.dens].unit||HK.some(k=>hOf()[k]!==DENS[S.dens].h[k]);
+const unitOf=()=>S.unit??densOf().unit, densCustom=()=>unitOf()!==densOf().unit||HK.some(k=>hOf()[k]!==densOf().h[k]);
 const rem=px=>+(px/16).toFixed(4)+'rem';
 // the unit is whole pixels: arrow keys step 0.125rem (2px), typed values round to the nearest pixel
 const qUnit=px=>Math.max(UNIT_MIN,Math.min(UNIT_MAX,Math.round(px))), pxs=v=>+v.toFixed(2)+'px';
@@ -164,5 +167,5 @@ const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 // Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.
 // Colour: grey neutrals, the black accent, support from the neutrals (fam and sup are kept for when a hue or a harmony is picked).
 const DEFAULTS={accent:'black',support:'neutrals',sup:'analogous',supFam:null,fam:'blue',sat:100,warm:50,
- ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0}};
+ ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
 let S={...DEFAULTS},mode='light';

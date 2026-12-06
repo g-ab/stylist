@@ -54,7 +54,7 @@ function deriveRaw(m){
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
 function apply(){
-  const c=derive(mode),r=radiusScale(),d=DENS[S.dens],hp=effHpx(),fo=effFocus();
+  const c=derive(mode),r=radiusScale(),d=densOf(),hp=effHpx(),fo=effFocus();
   const bg=BG.mode==='paper'?c.paper:BG.mode==='custom'?BG.color:(mode==='dark'?c.sheet:'#ffffff');
   const mn=document.querySelector('main');mn.style.setProperty('--mainbg',bg);
   mn.classList.toggle('dk',BG.mode==='custom'?isDarkHex(BG.color):mode==='dark');
@@ -95,7 +95,7 @@ function apply(){
   loadFont(S.ui);loadFont(S.mono);
   document.querySelectorAll('.fbtn').forEach(b=>{const n=S[b.dataset.k];b.innerHTML=`<span class="fn" style="font-family:${fam(n)},system-ui">${n}</span>${custom[n]?'<span class="cu">File</span>':''}<svg viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>`});
   document.querySelectorAll('#round button').forEach(b=>{const c=CORNERS[+b.dataset.i];b.setAttribute('aria-pressed',c.r===S.radius&&!!c.pill===!!S.pill)});$('rOut').textContent=`${cornerName()} · ${r.sm}/${r.md}/${r.lg}/${r.xl}px`;
-  const U=unitOf();document.querySelectorAll('#dens button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.dens));
+  const U=unitOf();renderDensList();
   {const n=typeof styleEdits==='function'?styleEdits().length:0;$('densOut').textContent=n?`${n} change${n>1?'s':''}`:''}
   renderDensSpec();
   if(typeof renderLens==='function'){renderHeights();renderFocus();renderLens();renderHeightGuides();renderAppBar();if(typeof renderStart==='function')renderStart()}
@@ -132,7 +132,11 @@ function setupText(d){ // short: a request line, the settings (compact) and any 
     ...(d.files.length?d.files.flatMap(f=>['',`<!-- stylist-file ${f.name} -->`,'````'+(/\.svg$/.test(f.name)?'svg':/\.css$/.test(f.name)?'css':'markdown'),f.text.replace(/\r\n/g,'\n').trim(),'````']):[]),''].join('\n');
 }
 $('round').innerHTML=CORNERS.map((c,i)=>`<button data-i="${i}" title="${c.name}${c.pill?': XL radius, pill-shaped buttons and fields':' · '+c.r+'px'}"><i style="border-radius:${c.pill?'999px':Math.min(c.r*1.25,11)+'px'}"></i>${c.name}</button>`).join('');
-$('dens').innerHTML=Object.entries(DENS).filter(([k,v])=>!v.legacy).map(([k,v])=>`<button data-v="${k}" title="${v.desc}">${v.name}</button>`).join('');
+// The Style dropdown: Stylist's Styles, then the app's own when it has one (a matched app)
+function renderDensList(){const it=(k,v)=>`<button type="button" role="option" data-v="${k}" aria-selected="${k===S.dens}"><b>${escH(v.name)}</b><small>${escH(v.desc||'')}</small></button>`;
+  $('dens').innerHTML=`<div class="lh">Stylist’s Styles</div>`+Object.entries(DENS).filter(([k,v])=>!v.legacy).map(([k,v])=>it(k,v)).join('')
+    +(S.appStyle?`<hr><div class="lh">Your app</div>`+it('app',S.appStyle):'');
+  $('densNm').textContent=densOf().name}
 // Black comes first, set apart from the hues by a hairline; it shows the black of the current neutrals (renderBlackCtl)
 $('swatches').innerHTML=`<button data-f="black" class="blk" title="Black: the darkest of your neutrals (near-white in dark mode)" aria-label="Black"></button><i class="sep" aria-hidden="true"></i>`+FAMS.map(f=>`<button data-f="${f}" title="${f}" aria-label="${f}" style="background:${solidOf(f)}"></button>`).join('');
 // the black swatch follows the neutrals; with black chosen, the Muted–Vivid track shows its range (the floor at Muted, black at Vivid)

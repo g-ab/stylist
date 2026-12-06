@@ -1,5 +1,5 @@
 // ---- export: one set of tokens, written for each destination ----
-function tokens(){const d=DENS[S.dens];
+function tokens(){const d=densOf();
   return {light:derive('light'),dark:derive('dark'),
     font:{ui:`"${S.ui}", system-ui, sans-serif`,mono:`"${S.mono}", ui-monospace, monospace`},
     radius:radiusScale(),nest:nestScale(),motion:motionTokens(),round:S.pill?'9999px':'0px',
