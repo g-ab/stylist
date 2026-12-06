@@ -42,7 +42,7 @@ function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'|
   $('mvBack').textContent=wait?'← Back':'← Back to the review';
   $('mvTitle').textContent=wait?`${r} isn’t on Stylist yet`:ph==='opening'?`Opening ${MV.g.repo} in the editor…`:`Applying your review to ${r}`;
   $('mvLead').textContent=wait?'Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.'
-    :`Your assistant applies what you decided on ${MV_BRANCH}. Then the editor opens with your app from that branch: restyle it as much as you like, and merge into your default branch when you’re ready.`;
+    :`Your assistant applies the review on ${MV_BRANCH}. Then the editor opens with your app from that branch: restyle it as much as you like, and merge into your default branch when you’re ready.`;
   $('mvAskT').textContent=wait?'Paste this in Claude Code':'Paste this back in Claude Code';
   $('mvAskP').innerHTML=wait?`Open a Claude Code session on <b>${escH(r)}</b> (web or desktop) and paste:`:'In the same Claude Code session:';
   $('mvPickF').hidden=!wait;if(wait)renderMvPick();
@@ -56,10 +56,9 @@ function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'|
       ['Values matched to tokens',n('changes',`${p.places!=null?p.places+' places → ':''}${p.changes} change${p.changes===1?'':'s'} to review`)],
       ['Review ready',ready?'Saved on '+MV_BRANCH:'']];
     cur=Math.min(at+1,5);done=ready;$('mvOpen').hidden=!ready;$('mvLater').hidden=ready}
-  else{const k=MV.kept||0;
-    rows=[['Review done',MV.sum0||''],
+  else{rows=[['Review done',MV.sum0||''],
       ['Line received',at>=5?'Applying on '+MV_BRANCH:'Waiting for you to paste the line'],
-      ['Kept values applied',at>=6?(k?`${k} value${k===1?'':'s'} kept as the app’s own`:'Nothing kept as is'):''],
+      ['Pull request opened',at>=6?(p.pr?'A draft, not merged':'Applied on '+MV_BRANCH):''],
       [`Opening ${MV.g.repo} in the editor`,ph==='opening'?`Reading the Stylist files from ${MV_BRANCH}…`:'From '+MV_BRANCH+', before merging']];
     cur=ph==='opening'?3:at>=6?3:at>=5?2:1;done=false;$('mvOpen').hidden=true;$('mvLater').hidden=false}
   $('mvSteps').innerHTML=rows.map((x,i)=>{const st=i<cur||done?'done':i===cur?'now':'todo';

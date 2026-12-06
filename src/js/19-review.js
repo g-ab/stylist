@@ -1,11 +1,12 @@
 // ---- Review mode: the user goes through the assistant's proposal screen by screen (agreed in the canvas, 30 Nov) ----
 // review.json lists the captured screens (each as it is and with the changes) and the changes, each with its places
-// in pixels of the capture. Every change starts on "Use token"; the user can switch it to "Keep as is" (the value
-// stays the app's own). Decisions are kept in this browser per review. Done gives one line to paste back, listing
-// only the changes kept as is; then review mode closes and the Move onto Stylist screen follows the assistant (18-move.js).
-let RV=null; // {g, data, urls:{path:objectURL}, at, view, show, split, sel, decided:{id:screenId}, keep:{id:true}, reviewed:{screenId:true}}
+// in pixels of the capture. The review is awareness only (6 Dec 2026): it shows where Stylist's steps differ from the app,
+// with nothing to choose per change; every change uses the token. Which screens were seen is kept in this browser per
+// review. Done gives one line to paste back; then review mode closes and the Move onto Stylist screen follows the
+// assistant (18-move.js).
+let RV=null; // {g, data, urls:{path:objectURL}, at, view, show, split, sel, reviewed:{screenId:true}}
 const rvKey=()=>`stylist.review.v1:${RV.g.owner}/${RV.g.repo}:${RV.data.made||''}`;
-function rvStore(){try{localStorage.setItem(rvKey(),JSON.stringify({at:RV.at,decided:RV.decided,keep:RV.keep,reviewed:RV.reviewed}))}catch(e){}}
+function rvStore(){try{localStorage.setItem(rvKey(),JSON.stringify({at:RV.at,reviewed:RV.reviewed}))}catch(e){}}
 const RV_CATS={colours:'Colours',corners:'Corners',shadows:'Shadows',type:'Type',sizes:'Sizes'};
 const rvShots=()=>RV.data.screens||[];
 const rvHere=s=>(RV.data.changes||[]).filter(c=>c.where&&c.where[s.id]&&c.where[s.id].length);
@@ -14,7 +15,7 @@ async function rvOpen(){if(!MV)return;document.body.classList.add('reviewing');$
   $('rvApp').textContent=MV.g.repo;$('rvLoading').hidden=false;$('rvLoading').textContent='Reading the review…';$('rvBody').hidden=true;
   let data;try{data=await ghRead(MV.g,MV_DIR+'review.json')}catch(e){data=null}
   if(!data||!Array.isArray(data.screens)||!data.screens.length){$('rvLoading').textContent='The review couldn’t be read from '+MV_BRANCH+'. Ask your assistant to push it again.';return}
-  RV={g:MV.g,data,urls:{},at:0,view:'now',show:true,split:50,sel:null,decided:{},keep:{},reviewed:{}};
+  RV={g:MV.g,data,urls:{},at:0,view:'now',show:true,split:50,sel:null,reviewed:{}};
   try{Object.assign(RV,JSON.parse(localStorage.getItem(rvKey())||'{}'))}catch(e){}
   RV.at=Math.min(RV.at||0,rvShots().length-1);
   // the app's fonts, so type samples are shown in the real font (the captures can't have them)
@@ -29,10 +30,10 @@ function rvClose(){document.body.classList.remove('reviewing');if($('review'))$(
 function rvGo(i){const s=rvShots()[i];if(!s)return;RV.at=i;const h=rvHere(s);if(!h.some(c=>c.id===RV.sel))RV.sel=h[0]?h[0].id:null;rvStore();rvRender()}
 
 function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.data.changes||[];
-  const decided=all.filter(c=>RV.decided[c.id]).length,seen=shots.filter(x=>RV.reviewed[x.id]).length;
+  const seen=shots.filter(x=>RV.reviewed[x.id]).length;
   $('rvSegs').innerHTML=shots.map((x,i)=>`<span class="${RV.reviewed[x.id]?'on':''}${i===RV.at?' cur':''}" title="${escH(x.name)}"></span>`).join('');
-  $('rvCount').textContent=`${seen} of ${shots.length} screens · ${decided} of ${all.length} changes decided`;
-  $('rvDone').classList.toggle('pri',decided===all.length);
+  $('rvCount').textContent=`${seen} of ${shots.length} screens seen · ${all.length} change${all.length===1?'':'s'} to Stylist’s tokens`;
+  $('rvDone').classList.toggle('pri',seen===shots.length);
   $('rvName').textContent=s.name;$('rvPos').textContent=`${RV.at+1} of ${shots.length}`;
   $('rvPrev').disabled=RV.at===0;$('rvNext').disabled=RV.at===shots.length-1;
   // the capture: Now = as it is; Overlay = with the changes over it, right of the divider
@@ -53,28 +54,24 @@ function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.d
     return `<button type="button" data-i="${i}" class="${i===RV.at?'cur':''}" aria-current="${i===RV.at}"><span class="th"><img src="${RV.urls[x.before]||''}" alt=""></span>`
       +`<span class="nm"><span class="dot${rv?' on':''}" aria-hidden="true">${rv?'✓':''}</span>${escH(x.name)}</span><small>${rv?'Reviewed · ':''}${n} change${n===1?'':'s'}${rv?'':' to review'}</small></button>`}).join('');
   // the panel: this screen's changes
-  const prior=here.filter(c=>RV.decided[c.id]&&RV.decided[c.id]!==s.id).length;
-  $('rvPanelT').textContent=here.length?`${here.length} change${here.length===1?'':'s'} on this screen${prior?` · ${prior} already decided`:''}`:'No changes on this screen';
-  $('rvCards').innerHTML=here.map(c=>{const k=!!RV.keep[c.id],d=RV.decided[c.id],from=d&&d!==s.id?(shots.find(x=>x.id===d)||{}).name:'';
-    const sw=c.swatch||{},smp=c.sample;
-    return `<div class="rv-card${c.id===RV.sel?' sel':''}${from?' prior':''}" data-id="${escH(c.id)}" tabindex="0">`
+  $('rvPanelT').textContent=here.length?`${here.length} change${here.length===1?'':'s'} on this screen`:'No changes on this screen';
+  $('rvCards').innerHTML=here.map(c=>{const sw=c.swatch||{},smp=c.sample;
+    return `<div class="rv-card${c.id===RV.sel?' sel':''}" data-id="${escH(c.id)}" tabindex="0">`
       +`<div class="rv-ch"><span class="rv-sw" style="${sw.colour?`background:${escH(sw.colour)};`:''}${sw.radius?`border-radius:${escH(sw.radius)};`:''}${sw.shadow?`box-shadow:${escH(sw.shadow)};`:''}"></span>`
       +`<span><small>${escH(RV_CATS[c.category]||c.category||'')}</small><b>${escH(c.label||c.from+' → '+c.to)}</b><small>${escH([c.note,c.places!=null?c.places+' place'+(c.places===1?'':'s'):''].filter(Boolean).join(' · '))}</small></span></div>`
       +(smp?`<div class="rv-smp" style="font-family:'${escH((smp.font||'').replace(/'/g,''))}',sans-serif"><span style="font-size:${escH(smp.from||c.from)}">${escH(smp.text||'Sample text')}</span><i>→</i><span style="font-size:${escH(smp.to||c.to)}">${escH(smp.text||'Sample text')}</span></div>`:'')
-      +`<div class="rv-dec"><div class="seg" role="group" aria-label="Decision"><button type="button" data-k="use" aria-pressed="${!k}">Use token</button><button type="button" data-k="keep" aria-pressed="${k}">Keep as is</button></div>`
-      +`<small>${from?'Decided on '+escH(from):d?'Decided':'Proposed'}</small></div></div>`}).join('');
-  const last=RV.at===shots.length-1;$('rvNextCh').textContent=last?'Finish the review':'Next change'}
-// "Next change": this screen's changes are accepted as they stand, and the next screen opens (the last one: Done)
-function rvConfirm(){const s=rvShots()[RV.at];for(const c of rvHere(s))if(!RV.decided[c.id])RV.decided[c.id]=s.id;RV.reviewed[s.id]=true;
+      +`</div>`}).join('');
+  const last=RV.at===shots.length-1;$('rvNextCh').textContent=last?'Finish the review':'Next screen'}
+// "Next screen": this screen is marked seen, and the next one opens (the last one: Done)
+function rvConfirm(){const s=rvShots()[RV.at];RV.reviewed[s.id]=true;
   if(RV.at<rvShots().length-1)rvGo(RV.at+1);else{rvStore();rvRender();rvDone()}}
 
 // ---- Done: the line to paste back; the Move onto Stylist screen then follows the assistant to the end ----
-function rvLine(){const kept=(RV.data.changes||[]).filter(c=>RV.keep[c.id]);
-  return `Apply the Stylist review on ${MV_BRANCH}${RV.data.made?` (made ${RV.data.made})`:''}. Keep as is: ${kept.length?kept.map(c=>`${c.id} (${c.from} → ${c.to})`).join(', '):'nothing'}.`}
-function rvDone(){const all=RV.data.changes||[],kept=all.filter(c=>RV.keep[c.id]).length,open=all.filter(c=>!RV.decided[c.id]).length,use=all.length-kept;
-  MV.sum0=kept?`${use} change${use===1?' uses':'s use'} Stylist’s tokens, ${kept} stay${kept===1?'s':''} as the app’s own value${kept===1?'':'s'}`:`All ${use} change${use===1?'':'s'} use Stylist’s tokens`;
-  MV.sum=(open?`${open} change${open===1?'':'s'} you didn’t look at will use the token. `:'')+'Only the changes kept as is are in the line: everything else uses the token.';
-  MV.line=rvLine();MV.kept=kept;MV.phase='apply';MV.changedAt=Date.now();MV.err='';mvSave();rvClose();renderStart();mvPoll();$('mvCopy').focus()}
+function rvLine(){return `Apply the Stylist review on ${MV_BRANCH}${RV.data.made?` (made ${RV.data.made})`:''}.`}
+function rvDone(){const n=(RV.data.changes||[]).length;
+  MV.sum0=`All ${n} change${n===1?'':'s'} use Stylist’s tokens`;
+  MV.sum='Every change uses Stylist’s tokens: you can still adjust anything in the editor once it opens.';
+  MV.line=rvLine();MV.phase='apply';MV.changedAt=Date.now();MV.err='';mvSave();rvClose();renderStart();mvPoll();$('mvCopy').focus()}
 
 // ---- Wiring ----
 $('rvPrev').onclick=()=>rvGo(RV.at-1);$('rvNext').onclick=()=>rvGo(RV.at+1);
@@ -82,8 +79,7 @@ $('rvShow').onchange=e=>{RV.show=e.target.checked;rvRender()};
 $('rvView').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;RV.view=b.dataset.v;rvRender()};
 $('rvSplit').oninput=e=>{RV.split=+e.target.value;rvRender()};
 $('rvStrip').onclick=e=>{const b=e.target.closest('button[data-i]');if(b)rvGo(+b.dataset.i)};
-$('rvCards').onclick=e=>{const card=e.target.closest('.rv-card');if(!card)return;const id=card.dataset.id,b=e.target.closest('button[data-k]');RV.sel=id;
-  if(b){RV.keep[id]=b.dataset.k==='keep';if(!RV.decided[id])RV.decided[id]=rvShots()[RV.at].id}rvStore();rvRender()};
+$('rvCards').onclick=e=>{const card=e.target.closest('.rv-card');if(!card)return;RV.sel=card.dataset.id;rvStore();rvRender()};
 $('rvCards').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('rv-card')){e.preventDefault();RV.sel=e.target.dataset.id;rvRender()}};
 $('rvNextCh').onclick=rvConfirm;$('rvDone').onclick=rvDone;
 $('rvBack').onclick=()=>{rvClose();MV.phase='wait';mvSave();renderStart();mvPoll()};

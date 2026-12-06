@@ -61,22 +61,22 @@ app keeps its Stylist files in a sub-folder).
 8. **Capture with the changes and write the review:**
    `python3 <stylist>/migrate.py capture <app url> $REVIEW/screens.json $REVIEW --after`, then
    `python3 <stylist>/migrate.py review $REVIEW --app <owner>/<repo>`. Every value that differs between the two
-   captures becomes a change in `review.json`, with its places. Read its summary and the list: each change should be
-   a small, deliberate move to a token. If anything else changed (layout, a value for no reason), fix the code and
+   captures becomes a change in `review.json`, with its places. The review is awareness only: the user sees where
+   Stylist's steps (or the Style they picked) differ from the app; every change uses the token. Read its summary and
+   the list: each change should be a deliberate move to a token (small when matching; the Style's own values when the
+   user picked a Style). If anything else changed (layout, a value for no reason), fix the code and
    capture `--after` again. Don't commit `values.json` or `values-after.json` (they're large; add them to the
    app's `.gitignore`). Then
    `migrate.py progress $REVIEW ready --screens <n> --changes <n> --places <n>`, commit ("Stylist review: ready")
    and push. Tell the user the review is ready in their Stylist tab.
 9. **Wait for the user's line**, from Stylist's Done:
-   `Apply the Stylist review on stylist-review (made <time>). Keep as is: <id> (<from> → <to>), … | nothing.`
-   Apply it only if `<time>` is the `made` in `review.json`. Everything not listed uses the token.
+   `Apply the Stylist review on stylist-review (made <time>).`
+   Apply it only if `<time>` is the `made` in `review.json`.
 10. **Apply:** right away, `migrate.py progress $REVIEW applying --note "Got your line: applying it"`, commit and push,
-    so the user's tab shows the line arrived. For each change kept as is: give those places (`where` in `review.json`,
-    in pixels of each capture) back their original value, through an app token in `app-tokens.css`
-    (`--app-…: <from>`) rather than a hard-coded value. One commit for the kept values. Then remove the review's
-    screenshots and `review.json` (keep `progress.json`), commit and push.
+    so the user's tab shows the line arrived. Every change already uses its token. Remove the review's screenshots and
+    `review.json` (keep `progress.json`), commit and push.
 11. **Open a draft pull request** from `stylist-review` into the default branch, titled "Move <app> onto Stylist", with
-    the commits by area, the changes applied and the values kept as is. Then
+    the commits by area, how it started (matched, or the Style picked) and the changes applied. Then
     `migrate.py progress $REVIEW applied --pr <its link>`, commit and push: the user's Stylist tab opens the app in the
     editor from `stylist-review`, with a link to the pull request. **Don't merge it.** Tell the user they can restyle
     it as much as they like and merge when they're ready.
