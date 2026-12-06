@@ -711,6 +711,11 @@ async def main():
         # 6g. Styles hold every control but colour; reset dots compare with the chosen Style (colour: the colour defaults)
         pg, errors = await open_page(browser)
         mod = "Meta" if await pg.evaluate("MAC") else "Control"
+        await pg.evaluate("()=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply()}")
+        await pg.click("#stNew"); await pg.fill("#stName", "Soft app"); await pg.click('#stStyle [data-s="soft"]'); await pg.click('#stNewForm button[type="submit"]'); await pg.wait_for_timeout(100)
+        ss = await pg.evaluate("""()=>{renderResets();return {opts:[...$('stStyle').querySelectorAll('b')].map(b=>b.textContent),dens:S.dens,radius:S.radius,pill:S.pill,accent:S.accent,
+            dots:[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).length,base:APP.origin.base.settings.dens}}""")
+        check("Start new offers the Styles and starts on the one picked, with no dots", ss == {"opts": ["Stylist", "Soft", "Dense"], "dens": "soft", "radius": 12, "pill": True, "accent": "black", "dots": 0, "base": "soft"}, ss)
         sk = await pg.evaluate("""()=>{const need=['unit','h','radius','pill','ui','mono','track','sh','focus','icons','motion','inset','fs','pad'],colour=['accent','fam','sat','warm','support','sup','supFam','tint'];
             return Object.keys(DENS).filter(k=>!DENS[k].legacy).map(k=>[k,need.filter(n=>!(n in stOf(k))),colour.filter(n=>n in DENS[k])])}""")
         check("every Style holds every control but colour", all(not m and not c for _, m, c in sk), sk)

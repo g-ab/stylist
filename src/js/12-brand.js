@@ -157,8 +157,9 @@ function styleEdits(){const st=stOf(S.dens),u=unitOf(),out=[];
   if(!same(MK.map(k=>mo[k]).concat(mo.exit,mo.reduced),MK.map(k=>st.motion[k]).concat(st.motion.exit,st.motion.reduced)))out.push(['Motion','edited',`${st.name}’s`]);
   return out}
 // picking a Style sets every control it holds (all but colour); ⌘Z takes it back
-function setStyle(k){const d=stOf(k),c=o=>JSON.parse(JSON.stringify(o));S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;S.mono=d.mono;
-  S.track=c(d.track);S.sh=c(d.sh);S.focus=c(d.focus);S.icons=c(d.icons);S.motion=c(d.motion);loadFont(d.ui);loadFont(d.mono);apply()}
+function styleInto(k){const d=stOf(k),c=o=>JSON.parse(JSON.stringify(o));S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;S.mono=d.mono;
+  S.track=c(d.track);S.sh=c(d.sh);S.focus=c(d.focus);S.icons=c(d.icons);S.motion=c(d.motion);loadFont(d.ui);loadFont(d.mono)}
+function setStyle(k){styleInto(k);apply()}
 // Switching or resetting a style applies at once; ⌘Z / Ctrl+Z takes it back (20-undo.js).
 function switchStyle(k){const d=stOf(k),same=k===S.dens;if(same&&!styleEdits().length)return;
   setStyle(k);toast(`${same?`${d.name}: back to its own values`:`Style: ${d.name}`} · ${UNDO_KEY} to undo`)}

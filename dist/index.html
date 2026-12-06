@@ -1227,6 +1227,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
         <button type="button" role="radio" aria-checked="true" data-t="css"><b>CSS</b><small>Plain variables</small></button>
         <button type="button" role="radio" aria-checked="false" data-t="shadcn"><b>shadcn</b><small>On Tailwind v4</small></button>
         <button type="button" role="radio" aria-checked="false" data-t="radix"><b>Radix</b><small>Radix Themes</small></button></div></div>
+      <div class="st-f"><span id="stStyleH">Style</span><div class="st-dest" id="stStyle" role="radiogroup" aria-labelledby="stStyleH"></div><small>Corners, type, spacing and more. Colour starts the same in every Style; both can change any time.</small></div>
       <div class="st-acts"><button class="btn" id="stCancel" type="button">Cancel</button><button class="btn pri" type="submit">Start styling</button></div>
     </div>
   </form>
@@ -2736,8 +2737,9 @@ function styleEdits(){const st=stOf(S.dens),u=unitOf(),out=[];
   if(!same(MK.map(k=>mo[k]).concat(mo.exit,mo.reduced),MK.map(k=>st.motion[k]).concat(st.motion.exit,st.motion.reduced)))out.push(['Motion','edited',`${st.name}’s`]);
   return out}
 // picking a Style sets every control it holds (all but colour); ⌘Z takes it back
-function setStyle(k){const d=stOf(k),c=o=>JSON.parse(JSON.stringify(o));S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;S.mono=d.mono;
-  S.track=c(d.track);S.sh=c(d.sh);S.focus=c(d.focus);S.icons=c(d.icons);S.motion=c(d.motion);loadFont(d.ui);loadFont(d.mono);apply()}
+function styleInto(k){const d=stOf(k),c=o=>JSON.parse(JSON.stringify(o));S.dens=k;S.unit=d.unit;S.h={...d.h};S.radius=d.radius;S.pill=d.pill;S.ui=d.ui;S.mono=d.mono;
+  S.track=c(d.track);S.sh=c(d.sh);S.focus=c(d.focus);S.icons=c(d.icons);S.motion=c(d.motion);loadFont(d.ui);loadFont(d.mono)}
+function setStyle(k){styleInto(k);apply()}
 // Switching or resetting a style applies at once; ⌘Z / Ctrl+Z takes it back (20-undo.js).
 function switchStyle(k){const d=stOf(k),same=k===S.dens;if(same&&!styleEdits().length)return;
   setStyle(k);toast(`${same?`${d.name}: back to its own values`:`Style: ${d.name}`} · ${UNDO_KEY} to undo`)}
@@ -3048,8 +3050,11 @@ function renderStart(){const on=appLoaded();document.body.classList.toggle('noap
   if(on){$('stHome').hidden=false;$('stNewForm').hidden=true}
   const mv=!on&&!!MV&&MV.phase!=='review';$('stMove').hidden=!mv;
   if(mv)renderMove();else if(!on&&$('stNewForm').hidden)$('stHome').hidden=false}
+// the Styles a new app can start on, from their own data (names and descriptions live in DENS)
+$('stStyle').innerHTML=Object.keys(DENS).filter(k=>!DENS[k].legacy).map(k=>`<button type="button" role="radio" aria-checked="${k==='default'}" data-s="${k}"><b>${escH(DENS[k].name)}</b><small>${escH(DENS[k].desc||'')}</small></button>`).join('');
+$('stStyle').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;$('stStyle').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
 $('stDest').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;$('stDest').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
-for(const g of ['stDest'])$(g).onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
+for(const g of ['stDest','stStyle'])$(g).onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
   const bs=[...$(g).querySelectorAll('button')],i=bs.indexOf(document.activeElement),n=bs[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+bs.length)%bs.length];n.focus();n.click()};
 if(!$('stRepo').value)$('stRepo').value=ghLast?ghLast.repo+(ghLast.path?'/'+ghLast.path:''):'';
 // connecting: the three outcomes are handled in 13-github.js; a repo GitHub doesn't show also gets a line here
@@ -3066,11 +3071,11 @@ $('stNew').onclick=()=>{$('stHome').hidden=true;$('stNewForm').hidden=false;$('s
 const stHomeBack=()=>{$('stNewForm').hidden=true;$('stHome').hidden=false;$('stNew').focus()};
 $('stBack').onclick=stHomeBack;$('stCancel').onclick=stHomeBack;
 // a new app starts on Stylist's defaults: grey neutrals, black accent, support from the neutrals, the default Style
-function startNew(name,target){undoReset();S=JSON.parse(JSON.stringify(DEFAULTS));
+function startNew(name,target,style){undoReset();S=JSON.parse(JSON.stringify(DEFAULTS));if(DENS[style]&&!DENS[style].legacy)styleInto(style);else loadFont(S.ui);
   APP=appDefault();APP.name=name;APP.target=TGT[target]?target:'css';APP.source='New app, not exported yet';
   APP.origin={new:true,style:[],sent:[],loaded:today(),base:{settings:{...S},pins:{light:{},dark:{}}}};saveApp();apply();showView('comp');toast(`${name}: ready to style`)}
 $('stNewForm').onsubmit=e=>{e.preventDefault();const n=$('stName').value.trim();if(!n){$('stName').focus();return}
-  startNew(n,($('stDest').querySelector('[aria-checked="true"]')||{}).dataset?.t||'css')};
+  startNew(n,($('stDest').querySelector('[aria-checked="true"]')||{}).dataset?.t||'css',($('stStyle').querySelector('[aria-checked="true"]')||{}).dataset?.s||'default')};
 // drop the app's files anywhere on the start screen
 $('start').addEventListener('dragover',e=>{e.preventDefault();$('start').classList.add('drag')});
 $('start').addEventListener('dragleave',e=>{if(!$('start').contains(e.relatedTarget))$('start').classList.remove('drag')});

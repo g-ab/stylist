@@ -1,6 +1,7 @@
 # Changelog
 
 ## 6 Dec 2026
+- **Start new asks for a Style:** Stylist, Soft or Dense, next to Destination. The app starts on that Style; colour starts the same for all.
 - **Styles cover every control but colour:** picking Stylist, Soft or Dense now also sets the numbers font, tracking, shadows, focus, icons and motion (for now the same in every Style, until each Style's values are decided); ⌘Z takes a switch back. **Reset dots** compare with the chosen Style, and colour dots with the default colours (black, grey, support from neutrals): hover says which, e.g. "Reset radius to 12px (Soft)".
 - **No more colour themes:** the Colour theme picker (and its Current entry) is gone, and so is "Start from" on the start screen. Colour is just Neutrals, Containers, Accent and Support, in that order. **Start new** begins on grey neutrals, a black accent and support from the neutrals.
 - **No compatibility before the first release:** no app has been styled with Stylist yet, so files from earlier versions are no longer translated when opened or upgraded: settings they lack just take Stylist's defaults. The saved packages from 1.5 and 1.6 and the upgrade steps for them are gone; from the first release on, upgrades keep every value again.

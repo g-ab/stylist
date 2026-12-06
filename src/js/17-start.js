@@ -6,8 +6,11 @@ function renderStart(){const on=appLoaded();document.body.classList.toggle('noap
   if(on){$('stHome').hidden=false;$('stNewForm').hidden=true}
   const mv=!on&&!!MV&&MV.phase!=='review';$('stMove').hidden=!mv;
   if(mv)renderMove();else if(!on&&$('stNewForm').hidden)$('stHome').hidden=false}
+// the Styles a new app can start on, from their own data (names and descriptions live in DENS)
+$('stStyle').innerHTML=Object.keys(DENS).filter(k=>!DENS[k].legacy).map(k=>`<button type="button" role="radio" aria-checked="${k==='default'}" data-s="${k}"><b>${escH(DENS[k].name)}</b><small>${escH(DENS[k].desc||'')}</small></button>`).join('');
+$('stStyle').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;$('stStyle').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
 $('stDest').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;$('stDest').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
-for(const g of ['stDest'])$(g).onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
+for(const g of ['stDest','stStyle'])$(g).onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
   const bs=[...$(g).querySelectorAll('button')],i=bs.indexOf(document.activeElement),n=bs[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+bs.length)%bs.length];n.focus();n.click()};
 if(!$('stRepo').value)$('stRepo').value=ghLast?ghLast.repo+(ghLast.path?'/'+ghLast.path:''):'';
 // connecting: the three outcomes are handled in 13-github.js; a repo GitHub doesn't show also gets a line here
@@ -24,11 +27,11 @@ $('stNew').onclick=()=>{$('stHome').hidden=true;$('stNewForm').hidden=false;$('s
 const stHomeBack=()=>{$('stNewForm').hidden=true;$('stHome').hidden=false;$('stNew').focus()};
 $('stBack').onclick=stHomeBack;$('stCancel').onclick=stHomeBack;
 // a new app starts on Stylist's defaults: grey neutrals, black accent, support from the neutrals, the default Style
-function startNew(name,target){undoReset();S=JSON.parse(JSON.stringify(DEFAULTS));
+function startNew(name,target,style){undoReset();S=JSON.parse(JSON.stringify(DEFAULTS));if(DENS[style]&&!DENS[style].legacy)styleInto(style);else loadFont(S.ui);
   APP=appDefault();APP.name=name;APP.target=TGT[target]?target:'css';APP.source='New app, not exported yet';
   APP.origin={new:true,style:[],sent:[],loaded:today(),base:{settings:{...S},pins:{light:{},dark:{}}}};saveApp();apply();showView('comp');toast(`${name}: ready to style`)}
 $('stNewForm').onsubmit=e=>{e.preventDefault();const n=$('stName').value.trim();if(!n){$('stName').focus();return}
-  startNew(n,($('stDest').querySelector('[aria-checked="true"]')||{}).dataset?.t||'css')};
+  startNew(n,($('stDest').querySelector('[aria-checked="true"]')||{}).dataset?.t||'css',($('stStyle').querySelector('[aria-checked="true"]')||{}).dataset?.s||'default')};
 // drop the app's files anywhere on the start screen
 $('start').addEventListener('dragover',e=>{e.preventDefault();$('start').classList.add('drag')});
 $('start').addEventListener('dragleave',e=>{if(!$('start').contains(e.relatedTarget))$('start').classList.remove('drag')});
