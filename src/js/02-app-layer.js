@@ -56,10 +56,10 @@ const saveBG=()=>{try{localStorage.setItem('stylist.bg.v1',JSON.stringify(BG))}c
 function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)<.18}
 try{const s=JSON.parse(localStorage.getItem('stylist.style.v1')||'null');if(s)S={...S,...s};}catch(e){}
 if(S.round){S.radius=OLD_ROUND[S.round]??8;S.pill=false}delete S.round;if(S.unit==null)S.unit=(DENS[S.dens]||DENS.default).unit;if(!S.h)S.h={...(DENS[S.dens]||DENS.default).h};if(!S.focus)S.focus={...FOCUS_DEFAULT};if(!S.icons)S.icons={...ICON_DEFAULT};if(S.tint==null)S.tint=0;if(S.shStr==null)S.shStr=50;if(S.shSoft==null)S.shSoft=50;if(!S.motion)S.motion=JSON.parse(JSON.stringify(MOTION_DEFAULT));if(!S.sh)S.sh={...SH_DEFAULT,op:+(S.shStr*8/50).toFixed(1),blur:+(3*(.5+S.shSoft/100)).toFixed(1)}; // framework 2 defaults: white containers
-if(!PRESETS.some(p=>p.id===S.id)||!S.ui)S={...PRESETS[0]};if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(S.support!=='neutrals')S.support='harmony';if(!S.fam||!TW[S.fam])S.fam=nearestFam(S.hue??258);delete S.hue;delete S.supHue;delete S.font;
+if(!THEMES.some(p=>p.id===S.id)||!S.ui)S={...DEFAULTS};if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(S.support!=='neutrals')S.support='harmony';if(!S.fam||!TW[S.fam])S.fam=nearestFam(S.hue??258);delete S.hue;delete S.supHue;delete S.font;
 const $=id=>document.getElementById(id);
 const ok=(l,c,h,a)=>`oklch(${l.toFixed(3)} ${c.toFixed(3)} ${h}${a!=null?' / '+a:''})`;
-function preset(){return PRESETS.find(p=>p.id===S.id)}
+function preset(){return THEMES.find(p=>p.id===S.id)}
 function colorsUntouched(){const p=preset();return p&&p.exact&&!isBlack()&&['fam','sat','warm'].every(k=>S[k]===p[k])}
 // OKLCH -> relative luminance (sRGB, clipped), for the contrast guard
 function Y(L,C,h){const a=C*Math.cos(h*Math.PI/180),b=C*Math.sin(h*Math.PI/180);

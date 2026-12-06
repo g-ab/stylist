@@ -1743,14 +1743,19 @@ const fromNeutrals=()=>S.support==='neutrals';
 const supScale=(D,g)=>fromNeutrals()?neutralSupport(D,g):hueScale(supFam(),D,g);
 const isBlack=()=>S.accent==='black';
 const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
-const PRESETS=[
- {id:'current',accent:'hue',support:'harmony',sup:'analogous',supFam:null,name:'Default',desc:'Stylist’s default palette',ui:'Schibsted Grotesk',mono:'IBM Plex Mono',fam:'blue',sat:100,warm:22,radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},exact:CURRENT},
+// Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.
+const DEFAULTS={id:'current',accent:'hue',support:'harmony',sup:'analogous',supFam:null,fam:'blue',sat:100,warm:22,
+ ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'}};
+// The colour themes Stylist used to offer. Old stylist.json files name one by id; "current" (Default) brings its
+// exact hand-picked colours (CURRENT) while its accent and neutrals are left as they were (colorsUntouched).
+const THEMES=[
+ {id:'current',accent:'hue',support:'harmony',sup:'analogous',supFam:null,name:'Default',desc:'Stylist’s default palette',fam:'blue',sat:100,warm:22,exact:CURRENT},
  {id:'warm',accent:'hue',support:'harmony',sup:'split',supFam:null,name:'Warm paper',desc:'Sketchbook cream, emerald',fam:'emerald',sat:100,warm:88},
  {id:'ink',accent:'hue',support:'harmony',sup:'analogous',supFam:null,name:'Ink',desc:'Near-monochrome, quiet',fam:'blue',sat:22,warm:50},
  {id:'kiln',accent:'hue',support:'harmony',sup:'split',supFam:null,name:'Teal',desc:'Warm greys, teal',fam:'teal',sat:100,warm:70}
 ];
 const KEYS=['accent','fam','sat','warm','support','sup','supFam']; // a colour theme sets only these; fonts, corners and density stay as you set them
-let S={...PRESETS[0]},mode='light';
+let S={...DEFAULTS},mode='light';
 // ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and pins, never component code ----
 const SCHEMA=1;     // stylist.json format version
 const FRAMEWORK=7;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. Bump when a property is added (e.g. shadows) and fill its default in migrate().
@@ -1809,10 +1814,10 @@ const saveBG=()=>{try{localStorage.setItem('stylist.bg.v1',JSON.stringify(BG))}c
 function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)<.18}
 try{const s=JSON.parse(localStorage.getItem('stylist.style.v1')||'null');if(s)S={...S,...s};}catch(e){}
 if(S.round){S.radius=OLD_ROUND[S.round]??8;S.pill=false}delete S.round;if(S.unit==null)S.unit=(DENS[S.dens]||DENS.default).unit;if(!S.h)S.h={...(DENS[S.dens]||DENS.default).h};if(!S.focus)S.focus={...FOCUS_DEFAULT};if(!S.icons)S.icons={...ICON_DEFAULT};if(S.tint==null)S.tint=0;if(S.shStr==null)S.shStr=50;if(S.shSoft==null)S.shSoft=50;if(!S.motion)S.motion=JSON.parse(JSON.stringify(MOTION_DEFAULT));if(!S.sh)S.sh={...SH_DEFAULT,op:+(S.shStr*8/50).toFixed(1),blur:+(3*(.5+S.shSoft/100)).toFixed(1)}; // framework 2 defaults: white containers
-if(!PRESETS.some(p=>p.id===S.id)||!S.ui)S={...PRESETS[0]};if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(S.support!=='neutrals')S.support='harmony';if(!S.fam||!TW[S.fam])S.fam=nearestFam(S.hue??258);delete S.hue;delete S.supHue;delete S.font;
+if(!THEMES.some(p=>p.id===S.id)||!S.ui)S={...DEFAULTS};if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(S.support!=='neutrals')S.support='harmony';if(!S.fam||!TW[S.fam])S.fam=nearestFam(S.hue??258);delete S.hue;delete S.supHue;delete S.font;
 const $=id=>document.getElementById(id);
 const ok=(l,c,h,a)=>`oklch(${l.toFixed(3)} ${c.toFixed(3)} ${h}${a!=null?' / '+a:''})`;
-function preset(){return PRESETS.find(p=>p.id===S.id)}
+function preset(){return THEMES.find(p=>p.id===S.id)}
 function colorsUntouched(){const p=preset();return p&&p.exact&&!isBlack()&&['fam','sat','warm'].every(k=>S[k]===p[k])}
 // OKLCH -> relative luminance (sRGB, clipped), for the contrast guard
 function Y(L,C,h){const a=C*Math.cos(h*Math.PI/180),b=C*Math.sin(h*Math.PI/180);
@@ -1973,7 +1978,7 @@ function appPalette(){const o=APP.origin,b=o&&!o.new&&o.base&&o.base.settings;if
   return {id:'app',baseId:b.id,name:'Current',desc:'Your app’s palette',
     accent:b.accent==='black'?'black':'hue',support:b.support==='neutrals'?'neutrals':'harmony',fam:b.fam,sat:b.sat,warm:b.warm,sup:b.sup,supFam:b.supFam??null}}
 let presetListKey='';
-function renderPresetList(sel){const ap=appPalette(),list=[...(ap?[ap]:[]),...PRESETS],key=JSON.stringify([ap,sel]);
+function renderPresetList(sel){const ap=appPalette(),list=[...(ap?[ap]:[]),...THEMES],key=JSON.stringify([ap,sel]);
   if(key!==presetListKey){presetListKey=key;
     $('presets').innerHTML=list.map(p=>`<button class="pre" role="option" data-id="${p.id}">${swatch(p.id==='app'?{...p,exact:null}:p)}<span><b>${escH(p.name)}</b><small>${escH(p.desc)}</small></span></button>`).join('')}
   document.querySelectorAll('#presets .pre').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.id===sel));b.removeAttribute('aria-pressed')})}
@@ -1989,7 +1994,7 @@ const preClose=()=>{$('presets').hidden=true;$('preBtn').setAttribute('aria-expa
 $('preBtn').onclick=e=>{e.stopPropagation();const o=$('presets').hidden;$('presets').hidden=!o;$('preBtn').setAttribute('aria-expanded',String(o));if(o)($('presets').querySelector('[aria-selected="true"]')||$('presets').firstElementChild).focus()};
 $('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;const ap=appPalette();
   if(b.dataset.id==='app'&&ap)S={...S,id:ap.baseId,accent:ap.accent,support:ap.support,fam:ap.fam,sat:ap.sat,warm:ap.warm,sup:ap.sup,supFam:ap.supFam};
-  else{const p=PRESETS.find(p=>p.id===b.dataset.id);S={...S,id:p.id,accent:p.accent||'hue',support:p.support||'harmony',fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null}}
+  else{const p=THEMES.find(p=>p.id===b.dataset.id);S={...S,id:p.id,accent:p.accent||'hue',support:p.support||'harmony',fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null}}
   preClose();apply();$('preBtn').focus()};
 $('presets').onkeydown=e=>{const bs=[...$('presets').children],i=bs.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}else if(e.key==='Escape'){preClose();$('preBtn').focus()}};
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.pdd'))preClose()});
@@ -2284,9 +2289,9 @@ function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
   if(o.framework<4)o.settings={icons:{...ICON_DEFAULT},...o.settings}; // framework 4: icon set (older files used Stylist's hand-drawn icons; Lucide is the closest)
   if(o.framework<3)o.settings={h:{...(DENS[o.settings.dens]||DENS.default).h},focus:{...FOCUS_DEFAULT},...o.settings}; // framework 3: heights from the density preset, focus as before // older files: the unit their density had // framework 1 had today's tinted containers and Blueprint's fixed shadows
   if(v<SCHEMA)o.migratedFrom=v;return o}
-function sanitizeS(x){const s={...PRESETS[0],...x};if(!PRESETS.some(p=>p.id===s.id))s.id='current';if(!TW[s.fam])s.fam=nearestFam(+s.hue||258);
+function sanitizeS(x){const s={...DEFAULTS,...x};if(!THEMES.some(p=>p.id===s.id))s.id='current';if(!TW[s.fam])s.fam=nearestFam(+s.hue||258);
   if(!SUP[s.sup])s.sup='analogous';s.accent=s.accent==='black'?'black':'hue';s.support=s.support==='neutrals'?'neutrals':'harmony';if(s.supFam&&!TW[s.supFam])s.supFam=null;if(!isFinite(+s.radius)){s.radius=8;s.pill=false}s.radius=Math.max(0,Math.min(32,+s.radius));s.pill=!!s.pill;delete s.round;if(!DENS[s.dens])s.dens='default';s.unit=+s.unit;if(!isFinite(s.unit))s.unit=DENS[s.dens].unit;s.unit=qUnit(s.unit);const ph=DENS[s.dens].h;s.h=Object.fromEntries(HK.map(k=>{const v=Math.round(+((s.h||{})[k]));return [k,isFinite(v)?Math.max(H_MIN,Math.min(H_MAX,v)):ph[k]]}));const f={...FOCUS_DEFAULT,...(s.focus||{})};s.focus={shape:f.shape==='outline'?'outline':'ring',w:Math.max(1,Math.min(6,Math.round(+f.w)||2)),off:Math.max(0,Math.min(6,Math.round(+f.off)||0)),str:Math.max(10,Math.min(100,Math.round(+f.str)||100))};const ic={...ICON_DEFAULT,...(s.icons||{})};s.icons={set:ICON_SETS[ic.set]?ic.set:'lucide',stroke:Math.max(1,Math.min(3,Math.round((+ic.stroke||2)*4)/4)),weight:PH_W.includes(ic.weight)?ic.weight:'regular'};
-  s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;s.tint=n(s.tint,0);s.shStr=n(s.shStr,50);s.shSoft=n(s.shSoft,50);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=PRESETS[0].ui;if(!s.mono)s.mono=PRESETS[0].mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}return s}
+  s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;s.tint=n(s.tint,0);s.shStr=n(s.shStr,50);s.shSoft=n(s.shSoft,50);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=DEFAULTS.ui;if(!s.mono)s.mono=DEFAULTS.mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}return s}
 function diffCore(a,b){const out=[],nz=s=>String(s).replace(/\s+/g,' ').trim().toLowerCase();
   for(const m of ['light','dark']){const A=a[m]||{},B=b[m]||{};
     for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const x=A[k],y=B[k];
@@ -2841,10 +2846,10 @@ function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;co
   el.querySelectorAll('.m-cv').forEach(c=>{const k=c.dataset.k,t=mt[k];c.querySelector('.cv').innerHTML=curveSVG(k);c.querySelector('code').textContent=`${t.duration}ms · ${t.bounce}% bounce · exit ${t.exit}ms`})}
 // =================== Reset dots: a control that differs from its default shows a dot; clicking it puts that control back ===================
 // Defaults: colour controls follow the chosen colour theme; heights and the spacing unit follow the density; the rest follow the app's current style.
-function resetDefs(){const st=stOf(S.dens),p=preset()||PRESETS[0],P=PRESETS[0],F=FOCUS_DEFAULT,I=ICON_DEFAULT,D=DENS[S.dens],fo=focusOf(),ic=iconOf(),h2=id=>$(id)&&$(id).closest('h2');
+function resetDefs(){const st=stOf(S.dens),p=preset()||THEMES[0],P=DEFAULTS,F=FOCUS_DEFAULT,I=ICON_DEFAULT,D=DENS[S.dens],fo=focusOf(),ic=iconOf(),h2=id=>$(id)&&$(id).closest('h2');
   const row=sel=>document.querySelector(sel);
   return [
-   {at:()=>$('preBtn').closest('.grp').querySelector('h2'),what:'colour theme',def:P.name,ch:()=>S.id!==P.id,go:()=>{S={...S,id:P.id,accent:P.accent,support:P.support,fam:P.fam,sat:P.sat,warm:P.warm,sup:P.sup,supFam:null}}},
+   {at:()=>$('preBtn').closest('.grp').querySelector('h2'),what:'colour theme',def:THEMES.find(t=>t.id===P.id).name,ch:()=>S.id!==P.id,go:()=>{S={...S,id:P.id,accent:P.accent,support:P.support,fam:P.fam,sat:P.sat,warm:P.warm,sup:P.sup,supFam:null}}},
    {at:()=>h2('hueOut'),what:'accent',def:`${p.accent==='black'?'black':p.fam} · ${p.sat}%`,ch:()=>S.accent!==(p.accent||'hue')||S.fam!==p.fam||S.sat!==p.sat,go:()=>{S.accent=p.accent||'hue';S.fam=p.fam;S.sat=p.sat}},
    {at:()=>h2('supOut'),what:'support',def:p.support==='neutrals'?'from neutrals':SUP[p.sup].name,ch:()=>S.support!==(p.support||'harmony')||S.sup!==p.sup||(S.supFam||null)!==(p.supFam||null),go:()=>{S.support=p.support||'harmony';S.sup=p.sup;S.supFam=p.supFam||null}},
    {at:()=>h2('warmOut'),what:'neutrals',def:p.warm<45?'cool':p.warm>55?'warm':'grey',ch:()=>S.warm!==p.warm,go:()=>{S.warm=p.warm}},
@@ -3084,7 +3089,7 @@ $('mRename').onclick=()=>{const box=$('appInfo'),cur=APP.name||'';box.innerHTML=
   const done=ok=>{if(ok&&i.value.trim()){APP.name=i.value.trim();saveApp();apply()}renderAppBar();$('mRename').focus()};
   i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();i.onblur=null;done(true);appClose();$('appBtn').focus()}else if(e.key==='Escape'){e.preventDefault();i.onblur=null;done(false)}};
   i.onblur=()=>done(true)};
-function closeApp(){undoReset();APP=appDefault();S={...PRESETS[0]};saveApp();apply();appClose();toast('App closed')}
+function closeApp(){undoReset();APP=appDefault();S={...DEFAULTS};saveApp();apply();appClose();toast('App closed')}
 // closing with changes the app's agent never got: say so first
 const closeDlg=()=>{$('closemod').hidden=true};
 $('mClose').onclick=()=>{appClose();if(!unsent()){closeApp();return}const n=escH(APP.name||'this app');
@@ -3105,7 +3110,7 @@ function renderStart(){const on=appLoaded();document.body.classList.toggle('noap
   if(on){$('stHome').hidden=false;$('stNewForm').hidden=true}
   const mv=!on&&!!MV&&MV.phase!=='review';$('stMove').hidden=!mv;
   if(mv)renderMove();else if(!on&&$('stNewForm').hidden)$('stHome').hidden=false}
-$('stPre').innerHTML=PRESETS.map((p,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-i="${i}">${swatch(p)}<span>${escH(p.name)}</span></button>`).join('');
+$('stPre').innerHTML=THEMES.map((p,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-i="${i}">${swatch(p)}<span>${escH(p.name)}</span></button>`).join('');
 $('stPre').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;stPick=+b.dataset.i;$('stPre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
 $('stDest').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;$('stDest').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
 for(const g of ['stPre','stDest'])$(g).onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
@@ -3125,7 +3130,7 @@ $('stNew').onclick=()=>{$('stHome').hidden=true;$('stNewForm').hidden=false;$('s
 const stHomeBack=()=>{$('stNewForm').hidden=true;$('stHome').hidden=false;$('stNew').focus()};
 $('stBack').onclick=stHomeBack;$('stCancel').onclick=stHomeBack;
 // as the preset picker does, a preset sets the colours
-function startNew(name,target,pi){undoReset();const p=PRESETS[pi]||PRESETS[0];S={...PRESETS[0],id:p.id,fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null};
+function startNew(name,target,pi){undoReset();const p=THEMES[pi]||THEMES[0];S={...DEFAULTS,id:p.id,fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null};
   APP=appDefault();APP.name=name;APP.target=TGT[target]?target:'css';APP.source='New app, not exported yet';
   APP.origin={new:true,style:[],sent:[],loaded:today(),base:{settings:{...S},pins:{light:{},dark:{}}}};saveApp();apply();showView('comp');toast(`${name}: ready to style`)}
 $('stNewForm').onsubmit=e=>{e.preventDefault();const n=$('stName').value.trim();if(!n){$('stName').focus();return}

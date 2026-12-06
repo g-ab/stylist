@@ -251,7 +251,7 @@ async def run(app_dir, setup, brand_files=(), removed=()):
         await page.goto(PAGE)
         await page.wait_for_timeout(300)
         out = await page.evaluate(
-            """async([files,setup,first,extra])=>{TOKEN_RENAMES.push(...extra);localStorage.clear();APP=appDefault();S={...PRESETS[0]};apply();
+            """async([files,setup,first,extra])=>{TOKEN_RENAMES.push(...extra);localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();
             if(!first)await openFiles(files.map(([n,t])=>new File([t],n)));
             if(APP.review.length)return {review:APP.review.map(r=>`${r.kind} --${r.v}: ${r.from??'(none)'} → ${r.to??'(none)'}`)};
             const before=first?{light:{},dark:{}}:(APP.snapshot||parseCSS(coreCSS(APP.target)));

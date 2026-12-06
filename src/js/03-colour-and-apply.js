@@ -150,7 +150,7 @@ function appPalette(){const o=APP.origin,b=o&&!o.new&&o.base&&o.base.settings;if
   return {id:'app',baseId:b.id,name:'Current',desc:'Your app’s palette',
     accent:b.accent==='black'?'black':'hue',support:b.support==='neutrals'?'neutrals':'harmony',fam:b.fam,sat:b.sat,warm:b.warm,sup:b.sup,supFam:b.supFam??null}}
 let presetListKey='';
-function renderPresetList(sel){const ap=appPalette(),list=[...(ap?[ap]:[]),...PRESETS],key=JSON.stringify([ap,sel]);
+function renderPresetList(sel){const ap=appPalette(),list=[...(ap?[ap]:[]),...THEMES],key=JSON.stringify([ap,sel]);
   if(key!==presetListKey){presetListKey=key;
     $('presets').innerHTML=list.map(p=>`<button class="pre" role="option" data-id="${p.id}">${swatch(p.id==='app'?{...p,exact:null}:p)}<span><b>${escH(p.name)}</b><small>${escH(p.desc)}</small></span></button>`).join('')}
   document.querySelectorAll('#presets .pre').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.id===sel));b.removeAttribute('aria-pressed')})}
@@ -166,7 +166,7 @@ const preClose=()=>{$('presets').hidden=true;$('preBtn').setAttribute('aria-expa
 $('preBtn').onclick=e=>{e.stopPropagation();const o=$('presets').hidden;$('presets').hidden=!o;$('preBtn').setAttribute('aria-expanded',String(o));if(o)($('presets').querySelector('[aria-selected="true"]')||$('presets').firstElementChild).focus()};
 $('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;const ap=appPalette();
   if(b.dataset.id==='app'&&ap)S={...S,id:ap.baseId,accent:ap.accent,support:ap.support,fam:ap.fam,sat:ap.sat,warm:ap.warm,sup:ap.sup,supFam:ap.supFam};
-  else{const p=PRESETS.find(p=>p.id===b.dataset.id);S={...S,id:p.id,accent:p.accent||'hue',support:p.support||'harmony',fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null}}
+  else{const p=THEMES.find(p=>p.id===b.dataset.id);S={...S,id:p.id,accent:p.accent||'hue',support:p.support||'harmony',fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null}}
   preClose();apply();$('preBtn').focus()};
 $('presets').onkeydown=e=>{const bs=[...$('presets').children],i=bs.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}else if(e.key==='Escape'){preClose();$('preBtn').focus()}};
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.pdd'))preClose()});

@@ -42,7 +42,7 @@ $('mRename').onclick=()=>{const box=$('appInfo'),cur=APP.name||'';box.innerHTML=
   const done=ok=>{if(ok&&i.value.trim()){APP.name=i.value.trim();saveApp();apply()}renderAppBar();$('mRename').focus()};
   i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();i.onblur=null;done(true);appClose();$('appBtn').focus()}else if(e.key==='Escape'){e.preventDefault();i.onblur=null;done(false)}};
   i.onblur=()=>done(true)};
-function closeApp(){undoReset();APP=appDefault();S={...PRESETS[0]};saveApp();apply();appClose();toast('App closed')}
+function closeApp(){undoReset();APP=appDefault();S={...DEFAULTS};saveApp();apply();appClose();toast('App closed')}
 // closing with changes the app's agent never got: say so first
 const closeDlg=()=>{$('closemod').hidden=true};
 $('mClose').onclick=()=>{appClose();if(!unsent()){closeApp();return}const n=escH(APP.name||'this app');

@@ -52,7 +52,7 @@ async def main():
 
         # 2. Export → open the same files: nothing to review, for each library
         rt = await pg.evaluate("""async()=>{const o={};for(const tg of ['css','shadcn','radix']){
-            S={...PRESETS[0],radius:12,track:{base:0.01}};apply();const pk=buildPackage(tg);
+            S={...DEFAULTS,radius:12,track:{base:0.01}};apply();const pk=buildPackage(tg);
             await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));
             o[tg]={review:APP.review.length,radius:S.radius,track:trackOf().base,names:pk.files.map(f=>f.name)}}return o}""")
         for tg, v in rt.items():
@@ -63,7 +63,7 @@ async def main():
         fx = Path(__file__).resolve().parent / "fixtures"
         for d in sorted(fx.glob("v*-*")):
             files = [[f.name, f.read_text(encoding="utf-8")] for f in sorted(d.iterdir())]
-            v = await pg.evaluate("""async(files)=>{S={...PRESETS[0]};apply();await openFiles(files.map(([n,t])=>new File([t],n)));
+            v = await pg.evaluate("""async(files)=>{S={...DEFAULTS};apply();await openFiles(files.map(([n,t])=>new File([t],n)));
                 return {review:APP.review.length,radius:S.radius,track:trackOf().base,accent:S.accent,fam:S.fam,sat:S.sat}}""", files)
             want = json.loads((d / "stylist.json").read_text())["settings"]
             check(f"opens package {d.name}", v["review"] == 0 and v["radius"] == 12 and v["track"] == 0.01, v)
@@ -76,14 +76,14 @@ async def main():
         check("migrates framework 1 recipes", mig["tint"] == 50 and mig["radius"] == 8 and mig["icons"] == "lucide" and mig["track"] is not None, mig)
 
         # 5. Letter spacing reaches every library's export
-        ls = await pg.evaluate("""()=>{S={...PRESETS[0],track:{base:0.02}};apply();
+        ls = await pg.evaluate("""()=>{S={...DEFAULTS,track:{base:0.02}};apply();
             return {css:/--tracking: 0.02em/.test(coreCSS('css')),shadcn:/--tracking-wide: 0.045em/.test(coreCSS('shadcn')),radix:/--default-letter-spacing: 0.02em/.test(coreCSS('radix'))}}""")
         check("letter spacing exported", all(ls.values()), ls)
 
         # 5b. Black accent (framework 6): Vivid = the neutrals' darkest step, Muted stops at the last grey where the text on it
         # reads at 4.5:1 (white in light mode; the darkest neutral on near-white in dark mode), for cool, grey and warm neutrals
         bk = await pg.evaluate("""()=>{const yv=v=>{const o=toOK(v);return Y(o[0],o[1],o[2])},o={};
-            for(const warm of [0,50,100]){S={...PRESETS[0],accent:'black',warm,sat:10};apply();
+            for(const warm of [0,50,100]){S={...DEFAULTS,accent:'black',warm,sat:10};apply();
               const l=derive('light'),d=derive('dark'),gl=grayScale(false),gd=grayScale(true),rl=blackRange(false,gl),rd=blackRange(true,gd);
               const lighter=r=>cr(Y(+(r.floor+(r.Lv>r.floor?-.001:.001)).toFixed(3),r.C,r.h),r.onY);
               S={...S,sat:100};apply();const lv=derive('light'),dv=derive('dark');
@@ -93,7 +93,7 @@ async def main():
             return o}""")
         check("black accent: Muted stops at 4.5:1 in light and dark", all(v["floorL"] >= 4.5 and v["floorD"] >= 4.5 and v["tightL"] and v["tightD"] and v["onL"] == "#ffffff" and v["onD"] for v in bk.values()), bk)
         check("black accent: Vivid is the neutrals' darkest step (warm app, warm black)", all(v["vividL"] and v["vividD"] for v in bk.values()) and bk["50"]["chroma"] == 0 and abs(bk["100"]["warmBlack"] - 75) < 1, bk)
-        bx = await pg.evaluate("""async()=>{S={...PRESETS[0],accent:'black',sat:60,warm:70,radius:12,track:{base:0.01}};apply();const l=derive('light'),d=derive('dark'),o={};
+        bx = await pg.evaluate("""async()=>{S={...DEFAULTS,accent:'black',sat:60,warm:70,radius:12,track:{base:0.01}};apply();const l=derive('light'),d=derive('dark'),o={};
             const v=(css,sel,n)=>{const m=css.split(sel+' {')[1];return m&&(m.split('}')[0].match(new RegExp('--'+n+': ([^;]+);'))||[])[1]};
             const css=coreCSS('css'),sh=coreCSS('shadcn'),rx=coreCSS('radix');
             o.css=v(css,':root','accent')===l.accent&&v(css,':root','on-accent')==='#ffffff'&&v(css,':root[data-theme="dark"]','accent')===d.accent;
@@ -101,13 +101,13 @@ async def main():
             const g9=hx(toRGB(l['gray-9']));
             o.radix=/accentColor="gray"/.test(FMT.radix.note)&&v(rx,RX_BLACK,'accent-9')===hx(toRGB(l.accent))&&v(rx,RX_BLACK,'accent-contrast')==='#ffffff'
               &&v(rx,RX_BLACK_DARK,'accent-9')===hx(toRGB(d.accent))&&v(rx,RX_BLACK_DARK,'accent-contrast')===d['on-accent']&&v(rx,RX_LIGHT,'gray-9')===g9&&!/--gray-9: [^;]+;[\s\S]*--gray-9:/.test(rx.split(RT)[0].split(RX_DARK)[0]);
-            for(const tg of ['css','shadcn','radix']){const pk=buildPackage(tg);S={...PRESETS[0]};apply();
+            for(const tg of ['css','shadcn','radix']){const pk=buildPackage(tg);S={...DEFAULTS};apply();
               await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));o['rt_'+tg]=APP.review.length===0&&S.accent==='black'&&S.sat===60&&S.fam==='blue';
-              S={...PRESETS[0],accent:'black',sat:60,warm:70,radius:12,track:{base:0.01}};apply()}
+              S={...DEFAULTS,accent:'black',sat:60,warm:70,radius:12,track:{base:0.01}};apply()}
             return o}""")
         check("black accent exported: Plain CSS, shadcn --primary, Radix accentColor gray", bx["css"] and bx["shadcn"] and bx["radix"], bx)
         check("black accent round trips in every library", bx["rt_css"] and bx["rt_shadcn"] and bx["rt_radix"], bx)
-        ui = await pg.evaluate("""()=>{S={...PRESETS[0],fam:'teal'};apply();const sw=$('swatches'),first=sw.firstElementChild,o={first:first.dataset.f,sep:first.nextElementSibling.classList.contains('sep')};
+        ui = await pg.evaluate("""()=>{S={...DEFAULTS,fam:'teal'};apply();const sw=$('swatches'),first=sw.firstElementChild,o={first:first.dataset.f,sep:first.nextElementSibling.classList.contains('sep')};
             first.click();o.black=S.accent==='black'&&S.fam==='teal'&&first.getAttribute('aria-pressed')==='true'&&$('hueOut').textContent.startsWith('black')&&$('sat').classList.contains('blk')&&/gradient/.test($('sat').style.getPropertyValue('--trk'));
             sw.querySelector('[data-f="teal"]').click();o.back=S.accent==='hue'&&S.fam==='teal'&&!$('sat').classList.contains('blk');return o}""")
         check("black swatch first, set apart; picking a hue again brings it back", ui["first"] == "black" and ui["sep"] and ui["black"] and ui["back"], ui)
@@ -117,28 +117,28 @@ async def main():
         # 5c. Support from neutrals (framework 7): stronger shades of the greys, its text roles at 4.5:1 or more in light and
         # dark for cool, grey and warm neutrals; Harmony keeps working exactly and comes back unchanged after a switch
         sn = await pg.evaluate("""()=>{const yv=v=>v==='#ffffff'?1:(o=>Y(o[0],o[1],o[2]))(toOK(v)),o={};
-            for(const warm of [0,50,100])for(const accent of ['hue','black'])for(const m of ['light','dark']){S={...PRESETS[0],support:'neutrals',accent,warm};apply();const c=derive(m),g=grayScale(m==='dark');
+            for(const warm of [0,50,100])for(const accent of ['hue','black'])for(const m of ['light','dark']){S={...DEFAULTS,support:'neutrals',accent,warm};apply();const c=derive(m),g=grayScale(m==='dark');
               o[m+warm+accent]={on:Math.min(cr(yv(c.support),yv(c['on-support'])),cr(yv(c['support-strong']),yv(c['on-support']))),
                 text:Math.min(...[c.paper,c.sheet,c['support-soft'],c['support-5']].map(b=>cr(yv(c['support-text']),yv(b)))),
                 shades:c['support-soft']===g.css[3]&&c['support-5']===g.css[5]&&c['support-12']===g.css[11]&&c['support-1']===g.css[0]}}
             return o}""")
         check("support from neutrals: text roles at 4.5:1 in light and dark", all(v["on"] >= 4.5 and v["text"] >= 4.5 for v in sn.values()), {k: (round(v["on"], 2), round(v["text"], 2)) for k, v in sn.items()})
         check("support from neutrals: shades of the greys, a step stronger", all(v["shades"] for v in sn.values()), sn)
-        sx = await pg.evaluate("""async()=>{const set={...PRESETS[0],support:'neutrals',fam:'teal',sat:80,warm:70,radius:12,track:{base:0.01}};S={...set};apply();const l=derive('light'),d=derive('dark'),o={};
+        sx = await pg.evaluate("""async()=>{const set={...DEFAULTS,support:'neutrals',fam:'teal',sat:80,warm:70,radius:12,track:{base:0.01}};S={...set};apply();const l=derive('light'),d=derive('dark'),o={};
             const v=(css,sel,n)=>{const m=css.split(sel+' {')[1];return m&&(m.split('}')[0].match(new RegExp('--'+n+': ([^;]+);'))||[])[1]};
             const css=coreCSS('css'),sh=coreCSS('shadcn'),rx=coreCSS('radix'),{s:rn}=radixNames();
             o.css=v(css,':root','support')===l.support&&v(css,':root','support-text')===l['support-text']&&v(css,':root','on-support')==='#ffffff'&&v(css,':root[data-theme="dark"]','support')===d.support;
             o.shadcn=v(sh,':root','secondary')===l['support-5']&&v(sh,':root','secondary-foreground')===l['support-text']&&v(sh,':root','accent')===l['support-soft']
               &&v(sh,'.dark','secondary')===d['support-5']&&v(sh,'.dark','accent')===d['support-soft'];
             o.radix=v(rx,RX_LIGHT,rn+'-9')===hx(toRGB(l.support))&&v(rx,RX_DARK,rn+'-9')===hx(toRGB(d.support))&&v(rx,RX_LIGHT,rn+'-contrast')==='#ffffff'&&/Support from neutrals/.test(FMT.radix.note);
-            for(const tg of ['css','shadcn','radix']){const pk=buildPackage(tg);S={...PRESETS[0]};apply();
+            for(const tg of ['css','shadcn','radix']){const pk=buildPackage(tg);S={...DEFAULTS};apply();
               await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));o['rt_'+tg]=APP.review.length===0&&S.support==='neutrals'&&S.sup==='analogous';S={...set};apply()}
             // Harmony: shadcn as before, and switching to neutrals and back changes nothing, a custom support colour included
-            const hm={};for(const sup of Object.keys(SUP)){S={...PRESETS[0],id:'kiln',support:'harmony',fam:'blue',sat:70,warm:40,sup,supFam:sup==='custom'?'lime':null};apply();
+            const hm={};for(const sup of Object.keys(SUP)){S={...DEFAULTS,id:'kiln',support:'harmony',fam:'blue',sat:70,warm:40,sup,supFam:sup==='custom'?'lime':null};apply();
               const a=JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')]),c0=derive('light');
               $('supFrom').querySelector('[data-v=neutrals]').click();const n=derive('light').support;$('supFrom').querySelector('[data-v=harmony]').click();
               hm[sup]=a===JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')])&&n!==c0.support&&v(coreCSS('shadcn'),':root','secondary')===c0.paper&&v(coreCSS('shadcn'),':root','accent')===c0.hover&&S.sup===sup}
-            o.harmony=hm;o.ui=(()=>{S={...PRESETS[0],support:'neutrals'};apply();const a=!$('supN').hidden&&$('supHarm').hidden&&$('supN').querySelectorAll('i').length===4&&$('supOut').textContent==='from neutrals';
+            o.harmony=hm;o.ui=(()=>{S={...DEFAULTS,support:'neutrals'};apply();const a=!$('supN').hidden&&$('supHarm').hidden&&$('supN').querySelectorAll('i').length===4&&$('supOut').textContent==='from neutrals';
               S={...S,support:'harmony'};apply();return a&&$('supN').hidden&&!$('supHarm').hidden})();
             return o}""")
         check("support from neutrals exported: Plain CSS, shadcn --secondary/--accent, Radix support scale", sx["css"] and sx["shadcn"] and sx["radix"], sx)
@@ -147,6 +147,12 @@ async def main():
         check("support switch shows the neutral shades or the harmony controls", sx["ui"], sx["ui"])
         mg7 = await pg.evaluate("""()=>{const cj=JSON.parse(buildPackage('css').files[0].text);cj.framework=6;delete cj.settings.support;return migrate(cj).settings.support}""")
         check("framework 6 recipes keep their harmony", mg7 == "harmony", mg7)
+
+        # 5d. Stylist's defaults live in DEFAULTS (every saved setting has one); THEMES only hold colours, for old files' ids.
+        # track: no default yet (trackOf() reads a missing one as 0, and new apps' stylist.json leave it out); given one with phase 3's Start new
+        dt = await pg.evaluate("""()=>({missing:RECIPE_KEYS.filter(k=>!(k in DEFAULTS)&&k!=='track'),extra:THEMES.flatMap(t=>Object.keys(t).filter(k=>!KEYS.includes(k)&&!['id','name','desc','exact'].includes(k))),
+            current:THEMES.some(t=>t.id===DEFAULTS.id)})""")
+        check("defaults cover every setting; themes hold colours only", not dt["missing"] and not dt["extra"] and dt["current"], dt)
 
         # 6. Every swatch in the Tokens view copies as a hex code
         hx = await pg.evaluate("""()=>{showView('tok');const bad=[...document.querySelectorAll('#tokBody [data-copy]')].map(e=>colorHex(e.dataset.copy)).filter(h=>!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h));
@@ -164,7 +170,7 @@ async def main():
         import shutil, subprocess, tempfile
         root = Path(__file__).resolve().parent.parent
         fx_files = [[f.name, f.read_text()] for f in sorted((root / "tests" / "fixtures" / "v5-css").iterdir()) if f.is_file()]
-        setup = await pg.evaluate("""async(fs)=>{localStorage.clear();APP=appDefault();S={...PRESETS[0]};apply();await openFiles(fs.map(([n,t])=>new File([t],n)));
+        setup = await pg.evaluate("""async(fs)=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();await openFiles(fs.map(([n,t])=>new File([t],n)));
             S={...S,radius:16,fam:'teal'};APP.name='Fixture';APP.target='css';apply();return setupText()}""", fx_files)
         block = json.loads(setup[setup.index("{"):setup.rindex("}") + 1])
         keys = await pg.evaluate("RECIPE_KEYS")
@@ -192,11 +198,11 @@ async def main():
                 (Path(tmp) / "s.md").write_text(text)
                 return subprocess.run([sys.executable, str(root / "export.py"), str(a), str(Path(tmp) / "s.md")], capture_output=True, text=True)
             before = (app2 / "stylist.json").read_text()
-            cold = await pg.evaluate("()=>{localStorage.clear();APP=appDefault();S={...PRESETS[0],radius:16};apply();return setupText()}")
+            cold = await pg.evaluate("()=>{localStorage.clear();APP=appDefault();S={...DEFAULTS,radius:16};apply();return setupText()}")
             rc = ex(app2, cold)
             check("load first: a setup made without loading the app stops", rc.returncode == 2 and "Load it in Stylist first" in rc.stdout and (app2 / "stylist.json").read_text() == before, rc.stdout[-200:])
             first = ex(app2, setup)
-            again = await pg.evaluate("""async(fs)=>{localStorage.clear();APP=appDefault();S={...PRESETS[0]};apply();await openFiles(fs.map(([n,t])=>new File([t],n)));
+            again = await pg.evaluate("""async(fs)=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();await openFiles(fs.map(([n,t])=>new File([t],n)));
                 S={...S,radius:16,fam:'teal'};APP.name='Fixture';APP.target='css';apply();setupText();markSent();S={...S,radius:8};apply();return setupText()}""", fx_files)
             r6 = ex(app2, again)
             check("load first: a second setup from the same session still applies", first.returncode == 0 and r6.returncode == 0 and "--radius-lg: 16px → 8px" in r6.stdout, (first.stdout[-150:], r6.stdout[-200:], r6.stderr[-200:]))
@@ -502,7 +508,7 @@ async def main():
 
         # 6e. Start screen until an app is loaded; Start new; the app menu (Revert, Destination, Rename, Close)
         st, sterr = await open_page(browser)
-        await st.evaluate("localStorage.clear();APP=appDefault();S={...PRESETS[0]};apply()")
+        await st.evaluate("localStorage.clear();APP=appDefault();S={...DEFAULTS};apply()")
         s0 = await st.evaluate("({start:!$('start').hidden,aside:getComputedStyle(document.querySelector('aside')).display,bar:$('appBtn').offsetParent===null})")
         await st.click("#stNew")
         await st.fill("#stName", "Kiln journal")
@@ -513,7 +519,7 @@ async def main():
         await st.evaluate("S={...S,radius:20};apply()")
         await st.click("#appBtn")
         await st.click("#mRevert")
-        s2 = await st.evaluate("S.radius===PRESETS[0].radius")
+        s2 = await st.evaluate("S.radius===DEFAULTS.radius")
         await st.click("#appBtn")
         await st.click('#libSeg [data-t="radix"]')
         await st.click("#appBtn")
@@ -533,7 +539,7 @@ async def main():
         check("close app: warns only when changes weren't sent", w1["dlg"] and w1["title"] == "Close Kiln?" and w1["loaded"] and not w2["dlg"] and not w2["loaded"], (w1, w2))
         s4 = await st.evaluate("({start:!$('start').hidden,loaded:appLoaded()})")
         check("start screen: shown with no app, hides the workspace", s0["start"] and s0["aside"] == "none" and s0["bar"], s0)
-        check("start new: name, destination and preset, then the workspace", not s1["start"] and s1["name"] == "Kiln journal" and s1["t"] == "shadcn" and s1["id"] == (await st.evaluate("PRESETS[3].id")) and s1["isNew"] and "New app" in s1["src"], s1)
+        check("start new: name, destination and preset, then the workspace", not s1["start"] and s1["name"] == "Kiln journal" and s1["t"] == "shadcn" and s1["id"] == (await st.evaluate("THEMES[3].id")) and s1["isNew"] and "New app" in s1["src"], s1)
         check("app menu: revert, destination, rename, close", s2 and s3["t"] == "radix" and s3["name"] == "Kiln" and s3["reload"] and s4["start"] and not s4["loaded"], (s2, s3, s4))
         check("no page errors (start screen)", not sterr, sterr[:3])
         await st.close()
@@ -570,7 +576,7 @@ async def main():
         sp, serr = await open_page(browser)
         with tempfile.TemporaryDirectory() as tmp:
             app = make_app(Path(tmp))
-            load = """async(fs)=>{localStorage.clear();APP=appDefault();S={...PRESETS[0]};apply();await openFiles(fs.map(([n,t])=>new File([t],n.split('/').pop())));return true}"""
+            load = """async(fs)=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();await openFiles(fs.map(([n,t])=>new File([t],n.split('/').pop())));return true}"""
             await sp.evaluate(load, app_payload(app))
             t0 = await sp.evaluate("(()=>{S={...S,radius:20};apply();return setupText()})()")
             check("send: unchanged logos stay out", "stylist-file" not in t0 and '"brand"' not in t0, t0[-200:])
@@ -588,7 +594,7 @@ async def main():
             check("send: a logo changed in the app stops it", r.returncode == 2 and "changed in the app" in r.stdout, r.stdout[-200:])
         with tempfile.TemporaryDirectory() as tmp:
             app = make_app(Path(tmp))
-            t2 = await sp.evaluate("(n)=>{localStorage.clear();APP=appDefault();S={...PRESETS[0]};APP.brand={logo:{light:{name:'logo.svg',svg:n}}};apply();return setupText()}", NEW)
+            t2 = await sp.evaluate("(n)=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};APP.brand={logo:{light:{name:'logo.svg',svg:n}}};apply();return setupText()}", NEW)
             r = export(app, t2)
             check("send: made without loading the app, it asks first", r.returncode == 2 and "Load it in Stylist first" in r.stdout and (app / "brand" / "logo.svg").read_text().strip() == OLD, r.stdout[-200:])
             await sp.evaluate(load, app_payload(app))
@@ -641,7 +647,7 @@ async def main():
             check("upgrade from an older version: new tokens, nothing changed", r.returncode == 0 and "No token values changed" in r.stdout and "made with Stylist 1.4" in r.stdout and "letter spacing" in r.stdout and "--tracking" in r.stdout and "--tracking: 0em" in (old / "stylist-theme.css").read_text(), r.stdout[-400:] + r.stderr[-200:])
             # a renamed token: the old name keeps working (alias) and the app's code that uses it is listed
             ren = [{"since": "9.9", "from": "old-sheet", "to": "sheet"}]
-            al = await vp.evaluate("""async(ren)=>{TOKEN_RENAMES.push(...ren);S={...PRESETS[0]};apply();const css=coreCSS('css'),pk=buildPackage('css');
+            al = await vp.evaluate("""async(ren)=>{TOKEN_RENAMES.push(...ren);S={...DEFAULTS};apply();const css=coreCSS('css'),pk=buildPackage('css');
                 await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));const o={alias:css.includes('--old-sheet: var(--sheet);'),review:APP.review.length};TOKEN_RENAMES.length=0;return o}""", ren)
             code = Path(tmp) / "v5-css" / "app.css"
             code.write_text(".card {\n  background: var(--old-sheet);\n}\n")
@@ -667,7 +673,7 @@ async def main():
             ("table", "<table><tr>" + "".join(f"<td>Column{i}</td>" for i in range(14)) + "</tr></table>", "td{padding:4px 10px}")]
         comps = json.dumps({"app": "Stress", "components": [{"name": n, "html": h, "css": c} for n, h, c in stress]})
         small = json.dumps({"app": "Small", "components": [{"name": f"S{i}", "html": f'<div class="s">S{i}</div>', "css": f".s{{width:{w};height:40px}}"} for i, w in enumerate(["auto", "200px", "auto", "150px"])]})
-        lay = """async([comps])=>{localStorage.clear();APP=appDefault();S={...PRESETS[0]};apply();const pk=buildPackage('css');
+        lay = """async([comps])=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();const pk=buildPackage('css');
             await openFiles([...pk.files.filter(f=>!f.name.endsWith('components.json')).map(f=>new File([f.text],f.name.split('/').pop())),new File([comps],'components.json')]);
             const o={};for(const [v,g] of [['app','.ap-grid'],['cus','.cus .c-comps']]){showView(v);await new Promise(r=>setTimeout(r,100));
               const grow=[...document.querySelectorAll(g+' [data-ci]')].find(h=>h.shadowRoot.querySelector('.g'));if(grow)Object.assign(grow.shadowRoot.querySelector('.g').style,{width:'900px',height:'120px'});
@@ -691,7 +697,7 @@ async def main():
         # 6c. Stylist's controls draw with core tokens only, so they show for any app, not just one that defines Cast's
         # --axis: checkbox and radio outlines, a switch's off track
         pg, errors = await open_page(browser, 1440, 900)
-        r = await pg.evaluate("""async()=>{localStorage.clear();APP=appDefault();S={...PRESETS[0]};apply();const pk=buildPackage('css');
+        r = await pg.evaluate("""async()=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();const pk=buildPackage('css');
             await openFiles(pk.files.filter(f=>!f.name.endsWith('components.json')).map(f=>new File([f.text],f.name.split('/').pop())));
             const pv=document.querySelector('.pv'),noAxis=!getComputedStyle(pv).getPropertyValue('--axis').trim();showView('mot');await new Promise(r=>setTimeout(r,100));
             const out={noAxis,motion:getComputedStyle($('mSlow')).borderTopWidth};showView('comp');await new Promise(r=>setTimeout(r,100));
@@ -704,7 +710,7 @@ async def main():
         # 6d. Undo: ⌘Z / Ctrl+Z takes back style edits one step at a time (a slider drag is one step, a Style switch is one
         # step with no dialog), ⇧⌘Z redoes; typing in a text field keeps its own undo; loading another app starts afresh
         pg, errors = await open_page(browser, 1440, 900)
-        await pg.evaluate("""async()=>{localStorage.clear();APP=appDefault();S={...PRESETS[0]};apply();const pk=buildPackage('css');
+        await pg.evaluate("""async()=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();const pk=buildPackage('css');
             await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));showTab('col')}""")
         await pg.wait_for_timeout(450)
         snap = "()=>({fam:S.fam,sat:S.sat,dens:S.dens,radius:S.radius,dlg:!!document.querySelector('dialog[open]')})"

@@ -7,7 +7,7 @@ function renderStart(){const on=appLoaded();document.body.classList.toggle('noap
   if(on){$('stHome').hidden=false;$('stNewForm').hidden=true}
   const mv=!on&&!!MV&&MV.phase!=='review';$('stMove').hidden=!mv;
   if(mv)renderMove();else if(!on&&$('stNewForm').hidden)$('stHome').hidden=false}
-$('stPre').innerHTML=PRESETS.map((p,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-i="${i}">${swatch(p)}<span>${escH(p.name)}</span></button>`).join('');
+$('stPre').innerHTML=THEMES.map((p,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-i="${i}">${swatch(p)}<span>${escH(p.name)}</span></button>`).join('');
 $('stPre').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;stPick=+b.dataset.i;$('stPre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
 $('stDest').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;$('stDest').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
 for(const g of ['stPre','stDest'])$(g).onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
@@ -27,7 +27,7 @@ $('stNew').onclick=()=>{$('stHome').hidden=true;$('stNewForm').hidden=false;$('s
 const stHomeBack=()=>{$('stNewForm').hidden=true;$('stHome').hidden=false;$('stNew').focus()};
 $('stBack').onclick=stHomeBack;$('stCancel').onclick=stHomeBack;
 // as the preset picker does, a preset sets the colours
-function startNew(name,target,pi){undoReset();const p=PRESETS[pi]||PRESETS[0];S={...PRESETS[0],id:p.id,fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null};
+function startNew(name,target,pi){undoReset();const p=THEMES[pi]||THEMES[0];S={...DEFAULTS,id:p.id,fam:p.fam,sat:p.sat,warm:p.warm,sup:p.sup,supFam:null};
   APP=appDefault();APP.name=name;APP.target=TGT[target]?target:'css';APP.source='New app, not exported yet';
   APP.origin={new:true,style:[],sent:[],loaded:today(),base:{settings:{...S},pins:{light:{},dark:{}}}};saveApp();apply();showView('comp');toast(`${name}: ready to style`)}
 $('stNewForm').onsubmit=e=>{e.preventDefault();const n=$('stName').value.trim();if(!n){$('stName').focus();return}

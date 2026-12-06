@@ -161,11 +161,16 @@ const fromNeutrals=()=>S.support==='neutrals';
 const supScale=(D,g)=>fromNeutrals()?neutralSupport(D,g):hueScale(supFam(),D,g);
 const isBlack=()=>S.accent==='black';
 const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
-const PRESETS=[
- {id:'current',accent:'hue',support:'harmony',sup:'analogous',supFam:null,name:'Default',desc:'Stylist’s default palette',ui:'Schibsted Grotesk',mono:'IBM Plex Mono',fam:'blue',sat:100,warm:22,radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},exact:CURRENT},
+// Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.
+const DEFAULTS={id:'current',accent:'hue',support:'harmony',sup:'analogous',supFam:null,fam:'blue',sat:100,warm:22,
+ ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'}};
+// The colour themes Stylist used to offer. Old stylist.json files name one by id; "current" (Default) brings its
+// exact hand-picked colours (CURRENT) while its accent and neutrals are left as they were (colorsUntouched).
+const THEMES=[
+ {id:'current',accent:'hue',support:'harmony',sup:'analogous',supFam:null,name:'Default',desc:'Stylist’s default palette',fam:'blue',sat:100,warm:22,exact:CURRENT},
  {id:'warm',accent:'hue',support:'harmony',sup:'split',supFam:null,name:'Warm paper',desc:'Sketchbook cream, emerald',fam:'emerald',sat:100,warm:88},
  {id:'ink',accent:'hue',support:'harmony',sup:'analogous',supFam:null,name:'Ink',desc:'Near-monochrome, quiet',fam:'blue',sat:22,warm:50},
  {id:'kiln',accent:'hue',support:'harmony',sup:'split',supFam:null,name:'Teal',desc:'Warm greys, teal',fam:'teal',sat:100,warm:70}
 ];
 const KEYS=['accent','fam','sat','warm','support','sup','supFam']; // a colour theme sets only these; fonts, corners and density stay as you set them
-let S={...PRESETS[0]},mode='light';
+let S={...DEFAULTS},mode='light';
