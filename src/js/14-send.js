@@ -31,7 +31,7 @@ function renderSend(){const d=brandDelta(),svgs=d.files.filter(f=>/\.svg$/.test(
   $('sendCopy').hidden=long;$('sendDl').classList.toggle('pri',long)}
 function openSend(){renderSend();$('sendmod').hidden=false}
 const closeSend=()=>{$('sendmod').hidden=true};
-$('copy').onclick=openSend;$('sendClose').onclick=closeSend;$('sendmod').onclick=e=>{if(e.target===$('sendmod'))closeSend()};
+$('copy').onclick=()=>{if(sendIdle()){toast('No changes since you loaded it: nothing to send yet');return}openSend()};$('sendClose').onclick=closeSend;$('sendmod').onclick=e=>{if(e.target===$('sendmod'))closeSend()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sendmod').hidden)closeSend()});
 $('sendCopy').onclick=async()=>{markSent();if(await copyStr(sendText)){toast(`Copied. Paste it in ${APP.name}’s AI chat.`);closeSend()}else{const el=$('setup');el.textContent=sendText;el.hidden=false;closeSend();
   const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r);toast('Copy the selected setup')}};

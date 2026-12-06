@@ -811,6 +811,23 @@ async def main():
                 got = {}
             check("migrate.py colours prints Stylist colour settings for the setup", r.returncode == 0 and got.get("fam") == "teal" and got.get("support") == "neutrals" and "accent: teal" in r.stdout, r.stdout[-300:] + r.stderr[-200:])
 
+        # 6j. Send to agent has nothing to send on a loaded app with no changes (a new app always sends)
+        pg, errors = await open_page(browser)
+        files = [[f.name, f.read_text(encoding="utf-8")] for f in sorted((root / "tests" / "sample-app").iterdir())]
+        sd = await pg.evaluate("""async(files)=>{const st=()=>({idle:$('copy').getAttribute('aria-disabled')==='true',title:$('copy').title,open:!$('sendmod').hidden});
+            localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();await openFiles(files.map(([n,t])=>new File([t],n)));const o={loaded:st()};
+            $('copy').click();o.click={...st(),toast:$('toast').textContent};
+            const r0=S.radius;S={...S,radius:r0+4};apply();o.edited=st();S={...S,radius:r0};apply();o.back=st();
+            APP.brand={...(APP.brand||{}),main:{...((APP.brand||{}).main||{}),light:{svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>',name:'x.svg'}}};apply();o.brand=st().idle;brResetAll();apply();
+            S={...S,radius:r0+2};apply();markSent();apply();o.sent=st().idle;
+            startNew('Fresh','css');o.fresh=st();return o}""", files)
+        check("Send to agent: idle on a loaded app with no changes (hover and click say why)", sd["loaded"]["idle"] and sd["loaded"]["title"] == "No changes since you loaded it"
+              and not sd["click"]["open"] and "No changes since you loaded it" in sd["click"]["toast"], sd)
+        check("Send to agent: enabled after an edit, idle again once it's undone, enabled after sending and for a brand change",
+              not sd["edited"]["idle"] and sd["back"]["idle"] and not sd["sent"] and not sd["brand"], sd)
+        check("Send to agent: always enabled for a new app", not sd["fresh"]["idle"] and sd["fresh"]["title"] == "" and not errors, (sd["fresh"], errors[:2]))
+        await pg.close()
+
         # 7. The export dialog keeps its download button in view, even in small windows
         for w, h in [(1440, 900), (820, 650), (560, 800)]:
             pg, errors = await open_page(browser, w, h)

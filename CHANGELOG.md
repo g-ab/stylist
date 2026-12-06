@@ -1,6 +1,7 @@
 # Changelog
 
 ## 6 Dec 2026
+- **Send to agent waits for a change:** on an app you loaded, it's greyed until you change something (hover says "No changes since you loaded it"), so you don't send a setup that changes nothing. A new app can always send.
 - **The move's review is awareness only:** it shows, screen by screen, where Stylist's steps differ from your app, with nothing to choose per change. The line you paste back is just "Apply the Stylist review on stylist-review (made …)." Adjust anything afterwards in the editor.
 - **Moving an app keeps its look as its own Style:** every move matches the app, and the result shows in the Style dropdown under "Your app"; Stylist, Soft and Dense are one click away. The assistant's new `migrate.py colours` works out the app's colours in Stylist's terms (neutrals, black or a hue for the accent, support) with Stylist's own maths.
 - **Style is a dropdown,** with Stylist's Styles and, for a moved app, its own Style (named after it). That Style keeps the matched look, colour included: no dots right after the move, and a dot after an edit puts the matched value back ("Reset accent to teal · 60% (Website)").

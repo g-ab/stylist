@@ -28,6 +28,12 @@ function markSent(){noteSent(recipeSettings(),APP.pins);saveApp()}
 function unsent(){const o=APP.origin;if(!o)return false;const cur=styleFp(recipeSettings(),APP.pins),known=new Set([...(o.style||[]),...(o.sent||[])]);
   if(o.base){const keep=S;S=o.base.settings;known.add(styleFp(recipeSettings(),o.base.pins));S=keep}
   return !known.has(cur)}
+// Send to agent has nothing to send: a loaded app (not a new one) whose settings, pins and brand are as loaded. A setup
+// would only report "No token values changed". A new app always sends: its first setup writes every file.
+function sendIdle(){const o=APP.origin;if(!o||o.new||!o.base||!appLoaded())return false;let base;{const keep=S;S=o.base.settings;base=styleFp(recipeSettings(),o.base.pins);S=keep}
+  let br=false;try{br=brChanged()}catch(e){}return !br&&styleFp(recipeSettings(),APP.pins)===base}
+function renderSendBtn(){const b=$('copy');if(!b)return;const idle=sendIdle();b.setAttribute('aria-disabled',String(idle));b.classList.toggle('idle',idle);
+  b.title=idle?'No changes since you loaded it':''}
 function noteSent(settings,pins){if(!APP.origin)return;APP.origin.sent=[...new Set([...(APP.origin.sent||[]),styleFp(settings,pins)])].slice(-20)}
 // an app counts as loaded once its files were opened, or it was started here as a new app
 const appLoaded=()=>APP.source!=='No app loaded'||!!(APP.components||[]).length||!!Object.keys(APP.tokens||{}).length||!!APP.snapshot;

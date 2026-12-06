@@ -220,6 +220,8 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .btn:hover{background:#f5f5f5}
 .btn.pri{background:#1a1a1a;border-color:#1a1a1a;color:#fff}
 .btn.pri:hover{background:#000}
+/* Send to agent with nothing to send (a loaded app, unchanged): still focusable, so its hover text and a click can say why */
+.btn.pri.idle,.btn.pri.idle:hover{background:#d4d4d4;border-color:#d4d4d4;color:#fff;cursor:default}
 main{overflow:auto;min-width:0;background:var(--mainbg,#fff);transition:background .2s}
 .mh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--mainbg,#fff)}
 .mh .t{font-weight:480}

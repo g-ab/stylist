@@ -104,7 +104,7 @@ function apply(){
   if(typeof renderMotion==='function')renderMotion();
   if(typeof placeInds==='function')requestAnimationFrame(()=>placeInds());
   if(typeof renderTrack==='function')renderTrack();
-  if(typeof renderResets==='function')renderResets();
+  if(typeof renderResets==='function')renderResets();renderSendBtn();
   if(document.activeElement!==$('unit'))$('unit').value=+(U/16).toFixed(4);
   $('unitOut').textContent=pxs(U);
   $('uscale').innerHTML=[1,2,4,6,8].map(n=>`<div><span>×${n}</span><i style="width:${n*U}px"></i><span>${rem(n*U)} (${pxs(n*U)})</span></div>`).join('');
