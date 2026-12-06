@@ -12,7 +12,7 @@ Stylist doesn't replace your component library: it decides how it looks. It defi
 Your app keeps its Stylist files in its own repo: `stylist.json` (your settings), `stylist-theme.css` (the tokens), `app-tokens.css` (the app's own extra tokens), `stylist-icons.css`, `components.json` (the app's components, for Stylist's preview) and `brand/` (logos). The AI keeps them up to date; you never edit them by hand.
 
 ### Style a new app
-1. Open https://g-ab.github.io/stylist/ and choose **Start new**: the app's name, its library (CSS, shadcn or Radix) and, if you like, a starting preset.
+1. Open https://g-ab.github.io/stylist/ and choose **Start new**: the app's name, its library (CSS, shadcn or Radix) and a Style (Stylist, Soft or Dense: corners, type, spacing and the rest). Colour starts the same in every Style: grey neutrals and a black accent.
 2. Design the style, then **Send to agent** (top right), then **Copy** or **Download file**.
 3. Paste it in your app's AI chat: nothing else to type. (A downloaded file: attach it and say **"apply this"**.)
 
@@ -51,9 +51,10 @@ For a new app, you then connect its styles to the tokens yourself, following [AP
 Connect its repo on the start screen. With no Stylist files there, Stylist shows **Move onto Stylist**: copy the line into
 a Claude Code session on that repo. Your assistant follows [MIGRATE.md](MIGRATE.md): it runs the app, captures its screens,
 connects its styles to Stylist's tokens on a `stylist-review` branch and captures them again. Your Stylist tab shows its
-progress, then opens the **review**: screen by screen, compare Now and the Overlay with the changes, and choose **Use token**
-or **Keep as is** for each change. **Done** gives one line to paste back; once the assistant has applied it, the editor opens
-with your app from the `stylist-review` branch. Your assistant opens a draft pull request for it: restyle as much as you like, then merge the pull request when you're ready.
+progress, then opens the **review**: screen by screen, compare Now and the Overlay with the changes, to see where Stylist's
+steps differ from your app (nothing to choose: every change uses the token). **Done** gives one line to paste back; once the
+assistant has applied it, the editor opens with your app from the `stylist-review` branch. Its matched look is its own Style,
+under "Your app" in the Style dropdown: try Stylist, Soft or Dense there, and pick your app's Style again to go back. Your assistant opens a draft pull request for it: restyle as much as you like, then merge the pull request when you're ready.
 
 ### How your app's AI knows what to do
 Requests like "restyle the app" only work because the app's instructions file explains them. `export.py` takes care of it: the first time, it adds a Stylist section to the app's `AGENTS.md` (read by most AI tools) and, if the app has no `CLAUDE.md`, creates one that points to it (Claude reads that name). Every later run refreshes that section, so it follows Stylist's updates. Your own notes in those files are never touched: only the part between the `stylist:start` and `stylist:end` markers. The text it adds: [templates/agents-block.md](templates/agents-block.md).
