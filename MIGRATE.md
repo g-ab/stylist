@@ -39,7 +39,7 @@ app keeps its Stylist files in a sub-folder).
    accent colour, text and background greys, corner radius, shadows, fonts, control heights. Write a setup file,
    `Apply this Stylist setup to <app>` followed by a JSON block
    `{"app": "<name>", "target": "css" | "shadcn" | "radix", "settings": {…}}`. The settings keys are those of
-   `stylist.json` (example: `tests/fixtures/v5-css/stylist.json` in Stylist; presets in `src/js/01-setup.js`); keys
+   `stylist.json` (example: `tests/sample-app/stylist.json` in Stylist; defaults in `DEFAULTS`, `src/js/01-setup.js`); keys
    you leave out keep Stylist's defaults. Run `python3 <stylist>/export.py <app> <setup file>`: the first time it
    writes every Stylist file and a Stylist section in the app's `AGENTS.md`.
 7. **Connect the app to the tokens**, as in APPLY.md, "First time: connecting the app": load the files, then switch the

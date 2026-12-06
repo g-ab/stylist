@@ -47,16 +47,10 @@ const normComps=o=>(Array.isArray(o)?o:o.components||[]).filter(c=>c&&c.name).ma
 function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
   o.pins={light:{},dark:{},...(o.pins||{})};o.changelog=Array.isArray(o.changelog)?o.changelog:[];o.settings=o.settings||{};
   o.framework=+o.framework||1;
-  if(o.framework<2)o.settings={tint:50,shStr:50,shSoft:50,...o.settings};
-  if(o.settings.round&&o.settings.radius==null){o.settings={...o.settings,radius:OLD_ROUND[o.settings.round]??8,pill:false}}delete o.settings.round; // Sharp/Soft/Round became one size
-  if(o.settings.unit==null)o.settings={...o.settings,unit:(DENS[o.settings.dens]||DENS.default).unit};
-  if(o.framework<7)o.settings={support:'harmony',...o.settings}; // framework 7: support from neutrals (older files always used a harmony: keep it)
-  if(o.framework<6)o.settings={accent:'hue',...o.settings}; // framework 6: black accent (older files always had a hue: keep it)
-  if(o.framework<5)o.settings={track:{base:0},...o.settings}; // framework 5: letter spacing (older files had none)
-  if(o.framework<4)o.settings={icons:{...ICON_DEFAULT},...o.settings}; // framework 4: icon set (older files used Stylist's hand-drawn icons; Lucide is the closest)
-  if(o.framework<3)o.settings={h:{...(DENS[o.settings.dens]||DENS.default).h},focus:{...FOCUS_DEFAULT},...o.settings}; // framework 3: heights from the density preset, focus as before // older files: the unit their density had // framework 1 had today's tinted containers and Blueprint's fixed shadows
+  // no app was styled before the first release, so files from earlier versions get no translation: settings they
+  // lack fall back to DEFAULTS (sanitizeS). From the release on, a new setting adds a line here that keeps older files' look.
   if(v<SCHEMA)o.migratedFrom=v;return o}
-function sanitizeS(x){const s={...DEFAULTS,...x};if(!THEMES.some(p=>p.id===s.id))s.id='current';if(!TW[s.fam])s.fam=nearestFam(+s.hue||258);
+function sanitizeS(x){const s={...DEFAULTS,...x};if(!THEMES.some(p=>p.id===s.id))s.id='current';if(!TW[s.fam])s.fam=DEFAULTS.fam;
   if(!SUP[s.sup])s.sup='analogous';s.accent=s.accent==='black'?'black':'hue';s.support=s.support==='neutrals'?'neutrals':'harmony';if(s.supFam&&!TW[s.supFam])s.supFam=null;if(!isFinite(+s.radius)){s.radius=8;s.pill=false}s.radius=Math.max(0,Math.min(32,+s.radius));s.pill=!!s.pill;delete s.round;if(!DENS[s.dens])s.dens='default';s.unit=+s.unit;if(!isFinite(s.unit))s.unit=DENS[s.dens].unit;s.unit=qUnit(s.unit);const ph=DENS[s.dens].h;s.h=Object.fromEntries(HK.map(k=>{const v=Math.round(+((s.h||{})[k]));return [k,isFinite(v)?Math.max(H_MIN,Math.min(H_MAX,v)):ph[k]]}));const f={...FOCUS_DEFAULT,...(s.focus||{})};s.focus={shape:f.shape==='outline'?'outline':'ring',w:Math.max(1,Math.min(6,Math.round(+f.w)||2)),off:Math.max(0,Math.min(6,Math.round(+f.off)||0)),str:Math.max(10,Math.min(100,Math.round(+f.str)||100))};const ic={...ICON_DEFAULT,...(s.icons||{})};s.icons={set:ICON_SETS[ic.set]?ic.set:'lucide',stroke:Math.max(1,Math.min(3,Math.round((+ic.stroke||2)*4)/4)),weight:PH_W.includes(ic.weight)?ic.weight:'regular'};
   s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;s.tint=n(s.tint,0);s.shStr=n(s.shStr,50);s.shSoft=n(s.shSoft,50);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=DEFAULTS.ui;if(!s.mono)s.mono=DEFAULTS.mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}return s}
 function diffCore(a,b){const out=[],nz=s=>String(s).replace(/\s+/g,' ').trim().toLowerCase();

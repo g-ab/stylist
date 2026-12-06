@@ -11,7 +11,7 @@ Stylist is a UI styling tool.
 - `APPLY.md`: the steps an AI follows to apply a setup; every setup links to it, so keep it current with `export.py`.
 - `MIGRATE.md` and `migrate.py`: moving an app with its own CSS onto Stylist (the Move onto Stylist screen links to MIGRATE.md). It defines the files on the app's `stylist-review` branch that Stylist reads (`18-move.js`, `19-review.js`): change both sides together.
 - `export.py`: styles, restyles or upgrades an app's folder from a pasted setup, using `dist/index.html` headless (so build first). It also keeps the app's AI instructions current from `templates/agents-block.md`: change that file when the requests or steps change.
-- `tests/run.py`: the checks; `tests/fixtures/v<framework>-<library>`: real packages from earlier versions, which must keep opening.
+- `tests/run.py`: the checks; `tests/sample-app/`: a real package from the current version, the app the tests open, upgrade and send.
 - `docs/interface.md`: what Stylist does, its tokens, the package format and the Cast hand-off. The claude.ai project doc `claude/stylist-cast-interface.md` is a copy of it.
 
 ## Every change
@@ -26,6 +26,10 @@ Stylist is a UI styling tool.
   "Stylist has moved" page linking to the website. Don't publish `dist/index.html` there.
 
 ## Rules that keep upgrades safe
+**Before the first release** (6 Dec 2026: no app has been styled with Stylist yet, and the release's version number
+is still to choose) nothing needs to stay compatible: a new setting only needs a default in `DEFAULTS` and its key
+in `RECIPE_KEYS`; no `FRAMEWORK` bump, `migrate()` line or saved packages. The rules below apply from the release on.
+
 An app upgrades with `export.py <app>` (no setup). It reads which version made the app's files, translates them to
 the current one, and must never change a value the app already has. To keep that true:
 - **Versions:** `VERSION` (`<format>.<framework>`, in `02-app-layer.js`) is shown in the header and written into
@@ -37,8 +41,8 @@ the current one, and must never change a value the app already has. To keep that
   (`VERSION` 2.x), with a note in `CHANGELOG.md` under "Upgrading".
 - **Removing a token:** same as renaming (point it somewhere sensible), or a major version.
 - **Every version's packages must keep opening and upgrade unchanged:** before bumping `FRAMEWORK`, save real
-  packages of the current version to `tests/fixtures/v<framework>-<library>`. The tests upgrade every fixture
-  and fail if any existing value changes.
+  packages of the current version to `tests/fixtures/v<framework>-<library>` and add checks that upgrade every
+  fixture and fail if any existing value changes (removed before the first release; bring them back with the first bump after it).
 - Stylist knows no app: no app tokens, components or sample content of any app are built in. App preview shows only the components of the app that is loaded.
 - Settings are stored in Stylist's own terms; a library (shadcn, Radix) only changes captions, greyed controls and the export.
 

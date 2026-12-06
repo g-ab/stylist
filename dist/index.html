@@ -1612,7 +1612,6 @@ const fam=n=>`"${n}"`;
 // so Radix gets an exact radius factor, and shadcn/Tailwind get the same sizes written out. Full = XL plus pill-shaped controls.
 const CORNERS=[{name:'None',r:0},{name:'XS',r:2},{name:'S',r:4},{name:'M',r:6},{name:'L',r:8},{name:'XL',r:12},{name:'2XL',r:16},{name:'Full',r:12,pill:true}];
 const RSTEP={xs:.375,sm:.5,md:.75,lg:1,xl:1.5,'2xl':2};
-const OLD_ROUND={sharp:4,soft:8,round:12};
 // Nested radius: something sitting close inside a container (inset ≤ 8px) gets corners parallel to its own: outer = inner + inset + border.
 // Pill inside → pill outside. Cards and dialogs (big padding) keep their scale step: the rule would make them bloated.
 const NEST={bar:{inner:'lg',inset:()=>DENS[S.dens].inset,border:0,pill:true,label:'bar · lg + inset'},segmented:{inner:'md',inset:()=>2,border:1,pill:true,label:'segmented · md + 2 + 1px border'},menu:{inner:'md',inset:()=>4,border:1,pill:false,label:'menu · md + 4 + 1px border'}};
@@ -1763,7 +1762,7 @@ const FRAMEWORK=7;  // what Stylist can style. 1: colour, typeface, corners, den
 // Shown in the header and written into every app's files (stylist.json, the theme's header), so an upgrade knows where it starts.
 const VERSION='1.7';
 // what each framework added: an upgrade lists what's new since the app's version
-const FRAMEWORK_NOTES={2:'container tint and shadows',3:'control heights and focus',4:'icon sets',5:'letter spacing and motion',6:'black as an accent choice',7:'support from the neutrals'};
+const FRAMEWORK_NOTES={}; // from the first release on: framework → what it added
 // Tokens renamed over time, e.g. {since:'1.6',from:'sheet',to:'surface'} (Stylist's own names, no --).
 // Exports keep each old name pointing to the new one, so app code written for an older version keeps working;
 // export.py lists where the app's code still uses an old name. Remove an entry only in a new major version.
@@ -1790,7 +1789,6 @@ function noteSent(settings,pins){if(!APP.origin)return;APP.origin.sent=[...new S
 // an app counts as loaded once its files were opened, or it was started here as a new app
 const appLoaded=()=>APP.source!=='No app loaded'||!!(APP.components||[]).length||!!Object.keys(APP.tokens||{}).length||!!APP.snapshot;
 try{const a=JSON.parse(localStorage.getItem('stylist.app.v1')||'null');if(a)APP={...APP,...a,pins:{light:{},dark:{},...(a.pins||{})}};if(APP.name==='Blueprint')APP.name='Your app';if(/^Built-in/.test(APP.source||'')){APP.tokens={};APP.components=[];APP.source='No app loaded'} /* the old built-in setup was Cast's: drop it unless an app was opened */if(APP.brand&&APP.brand.mark){mergeMark(APP.brand);mergeMark(APP.brandBase)}}catch(e){}
-if(APP.target==='tw')APP.target='css'; // Tailwind as a target was retired; files made for it open as Plain CSS
 const saveApp=()=>{try{localStorage.setItem('stylist.app.v1',JSON.stringify(APP))}catch(e){toast('Too big to remember after a reload')}};
 // names in each target: shadcn renames some core tokens; Stylist-only tokens get a stylist- prefix there
 const SHAD={paper:'background',ink:'foreground',sheet:'card',muted:'muted-foreground',rule:'border',danger:'destructive',accent:'primary','on-accent':'primary-foreground',hover:'accent'};
@@ -1813,8 +1811,7 @@ let BG={mode:'white',color:'#f3efe8'};try{const b=JSON.parse(localStorage.getIte
 const saveBG=()=>{try{localStorage.setItem('stylist.bg.v1',JSON.stringify(BG))}catch(e){}};
 function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)<.18}
 try{const s=JSON.parse(localStorage.getItem('stylist.style.v1')||'null');if(s)S={...S,...s};}catch(e){}
-if(S.round){S.radius=OLD_ROUND[S.round]??8;S.pill=false}delete S.round;if(S.unit==null)S.unit=(DENS[S.dens]||DENS.default).unit;if(!S.h)S.h={...(DENS[S.dens]||DENS.default).h};if(!S.focus)S.focus={...FOCUS_DEFAULT};if(!S.icons)S.icons={...ICON_DEFAULT};if(S.tint==null)S.tint=0;if(S.shStr==null)S.shStr=50;if(S.shSoft==null)S.shSoft=50;if(!S.motion)S.motion=JSON.parse(JSON.stringify(MOTION_DEFAULT));if(!S.sh)S.sh={...SH_DEFAULT,op:+(S.shStr*8/50).toFixed(1),blur:+(3*(.5+S.shSoft/100)).toFixed(1)}; // framework 2 defaults: white containers
-if(!THEMES.some(p=>p.id===S.id)||!S.ui)S={...DEFAULTS};if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(S.support!=='neutrals')S.support='harmony';if(!S.fam||!TW[S.fam])S.fam=nearestFam(S.hue??258);delete S.hue;delete S.supHue;delete S.font;
+if(!THEMES.some(p=>p.id===S.id)||!S.ui)S={...DEFAULTS};if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(S.support!=='neutrals')S.support='harmony';if(!TW[S.fam])S.fam=DEFAULTS.fam;
 const $=id=>document.getElementById(id);
 const ok=(l,c,h,a)=>`oklch(${l.toFixed(3)} ${c.toFixed(3)} ${h}${a!=null?' / '+a:''})`;
 function preset(){return THEMES.find(p=>p.id===S.id)}
@@ -2280,16 +2277,10 @@ const normComps=o=>(Array.isArray(o)?o:o.components||[]).filter(c=>c&&c.name).ma
 function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
   o.pins={light:{},dark:{},...(o.pins||{})};o.changelog=Array.isArray(o.changelog)?o.changelog:[];o.settings=o.settings||{};
   o.framework=+o.framework||1;
-  if(o.framework<2)o.settings={tint:50,shStr:50,shSoft:50,...o.settings};
-  if(o.settings.round&&o.settings.radius==null){o.settings={...o.settings,radius:OLD_ROUND[o.settings.round]??8,pill:false}}delete o.settings.round; // Sharp/Soft/Round became one size
-  if(o.settings.unit==null)o.settings={...o.settings,unit:(DENS[o.settings.dens]||DENS.default).unit};
-  if(o.framework<7)o.settings={support:'harmony',...o.settings}; // framework 7: support from neutrals (older files always used a harmony: keep it)
-  if(o.framework<6)o.settings={accent:'hue',...o.settings}; // framework 6: black accent (older files always had a hue: keep it)
-  if(o.framework<5)o.settings={track:{base:0},...o.settings}; // framework 5: letter spacing (older files had none)
-  if(o.framework<4)o.settings={icons:{...ICON_DEFAULT},...o.settings}; // framework 4: icon set (older files used Stylist's hand-drawn icons; Lucide is the closest)
-  if(o.framework<3)o.settings={h:{...(DENS[o.settings.dens]||DENS.default).h},focus:{...FOCUS_DEFAULT},...o.settings}; // framework 3: heights from the density preset, focus as before // older files: the unit their density had // framework 1 had today's tinted containers and Blueprint's fixed shadows
+  // no app was styled before the first release, so files from earlier versions get no translation: settings they
+  // lack fall back to DEFAULTS (sanitizeS). From the release on, a new setting adds a line here that keeps older files' look.
   if(v<SCHEMA)o.migratedFrom=v;return o}
-function sanitizeS(x){const s={...DEFAULTS,...x};if(!THEMES.some(p=>p.id===s.id))s.id='current';if(!TW[s.fam])s.fam=nearestFam(+s.hue||258);
+function sanitizeS(x){const s={...DEFAULTS,...x};if(!THEMES.some(p=>p.id===s.id))s.id='current';if(!TW[s.fam])s.fam=DEFAULTS.fam;
   if(!SUP[s.sup])s.sup='analogous';s.accent=s.accent==='black'?'black':'hue';s.support=s.support==='neutrals'?'neutrals':'harmony';if(s.supFam&&!TW[s.supFam])s.supFam=null;if(!isFinite(+s.radius)){s.radius=8;s.pill=false}s.radius=Math.max(0,Math.min(32,+s.radius));s.pill=!!s.pill;delete s.round;if(!DENS[s.dens])s.dens='default';s.unit=+s.unit;if(!isFinite(s.unit))s.unit=DENS[s.dens].unit;s.unit=qUnit(s.unit);const ph=DENS[s.dens].h;s.h=Object.fromEntries(HK.map(k=>{const v=Math.round(+((s.h||{})[k]));return [k,isFinite(v)?Math.max(H_MIN,Math.min(H_MAX,v)):ph[k]]}));const f={...FOCUS_DEFAULT,...(s.focus||{})};s.focus={shape:f.shape==='outline'?'outline':'ring',w:Math.max(1,Math.min(6,Math.round(+f.w)||2)),off:Math.max(0,Math.min(6,Math.round(+f.off)||0)),str:Math.max(10,Math.min(100,Math.round(+f.str)||100))};const ic={...ICON_DEFAULT,...(s.icons||{})};s.icons={set:ICON_SETS[ic.set]?ic.set:'lucide',stroke:Math.max(1,Math.min(3,Math.round((+ic.stroke||2)*4)/4)),weight:PH_W.includes(ic.weight)?ic.weight:'regular'};
   s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;s.tint=n(s.tint,0);s.shStr=n(s.shStr,50);s.shSoft=n(s.shSoft,50);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=DEFAULTS.ui;if(!s.mono)s.mono=DEFAULTS.mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}return s}
 function diffCore(a,b){const out=[],nz=s=>String(s).replace(/\s+/g,' ').trim().toLowerCase();

@@ -1,5 +1,8 @@
 # Changelog
 
+## 6 Dec 2026
+- **No compatibility before the first release:** no app has been styled with Stylist yet, so files from earlier versions are no longer translated when opened or upgraded: settings they lack just take Stylist's defaults. The saved packages from 1.5 and 1.6 and the upgrade steps for them are gone; from the first release on, upgrades keep every value again.
+
 ## 5 Dec 2026
 - **Support from neutrals (Stylist 1.7):** the Support group has a switch, **From neutrals | Harmony**. From neutrals takes support from your greys, a step stronger than the page uses, and never too light to read (its text reads at 4.5:1 or more, in light and dark); the four shades it uses show under the switch. Exports: the support tokens in Plain CSS, `--secondary` and `--accent` in shadcn, and the named support scale in Radix (same name, neutral shades). Harmony works exactly as before, and existing apps keep theirs; switching back to Harmony brings your harmony and custom colour back.
 - **Black accent (Stylist 1.6):** the Accent row starts with a black swatch, set apart from the hues. It's the darkest of your neutrals, so a warm app gets a warm black, and it flips to near-white in dark mode. Muted–Vivid still works: towards Muted, black lightens to a grey, never past where white text (dark text in dark mode) drops below 4.5:1, and the track shows that range. Exports: the accent tokens in Plain CSS, `--primary` in shadcn, and `accentColor="gray"` in Radix with the black steps on its accent scale (components set to `color="gray"` stay grey). Existing apps keep their hue exactly; picking a hue again after black brings it back.

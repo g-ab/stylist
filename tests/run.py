@@ -59,21 +59,12 @@ async def main():
             check(f"round trip {tg}", v["review"] == 0 and v["radius"] == 12 and v["track"] == 0.01, v)
         check("package file names", {"stylist.json", "stylist-theme.css", "app-tokens.css"} <= set(rt["css"]["names"]), rt["css"]["names"])
 
-        # 3. Real packages from every earlier version keep opening (tests/fixtures/v<framework>-<library>)
-        fx = Path(__file__).resolve().parent / "fixtures"
-        for d in sorted(fx.glob("v*-*")):
-            files = [[f.name, f.read_text(encoding="utf-8")] for f in sorted(d.iterdir())]
-            v = await pg.evaluate("""async(files)=>{S={...DEFAULTS};apply();await openFiles(files.map(([n,t])=>new File([t],n)));
-                return {review:APP.review.length,radius:S.radius,track:trackOf().base,accent:S.accent,fam:S.fam,sat:S.sat}}""", files)
-            want = json.loads((d / "stylist.json").read_text())["settings"]
-            check(f"opens package {d.name}", v["review"] == 0 and v["radius"] == 12 and v["track"] == 0.01, v)
-            check(f"keeps its accent ({d.name})", v["accent"] == want.get("accent", "hue") and v["fam"] == want["fam"] and v["sat"] == want["sat"], v)
-
-        # 4. Old recipes migrate: framework 1 gets the later defaults
-        mig = await pg.evaluate("""async()=>{const cj=JSON.parse(buildPackage('css').files[0].text);
-            cj.framework=1;for(const k of ['tint','shStr','shSoft','unit','h','focus','icons','track','radius'])delete cj.settings[k];cj.settings.round='soft';
-            const m=migrate(cj);return {fw:m.migratedFrom,tint:m.settings.tint,radius:m.settings.radius,icons:m.settings.icons&&m.settings.icons.set,track:m.settings.track}}""")
-        check("migrates framework 1 recipes", mig["tint"] == 50 and mig["radius"] == 8 and mig["icons"] == "lucide" and mig["track"] is not None, mig)
+        # 3. The sample app (tests/sample-app: a real package from the current version) opens with nothing to review
+        sa = Path(__file__).resolve().parent / "sample-app"
+        files = [[f.name, f.read_text(encoding="utf-8")] for f in sorted(sa.iterdir())]
+        v = await pg.evaluate("""async(files)=>{S={...DEFAULTS};apply();await openFiles(files.map(([n,t])=>new File([t],n)));
+            return {review:APP.review.length,radius:S.radius,track:trackOf().base}}""", files)
+        check("opens the sample app", v["review"] == 0 and v["radius"] == 12 and v["track"] == 0.01, v)
 
         # 5. Letter spacing reaches every library's export
         ls = await pg.evaluate("""()=>{S={...DEFAULTS,track:{base:0.02}};apply();
@@ -111,8 +102,6 @@ async def main():
             first.click();o.black=S.accent==='black'&&S.fam==='teal'&&first.getAttribute('aria-pressed')==='true'&&$('hueOut').textContent.startsWith('black')&&$('sat').classList.contains('blk')&&/gradient/.test($('sat').style.getPropertyValue('--trk'));
             sw.querySelector('[data-f="teal"]').click();o.back=S.accent==='hue'&&S.fam==='teal'&&!$('sat').classList.contains('blk');return o}""")
         check("black swatch first, set apart; picking a hue again brings it back", ui["first"] == "black" and ui["sep"] and ui["black"] and ui["back"], ui)
-        mg = await pg.evaluate("""()=>{const cj=JSON.parse(buildPackage('css').files[0].text);cj.framework=5;delete cj.settings.accent;cj.settings.fam='teal';return migrate(cj).settings.accent}""")
-        check("framework 5 recipes keep their hue", mg == "hue", mg)
 
         # 5c. Support from neutrals (framework 7): stronger shades of the greys, its text roles at 4.5:1 or more in light and
         # dark for cool, grey and warm neutrals; Harmony keeps working exactly and comes back unchanged after a switch
@@ -145,8 +134,6 @@ async def main():
         check("support from neutrals round trips in every library", sx["rt_css"] and sx["rt_shadcn"] and sx["rt_radix"], sx)
         check("harmonies unchanged, and unchanged after switching to neutrals and back", all(sx["harmony"].values()), sx["harmony"])
         check("support switch shows the neutral shades or the harmony controls", sx["ui"], sx["ui"])
-        mg7 = await pg.evaluate("""()=>{const cj=JSON.parse(buildPackage('css').files[0].text);cj.framework=6;delete cj.settings.support;return migrate(cj).settings.support}""")
-        check("framework 6 recipes keep their harmony", mg7 == "harmony", mg7)
 
         # 5d. Stylist's defaults live in DEFAULTS (every saved setting has one); THEMES only hold colours, for old files' ids.
         # track: no default yet (trackOf() reads a missing one as 0, and new apps' stylist.json leave it out); given one with phase 3's Start new
@@ -169,7 +156,7 @@ async def main():
         # 6b. "Copy setup for Claude" carries the full recipe, and export.py turns it into the files
         import shutil, subprocess, tempfile
         root = Path(__file__).resolve().parent.parent
-        fx_files = [[f.name, f.read_text()] for f in sorted((root / "tests" / "fixtures" / "v5-css").iterdir()) if f.is_file()]
+        fx_files = [[f.name, f.read_text()] for f in sorted((root / "tests" / "sample-app").iterdir()) if f.is_file()]
         setup = await pg.evaluate("""async(fs)=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();await openFiles(fs.map(([n,t])=>new File([t],n)));
             S={...S,radius:16,fam:'teal'};APP.name='Fixture';APP.target='css';apply();return setupText()}""", fx_files)
         block = json.loads(setup[setup.index("{"):setup.rindex("}") + 1])
@@ -181,7 +168,7 @@ async def main():
               and all(w in apply_md for w in ("export.py", "Exit code 2", "First time", "upgrade Stylist", "Removed in Stylist")), {"chars": len(setup), "start": setup[:60]})
         with tempfile.TemporaryDirectory() as tmp:
             app = Path(tmp) / "app"
-            shutil.copytree(root / "tests" / "fixtures" / "v5-css", app)
+            shutil.copytree(root / "tests" / "sample-app", app)
             (Path(tmp) / "setup.txt").write_text(setup)
             r1 = subprocess.run([sys.executable, str(root / "export.py"), str(app), str(Path(tmp) / "setup.txt")], capture_output=True, text=True)
             theme = (app / "stylist-theme.css").read_text() if (app / "stylist-theme.css").exists() else ""
@@ -193,7 +180,7 @@ async def main():
             check("export.py stops on hand edits", r3.returncode == 2 and "radius-lg" in r3.stdout, r3.stdout[-200:])
             # load first: a setup made from Stylist's defaults, or from an older copy of the app's style, stops before writing
             app2 = Path(tmp) / "app2"
-            shutil.copytree(root / "tests" / "fixtures" / "v5-css", app2)
+            shutil.copytree(root / "tests" / "sample-app", app2)
             def ex(a, text):
                 (Path(tmp) / "s.md").write_text(text)
                 return subprocess.run([sys.executable, str(root / "export.py"), str(a), str(Path(tmp) / "s.md")], capture_output=True, text=True)
@@ -233,7 +220,7 @@ async def main():
             subprocess.run([sys.executable, str(root / "export.py"), str(new)], capture_output=True, text=True)
             refreshed = (new / "AGENTS.md").read_text()
             own = Path(tmp) / "own"
-            shutil.copytree(root / "tests" / "fixtures" / "v5-css", own)
+            shutil.copytree(root / "tests" / "sample-app", own)
             (own / "CLAUDE.md").write_text("# Notes\n\n## Restyling with Stylist\nOur own steps.\n")
             subprocess.run([sys.executable, str(root / "export.py"), str(own)], capture_output=True, text=True)
             check("AI instructions stay current, own notes untouched", "Keep this." in refreshed and "old text" not in refreshed and refreshed.count("<!-- stylist:start -->") == 1 and "upgrade Stylist" in refreshed
@@ -248,7 +235,7 @@ async def main():
 
         # 6c. Connecting a repo (served here by a fake GitHub): g-ab/cast is public with Stylist files, g-ab/plain is
         # public with none, g-ab/secret is private (readable only with the token "good"); anything else doesn't exist.
-        fxd = Path(__file__).resolve().parent / "fixtures" / "v5-css"
+        fxd = Path(__file__).resolve().parent / "sample-app"
         sent = []  # (url, Authorization header) of every request to GitHub
         review_branch = {}  # g-ab/plain's stylist-review branch: path -> bytes, filled as the assistant would
         plain_on_stylist = False
@@ -562,7 +549,7 @@ async def main():
         NEW = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 10"><rect width="40" height="10" rx="3" fill="#0b5fd0"/></svg>'
         def make_app(base):
             app = base / "app"
-            shutil.copytree(root / "tests" / "fixtures" / "v5-css", app)
+            shutil.copytree(root / "tests" / "sample-app", app)
             (app / "brand").mkdir()
             (app / "brand" / "logo.svg").write_text(OLD + "\n")
             return app
@@ -627,29 +614,15 @@ async def main():
         ver = await vp.evaluate("({shown:$('ver').textContent,v:VERSION,json:JSON.parse(buildPackage('css').files[0].text).version,head:coreCSS('css').split(String.fromCharCode(10))[0]})")
         check("version shown and written", ver["shown"] == "Stylist v" + ver["v"] and ver["json"] == ver["v"] and f"Stylist {ver['v']}" in ver["head"], ver)
         with tempfile.TemporaryDirectory() as tmp:
-            for fx in sorted((root / "tests" / "fixtures").glob("v*-*")):
-                app = Path(tmp) / fx.name
-                shutil.copytree(fx, app)
-                r = subprocess.run([sys.executable, str(root / "export.py"), str(app)], capture_output=True, text=True)
-                check(f"upgrade keeps every value ({fx.name})", r.returncode == 0 and "No token values changed" in r.stdout, r.stdout[-300:] + r.stderr[-200:])
-            # an app made before letter spacing (framework 4, Stylist 1.4): the upgrade adds tokens, changes none
-            old = Path(tmp) / "old-app"
-            shutil.copytree(root / "tests" / "fixtures" / "v5-css", old)
-            j = json.loads((old / "stylist.json").read_text())
-            j["framework"] = 4
-            j.pop("version", None)
-            j["settings"].pop("track", None)
-            for m in ("light", "dark"):
-                j["snapshot"][m] = {k: v for k, v in j["snapshot"].get(m, {}).items() if not k.startswith("tracking")}
-            (old / "stylist.json").write_text(json.dumps(j))
-            (old / "stylist-theme.css").write_text("\n".join(l for l in (old / "stylist-theme.css").read_text().split("\n") if "--tracking" not in l))
-            r = subprocess.run([sys.executable, str(root / "export.py"), str(old)], capture_output=True, text=True)
-            check("upgrade from an older version: new tokens, nothing changed", r.returncode == 0 and "No token values changed" in r.stdout and "made with Stylist 1.4" in r.stdout and "letter spacing" in r.stdout and "--tracking" in r.stdout and "--tracking: 0em" in (old / "stylist-theme.css").read_text(), r.stdout[-400:] + r.stderr[-200:])
+            app = Path(tmp) / "sample-app"
+            shutil.copytree(root / "tests" / "sample-app", app)
+            r = subprocess.run([sys.executable, str(root / "export.py"), str(app)], capture_output=True, text=True)
+            check("upgrade keeps every value (sample app)", r.returncode == 0 and "No token values changed" in r.stdout, r.stdout[-300:] + r.stderr[-200:])
             # a renamed token: the old name keeps working (alias) and the app's code that uses it is listed
             ren = [{"since": "9.9", "from": "old-sheet", "to": "sheet"}]
             al = await vp.evaluate("""async(ren)=>{TOKEN_RENAMES.push(...ren);S={...DEFAULTS};apply();const css=coreCSS('css'),pk=buildPackage('css');
                 await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));const o={alias:css.includes('--old-sheet: var(--sheet);'),review:APP.review.length};TOKEN_RENAMES.length=0;return o}""", ren)
-            code = Path(tmp) / "v5-css" / "app.css"
+            code = Path(tmp) / "sample-app" / "app.css"
             code.write_text(".card {\n  background: var(--old-sheet);\n}\n")
             r = subprocess.run([sys.executable, str(root / "export.py"), str(code.parent)], capture_output=True, text=True, env={**os.environ, "STYLIST_EXTRA_RENAMES": json.dumps(ren)})
             check("renamed tokens keep working and are listed", al["alias"] and al["review"] == 0 and r.returncode == 0 and "app.css:2" in r.stdout and "--old-sheet: var(--sheet)" in (code.parent / "stylist-theme.css").read_text(), {**al, "out": r.stdout[-300:]})
