@@ -26,8 +26,8 @@ Stylist is a UI styling tool.
   "Stylist has moved" page linking to the website. Don't publish `dist/index.html` there.
 
 ## Rules that keep upgrades safe
-**Before the first release** (6 Dec 2026: no app has been styled with Stylist yet, and the release's version number
-is still to choose) nothing needs to stay compatible: a new setting only needs a default in `DEFAULTS` and its key
+**Before the first release** (6 Dec 2026: no app has been styled with Stylist yet, and the release will be
+2.0, decided 8 Dec) nothing needs to stay compatible: a new setting only needs a default in `DEFAULTS` and its key
 in `RECIPE_KEYS`; no `FRAMEWORK` bump, `migrate()` line or saved packages. The rules below apply from the release on.
 
 An app upgrades with `export.py <app>` (no setup). It reads which version made the app's files, translates them to
