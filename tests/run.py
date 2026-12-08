@@ -135,12 +135,12 @@ async def main():
         check("harmonies unchanged, and unchanged after switching to neutrals and back", all(sx["harmony"].values()), sx["harmony"])
         check("support switch shows the neutral shades or the harmony controls", sx["ui"], sx["ui"])
 
-        # 5d. One set of defaults, no colour themes: every saved setting has a default; the colour tab is Neutrals,
-        # Containers, Accent and Support with no theme picker
+        # 5d. One set of defaults, no colour themes: every saved setting has a default; the colour tab is Accent,
+        # Neutrals, Support and Containers with no theme picker
         dt = await pg.evaluate("""()=>({missing:RECIPE_KEYS.filter(k=>!(k in DEFAULTS)),themes:typeof THEMES,picker:!!document.getElementById('preBtn'),
             col:[...document.querySelectorAll('aside .grp[data-tab=col] h2')].map(h=>h.firstChild.textContent.trim()),id:RECIPE_KEYS.includes('id')})""")
         check("defaults cover every setting; no colour themes", not dt["missing"] and dt["themes"] == "undefined" and not dt["picker"] and not dt["id"], dt)
-        check("colour tab: Neutrals, Containers, Accent, Support", dt["col"] == ["Neutrals", "Containers", "Accent", "Support"], dt["col"])
+        check("colour tab: Accent, Neutrals, Support, Containers", dt["col"] == ["Accent", "Neutrals", "Support", "Containers"], dt["col"])
 
         # 6. Every swatch in the Tokens view copies as a hex code
         hx = await pg.evaluate("""()=>{showView('tok');const bad=[...document.querySelectorAll('#tokBody [data-copy]')].map(e=>colorHex(e.dataset.copy)).filter(h=>!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h));

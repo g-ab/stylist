@@ -112,21 +112,15 @@
       <p class="hint">Applies to all text, and the tight-to-widest steps used by headings and labels move with it. The arrow keys move 0.005em.</p>
       </div>
     <div class="grp" data-tab="col">
+      <h2>Accent <output id="hueOut"></output></h2>
+      <div class="swatches" id="swatches" style="margin:0 0 4px"></div>
+      <div class="sub"><span>Muted</span><span>Vivid</span></div>
+      <input type="range" id="sat" min="10" max="100" aria-label="Accent strength">
+    </div>
+    <div class="grp" data-tab="col">
       <h2>Neutrals <output id="warmOut"></output></h2>
       <div class="warm"></div><input type="range" id="warm" min="0" max="100" aria-label="Cool to warm greys">
       <div class="sub" style="margin-top:4px"><span>Cool</span><span>Grey</span><span>Warm</span></div>
-    </div>
-    <div class="grp" data-tab="col">
-      <h2>Containers <output id="tintOut"></output></h2>
-      <input type="range" id="tint" min="0" max="100" aria-label="Container tint, white to tinted">
-      <div class="sub" style="margin-top:4px"><span>White</span><span>Tinted</span></div>
-      <p class="hint">Cards, panels and menus. The tint takes the Neutrals direction; the page background keeps following Neutrals.</p>
-    </div>
-    <div class="grp" data-tab="col">
-      <h2>Accent <output id="hueOut"></output></h2>
-            <div class="swatches" id="swatches" style="margin:0 0 4px"></div>
-      <div class="sub"><span>Muted</span><span>Vivid</span></div>
-      <input type="range" id="sat" min="10" max="100" aria-label="Accent strength">
     </div>
     <div class="grp" data-tab="col">
       <h2>Support <output id="supOut"></output></h2>
@@ -134,6 +128,12 @@
       <div id="supHarm" style="margin-top:10px"><div class="chips" id="supMode" role="group" aria-label="How support relates to the accent"></div>
       <div class="swatches" id="supSw" style="margin-top:10px"></div></div>
       <div class="supn" id="supN" hidden></div>
+    </div>
+    <div class="grp" data-tab="col">
+      <h2>Containers <output id="tintOut"></output></h2>
+      <input type="range" id="tint" min="0" max="100" aria-label="Container tint, white to tinted">
+      <div class="sub" style="margin-top:4px"><span>White</span><span>Tinted</span></div>
+      <p class="hint">Cards, panels and menus. The tint takes the Neutrals direction; the page background keeps following Neutrals.</p>
     </div>
     <div class="grp" data-tab="sh">
       <h2>Shadows <output id="shOut"></output></h2>

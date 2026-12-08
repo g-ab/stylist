@@ -1,5 +1,8 @@
 # Changelog
 
+## 8 Dec 2026
+- **Colour tab order:** Accent, Neutrals, Support, Containers. Accent comes first as the most visible choice; Support sits right under Neutrals, which it starts from; Containers, a refinement of the neutrals, comes last.
+
 ## 6 Dec 2026
 - **Send to agent waits for a change:** on an app you loaded, it's greyed until you change something (hover says "No changes since you loaded it"), so you don't send a setup that changes nothing. A new app can always send.
 - **The move's review is awareness only:** it shows, screen by screen, where Stylist's steps differ from your app, with nothing to choose per change. The line you paste back is just "Apply the Stylist review on stylist-review (made …)." Adjust anything afterwards in the editor.
