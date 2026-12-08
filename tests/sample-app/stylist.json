@@ -4,18 +4,16 @@
   "framework": 7,
   "app": "Fixture",
   "target": "css",
-  "exported": "2026-12-08T22:22:41.183Z",
+  "exported": "2026-12-08T22:51:30.862Z",
   "settings": {
     "appStyle": null,
     "accent": "black",
-    "fam": "blue",
-    "sat": 100,
-    "warm": 50,
+    "accentHue": "blue",
+    "accentStrength": 100,
+    "neutrals": 50,
     "support": "neutrals",
-    "tint": 0,
-    "shStr": 50,
-    "shSoft": 50,
-    "sh": {
+    "containers": 0,
+    "shadow": {
       "color": null,
       "op": 8,
       "blur": 3,
@@ -39,15 +37,15 @@
       "exit": 75,
       "reduced": "fade"
     },
-    "sup": "analogous",
-    "supFam": null,
+    "harmony": "analogous",
+    "supportHue": null,
     "ui": "Schibsted Grotesk",
     "mono": "IBM Plex Mono",
     "radius": 12,
     "pill": false,
-    "dens": "default",
+    "style": "default",
     "unit": 4,
-    "h": {
+    "heights": {
       "xs": 6,
       "sm": 7,
       "md": 9,
@@ -64,7 +62,7 @@
       "stroke": 2,
       "weight": "regular"
     },
-    "track": {
+    "tracking": {
       "base": 0.01
     }
   },

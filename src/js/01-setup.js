@@ -53,12 +53,11 @@ function motionCSS(t,tg){const ser=o=>Object.entries(o).map(([k,v])=>`  --${k}: 
   return `\n\n/* Motion · springs as CSS easing curves. Enter: transition: transform var(--motion-moderate) var(--ease-moderate). Exit: var(--motion-moderate-exit) var(--ease-exit).\n   Multiply movement by --motion-move (e.g. translate: 0 calc(8px * var(--motion-move))): it drops to 0 when the user asks for reduced motion${t.motion.reduced==='none'?', and durations drop to 0':', and fades stay'}. */\n:root {\n${ser(motionVars(t))}\n}\n@media (prefers-reduced-motion: reduce) {\n  :root {\n${ser(motionReduced(t)).replace(/^/gm,'  ')}\n  }\n}`}
 function radiusScale(){const o={};for(const k in RSTEP)o[k]=+(S.radius*RSTEP[k]).toFixed(2);return o}
 const cornerName=()=>{const c=CORNERS.find(c=>c.r===S.radius&&!!c.pill===!!S.pill);return c?c.name:`${S.radius}px${S.pill?' + pill controls':''}`};
-// Styles: each sets heights, text size, unit, inset, card padding (in units), corners and a typeface. Colours stay with the colour theme.
-// Soft and Dense take shadcn's Maia and Mira values (heights, text, card padding; corners rounded to Stylist's scale). compact/roomy: older saves only.
+// Styles: each sets heights, text size, unit, inset, card padding (in units), corners and a typeface. Colour isn't part of a Style.
+// Soft and Dense take shadcn's Maia and Mira values (heights, text, card padding; corners rounded to Stylist's scale).
 const DENS={default:{name:'Stylist',desc:'Today’s look',inset:4,unit:4,fs:14,h:{xs:6,sm:7,md:9,lg:11},pad:5,radius:8,pill:false,ui:'Schibsted Grotesk'},
  soft:{name:'Soft',desc:'Rounded, generous spacing',inset:5,unit:4,fs:14,h:{xs:6,sm:8,md:9,lg:10},pad:6,radius:12,pill:true,ui:'Schibsted Grotesk'},
- dense:{name:'Dense',desc:'Compact, for dense screens',inset:3,unit:4,fs:12,h:{xs:5,sm:6,md:7,lg:8},pad:4,radius:8,pill:false,ui:'Schibsted Grotesk'},
- compact:{legacy:1,name:'Compact',inset:4,unit:3,fs:13,h:{xs:7,sm:8,md:10,lg:12}},roomy:{legacy:1,name:'Roomy',inset:5,unit:5,fs:15,h:{xs:6,sm:7,md:8,lg:10}}};
+ dense:{name:'Dense',desc:'Compact, for dense screens',inset:3,unit:4,fs:12,h:{xs:5,sm:6,md:7,lg:8},pad:4,radius:8,pill:false,ui:'Schibsted Grotesk'}};
 // A Style is a preset of every control except colour (colour is the same for every Style: DEFAULTS). A Style lists only
 // what makes it different; stOf() fills the rest from Stylist's defaults (numbers font, tracking, shadows, focus, icons,
 // motion are the same for every Style until their per-Style values are decided).
@@ -172,5 +171,5 @@ const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 // Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.
 // Colour: grey neutrals, the black accent, support from the neutrals (fam and sup are kept for when a hue or a harmony is picked).
 const DEFAULTS={accent:'black',support:'neutrals',sup:'analogous',supFam:null,fam:'blue',sat:100,warm:50,
- ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
+ ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
 let S={...DEFAULTS},mode='light';

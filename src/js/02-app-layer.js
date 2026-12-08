@@ -10,6 +10,15 @@ const FRAMEWORK_NOTES={}; // from the first release on: framework → what it ad
 // Exports keep each old name pointing to the new one, so app code written for an older version keeps working;
 // export.py lists where the app's code still uses an old name. Remove an entry only in a new major version.
 const TOKEN_RENAMES=[];
+// Settings in files and setups (stylist.json, Send to agent, migrate.py colours) use plain names; the code keeps its short
+// ones. settingsToFile() on the way out, settingsFromFile() on the way in (sanitizeS), so both forms are read.
+// The app's own Style (appStyle) and its colour get the same names.
+const SETTING_NAMES={dens:'style',warm:'neutrals',tint:'containers',fam:'accentHue',sat:'accentStrength',sup:'harmony',supFam:'supportHue',sh:'shadow',h:'heights',track:'tracking'};
+const SETTING_CODE=Object.fromEntries(Object.entries(SETTING_NAMES).map(([k,v])=>[v,k]));
+function renameKeys(o,map){if(!o||typeof o!=='object'||Array.isArray(o))return o;const r={};for(const k in o)r[map[k]||k]=o[k];return r}
+function nameAppStyle(a,map){if(!a||typeof a!=='object')return a;const r=renameKeys(a,map);if(r.colour)r.colour=renameKeys(r.colour,map);return r}
+function settingsToFile(s){const r=renameKeys(s,SETTING_NAMES);if(r.appStyle)r.appStyle=nameAppStyle(r.appStyle,SETTING_NAMES);return r}
+function settingsFromFile(s){const r=renameKeys(s,SETTING_CODE);if(r.appStyle)r.appStyle=nameAppStyle(r.appStyle,SETTING_CODE);return r}
 const RESERVED=['grid','grid-major','axis','pencil','fill','cut','clay']; // never core tokens: names an app may define in its own app tokens
 // a fresh start: no app loaded yet, so no app tokens or components until one is opened (Open from GitHub, Open app style…)
 const appDefault=()=>({brand:{},name:'Your app',target:'css',tokens:{},components:[],

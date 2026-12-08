@@ -1616,12 +1616,11 @@ function motionCSS(t,tg){const ser=o=>Object.entries(o).map(([k,v])=>`  --${k}: 
   return `\n\n/* Motion · springs as CSS easing curves. Enter: transition: transform var(--motion-moderate) var(--ease-moderate). Exit: var(--motion-moderate-exit) var(--ease-exit).\n   Multiply movement by --motion-move (e.g. translate: 0 calc(8px * var(--motion-move))): it drops to 0 when the user asks for reduced motion${t.motion.reduced==='none'?', and durations drop to 0':', and fades stay'}. */\n:root {\n${ser(motionVars(t))}\n}\n@media (prefers-reduced-motion: reduce) {\n  :root {\n${ser(motionReduced(t)).replace(/^/gm,'  ')}\n  }\n}`}
 function radiusScale(){const o={};for(const k in RSTEP)o[k]=+(S.radius*RSTEP[k]).toFixed(2);return o}
 const cornerName=()=>{const c=CORNERS.find(c=>c.r===S.radius&&!!c.pill===!!S.pill);return c?c.name:`${S.radius}px${S.pill?' + pill controls':''}`};
-// Styles: each sets heights, text size, unit, inset, card padding (in units), corners and a typeface. Colours stay with the colour theme.
-// Soft and Dense take shadcn's Maia and Mira values (heights, text, card padding; corners rounded to Stylist's scale). compact/roomy: older saves only.
+// Styles: each sets heights, text size, unit, inset, card padding (in units), corners and a typeface. Colour isn't part of a Style.
+// Soft and Dense take shadcn's Maia and Mira values (heights, text, card padding; corners rounded to Stylist's scale).
 const DENS={default:{name:'Stylist',desc:'Today’s look',inset:4,unit:4,fs:14,h:{xs:6,sm:7,md:9,lg:11},pad:5,radius:8,pill:false,ui:'Schibsted Grotesk'},
  soft:{name:'Soft',desc:'Rounded, generous spacing',inset:5,unit:4,fs:14,h:{xs:6,sm:8,md:9,lg:10},pad:6,radius:12,pill:true,ui:'Schibsted Grotesk'},
- dense:{name:'Dense',desc:'Compact, for dense screens',inset:3,unit:4,fs:12,h:{xs:5,sm:6,md:7,lg:8},pad:4,radius:8,pill:false,ui:'Schibsted Grotesk'},
- compact:{legacy:1,name:'Compact',inset:4,unit:3,fs:13,h:{xs:7,sm:8,md:10,lg:12}},roomy:{legacy:1,name:'Roomy',inset:5,unit:5,fs:15,h:{xs:6,sm:7,md:8,lg:10}}};
+ dense:{name:'Dense',desc:'Compact, for dense screens',inset:3,unit:4,fs:12,h:{xs:5,sm:6,md:7,lg:8},pad:4,radius:8,pill:false,ui:'Schibsted Grotesk'}};
 // A Style is a preset of every control except colour (colour is the same for every Style: DEFAULTS). A Style lists only
 // what makes it different; stOf() fills the rest from Stylist's defaults (numbers font, tracking, shadows, focus, icons,
 // motion are the same for every Style until their per-Style values are decided).
@@ -1735,7 +1734,7 @@ const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 // Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.
 // Colour: grey neutrals, the black accent, support from the neutrals (fam and sup are kept for when a hue or a harmony is picked).
 const DEFAULTS={accent:'black',support:'neutrals',sup:'analogous',supFam:null,fam:'blue',sat:100,warm:50,
- ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,shStr:50,shSoft:50,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
+ ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
 let S={...DEFAULTS},mode='light';
 // ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and pins, never component code ----
 const SCHEMA=1;     // stylist.json format version
@@ -1749,6 +1748,15 @@ const FRAMEWORK_NOTES={}; // from the first release on: framework → what it ad
 // Exports keep each old name pointing to the new one, so app code written for an older version keeps working;
 // export.py lists where the app's code still uses an old name. Remove an entry only in a new major version.
 const TOKEN_RENAMES=[];
+// Settings in files and setups (stylist.json, Send to agent, migrate.py colours) use plain names; the code keeps its short
+// ones. settingsToFile() on the way out, settingsFromFile() on the way in (sanitizeS), so both forms are read.
+// The app's own Style (appStyle) and its colour get the same names.
+const SETTING_NAMES={dens:'style',warm:'neutrals',tint:'containers',fam:'accentHue',sat:'accentStrength',sup:'harmony',supFam:'supportHue',sh:'shadow',h:'heights',track:'tracking'};
+const SETTING_CODE=Object.fromEntries(Object.entries(SETTING_NAMES).map(([k,v])=>[v,k]));
+function renameKeys(o,map){if(!o||typeof o!=='object'||Array.isArray(o))return o;const r={};for(const k in o)r[map[k]||k]=o[k];return r}
+function nameAppStyle(a,map){if(!a||typeof a!=='object')return a;const r=renameKeys(a,map);if(r.colour)r.colour=renameKeys(r.colour,map);return r}
+function settingsToFile(s){const r=renameKeys(s,SETTING_NAMES);if(r.appStyle)r.appStyle=nameAppStyle(r.appStyle,SETTING_NAMES);return r}
+function settingsFromFile(s){const r=renameKeys(s,SETTING_CODE);if(r.appStyle)r.appStyle=nameAppStyle(r.appStyle,SETTING_CODE);return r}
 const RESERVED=['grid','grid-major','axis','pencil','fill','cut','clay']; // never core tokens: names an app may define in its own app tokens
 // a fresh start: no app loaded yet, so no app tokens or components until one is opened (Open from GitHub, Open app style…)
 const appDefault=()=>({brand:{},name:'Your app',target:'css',tokens:{},components:[],
@@ -1945,7 +1953,7 @@ function setupText(d){ // short: a request line, the settings (compact) and any 
 $('round').innerHTML=CORNERS.map((c,i)=>`<button data-i="${i}" title="${c.name}${c.pill?': XL radius, pill-shaped buttons and fields':' · '+c.r+'px'}"><i style="border-radius:${c.pill?'999px':Math.min(c.r*1.25,11)+'px'}"></i>${c.name}</button>`).join('');
 // The Style dropdown: Stylist's Styles, then the app's own when it has one (a matched app)
 function renderDensList(){const it=(k,v)=>`<button type="button" role="option" data-v="${k}" aria-selected="${k===S.dens}"><b>${escH(v.name)}</b><small>${escH(v.desc||'')}</small></button>`;
-  $('dens').innerHTML=`<div class="lh">Stylist’s Styles</div>`+Object.entries(DENS).filter(([k,v])=>!v.legacy).map(([k,v])=>it(k,v)).join('')
+  $('dens').innerHTML=`<div class="lh">Stylist’s Styles</div>`+Object.entries(DENS).map(([k,v])=>it(k,v)).join('')
     +(S.appStyle?`<hr><div class="lh">Your app</div>`+it('app',S.appStyle):'');
   $('densNm').textContent=densOf().name}
 // Black comes first, set apart from the hues by a hairline; it shows the black of the current neutrals (renderBlackCtl)
@@ -2252,18 +2260,18 @@ function validAppStyle(a){if(!a||typeof a!=='object'||!isFinite(+a.unit)||!a.h||
 // A Style's values as settings (what picking it sets), for filling in what a setup leaves out
 const styleSettings=d=>JSON.parse(JSON.stringify({unit:d.unit,h:d.h,radius:d.radius,pill:d.pill,ui:d.ui,mono:d.mono,track:d.track,sh:d.sh,focus:d.focus,icons:d.icons,motion:d.motion}));
 // A setup or a file's settings over the current ones: settings it leaves out take its Style's values (a setup naming Soft
-// without corners gets Soft's corners). With "dens":"app" and no snapshot (every move: the app matched), sanitizeS makes the
+// without corners gets Soft's corners). With "style":"app" and no snapshot (every move: the app matched), sanitizeS makes the
 // app's own Style from the settings themselves.
-function settingsIn(cur,set,name){const k=set&&set.dens;return sanitizeS({...cur,...(k&&k!=='app'&&DENS[k]?styleSettings(stOf(k)):{}),...set},name)}
+function settingsIn(cur,set,name){set=settingsFromFile(set||{});const k=set.dens;return sanitizeS({...cur,...(k&&k!=='app'&&DENS[k]?styleSettings(stOf(k)):{}),...set},name)}
 // the app's own Style from settings: every Style control and the colour; inset, text size and card padding as given
 // (part), else Stylist's
 function appStyleFrom(s,name,part={}){const n=(v,d)=>isFinite(+v)&&v!==''&&v!=null?+v:d,D=DENS.default,c=o=>JSON.parse(JSON.stringify(o)),m=s.motion||{};
   return validAppStyle({name:part.name||name||'App style',desc:'Matched from the app',inset:n(part.inset,D.inset),fs:n(part.fs,D.fs),pad:n(part.pad,D.pad),unit:s.unit,h:c(s.h),
     radius:s.radius,pill:!!s.pill,ui:s.ui,mono:s.mono,track:c(s.track),sh:{...SH_DEFAULT,...(s.sh||{})},focus:c(s.focus),icons:c(s.icons),
     motion:{...MOTION_DEFAULT,...m,...Object.fromEntries(MK.map(x=>[x,{...MOTION_DEFAULT[x],...(m[x]||{})}]))},colour:Object.fromEntries(COLOUR_KEYS.map(k=>[k,s[k]??null]))})}
-function sanitizeS(x,name){const s={...DEFAULTS,...x},part=x&&x.appStyle&&typeof x.appStyle==='object'?x.appStyle:{};delete s.id;if(!TW[s.fam])s.fam=DEFAULTS.fam;
+function sanitizeS(x,name){x=settingsFromFile(x||{});const s={...DEFAULTS,...x},part=x&&x.appStyle&&typeof x.appStyle==='object'?x.appStyle:{};delete s.id;if(!TW[s.fam])s.fam=DEFAULTS.fam;
   if(!SUP[s.sup])s.sup='analogous';s.accent=s.accent==='black'?'black':'hue';s.support=s.support==='neutrals'?'neutrals':'harmony';if(s.supFam&&!TW[s.supFam])s.supFam=null;if(!isFinite(+s.radius)){s.radius=8;s.pill=false}s.radius=Math.max(0,Math.min(32,+s.radius));s.pill=!!s.pill;delete s.round;s.appStyle=validAppStyle(s.appStyle);const wantApp=s.dens==='app';if(!wantApp&&!DENS[s.dens])s.dens='default';const sd=wantApp?s.appStyle||DENS.default:DENS[s.dens];s.unit=+s.unit;if(!isFinite(s.unit))s.unit=sd.unit;s.unit=qUnit(s.unit);const ph=sd.h;s.h=Object.fromEntries(HK.map(k=>{const v=Math.round(+((s.h||{})[k]));return [k,isFinite(v)?Math.max(H_MIN,Math.min(H_MAX,v)):ph[k]]}));const f={...FOCUS_DEFAULT,...(s.focus||{})};s.focus={shape:f.shape==='outline'?'outline':'ring',w:Math.max(1,Math.min(6,Math.round(+f.w)||2)),off:Math.max(0,Math.min(6,Math.round(+f.off)||0)),str:Math.max(10,Math.min(100,Math.round(+f.str)||100))};const ic={...ICON_DEFAULT,...(s.icons||{})};s.icons={set:ICON_SETS[ic.set]?ic.set:'lucide',stroke:Math.max(1,Math.min(3,Math.round((+ic.stroke||2)*4)/4)),weight:PH_W.includes(ic.weight)?ic.weight:'regular'};
-  s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;s.tint=n(s.tint,0);s.shStr=n(s.shStr,50);s.shSoft=n(s.shSoft,50);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=DEFAULTS.ui;if(!s.mono)s.mono=DEFAULTS.mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}
+  s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;delete s.shStr;delete s.shSoft;s.tint=n(s.tint,0);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=DEFAULTS.ui;if(!s.mono)s.mono=DEFAULTS.mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}
   if(wantApp&&!s.appStyle)s.appStyle=appStyleFrom(s,name,part); // a move: the matched settings become the app's own Style
   return s}
 function diffCore(a,b){const out=[],nz=s=>String(s).replace(/\s+/g,' ').trim().toLowerCase();
@@ -2303,8 +2311,8 @@ async function openFiles(list){undoReset();
 // ---- the package ----
 let pTgt='css',pFile=0,pBuilt=null;
 // the settings a recipe carries (stylist.json, and "Send to your agent")
-const RECIPE_KEYS=['appStyle','accent','fam','sat','warm','support','tint','shStr','shSoft','sh','motion','sup','supFam','ui','mono','radius','pill','dens','unit','h','focus','icons','track'];
-function recipeSettings(){return Object.fromEntries(RECIPE_KEYS.map(k=>[k,k==='track'?{base:trackOf().base}:S[k]]))}
+const RECIPE_KEYS=['appStyle','accent','fam','sat','warm','support','tint','sh','motion','sup','supFam','ui','mono','radius','pill','dens','unit','h','focus','icons','track'];
+function recipeSettings(){return settingsToFile(Object.fromEntries(RECIPE_KEYS.map(k=>[k,k==='track'?{base:trackOf().base}:S[k]])))} // file names (SETTING_NAMES)
 function buildPackage(tg){const core=coreCSS(tg),snap=parseCSS(core);
   const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:tg,exported:new Date().toISOString(),
     settings:recipeSettings(),
@@ -2408,14 +2416,14 @@ function suggestColoursIn(values){const els=Object.values(values.elements||{}).f
       if(o[1]<.05){greys.push([o[0],o[1],o[2],k==='background'?Math.min(area,50):1]);if(k==='background'&&v.height&&o[0]<.6){black+=3;blackL.push(x)}continue}
       const f=nearestFam(o[2]),w=k==='background'?(v.height?3:1):k==='color'?1:.5;add(f,w,x)}}
   const top=Object.entries(fams).sort((a,b)=>b[1].w-a[1].w),pick=([f,o])=>Object.entries(o.vs).sort((a,b)=>b[1]-a[1])[0][0];
-  const set={warm:greysAsWarm(greys),tint:0};why.push(`neutrals: warm ${set.warm} (0 cool, 50 grey, 100 warm), from ${greys.length} greys`);
+  const set={warm:greysAsWarm(greys),tint:0};why.push(`neutrals: ${set.warm} (0 cool, 50 grey, 100 warm), from ${greys.length} greys`);
   if(top.length&&top[0][1].w>=black){Object.assign(set,colourAsAccent(pick(top[0])));why.push(`accent: ${set.fam} ${set.sat}% (${pick(top[0])}, weight ${top[0][1].w})`)}
   else if(black){const mode=blackL.sort((a,b)=>blackL.filter(x=>x===b).length-blackL.filter(x=>x===a).length)[0];Object.assign(set,{accent:'black',sat:100},colourAsAccent(mode)||{});why.push(`accent: black ${set.sat}% (dark filled controls, ${mode})`)}
   else{set.accent='black';set.sat=100;why.push('accent: black (no clear accent colour found)')}
   const sec=top.find(([f,o])=>f!==set.fam&&o.w>=(set.accent==='hue'?top[0][1].w:black)/4);
   if(sec){set.support='harmony';set.sup='custom';set.supFam=sec[0];why.push(`support: ${sec[0]} (a second brand colour, weight ${sec[1].w})`)}
   else{set.support='neutrals';why.push('support: from neutrals (no second brand colour)')}
-  why.push('containers: white (tint 0); set "tint" if the app’s cards are tinted');return {settings:set,why}}
+  why.push('containers: white (0); set "containers" (0–100) if the app’s cards are tinted');return {settings:settingsToFile(set),why}}
 const fname=v=>{const m=String(v).match(/^\s*["']?([^"',]+)["']?/);return m?m[1].trim():null};
 const near=(obj,f,x)=>Object.entries(obj).reduce((a,[k,o])=>Math.abs(f(o)-x)<Math.abs(f(obj[a])-x)?k:a,Object.keys(obj)[0]);
 const ABSORB={
@@ -3140,7 +3148,7 @@ function renderStart(){const on=appLoaded();document.body.classList.toggle('noap
   const mv=!on&&!!MV&&MV.phase!=='review';$('stMove').hidden=!mv;
   if(mv)renderMove();else if(!on&&$('stNewForm').hidden)$('stHome').hidden=false}
 // the Styles a new app can start on, from their own data (names and descriptions live in DENS)
-$('stStyle').innerHTML=Object.keys(DENS).filter(k=>!DENS[k].legacy).map(k=>`<button type="button" role="radio" aria-checked="${k==='default'}" data-s="${k}"><b>${escH(DENS[k].name)}</b><small>${escH(DENS[k].desc||'')}</small></button>`).join('');
+$('stStyle').innerHTML=Object.keys(DENS).map(k=>`<button type="button" role="radio" aria-checked="${k==='default'}" data-s="${k}"><b>${escH(DENS[k].name)}</b><small>${escH(DENS[k].desc||'')}</small></button>`).join('');
 $('stStyle').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;$('stStyle').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
 $('stDest').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;$('stDest').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};
 for(const g of ['stDest','stStyle'])$(g).onkeydown=e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();
@@ -3160,7 +3168,7 @@ $('stNew').onclick=()=>{$('stHome').hidden=true;$('stNewForm').hidden=false;$('s
 const stHomeBack=()=>{$('stNewForm').hidden=true;$('stHome').hidden=false;$('stNew').focus()};
 $('stBack').onclick=stHomeBack;$('stCancel').onclick=stHomeBack;
 // a new app starts on Stylist's defaults: grey neutrals, black accent, support from the neutrals, the default Style
-function startNew(name,target,style){undoReset();S=JSON.parse(JSON.stringify(DEFAULTS));if(DENS[style]&&!DENS[style].legacy)styleInto(style);else loadFont(S.ui);
+function startNew(name,target,style){undoReset();S=JSON.parse(JSON.stringify(DEFAULTS));if(DENS[style])styleInto(style);else loadFont(S.ui);
   APP=appDefault();APP.name=name;APP.target=TGT[target]?target:'css';APP.source='New app, not exported yet';
   APP.origin={new:true,style:[],sent:[],loaded:today(),base:{settings:{...S},pins:{light:{},dark:{}}}};saveApp();apply();showView('comp');toast(`${name}: ready to style`)}
 $('stNewForm').onsubmit=e=>{e.preventDefault();const n=$('stName').value.trim();if(!n){$('stName').focus();return}

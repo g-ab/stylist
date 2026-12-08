@@ -134,7 +134,7 @@ function setupText(d){ // short: a request line, the settings (compact) and any 
 $('round').innerHTML=CORNERS.map((c,i)=>`<button data-i="${i}" title="${c.name}${c.pill?': XL radius, pill-shaped buttons and fields':' · '+c.r+'px'}"><i style="border-radius:${c.pill?'999px':Math.min(c.r*1.25,11)+'px'}"></i>${c.name}</button>`).join('');
 // The Style dropdown: Stylist's Styles, then the app's own when it has one (a matched app)
 function renderDensList(){const it=(k,v)=>`<button type="button" role="option" data-v="${k}" aria-selected="${k===S.dens}"><b>${escH(v.name)}</b><small>${escH(v.desc||'')}</small></button>`;
-  $('dens').innerHTML=`<div class="lh">Stylist’s Styles</div>`+Object.entries(DENS).filter(([k,v])=>!v.legacy).map(([k,v])=>it(k,v)).join('')
+  $('dens').innerHTML=`<div class="lh">Stylist’s Styles</div>`+Object.entries(DENS).map(([k,v])=>it(k,v)).join('')
     +(S.appStyle?`<hr><div class="lh">Your app</div>`+it('app',S.appStyle):'');
   $('densNm').textContent=densOf().name}
 // Black comes first, set apart from the hues by a hairline; it shows the black of the current neutrals (renderBlackCtl)

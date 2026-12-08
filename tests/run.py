@@ -170,8 +170,10 @@ async def main():
         setup = await pg.evaluate("""async(fs)=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();await openFiles(fs.map(([n,t])=>new File([t],n)));
             S={...S,radius:16,fam:'teal'};APP.name='Fixture';APP.target='css';apply();return setupText()}""", fx_files)
         block = json.loads(setup[setup.index("{"):setup.rindex("}") + 1])
-        keys = await pg.evaluate("RECIPE_KEYS")
+        keys = await pg.evaluate("RECIPE_KEYS.map(k=>SETTING_NAMES[k]||k)")
         check("copy setup is a full recipe", set(keys) <= set(block["settings"]) and "pins" in block and block["settings"]["radius"] == 16, list(block)[:6])
+        code_names = {"dens", "warm", "tint", "fam", "sat", "sup", "supFam", "sh", "h", "track", "shStr", "shSoft"}
+        check("setups use plain setting names, none of the code's short ones", not (code_names & set(block["settings"])) and not (code_names & set((block["settings"].get("appStyle") or {}))), sorted(block["settings"]))
         steps = await pg.evaluate("$('copy').textContent")
         apply_md = (Path(__file__).resolve().parent.parent / "APPLY.md").read_text()
         check("setup is short and points to APPLY.md", "Send to agent" in steps and setup.startswith("Apply this Stylist setup to Fixture.") and "blob/main/APPLY.md" in setup and len(setup) < 2500 and "Claude" not in setup
@@ -769,23 +771,23 @@ async def main():
         await pg.close()
 
         # 6h. Hand-written setups (a move's step 6) through export.py: a named Style fills what the setup leaves out;
-        # "dens":"app" (a move's matching) makes the app's own Style from the matched settings
+        # "style":"app" (a move's matching) makes the app's own Style from the matched settings
         with tempfile.TemporaryDirectory() as tmp:
             def first(name, settings):
                 d = Path(tmp) / name; d.mkdir()
                 (Path(tmp) / f"{name}.md").write_text(f"Apply this Stylist setup to {name}\n```json\n" + json.dumps({"app": name, "target": "css", "settings": settings}) + "\n```\n")
                 r = subprocess.run([sys.executable, str(root / "export.py"), str(d), str(Path(tmp) / f"{name}.md")], capture_output=True, text=True)
                 return r, d
-            r1, d1 = first("Softapp", {"dens": "soft", "accent": "hue", "fam": "teal", "sat": 70})
+            r1, d1 = first("Softapp", {"style": "soft", "accent": "hue", "accentHue": "teal", "accentStrength": 70})
             s1 = json.loads((d1 / "stylist.json").read_text())["settings"] if (d1 / "stylist.json").exists() else {}
-            check("a setup naming a Style takes that Style's values for what it leaves out", r1.returncode == 0 and s1.get("dens") == "soft" and s1.get("radius") == 12 and s1.get("pill") is True
-                  and s1.get("h") == {"xs": 6, "sm": 8, "md": 9, "lg": 10} and s1.get("fam") == "teal" and s1.get("accent") == "hue" and not s1.get("appStyle"), (r1.stdout[-300:], {k: s1.get(k) for k in ("dens", "radius", "pill", "h", "fam")}))
-            r2, d2 = first("Website", {"dens": "app", "appStyle": {"fs": 15}, "radius": 6, "ui": "Inter", "unit": 4, "h": {"xs": 6, "sm": 7, "md": 9, "lg": 11},
-                                        "accent": "hue", "fam": "teal", "sat": 60, "warm": 30, "support": "neutrals"})
+            check("a setup naming a Style takes that Style's values for what it leaves out", r1.returncode == 0 and s1.get("style") == "soft" and s1.get("radius") == 12 and s1.get("pill") is True
+                  and s1.get("heights") == {"xs": 6, "sm": 8, "md": 9, "lg": 10} and s1.get("accentHue") == "teal" and s1.get("accent") == "hue" and not s1.get("appStyle"), (r1.stdout[-300:], {k: s1.get(k) for k in ("style", "radius", "pill", "heights", "accentHue")}))
+            r2, d2 = first("Website", {"style": "app", "appStyle": {"fs": 15}, "radius": 6, "ui": "Inter", "unit": 4, "heights": {"xs": 6, "sm": 7, "md": 9, "lg": 11},
+                                        "accent": "hue", "accentHue": "teal", "accentStrength": 60, "neutrals": 30, "support": "neutrals"})
             s2 = json.loads((d2 / "stylist.json").read_text())["settings"] if (d2 / "stylist.json").exists() else {}
             a2 = s2.get("appStyle") or {}
-            check("a move's matching setup makes the app's own Style, named after the app, colour included", r2.returncode == 0 and s2.get("dens") == "app" and a2.get("name") == "Website"
-                  and a2.get("fs") == 15 and a2.get("radius") == 6 and a2.get("ui") == "Inter" and (a2.get("colour") or {}).get("fam") == "teal" and (a2.get("colour") or {}).get("support") == "neutrals", (r2.stdout[-300:], a2))
+            check("a move's matching setup makes the app's own Style, named after the app, colour included", r2.returncode == 0 and s2.get("style") == "app" and a2.get("name") == "Website"
+                  and a2.get("fs") == 15 and a2.get("radius") == 6 and a2.get("ui") == "Inter" and (a2.get("colour") or {}).get("accentHue") == "teal" and (a2.get("colour") or {}).get("support") == "neutrals", (r2.stdout[-300:], a2))
             files = [[f.name, f.read_text(encoding="utf-8")] for f in sorted(d2.iterdir()) if f.is_file()]
             pg, errors = await open_page(browser)
             o2 = await pg.evaluate("""async(files)=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();await openFiles(files.map(([n,t])=>new File([t],n)));renderResets();
@@ -805,8 +807,8 @@ async def main():
             S={...DEFAULTS,accent:'hue'};o.absorb=[ABSORB.accent('#18181b'),S.accent,S.sat];return o}""")
         check("colour matching: Stylist's own greys read back; Tailwind's slate < zinc < neutral < stone", cm["round"] == [0, 25, 50, 75, 100] and cm["tw"][0] < cm["tw"][1] < cm["tw"][2] < cm["tw"][3] and cm["tw"][2] == 50, cm)
         check("colour matching: teal buttons → teal; zinc buttons → black; a second brand colour → harmony support",
-              cm["teal"].get("accent") == "hue" and cm["teal"].get("fam") == "teal" and cm["teal"].get("support") == "neutrals" and cm["teal"].get("warm", 50) < 50
-              and cm["black"].get("accent") == "black" and cm["black"].get("sat") == 100 and cm["two"].get("fam") == "blue" and cm["two"].get("support") == "harmony" and cm["two"].get("supFam") == "amber", cm)
+              cm["teal"].get("accent") == "hue" and cm["teal"].get("accentHue") == "teal" and cm["teal"].get("support") == "neutrals" and cm["teal"].get("neutrals", 50) < 50
+              and cm["black"].get("accent") == "black" and cm["black"].get("accentStrength") == 100 and cm["two"].get("accentHue") == "blue" and cm["two"].get("support") == "harmony" and cm["two"].get("supportHue") == "amber", cm)
         check("the panel's accent matcher turns a near-black value into black", cm["absorb"][1] == "black" and cm["absorb"][2] == 100 and "black" in (cm["absorb"][0] or ""), cm["absorb"])
         await pg.close()
         with tempfile.TemporaryDirectory() as tmp:
@@ -818,7 +820,7 @@ async def main():
                 got = json.loads(first_line)
             except ValueError:
                 got = {}
-            check("migrate.py colours prints Stylist colour settings for the setup", r.returncode == 0 and got.get("fam") == "teal" and got.get("support") == "neutrals" and "accent: teal" in r.stdout, r.stdout[-300:] + r.stderr[-200:])
+            check("migrate.py colours prints Stylist colour settings for the setup", r.returncode == 0 and got.get("accentHue") == "teal" and got.get("support") == "neutrals" and "accent: teal" in r.stdout, r.stdout[-300:] + r.stderr[-200:])
 
         # 6j. Send to agent has nothing to send on a loaded app with no changes (a new app always sends)
         pg, errors = await open_page(browser)

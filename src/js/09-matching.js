@@ -33,14 +33,14 @@ function suggestColoursIn(values){const els=Object.values(values.elements||{}).f
       if(o[1]<.05){greys.push([o[0],o[1],o[2],k==='background'?Math.min(area,50):1]);if(k==='background'&&v.height&&o[0]<.6){black+=3;blackL.push(x)}continue}
       const f=nearestFam(o[2]),w=k==='background'?(v.height?3:1):k==='color'?1:.5;add(f,w,x)}}
   const top=Object.entries(fams).sort((a,b)=>b[1].w-a[1].w),pick=([f,o])=>Object.entries(o.vs).sort((a,b)=>b[1]-a[1])[0][0];
-  const set={warm:greysAsWarm(greys),tint:0};why.push(`neutrals: warm ${set.warm} (0 cool, 50 grey, 100 warm), from ${greys.length} greys`);
+  const set={warm:greysAsWarm(greys),tint:0};why.push(`neutrals: ${set.warm} (0 cool, 50 grey, 100 warm), from ${greys.length} greys`);
   if(top.length&&top[0][1].w>=black){Object.assign(set,colourAsAccent(pick(top[0])));why.push(`accent: ${set.fam} ${set.sat}% (${pick(top[0])}, weight ${top[0][1].w})`)}
   else if(black){const mode=blackL.sort((a,b)=>blackL.filter(x=>x===b).length-blackL.filter(x=>x===a).length)[0];Object.assign(set,{accent:'black',sat:100},colourAsAccent(mode)||{});why.push(`accent: black ${set.sat}% (dark filled controls, ${mode})`)}
   else{set.accent='black';set.sat=100;why.push('accent: black (no clear accent colour found)')}
   const sec=top.find(([f,o])=>f!==set.fam&&o.w>=(set.accent==='hue'?top[0][1].w:black)/4);
   if(sec){set.support='harmony';set.sup='custom';set.supFam=sec[0];why.push(`support: ${sec[0]} (a second brand colour, weight ${sec[1].w})`)}
   else{set.support='neutrals';why.push('support: from neutrals (no second brand colour)')}
-  why.push('containers: white (tint 0); set "tint" if the app’s cards are tinted');return {settings:set,why}}
+  why.push('containers: white (0); set "containers" (0–100) if the app’s cards are tinted');return {settings:settingsToFile(set),why}}
 const fname=v=>{const m=String(v).match(/^\s*["']?([^"',]+)["']?/);return m?m[1].trim():null};
 const near=(obj,f,x)=>Object.entries(obj).reduce((a,[k,o])=>Math.abs(f(o)-x)<Math.abs(f(obj[a])-x)?k:a,Object.keys(obj)[0]);
 const ABSORB={

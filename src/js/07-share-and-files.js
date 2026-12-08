@@ -56,18 +56,18 @@ function validAppStyle(a){if(!a||typeof a!=='object'||!isFinite(+a.unit)||!a.h||
 // A Style's values as settings (what picking it sets), for filling in what a setup leaves out
 const styleSettings=d=>JSON.parse(JSON.stringify({unit:d.unit,h:d.h,radius:d.radius,pill:d.pill,ui:d.ui,mono:d.mono,track:d.track,sh:d.sh,focus:d.focus,icons:d.icons,motion:d.motion}));
 // A setup or a file's settings over the current ones: settings it leaves out take its Style's values (a setup naming Soft
-// without corners gets Soft's corners). With "dens":"app" and no snapshot (every move: the app matched), sanitizeS makes the
+// without corners gets Soft's corners). With "style":"app" and no snapshot (every move: the app matched), sanitizeS makes the
 // app's own Style from the settings themselves.
-function settingsIn(cur,set,name){const k=set&&set.dens;return sanitizeS({...cur,...(k&&k!=='app'&&DENS[k]?styleSettings(stOf(k)):{}),...set},name)}
+function settingsIn(cur,set,name){set=settingsFromFile(set||{});const k=set.dens;return sanitizeS({...cur,...(k&&k!=='app'&&DENS[k]?styleSettings(stOf(k)):{}),...set},name)}
 // the app's own Style from settings: every Style control and the colour; inset, text size and card padding as given
 // (part), else Stylist's
 function appStyleFrom(s,name,part={}){const n=(v,d)=>isFinite(+v)&&v!==''&&v!=null?+v:d,D=DENS.default,c=o=>JSON.parse(JSON.stringify(o)),m=s.motion||{};
   return validAppStyle({name:part.name||name||'App style',desc:'Matched from the app',inset:n(part.inset,D.inset),fs:n(part.fs,D.fs),pad:n(part.pad,D.pad),unit:s.unit,h:c(s.h),
     radius:s.radius,pill:!!s.pill,ui:s.ui,mono:s.mono,track:c(s.track),sh:{...SH_DEFAULT,...(s.sh||{})},focus:c(s.focus),icons:c(s.icons),
     motion:{...MOTION_DEFAULT,...m,...Object.fromEntries(MK.map(x=>[x,{...MOTION_DEFAULT[x],...(m[x]||{})}]))},colour:Object.fromEntries(COLOUR_KEYS.map(k=>[k,s[k]??null]))})}
-function sanitizeS(x,name){const s={...DEFAULTS,...x},part=x&&x.appStyle&&typeof x.appStyle==='object'?x.appStyle:{};delete s.id;if(!TW[s.fam])s.fam=DEFAULTS.fam;
+function sanitizeS(x,name){x=settingsFromFile(x||{});const s={...DEFAULTS,...x},part=x&&x.appStyle&&typeof x.appStyle==='object'?x.appStyle:{};delete s.id;if(!TW[s.fam])s.fam=DEFAULTS.fam;
   if(!SUP[s.sup])s.sup='analogous';s.accent=s.accent==='black'?'black':'hue';s.support=s.support==='neutrals'?'neutrals':'harmony';if(s.supFam&&!TW[s.supFam])s.supFam=null;if(!isFinite(+s.radius)){s.radius=8;s.pill=false}s.radius=Math.max(0,Math.min(32,+s.radius));s.pill=!!s.pill;delete s.round;s.appStyle=validAppStyle(s.appStyle);const wantApp=s.dens==='app';if(!wantApp&&!DENS[s.dens])s.dens='default';const sd=wantApp?s.appStyle||DENS.default:DENS[s.dens];s.unit=+s.unit;if(!isFinite(s.unit))s.unit=sd.unit;s.unit=qUnit(s.unit);const ph=sd.h;s.h=Object.fromEntries(HK.map(k=>{const v=Math.round(+((s.h||{})[k]));return [k,isFinite(v)?Math.max(H_MIN,Math.min(H_MAX,v)):ph[k]]}));const f={...FOCUS_DEFAULT,...(s.focus||{})};s.focus={shape:f.shape==='outline'?'outline':'ring',w:Math.max(1,Math.min(6,Math.round(+f.w)||2)),off:Math.max(0,Math.min(6,Math.round(+f.off)||0)),str:Math.max(10,Math.min(100,Math.round(+f.str)||100))};const ic={...ICON_DEFAULT,...(s.icons||{})};s.icons={set:ICON_SETS[ic.set]?ic.set:'lucide',stroke:Math.max(1,Math.min(3,Math.round((+ic.stroke||2)*4)/4)),weight:PH_W.includes(ic.weight)?ic.weight:'regular'};
-  s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;s.tint=n(s.tint,0);s.shStr=n(s.shStr,50);s.shSoft=n(s.shSoft,50);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=DEFAULTS.ui;if(!s.mono)s.mono=DEFAULTS.mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}
+  s.sat=Math.max(10,Math.min(100,+s.sat||100));const n=(v,d)=>Number.isFinite(+v)&&v!==''&&v!=null?Math.max(0,Math.min(100,+v)):d;delete s.shStr;delete s.shSoft;s.tint=n(s.tint,0);s.warm=Math.max(0,Math.min(100,+s.warm||0));if(!s.ui)s.ui=DEFAULTS.ui;if(!s.mono)s.mono=DEFAULTS.mono;{const o=S;S=s;s.track={base:trackOf().base};S=o}
   if(wantApp&&!s.appStyle)s.appStyle=appStyleFrom(s,name,part); // a move: the matched settings become the app's own Style
   return s}
 function diffCore(a,b){const out=[],nz=s=>String(s).replace(/\s+/g,' ').trim().toLowerCase();

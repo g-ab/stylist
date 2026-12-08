@@ -1,6 +1,8 @@
 # Changelog
 
 ## 8 Dec 2026
+- **Clearer setting names in files and setups:** stylist.json and Send to agent now say `style`, `neutrals`, `containers`, `accentHue`, `accentStrength`, `harmony`, `supportHue`, `shadow`, `heights` and `tracking` instead of `dens`, `warm`, `tint`, `fam`, `sat`, `sup`, `supFam`, `sh`, `h` and `track`. Files with the old names still open. Part of tidying the format before 2.0.
+- **Leftovers removed:** two shadow settings nothing used any more (`shStr`, `shSoft`), and the old Compact and Roomy Styles (a file naming them opens on Stylist).
 - **Focus with a black accent is a paler grey:** instead of solid black, the focus ring is a lighter shade of your black (on the same cool, grey or warm hue): the palest that still stands out at 3:1 on the page and cards, so it reads as focus, not as a pressed button. In dark mode it's the matching mid grey. A hue accent keeps its own colour for focus.
 - **Colour tab order:** Accent, Neutrals, Support, Containers. Accent comes first as the most visible choice; Support sits right under Neutrals, which it starts from; Containers, a refinement of the neutrals, comes last.
 

@@ -38,17 +38,19 @@ app keeps its Stylist files in a sub-folder).
    The browser can't load web fonts or other outside sites: screenshots use stand-in fonts. That's expected.
 6. **Choose Stylist settings that reproduce the look** (the user's line says "matching its look"):
    - **Style controls:** from `$REVIEW/values.json`, find the app's most used corner radius, shadows, fonts, control
-     heights, spacing unit and base text size. Settings: `"dens": "app"`, those controls (`radius`, `pill`, `ui`, `mono`,
-     `unit`, `h` in units of `unit`, `track`, `sh`, `focus`, `icons`) and `"appStyle": {"fs": <base text size in px>,
+     heights, spacing unit and base text size. Settings: `"style": "app"`, those controls (`radius`, `pill`, `ui`, `mono`,
+     `unit`, `heights` in units of `unit`, `tracking`, `shadow`, `focus`, `icons`) and `"appStyle": {"fs": <base text size in px>,
      "inset": <px>, "pad": <card padding in units>}`. Stylist makes the app's own Style from them, named after the app.
-   - **Colour:** `python3 <stylist>/migrate.py colours $REVIEW` prints colour settings worked out by Stylist: `warm`
-     (0 cool, 50 grey, 100 warm), `accent` (`"black"`, or `"hue"` with its family `fam`) with its Muted–Vivid `sat`, and
-     `support` (`"neutrals"`, or `"harmony"` with `"sup": "custom"` and `"supFam"` for a second brand colour). Use them
-     unless the app clearly says otherwise; set `tint` (0–100) if its cards and panels are tinted, not white.
+   - **Colour:** `python3 <stylist>/migrate.py colours $REVIEW` prints colour settings worked out by Stylist: `neutrals`
+     (0 cool, 50 grey, 100 warm), `accent` (`"black"`, or `"hue"` with its family `accentHue`) with its Muted–Vivid
+     `accentStrength`, and `support` (`"neutrals"`, or `"harmony"` with `"harmony": "custom"` and `"supportHue"` for a
+     second brand colour). Use them unless the app clearly says otherwise; set `containers` (0–100) if its cards and
+     panels are tinted, not white.
 
    Write a setup file, `Apply this Stylist setup to <app>` followed by a JSON block
    `{"app": "<name>", "target": "css" | "shadcn" | "radix", "settings": {…}}`. The settings keys are those of
-   `stylist.json` (example: `tests/sample-app/stylist.json` in Stylist; defaults in `DEFAULTS`, `src/js/01-setup.js`); keys
+   `stylist.json` (example: `tests/sample-app/stylist.json` in Stylist; defaults in `DEFAULTS`, `src/js/01-setup.js`, under the code's short names, which `SETTING_NAMES` in
+   `src/js/02-app-layer.js` maps to these); keys
    you leave out take Stylist's defaults. Run `python3 <stylist>/export.py <app> <setup file>`:
    the first time it writes every Stylist file and a Stylist section in the app's `AGENTS.md`.
 7. **Connect the app to the tokens**, as in APPLY.md, "First time: connecting the app": load the files, then switch the
