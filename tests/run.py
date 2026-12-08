@@ -142,6 +142,15 @@ async def main():
         check("defaults cover every setting; no colour themes", not dt["missing"] and dt["themes"] == "undefined" and not dt["picker"] and not dt["id"], dt)
         check("colour tab: Accent, Neutrals, Support, Containers", dt["col"] == ["Accent", "Neutrals", "Support", "Containers"], dt["col"])
 
+        # 5e. Focus with black is a paler shade of the black that still reads at 3:1 on the page and cards, in light and dark;
+        # with a hue it stays the accent line
+        fb = await pg.evaluate("""()=>{const keep={...S},o={};S.accent='black';for(const m of ['light','dark']){const D=m==='dark',g=grayScale(D),c=derive(m),
+              [,l,C,h]=c.focus.match(/oklch\\(([\\d.]+) ([\\d.]+) (\\d+)/),y=Y(+l,+C,+h),[,la]=c.accent.match(/oklch\\(([\\d.]+)/);
+              o[m]={paler:D?+l<+la:+l>+la,page:cr(y,g.Y[0])>=3,card:cr(y,g.Y[1])>=3}}
+            S.accent='hue';const c=derive('light');o.hue=c.focus===c['accent-line'];Object.assign(S,keep);apply();return o}""")
+        check("focus with black: paler than black, 3:1 on page and cards; a hue keeps the accent line",
+              all(all(fb[m].values()) for m in ("light", "dark")) and fb["hue"], fb)
+
         # 6. Every swatch in the Tokens view copies as a hex code
         hx = await pg.evaluate("""()=>{showView('tok');const bad=[...document.querySelectorAll('#tokBody [data-copy]')].map(e=>colorHex(e.dataset.copy)).filter(h=>!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h));
             return {n:document.querySelectorAll('#tokBody [data-copy]').length,bad:bad.length}}""")

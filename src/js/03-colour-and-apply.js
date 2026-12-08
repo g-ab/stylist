@@ -20,7 +20,7 @@ function derive(m){
   const D=m==='dark',g=grayScale(D);
   if(S.tint!==50)c.sheet=surface(D,g);   // 50 = today's surface; 0 = pure white (neutral in dark); 100 = twice today's tint
   Object.assign(c,shadowSet(D,g));
-  {const f=focusOf();c.focus=f.str>=100?c['accent-line']:`color-mix(in oklab, ${c['accent-line']} ${f.str}%, transparent)`}
+  {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-line'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
   const p=(APP.pins&&APP.pins[m])||{};for(const k in p)if(k[0]!=='@'&&k in c)c[k]=p[k];return c;
 }
 // containers (cards, panels, menus): their own tint, in the direction the Neutrals slider sets. The page background keeps following Neutrals.

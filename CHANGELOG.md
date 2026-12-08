@@ -1,6 +1,7 @@
 # Changelog
 
 ## 8 Dec 2026
+- **Focus with a black accent is a paler grey:** instead of solid black, the focus ring is a lighter shade of your black (on the same cool, grey or warm hue): the palest that still stands out at 3:1 on the page and cards, so it reads as focus, not as a pressed button. In dark mode it's the matching mid grey. A hue accent keeps its own colour for focus.
 - **Colour tab order:** Accent, Neutrals, Support, Containers. Accent comes first as the most visible choice; Support sits right under Neutrals, which it starts from; Containers, a refinement of the neutrals, comes last.
 
 ## 6 Dec 2026

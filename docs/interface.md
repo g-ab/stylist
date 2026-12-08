@@ -84,7 +84,7 @@ Stylist never edits component code. It owns the core tokens and edits only where
 
 ## Focus (framework 3, under the Shadows tab)
 - `focus` = {shape: ring | outline, w 1–6px, off 0–6px, str 10–100%}. Default: ring, 2px, offset 2, 100%.
-- Tokens: `--focus` (colour = accent line at the strength, light and dark), `--focus-width`, `--focus-offset`, `--focus-ring` (two box-shadows: a `--sheet` gap of the offset, then the ring; `0 0 #0000` for outline) and `--focus-outline` (`var(--focus-width) solid var(--focus)`, or `none` for ring).
+- Tokens: `--focus` (colour = accent line at the strength, light and dark; **with the black accent** (8 Dec 2026, `blackFocus()`), a paler shade of the black on the same neutral hue: the palest that still reads at 3:1 on the page and cards, in dark mode the darkest light grey that does; Muted–Vivid doesn't move it), `--focus-width`, `--focus-offset`, `--focus-ring` (two box-shadows: a `--sheet` gap of the offset, then the ring; `0 0 #0000` for outline) and `--focus-outline` (`var(--focus-width) solid var(--focus)`, or `none` for ring).
 - **Export:** Plain CSS gets all of them. shadcn gets `--ring` = the focus colour; its width lives in component code. Radix gets `--focus-8` = the focus colour.
 
 ## Corners
