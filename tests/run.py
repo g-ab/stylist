@@ -161,6 +161,9 @@ async def main():
             S=keep;apply();return bad}""")
         check("status colours: danger, warning, success, each a full set, readable in light and dark", not sc, sc)
 
+        sm = await pg.evaluate("()=>[derive('light').scrim,derive('dark').scrim,getComputedStyle(document.querySelector('.pv .scrim')||document.body).backgroundColor]")
+        check("scrim: black at 40% in light, 60% in dark, used by the preview's dialog", sm[0] == "oklch(0 0 0 / 0.4)" and sm[1] == "oklch(0 0 0 / 0.6)", sm)
+
         # 6. Every swatch in the Tokens view copies as a hex code
         hx = await pg.evaluate("""()=>{showView('tok');const bad=[...document.querySelectorAll('#tokBody [data-copy]')].map(e=>colorHex(e.dataset.copy)).filter(h=>!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h));
             return {n:document.querySelectorAll('#tokBody [data-copy]').length,bad:bad.length}}""")

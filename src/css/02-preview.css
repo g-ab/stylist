@@ -53,7 +53,7 @@
 .pv .btn2{padding:7px 14px;border-radius:max(var(--r-lg),var(--r-round));font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--surface)}
 .pv .btn2.pri{background:var(--accent);border-color:var(--accent-border);color:var(--on-accent)}
 .pv .btn2.dng{color:var(--danger-text)}
-.pv .scrim{position:absolute;inset:0;background:rgba(10,20,30,.28)}
+.pv .scrim{position:absolute;inset:0;background:var(--scrim)}
 .pv .dlgwrap{position:relative;display:grid;place-items:center;height:100%;min-height:300px;padding:22px}
 /* home */
 .pv .home{min-height:330px;background-image:radial-gradient(var(--grid-major) 1px,transparent 1px);background-size:16px 16px;position:relative;padding:calc(var(--bar-height) + var(--gap)*2 + 36px) 28px 30px}

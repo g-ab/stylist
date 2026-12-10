@@ -1,6 +1,7 @@
 # Changelog
 
 ## 10 Dec 2026
+- **Scrim:** a `--scrim` token for the dim behind dialogs and side panels (black at 40% in light, 60% in dark). The preview's dialog and the Motion view use it.
 - **Status colours:** danger, warning and success, each with hover, soft, text, border and text-on-top shades, following your neutrals in light and dark. Danger is now a proper red instead of a fixed orange. In the preview, "Too thin" shows as a warning.
 - **Plainer token names** (Plain CSS apps; shadcn and Radix keep their own): `--background`, `--surface`, `--text`, `--text-muted`, `--border`, `--accent-soft` (selected), `--accent-hover`, `--accent-border`, `--support-hover`, `--support-border` and `--bar-height`, replacing `--paper`, `--sheet`, `--ink`, `--muted`, `--rule`, `--fill-sel`, `--accent-strong`, `--accent-line`, `--support-strong`, `--support-line` and `--bar`. Every colour role now has the same set of shades. Done before 2.0, so there are no old names to keep.
 
