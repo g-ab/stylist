@@ -151,6 +151,16 @@ async def main():
         check("focus with black: paler than black, 3:1 on page and cards; a hue keeps the accent line",
               all(all(fb[m].values()) for m in ("light", "dark")) and fb["hue"], fb)
 
+        # 5f. Status colours: danger, warning and success each have the full set, readable in light and dark, whatever the accent
+        sc = await pg.evaluate("""()=>{const keep={...S},bad=[],yv=v=>{const m=v.match(/oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)/);return m?Y(+m[1],+m[2],+m[3]):(v==='#ffffff'?1:0)};
+            for(const acc of [{accent:'black'},{accent:'hue',fam:'teal',sat:30}])for(const m of ['light','dark']){S={...DEFAULTS,...acc};const g=grayScale(m==='dark'),c=derive(m);
+              for(const n of ['danger','warning','success']){const need=[n,n+'-hover','on-'+n,n+'-soft',n+'-text',n+'-border'];if(need.some(k=>!c[k]))bad.push(m+' '+n+' missing');
+                if(cr(yv(c[n]),yv(c['on-'+n]))<4.5||cr(yv(c[n+'-hover']),yv(c['on-'+n]))<4.5)bad.push(m+' '+n+' on');
+                if(Math.min(cr(yv(c[n+'-text']),g.Y[0]),cr(yv(c[n+'-text']),g.Y[1]),cr(yv(c[n+'-text']),yv(c[n+'-soft'])))<4.5)bad.push(m+' '+n+' text');
+                if(Math.min(cr(yv(c[n+'-border']),g.Y[0]),cr(yv(c[n+'-border']),g.Y[1]))<3)bad.push(m+' '+n+' border')}}
+            S=keep;apply();return bad}""")
+        check("status colours: danger, warning, success, each a full set, readable in light and dark", not sc, sc)
+
         # 6. Every swatch in the Tokens view copies as a hex code
         hx = await pg.evaluate("""()=>{showView('tok');const bad=[...document.querySelectorAll('#tokBody [data-copy]')].map(e=>colorHex(e.dataset.copy)).filter(h=>!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h));
             return {n:document.querySelectorAll('#tokBody [data-copy]').length,bad:bad.length}}""")

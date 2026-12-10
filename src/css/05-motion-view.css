@@ -62,7 +62,7 @@
 .k-leg span{display:inline-flex;align-items:center;gap:6px}
 .k-leg i{width:8px;height:8px;border-radius:2px;background:var(--accent)}
 .k-leg .s i{background:var(--support)}
-.k-leg .w i{background:var(--danger)}
+.k-leg .w i{background:var(--warning)}
 .k-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--r-sm);font:500 12px var(--font-ui);background:var(--support-soft);color:var(--support-text)}
 .k-badge.sup{background:var(--support-soft);color:var(--support-text);box-shadow:none}
 .k-glz{width:32px;height:32px;flex:none;border-radius:50%}

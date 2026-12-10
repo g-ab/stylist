@@ -49,7 +49,7 @@ function deriveRaw(m){
   const roles=D?{background:G(1),surface:G(2),hover:G(4)}:{background:G(2),surface:G(1),hover:G(3)};
   return {...roles,text:ink,'text-muted':G(11),border:G(6),grid:G(3),'grid-major':G(5),axis:G(8),pencil:G(10),
     accent:A(9),'accent-hover':A(10),'on-accent':a.on,'accent-soft':A(3),'accent-text':A(11),'accent-border':a.line,...support,
-    fill:ok(g.L[11],g.C*1.6,Math.round(g.h),.05),danger:D?'#f08a5d':'#b4400f',...scales};
+    fill:ok(g.L[11],g.C*1.6,Math.round(g.h),.05),...statusSet(D,g),...scales};
 }
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};

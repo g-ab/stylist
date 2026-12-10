@@ -167,6 +167,14 @@ function neutralSupport(D,g){const h=Math.round(g.h),G=i=>g.css[i-1],out=D?.005:
 const fromNeutrals=()=>S.support==='neutrals';
 const supScale=(D,g)=>fromNeutrals()?neutralSupport(D,g):hueScale(supFam(),D,g);
 const isBlack=()=>S.accent==='black';
+// Status colours: danger (red), warning (amber), success (green), each from its Tailwind family at full strength, built like
+// a hue accent (the same steps, text on top, readable text and border) so they sit with the neutrals in light and dark.
+// They don't follow the accent's Muted–Vivid.
+const STATUS={danger:'red',warning:'amber',success:'green'};
+function statusSet(D,g){const o={},sv=S;S={...S,sat:100};
+  try{for(const [n,f] of Object.entries(STATUS)){const r=hueScale(f,D,g);
+    Object.assign(o,{[n]:r.css[8],[n+'-hover']:r.css[9],['on-'+n]:r.on,[n+'-soft']:r.css[2],[n+'-text']:r.css[10],[n+'-border']:r.line})}}finally{S=sv}
+  return o}
 const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 // Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.
 // Colour: grey neutrals, the black accent, support from the neutrals (fam and sup are kept for when a hue or a harmony is picked).
