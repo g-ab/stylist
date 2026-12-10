@@ -167,10 +167,10 @@ function neutralSupport(D,g){const h=Math.round(g.h),G=i=>g.css[i-1],out=D?.005:
 const fromNeutrals=()=>S.support==='neutrals';
 const supScale=(D,g)=>fromNeutrals()?neutralSupport(D,g):hueScale(supFam(),D,g);
 const isBlack=()=>S.accent==='black';
-// Status colours: danger (red), warning (amber), success (green), each from its Tailwind family at full strength, built like
+// Status colours: destructive (red), warning (amber), success (green), each from its Tailwind family at full strength, built like
 // a hue accent (the same steps, text on top, readable text and border) so they sit with the neutrals in light and dark.
 // They don't follow the accent's Muted–Vivid.
-const STATUS={danger:'red',warning:'amber',success:'green'},STATUS_SRC={light:{},dark:{}}; // value → palette step, for the Tokens view
+const STATUS={destructive:'red',warning:'amber',success:'green'},STATUS_SRC={light:{},dark:{}}; // value → palette step, for the Tokens view
 function statusSet(D,g){const o={},sv=S;S={...S,sat:100};
   try{for(const [n,f] of Object.entries(STATUS)){const r=hueScale(f,D,g);
     const src=STATUS_SRC[D?'dark':'light'];[8,9,2,10].forEach(i=>src[r.css[i]]=r.src[i].replace('-',' '));

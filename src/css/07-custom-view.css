@@ -26,8 +26,8 @@
 .cus .c-host{display:block;min-height:40px;max-width:100%;min-width:0;box-sizing:border-box;contain:layout}
 /* a component wider than the view (a hard-coded width) scrolls in its own box rather than overlapping */
 .comp-scroll{overflow-x:auto}
-.cus .c-miss{margin:0;font-size:12px;line-height:1.5;color:var(--danger-text)}
-.cus .c-miss code{color:var(--danger-text)}
+.cus .c-miss{margin:0;font-size:12px;line-height:1.5;color:var(--destructive-text)}
+.cus .c-miss code{color:var(--destructive-text)}
 .cus .c-toks{display:flex;flex-wrap:wrap;gap:4px}
 .cus .c-toks .k-badge{height:20px;font:500 10.5px var(--font-mono)}
 .cus .c-log{list-style:none;margin:0;padding:0;display:grid}

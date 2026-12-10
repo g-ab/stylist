@@ -512,7 +512,7 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 .pv .acts{display:flex;justify-content:flex-end;gap:8px}
 .pv .btn2{padding:7px 14px;border-radius:max(var(--r-lg),var(--r-round));font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--surface)}
 .pv .btn2.pri{background:var(--accent);border-color:var(--accent-border);color:var(--on-accent)}
-.pv .btn2.dng{color:var(--danger-text)}
+.pv .btn2.dng{color:var(--destructive-text)}
 .pv .scrim{position:absolute;inset:0;background:var(--scrim)}
 .pv .dlgwrap{position:relative;display:grid;place-items:center;height:100%;min-height:300px;padding:22px}
 /* home */
@@ -635,8 +635,8 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 .k-btn.pri:hover,.k-btn.pri.is-hover{background:var(--accent-hover);border-color:var(--accent-hover)}
 .k-btn.ghost{background:transparent;border-color:transparent}
 .k-btn.ghost:hover,.k-btn.ghost.is-hover{background:var(--hover)}
-.k-btn.dng{color:var(--danger-text)}
-.k-btn.dng.solid{background:var(--danger);border-color:var(--danger);color:var(--on-danger)}.k-btn.dng.solid:hover{background:var(--danger-hover);border-color:var(--danger-hover)}
+.k-btn.dng{color:var(--destructive-text)}
+.k-btn.dng.solid{background:var(--destructive);border-color:var(--destructive);color:var(--on-destructive)}.k-btn.dng.solid:hover{background:var(--destructive-hover);border-color:var(--destructive-hover)}
 .k-btn.sm{height:var(--ctl-sm);padding:0 calc(var(--ctl) * .28);font-size:calc(var(--fs) - 2px)}
 .k-btn.lg{height:var(--ctl-lg);padding:0 calc(var(--ctl) * .5);font-size:var(--fs)}
 .k-btn.icon{width:var(--ctl);padding:0}
@@ -645,13 +645,13 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 /* fields */
 .k-field{display:grid;gap:5px;font-size:12px;color:var(--text-subdued);width:240px}
 .k-field .hint{font-size:12px}
-.k-field .hint.err{color:var(--danger-text)}
+.k-field .hint.err{color:var(--destructive-text)}
 .k-input{height:var(--ctl);padding:0 10px;border:1px solid var(--border);border-radius:max(var(--r-md),var(--r-round));background:var(--surface);color:var(--text);font:calc(var(--fs) - 1px) var(--font-ui);outline:none;width:100%;box-shadow:var(--shadow-inset);transition-property:border-color,box-shadow;transition-duration:var(--motion-fast,.15s);transition-timing-function:var(--ease-fast,ease)}
 textarea.k-input{border-radius:var(--r-md)}
 .k-input::placeholder{color:var(--text-subdued)}
 .k-input:hover{border-color:var(--gray-8)}
 .k-input:focus,.k-input.is-focus{border-color:var(--accent-border);outline:var(--focus-outline);outline-offset:var(--focus-offset);box-shadow:var(--focus-ring)}
-.k-input.err{border-color:var(--danger-border)}
+.k-input.err{border-color:var(--destructive-border)}
 .k-input:disabled{background:var(--background);color:var(--text-subdued);cursor:not-allowed}
 textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;line-height:1.45}
 .k-sel{position:relative}
@@ -701,8 +701,8 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .k-menu button svg{width:15px;height:15px;color:var(--text-subdued)}
 .k-menu kbd{margin-left:auto}
 .k-menu hr{border:0;border-top:1px solid var(--border);margin:4px}
-.k-menu .dng{color:var(--danger-text)}
-.k-menu .dng svg{color:var(--danger-text)}
+.k-menu .dng{color:var(--destructive-text)}
+.k-menu .dng svg{color:var(--destructive-text)}
 .k-tip{position:relative;display:inline-block;background:var(--text);color:var(--surface);font-size:12px;padding:5px 9px;border-radius:var(--r-md)}
 .k-tip::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--text)}
 .k-toast{display:flex;align-items:center;gap:14px;background:var(--text);color:var(--surface);font-size:calc(var(--fs) - 1px);padding:10px 12px 10px 14px;border-radius:var(--r-lg);box-shadow:var(--shadow-floating)}
@@ -714,7 +714,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .k-card .k-row{gap:8px}
 .k-badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font:500 12px var(--font-ui);background:var(--background);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
 .k-badge.acc{background:var(--accent-soft);color:var(--accent-text);box-shadow:none}
-.k-badge.dng{background:var(--danger-soft);color:var(--danger-text);box-shadow:none}.k-badge.warn{background:var(--warning-soft);color:var(--warning-text);box-shadow:none}.k-badge.ok{background:var(--success-soft);color:var(--success-text);box-shadow:none}
+.k-badge.dng{background:var(--destructive-soft);color:var(--destructive-text);box-shadow:none}.k-badge.warn{background:var(--warning-soft);color:var(--warning-text);box-shadow:none}.k-badge.ok{background:var(--success-soft);color:var(--success-text);box-shadow:none}
 .k-badge.solid{background:var(--accent);color:var(--on-accent);box-shadow:none}
 .k-badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .k-table{width:100%;border-collapse:collapse;font-size:calc(var(--fs) - 1px)}
@@ -1051,8 +1051,8 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .cus .c-host{display:block;min-height:40px;max-width:100%;min-width:0;box-sizing:border-box;contain:layout}
 /* a component wider than the view (a hard-coded width) scrolls in its own box rather than overlapping */
 .comp-scroll{overflow-x:auto}
-.cus .c-miss{margin:0;font-size:12px;line-height:1.5;color:var(--danger-text)}
-.cus .c-miss code{color:var(--danger-text)}
+.cus .c-miss{margin:0;font-size:12px;line-height:1.5;color:var(--destructive-text)}
+.cus .c-miss code{color:var(--destructive-text)}
 .cus .c-toks{display:flex;flex-wrap:wrap;gap:4px}
 .cus .c-toks .k-badge{height:20px;font:500 10.5px var(--font-mono)}
 .cus .c-log{list-style:none;margin:0;padding:0;display:grid}
@@ -1730,10 +1730,10 @@ function neutralSupport(D,g){const h=Math.round(g.h),G=i=>g.css[i-1],out=D?.005:
 const fromNeutrals=()=>S.support==='neutrals';
 const supScale=(D,g)=>fromNeutrals()?neutralSupport(D,g):hueScale(supFam(),D,g);
 const isBlack=()=>S.accent==='black';
-// Status colours: danger (red), warning (amber), success (green), each from its Tailwind family at full strength, built like
+// Status colours: destructive (red), warning (amber), success (green), each from its Tailwind family at full strength, built like
 // a hue accent (the same steps, text on top, readable text and border) so they sit with the neutrals in light and dark.
 // They don't follow the accent's Muted–Vivid.
-const STATUS={danger:'red',warning:'amber',success:'green'},STATUS_SRC={light:{},dark:{}}; // value → palette step, for the Tokens view
+const STATUS={destructive:'red',warning:'amber',success:'green'},STATUS_SRC={light:{},dark:{}}; // value → palette step, for the Tokens view
 function statusSet(D,g){const o={},sv=S;S={...S,sat:100};
   try{for(const [n,f] of Object.entries(STATUS)){const r=hueScale(f,D,g);
     const src=STATUS_SRC[D?'dark':'light'];[8,9,2,10].forEach(i=>src[r.css[i]]=r.src[i].replace('-',' '));
@@ -1796,7 +1796,7 @@ const appLoaded=()=>APP.source!=='No app loaded'||!!(APP.components||[]).length|
 try{const a=JSON.parse(localStorage.getItem('stylist.app.v1')||'null');if(a)APP={...APP,...a,pins:{light:{},dark:{},...(a.pins||{})}};if(APP.name==='Blueprint')APP.name='Your app';if(/^Built-in/.test(APP.source||'')){APP.tokens={};APP.components=[];APP.source='No app loaded'} /* the old built-in setup was Cast's: drop it unless an app was opened */if(APP.brand&&APP.brand.mark){mergeMark(APP.brand);mergeMark(APP.brandBase)}}catch(e){}
 const saveApp=()=>{try{localStorage.setItem('stylist.app.v1',JSON.stringify(APP))}catch(e){toast('Too big to remember after a reload')}};
 // names in each target: shadcn renames some core tokens; Stylist-only tokens get a stylist- prefix there
-const SHAD={background:'background',text:'foreground',surface:'card','text-subdued':'muted-foreground',border:'border',danger:'destructive',accent:'primary','on-accent':'primary-foreground',hover:'accent'};
+const SHAD={background:'background',text:'foreground',surface:'card','text-subdued':'muted-foreground',border:'border',destructive:'destructive',accent:'primary','on-accent':'primary-foreground',hover:'accent'};
 const SHAD_BACK={...Object.fromEntries(Object.entries(SHAD).map(([k,v])=>[v,k])),radius:'radius-lg','font-sans':'font-ui','font-mono':'font-mono',tracking:'tracking',...Object.fromEntries(['tighter','tight','normal','wide','wider','widest'].map(k=>['tracking-'+k,'tracking-'+k]))};
 const outName=(tg,n)=>tg==='shadcn'?(SHAD[n]||'stylist-'+n):tg==='radix'?rxOut(n):n;
 // Radix Themes: Stylist's accent and support take over the nearest Radix colour names; grays override --gray-*
@@ -2077,8 +2077,8 @@ document.querySelectorAll('#vComp .k-tabs,#vComp .k-seg,#vApp .k-tabs,#vApp .k-s
 document.querySelectorAll('.k-tabs').forEach(t=>t.onclick=e=>{const b=e.target.closest('button');if(b){t.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));slideInd(t)}});
 document.querySelectorAll('.k-seg').forEach(t=>t.onclick=e=>{const b=e.target.closest('button');if(b){t.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));slideInd(t)}});
 // ---- Tokens view: a read-only picture of every token, live ----
-const CORE=['background','surface','text','text-subdued','border','hover','accent','accent-hover','on-accent','accent-soft','accent-text','accent-border','support','support-hover','on-support','support-soft','support-text','support-border','danger','danger-hover','on-danger','danger-soft','danger-text','danger-border','warning','warning-hover','on-warning','warning-soft','warning-text','warning-border','success','success-hover','on-success','success-soft','success-text','success-border','scrim'];
-const LABEL={background:'Background',surface:'Surface',text:'Text','text-subdued':'Subdued text',border:'Border',accent:'Accent','accent-hover':'Accent hover','on-accent':'On accent','accent-soft':'Selected','hover':'Hover','accent-text':'Accent text','accent-border':'Accent border',support:'Support','support-hover':'Support hover','on-support':'On support','support-soft':'Support soft','support-text':'Support text','support-border':'Support border',danger:'Danger','danger-hover':'Danger hover','on-danger':'On danger','danger-soft':'Danger soft','danger-text':'Danger text','danger-border':'Danger border',warning:'Warning','warning-hover':'Warning hover','on-warning':'On warning','warning-soft':'Warning soft','warning-text':'Warning text','warning-border':'Warning border',success:'Success','success-hover':'Success hover','on-success':'On success','success-soft':'Success soft','success-text':'Success text','success-border':'Success border',scrim:'Scrim'};
+const CORE=['background','surface','text','text-subdued','border','hover','accent','accent-hover','on-accent','accent-soft','accent-text','accent-border','support','support-hover','on-support','support-soft','support-text','support-border','destructive','destructive-hover','on-destructive','destructive-soft','destructive-text','destructive-border','warning','warning-hover','on-warning','warning-soft','warning-text','warning-border','success','success-hover','on-success','success-soft','success-text','success-border','scrim'];
+const LABEL={background:'Background',surface:'Surface',text:'Text','text-subdued':'Subdued text',border:'Border',accent:'Accent','accent-hover':'Accent hover','on-accent':'On accent','accent-soft':'Selected','hover':'Hover','accent-text':'Accent text','accent-border':'Accent border',support:'Support','support-hover':'Support hover','on-support':'On support','support-soft':'Support soft','support-text':'Support text','support-border':'Support border',destructive:'Destructive','destructive-hover':'Destructive hover','on-destructive':'On destructive','destructive-soft':'Destructive soft','destructive-text':'Destructive text','destructive-border':'Destructive border',warning:'Warning','warning-hover':'Warning hover','on-warning':'On warning','warning-soft':'Warning soft','warning-text':'Warning text','warning-border':'Warning border',success:'Success','success-hover':'Success hover','on-success':'On success','success-soft':'Success soft','success-text':'Success text','success-border':'Success border',scrim:'Scrim'};
 const short=v=>v.replace(/oklch\(([\d.]+) ([\d.]+) ([\d.]+)( \/ ([\d.]+))?\)/,(m,l,c,h,_,a)=>`oklch ${(+l*100).toFixed(0)}% ${(+c).toFixed(3)} ${(+h).toFixed(0)}${a?' /'+a:''}`);
 // "Used by": point at a token in the Tokens view to see its name, where its value comes from and what reads it
 const USE_FOOT=w=>`<div class="t-use" aria-live="polite"><span class="k-mut">Point at a ${w} to see what uses it.</span></div>`;
@@ -2091,7 +2091,7 @@ function renderTokens(){
   const sw=(names,m)=>names.map(n=>`<div class="t-sw"><span class="t-chip" data-copy="${t[m][n]}" data-name="--${n}" tabindex="0" role="button" title="--${n} · click to copy the hex" style="background:${t[m][n]}"></span><b>${LABEL[n]}${APP.pins[m]&&APP.pins[m][n]!=null?' <span class="t-pin">pinned</span>':''}</b><code>--${n}</code><small>${short(t[m][n])}</small></div>`).join('');
   const asw=m=>Object.entries(APP.tokens).map(([n,d])=>`<div class="t-sw"><span class="t-chip" data-copy="${resolveApp(d,m,t[m])}" data-name="--${escH(n)}" tabindex="0" role="button" title="--${escH(n)} · click to copy the hex" style="background:${resolveApp(d,m,t[m])}"></span><b>${escH(LABEL[n]||n)}</b><code>--${escH(n)}</code><small>${d.ref?'→ '+d.ref+((d.pct??100)<100?' · '+d.pct+'%':''):escH(short(d[m]||''))+' · pinned'}</small></div>`).join('');
   // colours in use, laid out like the scales: one row per group, each colour labelled with the scale step it comes from, or custom / pinned
-  const CGROUPS=[['Base',['background','surface','text','text-subdued','border','hover']],['Overlay',['scrim']],['Accent',['accent','accent-hover','on-accent','accent-soft','accent-text','accent-border']],['Support',['support','support-hover','on-support','support-soft','support-text','support-border']],['Danger',['danger','danger-hover','on-danger','danger-soft','danger-text','danger-border']],['Warning',['warning','warning-hover','on-warning','warning-soft','warning-text','warning-border']],['Success',['success','success-hover','on-success','success-soft','success-text','success-border']]];
+  const CGROUPS=[['Base',['background','surface','text','text-subdued','border','hover']],['Overlay',['scrim']],['Accent',['accent','accent-hover','on-accent','accent-soft','accent-text','accent-border']],['Support',['support','support-hover','on-support','support-soft','support-text','support-border']],['Destructive',['destructive','destructive-hover','on-destructive','destructive-soft','destructive-text','destructive-border']],['Warning',['warning','warning-hover','on-warning','warning-soft','warning-text','warning-border']],['Success',['success','success-hover','on-success','success-soft','success-text','success-border']]];
   const srcOf=(v,m)=>{for(const f of ['gray','accent','support'])for(let i=1;i<=12;i++)if(t[m][f+'-'+i]===v)return f+' '+i;return STATUS_SRC[m][v]||null};
   const cell=(n,label,v,src,bg)=>`<div class="t-cc"><span class="t-st" data-copy="${v}" data-name="--${escH(n)}" data-label="${escH(label)}" data-src="${escH(src)}" tabindex="0" role="button" title="${escH(label)} · --${escH(n)} · ${escH(short(v))} · click to copy" style="background:linear-gradient(${v},${v}),${bg}"></span><b>${escH(label)}</b><small>${escH(src)}</small></div>`;
   // soft to strong, as in the scales: lightest first in light mode, darkest first in dark mode (translucent ones measured over the surface)
@@ -2192,7 +2192,7 @@ const FMT={
   shadcn:{note:'shadcn/ui theme (Tailwind v4). Replace the :root and .dark blocks in globals.css. Your colours and shadows are mapped to shadcn’s names (shadow-2xs to shadow-2xl, inset-shadow-sm), so its components pick them up. The @theme inline block at the end writes Stylist’s exact radius sizes: keep it after shadcn’s own. Its --spacing is Stylist’s unit, so shadcn’s heights (h-9) and widths scale with it too. shadcn buttons stay rounded-md with Full: add rounded-full to them for pill controls. Letter spacing: the tracking-tighter…widest classes use Stylist’s scale; for the default, add tracking-(--tracking) to body in @layer base. Nested corners: shadcn writes these radii into its components, so swap rounded-md for rounded-(--radius-menu) on DropdownMenuContent and similar popovers, and for rounded-(--radius-segmented) on TabsList.',
     out:t=>{const m=(c,M)=>({background:c.background,foreground:c.text,card:c.surface,'card-foreground':c.text,popover:c.surface,'popover-foreground':c.text,primary:c.accent,'primary-foreground':c['on-accent'],secondary:c.background,'secondary-foreground':c.text,muted:c.background,'muted-foreground':c['text-subdued'],accent:c.hover,'accent-foreground':c.text,
       // support from neutrals: secondary buttons and badges on the subtle shade with its text; hovered menu items on soft
-      ...(fromNeutrals()?{secondary:c['support-5'],'secondary-foreground':c['support-text'],accent:c['support-soft'],'accent-foreground':c.text}:{}),destructive:c.danger,border:c.border,input:c.border,ring:c.focus,'chart-1':c['accent-9'],'chart-2':c['support-9'],'chart-3':c['accent-7'],'chart-4':c['support-7'],'chart-5':c['gray-9'],...shadcnShadows(c,M)});
+      ...(fromNeutrals()?{secondary:c['support-5'],'secondary-foreground':c['support-text'],accent:c['support-soft'],'accent-foreground':c.text}:{}),destructive:c.destructive,border:c.border,input:c.border,ring:c.focus,'chart-1':c['accent-9'],'chart-2':c['support-9'],'chart-3':c['accent-7'],'chart-4':c['support-7'],'chart-5':c['gray-9'],...shadcnShadows(c,M)});
       // Stylist-only tokens that app tokens point to ride along with a stylist- prefix, so app-tokens.css can reference them
       const ex=c=>Object.fromEntries(appRefs().filter(r=>!SHAD[r]&&c[r]!=null).map(r=>['stylist-'+r,c[r]]));
       return fontNote()+block(':root',{radius:t.radius.lg+'px',...m(t.light,'light'),'font-sans':t.font.ui,'font-mono':t.font.mono,...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),tracking:emS(t.track.base),...ex(t.light)})+'\n\n'+block('.dark',{...m(t.dark,'dark'),...ex(t.dark)},'dark')+'\n\n'+block('@theme inline',{...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),...nestVars(t),spacing:rem(t.unit),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))})}},
