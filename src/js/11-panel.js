@@ -11,7 +11,7 @@ const LIBN={css:'CSS',tw:'Tailwind',shadcn:'shadcn',radix:'Radix'};
 function lensText(key){const L=APP.target,r=radiusScale(),u=unitOf(),h=hOf(),k=key.slice(2);
   if(key.startsWith('h-'))return {css:`--control-${k}`,tw:`h-${h[k]}`,shadcn:`h-${h[k]}`,radix:`size ${HK.indexOf(k)+1} · ${RX_H[HK.indexOf(k)]*u}px`}[L];
   return ({
-    containers:{css:'--sheet',tw:'bg-sheet',shadcn:'--card · --popover',radix:'--color-panel-solid'},
+    containers:{css:'--surface',tw:'bg-surface',shadcn:'--card · --popover',radix:'--color-panel-solid'},
     type:{css:'--font-ui · --font-mono',tw:'font-ui · font-mono',shadcn:'--font-sans · --font-mono',radix:'--default-font-family · --code-font-family'},
     corners:{css:`--radius-xs…2xl · lg ${r.lg}px`,tw:`rounded-xs…2xl · lg ${r.lg}px`,shadcn:`--radius ${r.lg}px${S.pill?' · pill controls: add rounded-full to buttons and inputs':''}`,radix:`--radius-factor ${+(r.lg/8).toFixed(3)}${S.pill?' · full':''}`},
     shadows:{css:'--shadow-inset · raised · floating · overlay',tw:'shadow-(--shadow-raised) and so on',shadcn:'inset-shadow-sm · shadow-sm · shadow-lg · shadow-2xl',radix:'--shadow-1 … 6'},

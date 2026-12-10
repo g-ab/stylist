@@ -30,7 +30,7 @@ changed in Stylist after it. Applying it means writing the app's Stylist files f
 1. Load the files before the app's own styles, in this order: `stylist-theme.css`, `app-tokens.css`,
    `stylist-icons.css`, then `brand/brand.css` if there is one.
 2. Switch the app's styles to the tokens **one area per commit**, without changing its layout:
-   colours, corners (`--radius-*`), shadows (`--shadow-*`), control heights (`--control-*`, `--bar`),
+   colours, corners (`--radius-*`), shadows (`--shadow-*`), control heights (`--control-*`, `--bar-height`),
    spacing (`--space-*`, `--gap`), focus (`--focus-ring`), letter spacing (`letter-spacing: var(--tracking)` on body),
    motion (`--motion-*`, `--ease-*`), icons, logos.
 3. Values the app needs that aren't Stylist's (a brand colour for one feature, say) go in `app-tokens.css`.

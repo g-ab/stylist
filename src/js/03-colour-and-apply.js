@@ -18,9 +18,9 @@ function grayScale(D){
 function derive(m){
   const c=deriveRaw(m);for(const k of RESERVED)delete c[k];
   const D=m==='dark',g=grayScale(D);
-  if(S.tint!==50)c.sheet=surface(D,g);   // 50 = today's surface; 0 = pure white (neutral in dark); 100 = twice today's tint
+  if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (neutral in dark); 100 = twice today's tint
   Object.assign(c,shadowSet(D,g));
-  {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-line'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
+  {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-border'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
   const p=(APP.pins&&APP.pins[m])||{};for(const k in p)if(k[0]!=='@'&&k in c)c[k]=p[k];return c;
 }
 // containers (cards, panels, menus): their own tint, in the direction the Neutrals slider sets. The page background keeps following Neutrals.
@@ -44,21 +44,21 @@ const isShadow=k=>k.startsWith('shadow-');
 function deriveRaw(m){
   const D=m==='dark',g=grayScale(D),a=accScale(D,g),sp=supScale(D,g),G=i=>g.css[i-1],A=i=>a.css[i-1],P=i=>sp.css[i-1];
   const scales={};for(let i=1;i<=12;i++){scales['gray-'+i]=G(i);scales['accent-'+i]=A(i);scales['support-'+i]=P(i)}
-  const support={support:P(9),'support-strong':P(10),'on-support':sp.on,'support-soft':P(3),'support-text':P(11),'support-line':sp.line};SRC.accent=a.src;SRC.support=sp.src;
+  const support={support:P(9),'support-hover':P(10),'on-support':sp.on,'support-soft':P(3),'support-text':P(11),'support-border':sp.line};SRC.accent=a.src;SRC.support=sp.src;
   const ink=g.css[11];
-  const roles=D?{paper:G(1),sheet:G(2),hover:G(4)}:{paper:G(2),sheet:G(1),hover:G(3)};
-  return {...roles,ink,muted:G(11),rule:G(6),grid:G(3),'grid-major':G(5),axis:G(8),pencil:G(10),
-    accent:A(9),'accent-strong':A(10),'on-accent':a.on,'fill-sel':A(3),'accent-text':A(11),'accent-line':a.line,...support,
+  const roles=D?{background:G(1),surface:G(2),hover:G(4)}:{background:G(2),surface:G(1),hover:G(3)};
+  return {...roles,text:ink,'text-muted':G(11),border:G(6),grid:G(3),'grid-major':G(5),axis:G(8),pencil:G(10),
+    accent:A(9),'accent-hover':A(10),'on-accent':a.on,'accent-soft':A(3),'accent-text':A(11),'accent-border':a.line,...support,
     fill:ok(g.L[11],g.C*1.6,Math.round(g.h),.05),danger:D?'#f08a5d':'#b4400f',...scales};
 }
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
 function apply(){
   const c=derive(mode),r=radiusScale(),d=densOf(),hp=effHpx(),fo=effFocus();
-  const bg=BG.mode==='paper'?c.paper:BG.mode==='custom'?BG.color:(mode==='dark'?c.sheet:'#ffffff');
+  const bg=BG.mode==='paper'?c.background:BG.mode==='custom'?BG.color:(mode==='dark'?c.surface:'#ffffff');
   const mn=document.querySelector('main');mn.style.setProperty('--mainbg',bg);
   mn.classList.toggle('dk',BG.mode==='custom'?isDarkHex(BG.color):mode==='dark');
-  const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background=mode==='dark'?c.sheet:'#ffffff';bp.querySelector('[data-b=paper]').style.background=c.paper;
+  const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background=mode==='dark'?c.surface:'#ffffff';bp.querySelector('[data-b=paper]').style.background=c.background;
   bp.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===BG.mode));
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
   // preview: shadcn-only pins shown on the Stylist token they come from; base pins (fonts, corners, sizes) on the preview's own names
@@ -73,7 +73,7 @@ function apply(){
     el.style.setProperty('--font-ui',fam(S.ui)+',system-ui,sans-serif');
     el.style.setProperty('--font-mono',fam(S.mono)+',ui-monospace,monospace');
     for(const k in r)el.style.setProperty('--r-'+k,r[k]+'px');el.style.setProperty('--r-round',S.pill?'9999px':'0px');
-    el.style.setProperty('--bar',effBar()+'px');el.style.setProperty('--ctl',hp.md+'px');for(const k of HK)el.style.setProperty('--ctl-'+k,hp[k]+'px');el.style.setProperty('--icon-stroke',iconOf().stroke);{const tr=trackOf();el.style.setProperty('--tracking',tr.base+'em');for(const k of TK)el.style.setProperty('--tracking-'+k,tr[k]+'em')}el.style.setProperty('--focus-width',fo.w+'px');el.style.setProperty('--focus-offset',fo.off+'px');el.style.setProperty('--focus-ring',fo.shape==='ring'?'0 0 0 var(--focus-offset) var(--sheet), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000');el.style.setProperty('--focus-outline',fo.shape==='outline'?'var(--focus-width) solid var(--focus)':'none');
+    el.style.setProperty('--bar-height',effBar()+'px');el.style.setProperty('--ctl',hp.md+'px');for(const k of HK)el.style.setProperty('--ctl-'+k,hp[k]+'px');el.style.setProperty('--icon-stroke',iconOf().stroke);{const tr=trackOf();el.style.setProperty('--tracking',tr.base+'em');for(const k of TK)el.style.setProperty('--tracking-'+k,tr[k]+'em')}el.style.setProperty('--focus-width',fo.w+'px');el.style.setProperty('--focus-offset',fo.off+'px');el.style.setProperty('--focus-ring',fo.shape==='ring'?'0 0 0 var(--focus-offset) var(--surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000');el.style.setProperty('--focus-outline',fo.shape==='outline'?'var(--focus-width) solid var(--focus)':'none');
     el.style.setProperty('--inset',d.inset+'px');el.style.setProperty('--gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
     for(const k in extra)el.style.setProperty('--'+k,extra[k]);
   });

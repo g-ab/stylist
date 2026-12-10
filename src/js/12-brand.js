@@ -61,10 +61,10 @@ const EMPTY_IC='<svg class="emp" viewBox="0 0 14 14"><rect x="1.5" y="1.5" width
 function brandWarns(k){const B=(APP.brand||{})[k]||{},out=[],t=tokens(),lab=k==='logo'?'logo':k==='mark'?'mark':'favicon';
   if(k==='logo'){const a=B.light||B.dark;if(a&&a.ratio<1.2)out.push('Nearly square: is this the symbol? Wide files go to Logo, square ones to Symbol.')}
   for(const m of ['light','dark']){const sr=brandSrc(k,m),a=k==='favicon'||sr.from==='main'?null:sr.a;if(!a||a.lum==null)continue; // main-file issues show once, under the main file
-    if(contrast(a.lum,lumOf(t[m].sheet))<1.45)out.push(`Hard to see in ${m} mode: ${brandSrc(k,m).m===m?'this file is':'the light-mode file is used, and it’s'} too close to the background. Drop a ${m==='dark'?'light-coloured':'dark-coloured'} version for ${m} mode.`)}
+    if(contrast(a.lum,lumOf(t[m].surface))<1.45)out.push(`Hard to see in ${m} mode: ${brandSrc(k,m).m===m?'this file is':'the light-mode file is used, and it’s'} too close to the background. Drop a ${m==='dark'?'light-coloured':'dark-coloured'} version for ${m} mode.`)}
   return out}
 function mainWarns(){const M=(APP.brand||{}).main||{},t=tokens(),out=[];for(const m of ['light','dark']){const a=M[m]||(m==='dark'?M.light:null);if(!a||a.lum==null)continue;
-  if(contrast(a.lum,lumOf(t[m].sheet))<1.45)out.push(`Hard to see in ${m} mode: ${M[m]?'this file is':'the light file is used, and it’s'} too close to the background. Drop a ${m==='dark'?'light-coloured':'dark-coloured'} file for ${m} mode.`)}return out}
+  if(contrast(a.lum,lumOf(t[m].surface))<1.45)out.push(`Hard to see in ${m} mode: ${M[m]?'this file is':'the light file is used, and it’s'} too close to the background. Drop a ${m==='dark'?'light-coloured':'dark-coloured'} file for ${m} mode.`)}return out}
 function renderBrandSlots(){const B=APP.brand||{};let n=0;refitBrand();
   const slot=(k,v,lab)=>{const a=(B[k]||{})[v];if(a)n++;const s=a?null:k==='main'?(v==='dark'&&(B.main||{}).light?{a:B.main.light,from:'main',m:'light'}:{a:null}):brandSrc(k,v),src=a||(s&&s.a);
     const nm=a?escH(a.name):!src?(v==='dark'?'Optional':k==='main'?'Choose SVG':'Optional'):s.from==='main'&&k!=='main'?(s.m===v?'Uses symbol':'Uses symbol light'):'Uses light';

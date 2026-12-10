@@ -6,7 +6,7 @@ const FRAMEWORK=7;  // what Stylist can style. 1: colour, typeface, corners, den
 const VERSION='1.7';
 // what each framework added: an upgrade lists what's new since the app's version
 const FRAMEWORK_NOTES={}; // from the first release on: framework → what it added
-// Tokens renamed over time, e.g. {since:'1.6',from:'sheet',to:'surface'} (Stylist's own names, no --).
+// Tokens renamed over time, e.g. {since:'2.1',from:'surface',to:'card'} (Stylist's own names, no --).
 // Exports keep each old name pointing to the new one, so app code written for an older version keeps working;
 // export.py lists where the app's code still uses an old name. Remove an entry only in a new major version.
 const TOKEN_RENAMES=[];
@@ -49,7 +49,7 @@ const appLoaded=()=>APP.source!=='No app loaded'||!!(APP.components||[]).length|
 try{const a=JSON.parse(localStorage.getItem('stylist.app.v1')||'null');if(a)APP={...APP,...a,pins:{light:{},dark:{},...(a.pins||{})}};if(APP.name==='Blueprint')APP.name='Your app';if(/^Built-in/.test(APP.source||'')){APP.tokens={};APP.components=[];APP.source='No app loaded'} /* the old built-in setup was Cast's: drop it unless an app was opened */if(APP.brand&&APP.brand.mark){mergeMark(APP.brand);mergeMark(APP.brandBase)}}catch(e){}
 const saveApp=()=>{try{localStorage.setItem('stylist.app.v1',JSON.stringify(APP))}catch(e){toast('Too big to remember after a reload')}};
 // names in each target: shadcn renames some core tokens; Stylist-only tokens get a stylist- prefix there
-const SHAD={paper:'background',ink:'foreground',sheet:'card',muted:'muted-foreground',rule:'border',danger:'destructive',accent:'primary','on-accent':'primary-foreground',hover:'accent'};
+const SHAD={background:'background',text:'foreground',surface:'card','text-muted':'muted-foreground',border:'border',danger:'destructive',accent:'primary','on-accent':'primary-foreground',hover:'accent'};
 const SHAD_BACK={...Object.fromEntries(Object.entries(SHAD).map(([k,v])=>[v,k])),radius:'radius-lg','font-sans':'font-ui','font-mono':'font-mono',tracking:'tracking',...Object.fromEntries(['tighter','tight','normal','wide','wider','widest'].map(k=>['tracking-'+k,'tracking-'+k]))};
 const outName=(tg,n)=>tg==='shadcn'?(SHAD[n]||'stylist-'+n):tg==='radix'?rxOut(n):n;
 // Radix Themes: Stylist's accent and support take over the nearest Radix colour names; grays override --gray-*
@@ -60,9 +60,9 @@ const RX_LIGHT=':root, .light, .light-theme',RX_DARK='.dark, .dark-theme',RT='.r
 // black accent in Radix: the Theme root with accentColor="gray" gets the black steps on --accent-* (beating Radix's own
 // [data-accent-color='gray'] → --gray-*). A component with color="gray" inside sets the attribute itself and stays plain gray.
 const RX_BLACK='.radix-themes[data-accent-color="gray"]',RX_BLACK_DARK='.dark .radix-themes[data-accent-color="gray"], .dark-theme .radix-themes[data-accent-color="gray"], .radix-themes.dark[data-accent-color="gray"], .radix-themes.dark-theme[data-accent-color="gray"]';
-const RX_BACK={'color-background':'paper','color-panel-solid':'sheet','accent-contrast':'on-accent','default-font-family':'font-ui','code-font-family':'font-mono','radius-factor':'radius-factor','radius-full':'radius-round','default-letter-spacing':'tracking'};
+const RX_BACK={'color-background':'background','color-panel-solid':'surface','accent-contrast':'on-accent','default-font-family':'font-ui','code-font-family':'font-mono','radius-factor':'radius-factor','radius-full':'radius-round','default-letter-spacing':'tracking'};
 function rxOut(n){if(/^(gray|accent)-\d+$/.test(n))return n;const m=n.match(/^support-(\d+)$/);if(m)return radixNames().s+'-'+m[1];
-  return {paper:'color-background',sheet:'color-panel-solid','on-accent':'accent-contrast'}[n]||'stylist-'+n}
+  return {background:'color-background',surface:'color-panel-solid','on-accent':'accent-contrast'}[n]||'stylist-'+n}
 const inName=(tg,v)=>tg==='shadcn'||tg==='radix'?(v.startsWith('stylist-')?v.slice(8):(tg==='shadcn'?SHAD_BACK:RX_BACK)[v]||null):v;
 const pinKey=(tg,v)=>{const n=inName(tg,v);return (tg==='shadcn'||tg==='radix')&&!v.startsWith('stylist-')?'@'+tg+':'+v:n};
 let BG={mode:'white',color:'#f3efe8'};try{const b=JSON.parse(localStorage.getItem('stylist.bg.v1')||'null');if(b)BG={...BG,...b}}catch(e){}

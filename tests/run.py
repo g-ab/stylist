@@ -107,8 +107,8 @@ async def main():
         # dark for cool, grey and warm neutrals; Harmony keeps working exactly and comes back unchanged after a switch
         sn = await pg.evaluate("""()=>{const yv=v=>v==='#ffffff'?1:(o=>Y(o[0],o[1],o[2]))(toOK(v)),o={};
             for(const warm of [0,50,100])for(const accent of ['hue','black'])for(const m of ['light','dark']){S={...DEFAULTS,support:'neutrals',accent,warm};apply();const c=derive(m),g=grayScale(m==='dark');
-              o[m+warm+accent]={on:Math.min(cr(yv(c.support),yv(c['on-support'])),cr(yv(c['support-strong']),yv(c['on-support']))),
-                text:Math.min(...[c.paper,c.sheet,c['support-soft'],c['support-5']].map(b=>cr(yv(c['support-text']),yv(b)))),
+              o[m+warm+accent]={on:Math.min(cr(yv(c.support),yv(c['on-support'])),cr(yv(c['support-hover']),yv(c['on-support']))),
+                text:Math.min(...[c.background,c.surface,c['support-soft'],c['support-5']].map(b=>cr(yv(c['support-text']),yv(b)))),
                 shades:c['support-soft']===g.css[3]&&c['support-5']===g.css[5]&&c['support-12']===g.css[11]&&c['support-1']===g.css[0]}}
             return o}""")
         check("support from neutrals: text roles at 4.5:1 in light and dark", all(v["on"] >= 4.5 and v["text"] >= 4.5 for v in sn.values()), {k: (round(v["on"], 2), round(v["text"], 2)) for k, v in sn.items()})
@@ -126,7 +126,7 @@ async def main():
             const hm={};for(const sup of Object.keys(SUP)){S={...DEFAULTS,id:'kiln',support:'harmony',fam:'blue',sat:70,warm:40,sup,supFam:sup==='custom'?'lime':null};apply();
               const a=JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')]),c0=derive('light');
               $('supFrom').querySelector('[data-v=neutrals]').click();const n=derive('light').support;$('supFrom').querySelector('[data-v=harmony]').click();
-              hm[sup]=a===JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')])&&n!==c0.support&&v(coreCSS('shadcn'),':root','secondary')===c0.paper&&v(coreCSS('shadcn'),':root','accent')===c0.hover&&S.sup===sup}
+              hm[sup]=a===JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')])&&n!==c0.support&&v(coreCSS('shadcn'),':root','secondary')===c0.background&&v(coreCSS('shadcn'),':root','accent')===c0.hover&&S.sup===sup}
             o.harmony=hm;o.ui=(()=>{S={...DEFAULTS,support:'neutrals'};apply();const a=!$('supN').hidden&&$('supHarm').hidden&&$('supN').querySelectorAll('i').length===4&&$('supOut').textContent==='from neutrals';
               S={...S,support:'harmony'};apply();return a&&$('supN').hidden&&!$('supHarm').hidden})();
             return o}""")
@@ -147,7 +147,7 @@ async def main():
         fb = await pg.evaluate("""()=>{const keep={...S},o={};S.accent='black';for(const m of ['light','dark']){const D=m==='dark',g=grayScale(D),c=derive(m),
               [,l,C,h]=c.focus.match(/oklch\\(([\\d.]+) ([\\d.]+) (\\d+)/),y=Y(+l,+C,+h),[,la]=c.accent.match(/oklch\\(([\\d.]+)/);
               o[m]={paler:D?+l<+la:+l>+la,page:cr(y,g.Y[0])>=3,card:cr(y,g.Y[1])>=3}}
-            S.accent='hue';const c=derive('light');o.hue=c.focus===c['accent-line'];Object.assign(S,keep);apply();return o}""")
+            S.accent='hue';const c=derive('light');o.hue=c.focus===c['accent-border'];Object.assign(S,keep);apply();return o}""")
         check("focus with black: paler than black, 3:1 on page and cards; a hue keeps the accent line",
               all(all(fb[m].values()) for m in ("light", "dark")) and fb["hue"], fb)
 
@@ -158,10 +158,10 @@ async def main():
 
         # 6a. "Used by" names only real components (no gallery helpers like hrow/hlab), and the Custom view has no Usage card
         ub = await pg.evaluate("""()=>{showView('tok');const names=new Set(Object.values(KNAME)),cu=coreUsage(),odd=[...new Set(Object.values(cu).flatMap(s=>[...s]))].filter(n=>!names.has(n));
-            const el=document.querySelector('#tokBody [data-name="--accent-strong"]');showUse(el);const foot=el.closest('.t-card').querySelector('.t-use').innerText;
+            const el=document.querySelector('#tokBody [data-name="--accent-hover"]');showUse(el);const foot=el.closest('.t-card').querySelector('.t-use').innerText;
             showView('cus');const usage=[...document.querySelectorAll('#cusBody h4')].some(h=>h.textContent==='Usage');showView('comp');
             return {odd,foot,usage,accent:[...(cu.accent||[])]}}""")
-        check("used by: real components only, shown in Tokens", not ub["odd"] and "Accent hover" in ub["foot"] and "--accent-strong" in ub["foot"] and "Button" in ub["accent"] and not ub["usage"], ub)
+        check("used by: real components only, shown in Tokens", not ub["odd"] and "Accent hover" in ub["foot"] and "--accent-hover" in ub["foot"] and "Button" in ub["accent"] and not ub["usage"], ub)
 
         # 6b. "Copy setup for Claude" carries the full recipe, and export.py turns it into the files
         import shutil, subprocess, tempfile
@@ -623,13 +623,13 @@ async def main():
             r = subprocess.run([sys.executable, str(root / "export.py"), str(app)], capture_output=True, text=True)
             check("upgrade keeps every value (sample app)", r.returncode == 0 and "No token values changed" in r.stdout, r.stdout[-300:] + r.stderr[-200:])
             # a renamed token: the old name keeps working (alias) and the app's code that uses it is listed
-            ren = [{"since": "9.9", "from": "old-sheet", "to": "sheet"}]
+            ren = [{"since": "9.9", "from": "old-surface", "to": "surface"}]
             al = await vp.evaluate("""async(ren)=>{TOKEN_RENAMES.push(...ren);S={...DEFAULTS};apply();const css=coreCSS('css'),pk=buildPackage('css');
-                await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));const o={alias:css.includes('--old-sheet: var(--sheet);'),review:APP.review.length};TOKEN_RENAMES.length=0;return o}""", ren)
+                await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));const o={alias:css.includes('--old-surface: var(--surface);'),review:APP.review.length};TOKEN_RENAMES.length=0;return o}""", ren)
             code = Path(tmp) / "sample-app" / "app.css"
-            code.write_text(".card {\n  background: var(--old-sheet);\n}\n")
+            code.write_text(".card {\n  background: var(--old-surface);\n}\n")
             r = subprocess.run([sys.executable, str(root / "export.py"), str(code.parent)], capture_output=True, text=True, env={**os.environ, "STYLIST_EXTRA_RENAMES": json.dumps(ren)})
-            check("renamed tokens keep working and are listed", al["alias"] and al["review"] == 0 and r.returncode == 0 and "app.css:2" in r.stdout and "--old-sheet: var(--sheet)" in (code.parent / "stylist-theme.css").read_text(), {**al, "out": r.stdout[-300:]})
+            check("renamed tokens keep working and are listed", al["alias"] and al["review"] == 0 and r.returncode == 0 and "app.css:2" in r.stdout and "--old-surface: var(--surface)" in (code.parent / "stylist-theme.css").read_text(), {**al, "out": r.stdout[-300:]})
         check("no page errors (versions)", not verr, verr[:3])
         await vp.close()
 

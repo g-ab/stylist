@@ -12,7 +12,7 @@ function themeVars(tg){const p=parseCSS(coreCSS(tg)+'\n'+appCSS(tg)),tv={...p.li
   return tv}
 // one app component in its own shadow root, themed with exactly those variables
 function mountComp(host,c,tv){for(const k in tv)host.style.setProperty('--'+k,tv[k]);
-  const sr=host.shadowRoot||host.attachShadow({mode:'open'});sr.innerHTML=`<style>:host{display:block;color:var(--ink,var(--foreground));font:14px/1.45 var(--font-ui,var(--font-sans,system-ui))}${c.css}</style>${compBrand(c.html)}`}
+  const sr=host.shadowRoot||host.attachShadow({mode:'open'});sr.innerHTML=`<style>:host{display:block;color:var(--text,var(--foreground));font:14px/1.45 var(--font-ui,var(--font-sans,system-ui))}${c.css}</style>${compBrand(c.html)}`}
 // app components sit in a wrapping row, whatever their CSS. One that can fit a column (its min-content width, the
 // narrowest it goes without spilling) keeps the width the old grid gave it (columns of at least 280px filling the
 // view); a wider one takes its natural width, at most the view's, so it gets a row of its own. Anything drawn outside

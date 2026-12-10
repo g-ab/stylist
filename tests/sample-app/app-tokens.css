@@ -4,7 +4,7 @@
   --grid-major: var(--gray-5);
   --axis: var(--gray-8);
   --pencil: var(--gray-10);
-  --fill: color-mix(in oklab, var(--ink) 5%, transparent);
+  --fill: color-mix(in oklab, var(--text) 5%, transparent);
   --cut: #d9480f;
   --clay: #d6b19a;
 }

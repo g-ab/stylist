@@ -1,5 +1,8 @@
 # Changelog
 
+## 10 Dec 2026
+- **Plainer token names** (Plain CSS apps; shadcn and Radix keep their own): `--background`, `--surface`, `--text`, `--text-muted`, `--border`, `--accent-soft` (selected), `--accent-hover`, `--accent-border`, `--support-hover`, `--support-border` and `--bar-height`, replacing `--paper`, `--sheet`, `--ink`, `--muted`, `--rule`, `--fill-sel`, `--accent-strong`, `--accent-line`, `--support-strong`, `--support-line` and `--bar`. Every colour role now has the same set of shades. Done before 2.0, so there are no old names to keep.
+
 ## 8 Dec 2026
 - **Clearer setting names in files and setups:** stylist.json and Send to agent now say `style`, `neutrals`, `containers`, `accentHue`, `accentStrength`, `harmony`, `supportHue`, `shadow`, `heights` and `tracking` instead of `dens`, `warm`, `tint`, `fam`, `sat`, `sup`, `supFam`, `sh`, `h` and `track`. Files with the old names still open. Part of tidying the format before 2.0.
 - **Leftovers removed:** two shadow settings nothing used any more (`shStr`, `shSoft`), and the old Compact and Roomy Styles (a file naming them opens on Stylist).
