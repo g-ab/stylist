@@ -28,7 +28,10 @@
   --chrome-surface: var(--surface);
   --chrome-text: var(--text);
   --chrome-text-subdued: var(--text-subdued);
+  --chrome-tracking: var(--tracking);
   --chrome-warning-border: var(--warning-border);
   --chrome-warning-soft: var(--warning-soft);
   --chrome-warning-text: var(--warning-text);
+  --chrome-sans: var(--font-ui);
+  --chrome-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 }

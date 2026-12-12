@@ -45,7 +45,7 @@
 /* Send to your agent */
 .xcard.send{width:min(460px,92vw);height:auto;grid-template-rows:auto auto auto}
 .sendbody{display:grid;gap:10px;padding:var(--space-1) 18px 0}
-.sendsum{margin:0;font-size:13px;line-height:1.5;color:var(--chrome-text-subdued)}
+.sendsum{margin:0;font-size:var(--text-base);line-height:1.5;color:var(--chrome-text-subdued)}
 .sendnotes{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3)}
 .sendnotes:empty{display:none}
 .sendnotes li{position:relative;padding-left:14px;font-size:12px;line-height:1.45;color:var(--chrome-warning-text)}
@@ -70,7 +70,7 @@
 /* Connecting a repo: the token for a private repo, and "Your app isn't on Stylist yet" */
 .xcard.ghc{width:min(480px,92vw);height:auto;grid-template-rows:auto auto auto}
 .xcard.ghc[hidden]{display:none}
-.ghbody{display:grid;gap:var(--space-6);padding:var(--space-1) 18px 0;font-size:13px;line-height:1.5;color:var(--chrome-text-subdued)}
+.ghbody{display:grid;gap:var(--space-6);padding:var(--space-1) 18px 0;font-size:var(--text-base);line-height:1.5;color:var(--chrome-text-subdued)}
 .ghbody p{margin:0}.ghbody code{font:12px var(--chrome-mono);color:var(--chrome-text)}
 .ghwhy{color:var(--chrome-text)}
 .ghsteps{margin:0;padding-left:18px;display:grid;gap:10px}
