@@ -1,5 +1,8 @@
 {
- "step": "mapped",
- "at": "2026-12-12T23:00:32+00:00",
- "note": "Chrome connected to tokens: focus, colours, corners, shadows, heights, spacing, type"
+ "step": "ready",
+ "at": "2026-12-12T23:02:56+00:00",
+ "screens": 11,
+ "changes": 30,
+ "places": 760,
+ "note": "Review ready: 30 small moves onto Stylist's steps; the preview is unchanged"
 }
