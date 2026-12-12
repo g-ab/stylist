@@ -865,6 +865,34 @@ async def main():
             check(f"export dialog at {w}x{h}", d["fits"] and d["button"] and d["files"] > 3 and not errors and ("download" not in d or d["download"].endswith("-stylist.zip")), {**d, "errors": errors[:2]})
             await pg.close()
 
+        # 11d. Undo covers the Custom tab: adding, changing or removing a custom token, and resolving a hand edit
+        pg, errors = await open_page(browser)
+        await pg.evaluate("()=>{showView('cus');renderCustom()}")
+        await pg.wait_for_timeout(450)
+        await pg.fill("#newTok", "chart-line")
+        await pg.click("[data-act=addtok]")
+        await pg.wait_for_timeout(450)
+        added = await pg.evaluate("'chart-line' in APP.tokens")
+        await pg.click("body")
+        await pg.keyboard.press("Control+z")
+        await pg.wait_for_timeout(100)
+        undone = await pg.evaluate("'chart-line' in APP.tokens")
+        await pg.keyboard.press("Control+Shift+z")
+        await pg.wait_for_timeout(100)
+        redone = await pg.evaluate("'chart-line' in APP.tokens")
+        await pg.evaluate("()=>{APP.review=[{id:'r9',kind:'changed',v:'accent',mode:'light',from:'#2563eb',to:'#1d4ed8'}];saveApp();apply()}")
+        await pg.wait_for_timeout(450)
+        await pg.click("[data-rv=revert]")
+        await pg.wait_for_timeout(450)
+        gone = await pg.evaluate("APP.review.length")
+        await pg.keyboard.press("Control+z")
+        await pg.wait_for_timeout(100)
+        back = await pg.evaluate("[APP.review.length,!!document.querySelector('#cusBody [data-rv=revert]')]")
+        check("undo: custom tokens and resolved hand edits come back with ⌘Z, and go again with ⇧⌘Z",
+              added and not undone and redone and gone == 0 and back == [1, True] and not errors,
+              {"added": added, "undone": undone, "redone": redone, "gone": gone, "back": back, "errors": errors[:2]})
+        await pg.close()
+
         # 11c. Hand edits to the core files (Custom tab): Stylist keeps none (no pins, 12 Dec 2026). A changed colour offers
         # only Revert (Match where a control can make it); nothing can keep it, and old files' pins are dropped on opening.
         pg, errors = await open_page(browser)
