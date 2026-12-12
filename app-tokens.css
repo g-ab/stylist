@@ -1,0 +1,35 @@
+/* Stylist app tokens · Stylist. Owned by the app: add tokens here, built from core tokens. Stylist edits only where they point and fixed values. Load after the core file. */
+:root {
+  --chrome-accent: var(--accent);
+  --chrome-accent-border: var(--accent-border);
+  --chrome-background: var(--background);
+  --chrome-border: var(--border);
+  --chrome-destructive: var(--destructive);
+  --chrome-destructive-text: var(--destructive-text);
+  --chrome-focus: var(--focus);
+  --chrome-focus-offset: var(--focus-offset);
+  --chrome-focus-width: var(--focus-width);
+  --chrome-gray-1: var(--gray-1);
+  --chrome-gray-3: var(--gray-3);
+  --chrome-gray-4: var(--gray-4);
+  --chrome-gray-5: var(--gray-5);
+  --chrome-gray-6: var(--gray-6);
+  --chrome-gray-7: var(--gray-7);
+  --chrome-gray-8: var(--gray-8);
+  --chrome-gray-9: var(--gray-9);
+  --chrome-gray-10: var(--gray-10);
+  --chrome-hover: var(--hover);
+  --chrome-on-accent: var(--on-accent);
+  --chrome-shadow-floating: var(--shadow-floating);
+  --chrome-shadow-overlay: var(--shadow-overlay);
+  --chrome-shadow-raised: var(--shadow-raised);
+  --chrome-surface: var(--surface);
+  --chrome-text: var(--text);
+  --chrome-text-subdued: var(--text-subdued);
+  --chrome-tracking: var(--tracking);
+  --chrome-warning-border: var(--warning-border);
+  --chrome-warning-soft: var(--warning-soft);
+  --chrome-warning-text: var(--warning-text);
+  --chrome-sans: var(--font-ui);
+  --chrome-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}

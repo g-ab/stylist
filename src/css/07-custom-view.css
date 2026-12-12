@@ -1,41 +1,41 @@
 /* ---------- Custom view: the app's own layer ---------- */
-.pv.cus{padding:8px 8px 28px;display:grid;gap:20px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
-.cus .c-card{display:grid;gap:12px;padding:20px;max-width:none}
+.pv.cus{padding:var(--space-4) var(--space-4) 28px;display:grid;gap:20px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.cus .c-card{display:grid;gap:var(--space-6);padding:20px;max-width:none}
 .cus .c-card>.blk-h p{max-width:640px}
 .cus code{font:11.5px var(--font-mono);color:var(--text)}
-.cus .c-sub{font:600 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-subdued);margin-top:6px}
-.cus .c-tok{display:grid;grid-template-columns:minmax(130px,1fr) 44px 44px minmax(220px,1.6fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--border)}
+.cus .c-sub{font:600 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-subdued);margin-top:var(--space-3)}
+.cus .c-tok{display:grid;grid-template-columns:minmax(130px,1fr) 44px 44px minmax(220px,1.6fr) auto;gap:var(--space-6);align-items:center;padding:9px 0;border-top:1px solid var(--border)}
 .cus .c-tok.head{border-top:0;padding-bottom:0;font:600 10.5px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-subdued)}
 .cus .c-chip{width:44px;height:26px;border-radius:var(--r-md);box-shadow:inset 0 0 0 1px rgba(127,127,127,.3)}
-.cus .c-ctl{display:flex;gap:6px;align-items:center;min-width:0}
+.cus .c-ctl{display:flex;gap:var(--space-3);align-items:center;min-width:0}
 .cus .c-ctl .k-sel{flex:1;min-width:0}
 .cus .c-ctl .k-input{height:calc(var(--ctl) - 6px);font-size:12.5px}
 .cus .c-ctl .pct{width:62px;flex:none}
 .cus .c-ctl .raw{flex:1;min-width:0;font-family:var(--font-mono);font-size:11.5px}
-.cus .c-add{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border)}
+.cus .c-add{display:flex;gap:var(--space-4);padding-top:10px;border-top:1px solid var(--border)}
 .cus .c-add .k-input{width:220px;height:calc(var(--ctl) - 4px)}
-.cus .c-chg{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
-.cus .c-diff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;min-width:0}
+.cus .c-chg{display:grid;grid-template-columns:1fr auto;gap:var(--space-4) 14px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.cus .c-diff{display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap;font-size:12.5px;min-width:0}
 .cus .c-diff .v{font:11.5px var(--font-mono);color:var(--text-subdued);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cus .c-sw{width:16px;height:16px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
-.cus .c-acts{display:flex;gap:6px;justify-content:flex-end}
+.cus .c-sw{width:16px;height:16px;border-radius:var(--radius-sm);flex:none;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
+.cus .c-acts{display:flex;gap:var(--space-3);justify-content:flex-end}
 .cus .c-comps{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
-.cus .c-comp{display:grid;gap:8px;align-content:start;flex:1 1 280px;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
+.cus .c-comp{display:grid;gap:var(--space-4);align-content:start;flex:1 1 280px;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
 .cus .c-comp b{font-weight:500;font-size:calc(var(--fs) - 1px)}
 .cus .c-host{display:block;min-height:40px;max-width:100%;min-width:0;box-sizing:border-box;contain:layout}
 /* a component wider than the view (a hard-coded width) scrolls in its own box rather than overlapping */
 .comp-scroll{overflow-x:auto}
 .cus .c-miss{margin:0;font-size:12px;line-height:1.5;color:var(--destructive-text)}
 .cus .c-miss code{color:var(--destructive-text)}
-.cus .c-toks{display:flex;flex-wrap:wrap;gap:4px}
+.cus .c-toks{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .cus .c-toks .k-badge{height:20px;font:500 10.5px var(--font-mono)}
-.cus .c-empty{font-size:12.5px;color:var(--text-subdued);padding:6px 0}
+.cus .c-empty{font-size:12.5px;color:var(--text-subdued);padding:var(--space-3) 0}
 .cus .c-filter{width:220px;height:calc(var(--ctl) - 6px)}
 .cus .k-btn.sm{white-space:nowrap}
 .cus [hidden]{display:none}
-.cus .blk-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.cus .blk-h{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-8)}
 .cus .blk-h h4{margin:0;font-size:var(--fs);font-weight:600}
 .cus .blk-h p{margin:3px 0 0;font-size:calc(var(--fs) - 2px);color:var(--text-subdued)}
-.cus .k-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cus .k-row{display:flex;flex-wrap:wrap;gap:var(--space-6);align-items:center}
 .cus .k-row.sb{justify-content:space-between}
 .cus .k-field .k-seg{justify-self:start}
