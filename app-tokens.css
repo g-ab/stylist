@@ -1,4 +1,9 @@
 /* Stylist app tokens · Stylist. Owned by the app: add tokens here, built from core tokens. Stylist edits only where they point and fixed values. Load after the core file. */
+/* Stylist's chrome reads only these --chrome-* tokens. Each is worked out once, at :root, so the preview's own
+   tokens (set on .pv while you style an app) never reach the chrome. */
 :root {
-
+  --chrome-focus: var(--focus);
+  --chrome-focus-offset: var(--focus-offset);
+  --chrome-focus-width: var(--focus-width);
+  --chrome-surface: var(--surface);
 }

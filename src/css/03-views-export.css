@@ -77,7 +77,7 @@
 .ghsteps a{color:#1a1a1a;font-weight:580}
 .ghsteps label{display:block;margin-bottom:6px}
 .ghsteps input{width:100%;box-sizing:border-box;height:30px;border:1px solid #d4d4d4;border-radius:7px;padding:0 10px;font:12px var(--chrome-mono);color:#1a1a1a}
-.ghsteps input:focus{outline:2px solid #1a1a1a;outline-offset:-1px}
+.ghsteps input:focus{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:-1px}
 .ghrem{display:flex;align-items:center;gap:8px;color:#1a1a1a}
 .ghsafe{font-size:12px;color:#6b6b6b}
 .sendact .ghforget{margin-right:auto}
