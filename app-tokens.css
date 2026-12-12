@@ -2,8 +2,30 @@
 /* Stylist's chrome reads only these --chrome-* tokens. Each is worked out once, at :root, so the preview's own
    tokens (set on .pv while you style an app) never reach the chrome. */
 :root {
+  --chrome-accent: var(--accent);
+  --chrome-accent-border: var(--accent-border);
+  --chrome-background: var(--background);
+  --chrome-border: var(--border);
+  --chrome-destructive: var(--destructive);
+  --chrome-destructive-text: var(--destructive-text);
   --chrome-focus: var(--focus);
   --chrome-focus-offset: var(--focus-offset);
   --chrome-focus-width: var(--focus-width);
+  --chrome-gray-1: var(--gray-1);
+  --chrome-gray-3: var(--gray-3);
+  --chrome-gray-4: var(--gray-4);
+  --chrome-gray-5: var(--gray-5);
+  --chrome-gray-6: var(--gray-6);
+  --chrome-gray-7: var(--gray-7);
+  --chrome-gray-8: var(--gray-8);
+  --chrome-gray-9: var(--gray-9);
+  --chrome-gray-10: var(--gray-10);
+  --chrome-hover: var(--hover);
+  --chrome-on-accent: var(--on-accent);
   --chrome-surface: var(--surface);
+  --chrome-text: var(--text);
+  --chrome-text-subdued: var(--text-subdued);
+  --chrome-warning-border: var(--warning-border);
+  --chrome-warning-soft: var(--warning-soft);
+  --chrome-warning-text: var(--warning-text);
 }

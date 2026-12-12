@@ -44,7 +44,7 @@
 .brv .b-fit .av{display:grid;place-items:center;border-radius:50%;overflow:hidden;background:var(--background)}
 .brv .b-fit .av:not(.sym)>*{width:100%;height:100%;border-radius:0}
 .brv .b-fit .av.sym{box-shadow:inset 0 0 0 1px var(--border)}
-.brv .b-lab em.wn{color:#b45309}
+.brv .b-lab em.wn{color:var(--chrome-warning-text)}
 .brv .b-fit code{font:11px var(--font-mono);color:var(--text)}
 .brv .b-fit small{font-size:11px;color:var(--text-subdued);text-align:center;max-width:120px}
 .brv .b-fit .lgfit{margin-left:auto}
