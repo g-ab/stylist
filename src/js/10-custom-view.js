@@ -57,7 +57,7 @@ function renderCustom(){
         :`<button class="k-btn sm pri" data-rv="restore" data-id="${r.id}">Restore</button>`;
       h+=`<div class="c-chg"><div class="c-diff"><span class="k-badge ${cls}">${lab}</span><code>--${escH(r.v)}</code><span class="k-mut">${r.mode}</span>
         ${r.from!=null?sw(r.from)+`<span class="v" title="${escH(r.from)}">${escH(short(r.from))}</span>`:''}${r.kind==='changed'?'<span class="k-mut">→</span>':''}${r.to!=null?sw(r.to)+`<span class="v" title="${escH(r.to)}">${escH(short(r.to))}</span>`:''}</div>
-        <div class="c-acts">${acts}</div><input class="k-input c-why" data-why="${r.id}" placeholder="Why? Optional, goes in the changelog"></div>`}
+        <div class="c-acts">${acts}</div></div>`}
     if(pins.length)h+=`<div class="c-sub">Pinned: kept on every export</div>`+pins.map(p=>`<div class="c-chg"><div class="c-diff"><code>--${escH(p.k.replace(/^@shadcn:/,''))}</code>${p.k[0]==='@'?'<span class="k-badge">shadcn only</span>':''}<span class="k-mut">${p.m}</span>${sw(p.v)}<span class="v" title="${escH(p.v)}">${escH(short(p.v))}</span></div><div class="c-acts"><button class="k-btn sm ghost" data-unpin="${p.m}|${escH(p.k)}">Unpin</button></div></div>`).join('');
     h+='</div>'}
   // app tokens
@@ -73,10 +73,6 @@ function renderCustom(){
   h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom components</h4><p>Rendered with the variables Stylist exports for ${TGT[tg]}, so a change here is what the app gets.</p></div><span class="k-badge">${comps.length}</span></div>
     ${comps.length?`<div class="c-comps">${comps.map(({c,uses,hs},i)=>`<div class="c-comp"><div class="k-row sb"><b>${escH(c.name)}</b>${hs?` <span class="k-badge${hs.f?" acc":""}" title="${hs.f?"Uses the control height tokens":"Hard-coded height: won’t follow Stylist’s heights"}">${hs.f?"Follows heights":"Fixed "+escH(hs.v)}</span>`:""}<span class="k-mut">${uses.length} tokens</span></div><div class="c-host" data-ci="${i}"></div><div class="c-toks">${uses.map(u=>`<span class="k-badge${T[u]?' acc':''}">--${escH(u)}</span>`).join('')}</div></div>`).join('')}</div>`
     :'<p class="c-empty">No components.json yet. Add one to preview the app’s custom components here.</p>'}</div>`;
-  // changelog
-  const log=APP.changelog;
-  h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Changelog</h4><p>Every value kept, matched or reverted after an edit outside Stylist. Saved in stylist.json.</p></div></div>
-    ${log.length?`<ol class="c-log">${log.map(e=>`<li><time>${escH(e.date)}</time><div><code>${escH(e.token)}</code> · ${escH(e.mode||'')} · <b>${escH(e.action)}</b>${e.from!=null||e.to!=null?` · ${escH(short(String(e.from??'–')))} → ${escH(short(String(e.to??'–')))}`:''}${e.note?`<small>${escH(e.note)}</small>`:''}${e.reason?`<small>Why: ${escH(e.reason)}</small>`:''}</div></li>`).join('')}</ol>`:'<p class="c-empty">Nothing yet.</p>'}</div>`;
   el.innerHTML=h;
   // mount components in their own shadow roots, themed exactly as the exported files would theme the app
   const tv=themeVars(tg);

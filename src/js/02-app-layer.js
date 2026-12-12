@@ -23,7 +23,7 @@ function settingsFromFile(s){const r=renameKeys(s,SETTING_CODE);if(r.appStyle)r.
 const RESERVED=['grid','grid-major','axis','pencil','fill','cut','clay']; // never core tokens: names an app may define in its own app tokens
 // a fresh start: no app loaded yet, so no app tokens or components until one is opened (Open from GitHub, Open app style…)
 const appDefault=()=>({brand:{},name:'Your app',target:'css',tokens:{},components:[],
-  pins:{light:{},dark:{}},changelog:[],review:[],reviewNote:'',snapshot:null,exported:null,source:'No app loaded',origin:null});
+  pins:{light:{},dark:{}},review:[],reviewNote:'',snapshot:null,exported:null,source:'No app loaded',origin:null});
 let APP=appDefault();
 // Where the style being edited came from, so a setup can say it (and export.py can check it): the fingerprint of the
 // app's settings + pins as loaded, plus those of every setup or package made since (the app may already hold one of them).

@@ -4,7 +4,7 @@
   "framework": 8,
   "app": "Fixture",
   "target": "css",
-  "exported": "2026-12-12T10:58:19.758Z",
+  "exported": "2026-12-12T21:51:12.876Z",
   "settings": {
     "appStyle": null,
     "accent": "black",
@@ -287,6 +287,5 @@
       "shadow-overlay": "0 3px 6px oklch(0.080 0.000 0 / 0.208), 0 18px 48px oklch(0.080 0.000 0 / 0.572)",
       "focus": "oklch(0.502 0.000 0)"
     }
-  },
-  "changelog": []
+  }
 }

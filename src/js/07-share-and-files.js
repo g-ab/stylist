@@ -45,7 +45,8 @@ function parseAppTokens(s,tg){const p=parseCSS(s),T={};
   return T}
 const normComps=o=>(Array.isArray(o)?o:o.components||[]).filter(c=>c&&c.name).map(c=>({name:String(c.name),html:String(c.html||''),css:String(c.css||''),tokens:Array.isArray(c.tokens)?c.tokens:[]}));
 function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
-  o.pins={light:{},dark:{},...(o.pins||{})};o.changelog=Array.isArray(o.changelog)?o.changelog:[];o.settings=o.settings||{};
+  o.pins={light:{},dark:{},...(o.pins||{})};delete o.changelog; // retired 12 Dec 2026 (the Changelog card); 2.0 files may still have it
+  o.settings=o.settings||{};
   o.framework=+o.framework||1;
   // Files from before 2.0 (framework < 8) get no translation: no app was styled before the first release, so settings
   // they lack fall back to DEFAULTS (sanitizeS). From 2.0 on, each new setting adds a line here that keeps older files'
@@ -94,7 +95,7 @@ async function openFiles(list){undoReset();
   if(cj&&cj.framework>FRAMEWORK)toast('Made with a newer Stylist: some settings may be ignored');
   const tg=cj&&TGT[cj.target]?cj.target:detectTarget(core?core.text:'');
   if(cj)S=settingsIn(S,cj.settings,cj.app);
-  APP={...APP,name:cj&&cj.app||APP.name,target:tg,pins:cj?cj.pins:{light:{},dark:{}},changelog:cj?cj.changelog:APP.changelog,snapshot:cj&&cj.snapshot||null,exported:cj&&cj.exported||null};
+  APP={...APP,name:cj&&cj.app||APP.name,target:tg,pins:cj?cj.pins:{light:{},dark:{}},snapshot:cj&&cj.snapshot||null,exported:cj&&cj.exported||null};
   if(app){const T=parseAppTokens(app.text,tg),cn=new Set(coreNames());for(const n in T)if(cn.has(n)){delete T[n];toast(`--${n} is a core token, so it was left out of the app tokens`)}APP.tokens=T}
   if(comps)APP.components=normComps(comps);
   APP.review=[];APP.reviewNote='';APP.origin={style:fp0?[fp0]:[],sent:[],loaded:today(),from:'files',base:{settings:{...S},pins:JSON.parse(JSON.stringify(APP.pins||{light:{},dark:{}}))}};

@@ -1,5 +1,8 @@
 # Changelog
 
+## 12 Dec 2026 · after 2.0
+- **The Changelog card is gone** from the Custom tab, along with the "Why?" field under each change and the log it kept. Pins stay. Matching a value still tells you it's the closest step. New packages no longer carry `changelog` in stylist.json; a 2.0 file that has one opens as before and drops it on its next export (no style value changes).
+
 ## 2.0 · 12 Dec 2026 · the first release
 Stylist's foundations are settled: from here on, an app's files keep working with every later 2.x version, and upgrading
 never changes a value the app already has.

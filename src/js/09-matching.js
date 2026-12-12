@@ -60,18 +60,13 @@ ABSORB.tracking=setT('base');for(const k of TK)ABSORB['tracking-'+k]=setT(k);
 ABSORB['radius-round']=v=>{S.pill=parseFloat(v)>100;return `pill controls ${S.pill?'on':'off'}`};
 ABSORB['radius-factor']=v=>{const x=parseFloat(v);return isFinite(x)?setR(x*8):null};
 const absorbName=(tg,v)=>{const n=inName(tg,v);return n&&ABSORB[n]?n:null};
-function logChange(r,action,note){APP.changelog.unshift({date:new Date().toISOString().slice(0,10),token:'--'+r.v,mode:r.mode,from:r.from??null,to:r.to??null,action,...(note?{note}:{}),...(r.why?{reason:r.why}:{})})}
-function resolveReview(id,act){const r=APP.review.find(x=>x.id===id);if(!r)return;const tg=APP.target;let note='';
-  const inp=document.querySelector(`[data-why="${id}"]`);r.why=inp&&inp.value.trim()||'';
-  if(act==='pin'){APP.pins[r.mode][pinKey(tg,r.v)]=r.to;note='kept as a pinned value'}
+function resolveReview(id,act){const r=APP.review.find(x=>x.id===id);if(!r)return;const tg=APP.target;
+  if(act==='pin')APP.pins[r.mode][pinKey(tg,r.v)]=r.to;
   else if(act==='match'){const n=absorbName(tg,r.v),res=n&&ABSORB[n](r.to);if(!res){toast('Stylist’s controls can’t make that value. Pin it instead');return}
-    note=res+' (closest match; pin it if it must be exact)'}
+    toast(res+' (closest match; pin it if it must be exact)')}
   else if(act==='move'){const twin=APP.review.find(x=>x!==r&&x.v===r.v&&x.kind==='added');
     APP.tokens[r.v]={light:r.mode==='light'?r.to:(twin?twin.to:r.to),dark:r.mode==='dark'?r.to:(twin?twin.to:r.to)};
-    if(twin){logChange(twin,'moved to app tokens');APP.review=APP.review.filter(x=>x!==twin)}note='now an app token'}
-  else if(act==='revert')note=r.kind==='added'?'discarded: Stylist doesn’t write it':'Stylist’s value comes back on the next export';
-  else if(act==='restore')note='Stylist writes it again on the next export';
-  logChange(r,act==='move'?'moved to app tokens':act==='match'?'matched':act==='pin'?'pinned':act==='restore'?'restored':'reverted',note);
+    if(twin)APP.review=APP.review.filter(x=>x!==twin)}
   APP.review=APP.review.filter(x=>x!==r);saveApp();apply()}
 // ---- usage ----
 const KNAME={btn:'Button',field:'Field',input:'Input',sel:'Select',opt:'Option',check:'Checkbox',radio:'Radio',switch:'Switch',range:'Slider',tabs:'Tabs',seg:'Segmented',menu:'Menu',tip:'Tooltip',toast:'Toast',card:'Card',badge:'Badge',table:'Table',panel:'Panel',link:'Link',or:'Divider',list:'List',li:'List',lt:'List',th:'Thumbnail',mut:'Text',av:'Avatar',stats:'Stats',bars:'Chart',leg:'Chart',set:'Setting',val:'Setting',tl:'Timeline',empty:'Empty state',canvas:'Canvas',tag:'Tag',glz:'Swatch'};

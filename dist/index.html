@@ -1044,7 +1044,6 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .cus .c-diff .v{font:11.5px var(--font-mono);color:var(--text-subdued);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cus .c-sw{width:16px;height:16px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
 .cus .c-acts{display:flex;gap:6px;justify-content:flex-end}
-.cus .c-why{grid-column:1/-1;height:calc(var(--ctl) - 8px);font-size:12px}
 .cus .c-comps{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 .cus .c-comp{display:grid;gap:8px;align-content:start;flex:1 1 280px;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
 .cus .c-comp b{font-weight:500;font-size:calc(var(--fs) - 1px)}
@@ -1055,10 +1054,6 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .cus .c-miss code{color:var(--destructive-text)}
 .cus .c-toks{display:flex;flex-wrap:wrap;gap:4px}
 .cus .c-toks .k-badge{height:20px;font:500 10.5px var(--font-mono)}
-.cus .c-log{list-style:none;margin:0;padding:0;display:grid}
-.cus .c-log li{display:grid;grid-template-columns:86px 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--border);font-size:12.5px}
-.cus .c-log li small{display:block;color:var(--text-subdued);font-size:12px;margin-top:2px}
-.cus .c-log time{font:11px var(--font-mono);color:var(--text-subdued);padding-top:2px}
 .cus .c-empty{font-size:12.5px;color:var(--text-subdued);padding:6px 0}
 .cus .c-filter{width:220px;height:calc(var(--ctl) - 6px)}
 .cus .k-btn.sm{white-space:nowrap}
@@ -1770,7 +1765,7 @@ function settingsFromFile(s){const r=renameKeys(s,SETTING_CODE);if(r.appStyle)r.
 const RESERVED=['grid','grid-major','axis','pencil','fill','cut','clay']; // never core tokens: names an app may define in its own app tokens
 // a fresh start: no app loaded yet, so no app tokens or components until one is opened (Open from GitHub, Open app style…)
 const appDefault=()=>({brand:{},name:'Your app',target:'css',tokens:{},components:[],
-  pins:{light:{},dark:{}},changelog:[],review:[],reviewNote:'',snapshot:null,exported:null,source:'No app loaded',origin:null});
+  pins:{light:{},dark:{}},review:[],reviewNote:'',snapshot:null,exported:null,source:'No app loaded',origin:null});
 let APP=appDefault();
 // Where the style being edited came from, so a setup can say it (and export.py can check it): the fingerprint of the
 // app's settings + pins as loaded, plus those of every setup or package made since (the app may already hold one of them).
@@ -2253,7 +2248,8 @@ function parseAppTokens(s,tg){const p=parseCSS(s),T={};
   return T}
 const normComps=o=>(Array.isArray(o)?o:o.components||[]).filter(c=>c&&c.name).map(c=>({name:String(c.name),html:String(c.html||''),css:String(c.css||''),tokens:Array.isArray(c.tokens)?c.tokens:[]}));
 function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
-  o.pins={light:{},dark:{},...(o.pins||{})};o.changelog=Array.isArray(o.changelog)?o.changelog:[];o.settings=o.settings||{};
+  o.pins={light:{},dark:{},...(o.pins||{})};delete o.changelog; // retired 12 Dec 2026 (the Changelog card); 2.0 files may still have it
+  o.settings=o.settings||{};
   o.framework=+o.framework||1;
   // Files from before 2.0 (framework < 8) get no translation: no app was styled before the first release, so settings
   // they lack fall back to DEFAULTS (sanitizeS). From 2.0 on, each new setting adds a line here that keeps older files'
@@ -2302,7 +2298,7 @@ async function openFiles(list){undoReset();
   if(cj&&cj.framework>FRAMEWORK)toast('Made with a newer Stylist: some settings may be ignored');
   const tg=cj&&TGT[cj.target]?cj.target:detectTarget(core?core.text:'');
   if(cj)S=settingsIn(S,cj.settings,cj.app);
-  APP={...APP,name:cj&&cj.app||APP.name,target:tg,pins:cj?cj.pins:{light:{},dark:{}},changelog:cj?cj.changelog:APP.changelog,snapshot:cj&&cj.snapshot||null,exported:cj&&cj.exported||null};
+  APP={...APP,name:cj&&cj.app||APP.name,target:tg,pins:cj?cj.pins:{light:{},dark:{}},snapshot:cj&&cj.snapshot||null,exported:cj&&cj.exported||null};
   if(app){const T=parseAppTokens(app.text,tg),cn=new Set(coreNames());for(const n in T)if(cn.has(n)){delete T[n];toast(`--${n} is a core token, so it was left out of the app tokens`)}APP.tokens=T}
   if(comps)APP.components=normComps(comps);
   APP.review=[];APP.reviewNote='';APP.origin={style:fp0?[fp0]:[],sent:[],loaded:today(),from:'files',base:{settings:{...S},pins:JSON.parse(JSON.stringify(APP.pins||{light:{},dark:{}}))}};
@@ -2321,9 +2317,9 @@ function recipeSettings(){return settingsToFile(Object.fromEntries(RECIPE_KEYS.m
 function buildPackage(tg){const core=coreCSS(tg),snap=parseCSS(core);
   const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:tg,exported:new Date().toISOString(),
     settings:recipeSettings(),
-    fontFiles:[S.ui,S.mono].filter(n=>custom[n]),brand:brandFiles().map(f=>f.name),pins:APP.pins,snapshot:snap,changelog:APP.changelog};
+    fontFiles:[S.ui,S.mono].filter(n=>custom[n]),brand:brandFiles().map(f=>f.name),pins:APP.pins,snapshot:snap};
   return {snap,files:[
-   {name:'stylist.json',type:'application/json',text:JSON.stringify(cj,null,2),note:'Stylist’s recipe: settings, pins, the changelog and a snapshot of the core file. Keep it in the app’s repo, and open it in Stylist to restyle.'},
+   {name:'stylist.json',type:'application/json',text:JSON.stringify(cj,null,2),note:'Stylist’s recipe: settings, pins and a snapshot of the core file. Keep it in the app’s repo, and open it in Stylist to restyle.'},
    {name:'stylist-theme.css',type:'text/css',text:core,note:`Core tokens for ${TGT[tg]}. Generated: don’t edit it by hand. ${FMT[tg].note}`},
    {name:'app-tokens.css',type:'text/css',text:appCSS(tg),note:'App tokens, owned by the app. Load it after stylist-theme.css. Custom components use these and the core tokens, never raw values.'},
    {name:'stylist-motion.ts',type:'text/plain',note:'The same springs for Motion (Framer Motion): import { spring } and use spring.moderate, spring.moderate.exit… Wrap the app once in <MotionConfig reducedMotion="user">.',
@@ -2448,18 +2444,13 @@ ABSORB.tracking=setT('base');for(const k of TK)ABSORB['tracking-'+k]=setT(k);
 ABSORB['radius-round']=v=>{S.pill=parseFloat(v)>100;return `pill controls ${S.pill?'on':'off'}`};
 ABSORB['radius-factor']=v=>{const x=parseFloat(v);return isFinite(x)?setR(x*8):null};
 const absorbName=(tg,v)=>{const n=inName(tg,v);return n&&ABSORB[n]?n:null};
-function logChange(r,action,note){APP.changelog.unshift({date:new Date().toISOString().slice(0,10),token:'--'+r.v,mode:r.mode,from:r.from??null,to:r.to??null,action,...(note?{note}:{}),...(r.why?{reason:r.why}:{})})}
-function resolveReview(id,act){const r=APP.review.find(x=>x.id===id);if(!r)return;const tg=APP.target;let note='';
-  const inp=document.querySelector(`[data-why="${id}"]`);r.why=inp&&inp.value.trim()||'';
-  if(act==='pin'){APP.pins[r.mode][pinKey(tg,r.v)]=r.to;note='kept as a pinned value'}
+function resolveReview(id,act){const r=APP.review.find(x=>x.id===id);if(!r)return;const tg=APP.target;
+  if(act==='pin')APP.pins[r.mode][pinKey(tg,r.v)]=r.to;
   else if(act==='match'){const n=absorbName(tg,r.v),res=n&&ABSORB[n](r.to);if(!res){toast('Stylist’s controls can’t make that value. Pin it instead');return}
-    note=res+' (closest match; pin it if it must be exact)'}
+    toast(res+' (closest match; pin it if it must be exact)')}
   else if(act==='move'){const twin=APP.review.find(x=>x!==r&&x.v===r.v&&x.kind==='added');
     APP.tokens[r.v]={light:r.mode==='light'?r.to:(twin?twin.to:r.to),dark:r.mode==='dark'?r.to:(twin?twin.to:r.to)};
-    if(twin){logChange(twin,'moved to app tokens');APP.review=APP.review.filter(x=>x!==twin)}note='now an app token'}
-  else if(act==='revert')note=r.kind==='added'?'discarded: Stylist doesn’t write it':'Stylist’s value comes back on the next export';
-  else if(act==='restore')note='Stylist writes it again on the next export';
-  logChange(r,act==='move'?'moved to app tokens':act==='match'?'matched':act==='pin'?'pinned':act==='restore'?'restored':'reverted',note);
+    if(twin)APP.review=APP.review.filter(x=>x!==twin)}
   APP.review=APP.review.filter(x=>x!==r);saveApp();apply()}
 // ---- usage ----
 const KNAME={btn:'Button',field:'Field',input:'Input',sel:'Select',opt:'Option',check:'Checkbox',radio:'Radio',switch:'Switch',range:'Slider',tabs:'Tabs',seg:'Segmented',menu:'Menu',tip:'Tooltip',toast:'Toast',card:'Card',badge:'Badge',table:'Table',panel:'Panel',link:'Link',or:'Divider',list:'List',li:'List',lt:'List',th:'Thumbnail',mut:'Text',av:'Avatar',stats:'Stats',bars:'Chart',leg:'Chart',set:'Setting',val:'Setting',tl:'Timeline',empty:'Empty state',canvas:'Canvas',tag:'Tag',glz:'Swatch'};
@@ -2538,7 +2529,7 @@ function renderCustom(){
         :`<button class="k-btn sm pri" data-rv="restore" data-id="${r.id}">Restore</button>`;
       h+=`<div class="c-chg"><div class="c-diff"><span class="k-badge ${cls}">${lab}</span><code>--${escH(r.v)}</code><span class="k-mut">${r.mode}</span>
         ${r.from!=null?sw(r.from)+`<span class="v" title="${escH(r.from)}">${escH(short(r.from))}</span>`:''}${r.kind==='changed'?'<span class="k-mut">→</span>':''}${r.to!=null?sw(r.to)+`<span class="v" title="${escH(r.to)}">${escH(short(r.to))}</span>`:''}</div>
-        <div class="c-acts">${acts}</div><input class="k-input c-why" data-why="${r.id}" placeholder="Why? Optional, goes in the changelog"></div>`}
+        <div class="c-acts">${acts}</div></div>`}
     if(pins.length)h+=`<div class="c-sub">Pinned: kept on every export</div>`+pins.map(p=>`<div class="c-chg"><div class="c-diff"><code>--${escH(p.k.replace(/^@shadcn:/,''))}</code>${p.k[0]==='@'?'<span class="k-badge">shadcn only</span>':''}<span class="k-mut">${p.m}</span>${sw(p.v)}<span class="v" title="${escH(p.v)}">${escH(short(p.v))}</span></div><div class="c-acts"><button class="k-btn sm ghost" data-unpin="${p.m}|${escH(p.k)}">Unpin</button></div></div>`).join('');
     h+='</div>'}
   // app tokens
@@ -2554,10 +2545,6 @@ function renderCustom(){
   h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom components</h4><p>Rendered with the variables Stylist exports for ${TGT[tg]}, so a change here is what the app gets.</p></div><span class="k-badge">${comps.length}</span></div>
     ${comps.length?`<div class="c-comps">${comps.map(({c,uses,hs},i)=>`<div class="c-comp"><div class="k-row sb"><b>${escH(c.name)}</b>${hs?` <span class="k-badge${hs.f?" acc":""}" title="${hs.f?"Uses the control height tokens":"Hard-coded height: won’t follow Stylist’s heights"}">${hs.f?"Follows heights":"Fixed "+escH(hs.v)}</span>`:""}<span class="k-mut">${uses.length} tokens</span></div><div class="c-host" data-ci="${i}"></div><div class="c-toks">${uses.map(u=>`<span class="k-badge${T[u]?' acc':''}">--${escH(u)}</span>`).join('')}</div></div>`).join('')}</div>`
     :'<p class="c-empty">No components.json yet. Add one to preview the app’s custom components here.</p>'}</div>`;
-  // changelog
-  const log=APP.changelog;
-  h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Changelog</h4><p>Every value kept, matched or reverted after an edit outside Stylist. Saved in stylist.json.</p></div></div>
-    ${log.length?`<ol class="c-log">${log.map(e=>`<li><time>${escH(e.date)}</time><div><code>${escH(e.token)}</code> · ${escH(e.mode||'')} · <b>${escH(e.action)}</b>${e.from!=null||e.to!=null?` · ${escH(short(String(e.from??'–')))} → ${escH(short(String(e.to??'–')))}`:''}${e.note?`<small>${escH(e.note)}</small>`:''}${e.reason?`<small>Why: ${escH(e.reason)}</small>`:''}</div></li>`).join('')}</ol>`:'<p class="c-empty">Nothing yet.</p>'}</div>`;
   el.innerHTML=h;
   // mount components in their own shadow roots, themed exactly as the exported files would theme the app
   const tv=themeVars(tg);

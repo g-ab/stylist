@@ -6,9 +6,9 @@ function recipeSettings(){return settingsToFile(Object.fromEntries(RECIPE_KEYS.m
 function buildPackage(tg){const core=coreCSS(tg),snap=parseCSS(core);
   const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:tg,exported:new Date().toISOString(),
     settings:recipeSettings(),
-    fontFiles:[S.ui,S.mono].filter(n=>custom[n]),brand:brandFiles().map(f=>f.name),pins:APP.pins,snapshot:snap,changelog:APP.changelog};
+    fontFiles:[S.ui,S.mono].filter(n=>custom[n]),brand:brandFiles().map(f=>f.name),pins:APP.pins,snapshot:snap};
   return {snap,files:[
-   {name:'stylist.json',type:'application/json',text:JSON.stringify(cj,null,2),note:'Stylist’s recipe: settings, pins, the changelog and a snapshot of the core file. Keep it in the app’s repo, and open it in Stylist to restyle.'},
+   {name:'stylist.json',type:'application/json',text:JSON.stringify(cj,null,2),note:'Stylist’s recipe: settings, pins and a snapshot of the core file. Keep it in the app’s repo, and open it in Stylist to restyle.'},
    {name:'stylist-theme.css',type:'text/css',text:core,note:`Core tokens for ${TGT[tg]}. Generated: don’t edit it by hand. ${FMT[tg].note}`},
    {name:'app-tokens.css',type:'text/css',text:appCSS(tg),note:'App tokens, owned by the app. Load it after stylist-theme.css. Custom components use these and the core tokens, never raw values.'},
    {name:'stylist-motion.ts',type:'text/plain',note:'The same springs for Motion (Framer Motion): import { spring } and use spring.moderate, spring.moderate.exit… Wrap the app once in <MotionConfig reducedMotion="user">.',
