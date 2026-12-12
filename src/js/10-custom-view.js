@@ -70,7 +70,7 @@ function renderCustom(){
     <div class="c-add"><input class="k-input" id="newTok" placeholder="New token, e.g. warning-soft"><button class="k-btn" data-act="addtok">Add token</button></div></div>`;
   // components
   const comps=APP.components.map(c=>({c,uses:compUses(c,tg),hs:heightStatus(c)}));
-  h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom components</h4><p>Rendered with the variables Stylist exports for ${TGT[tg]}, so a change here is what the app gets.${tg==='tw'?' Utility classes aren’t compiled here: give each snippet its own CSS.':''}</p></div><span class="k-badge">${comps.length}</span></div>
+  h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom components</h4><p>Rendered with the variables Stylist exports for ${TGT[tg]}, so a change here is what the app gets.</p></div><span class="k-badge">${comps.length}</span></div>
     ${comps.length?`<div class="c-comps">${comps.map(({c,uses,hs},i)=>`<div class="c-comp"><div class="k-row sb"><b>${escH(c.name)}</b>${hs?` <span class="k-badge${hs.f?" acc":""}" title="${hs.f?"Uses the control height tokens":"Hard-coded height: won’t follow Stylist’s heights"}">${hs.f?"Follows heights":"Fixed "+escH(hs.v)}</span>`:""}<span class="k-mut">${uses.length} tokens</span></div><div class="c-host" data-ci="${i}"></div><div class="c-toks">${uses.map(u=>`<span class="k-badge${T[u]?' acc':''}">--${escH(u)}</span>`).join('')}</div></div>`).join('')}</div>`
     :'<p class="c-empty">No components.json yet. Add one to preview the app’s custom components here.</p>'}</div>`;
   // changelog

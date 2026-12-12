@@ -2129,14 +2129,6 @@ function renderTokens(){
      <div class="k-card t-card"><div class="blk-h"><div><h4>Sizes</h4><p>${densCustom()?'Custom':densOf().name} density</p></div></div><div class="t-szs">${sz}</div></div>
    </div>`;
 }
-// Tailwind v4: each role colour only in the utility it's for (bg-, text- or border-), so no class repeats a word:
-// --text is the bare `text` class (an @utility), --background is bg-page, --border is border-default, X-text is
-// text-X, X-border is border-X; solid, hover, soft, surface and scrim are bg-only. Everything else (scales, on-X,
-// focus) stays a plain --color-* for every utility.
-const TW_ROLES=['accent','support','destructive','warning','success'];
-function twColour(n){if(n==='text')return 'skip';if(n==='text-subdued')return 'text-color-subdued';if(n==='background')return 'background-color-page';
-  if(n==='border')return 'border-color-default';const r=n.match(/^(.+)-(text|border)$/);if(r&&TW_ROLES.includes(r[1]))return (r[2]==='text'?'text-color-':'border-color-')+r[1];
-  if(['surface','hover','scrim'].includes(n)||TW_ROLES.some(x=>n===x||n===x+'-hover'||n===x+'-soft'))return 'background-color-'+n;return 'color-'+n}
 // ---- export: one set of tokens, written for each destination ----
 function tokens(){const d=densOf();
   return {light:derive('light'),dark:derive('dark'),
@@ -2193,11 +2185,6 @@ function radixCSS(t){const {a,s:sp}=radixNames();
 const FMT={
   css:{note:'Plain CSS. Works anywhere: link the file and use var(--accent) and so on. Dark mode follows the system, or set data-theme="dark" on <html>. Letter spacing: put letter-spacing: var(--tracking) on body; --tracking-tight and the rest are for headings and labels. Nested corners: use --radius-bar, --radius-segmented and --radius-menu on a container whose items sit a few px inside it, so its corners run parallel to theirs.',
     out:t=>fontNote()+block(':root',base(t))+'\n\n'+`@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"])',t.dark,'dark').replace(/^/gm,'  ')}\n}\n\n`+block(':root[data-theme="dark"]',t.dark,'dark')},
-  tw:{note:'Tailwind v4. Paste into your main CSS after @import "tailwindcss". Each colour is offered where it belongs, with no doubled words: text, text-subdued, text-accent (and support, destructive, warning, success); bg-page, bg-surface, bg-accent, bg-accent-soft, bg-scrim; border-default, border-accent; scales anywhere (bg-gray-3, text-gray-11). Also rounded-lg, font-ui. Shadows: shadow-(--shadow-raised) and so on. --spacing is Stylist’s unit: Tailwind sizes (w-64, h-9) scale with it too. Dark mode uses the .dark class.',
-    out:t=>{const names=Object.keys(t.light).filter(n=>!isShadow(n));
-      const th=pinMap({'font-ui':t.font.ui,'font-mono':t.font.mono,...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),'radius-round':t.round,...nestVars(t),...ctlFocus(t)},'light');
-      return fontNote()+'@import "tailwindcss";\n\n@custom-variant dark (&:where(.dark, .dark *));\n\n'+block(':root',t.light)+'\n\n'+block('.dark',t.dark,'dark')+'\n\n'+
-      `@utility text {\n  color: var(--text);\n}\n\n`+`@theme inline {\n${names.map(n=>`  --${twColour(n)}: var(--${n});`).filter(l=>!l.includes('--skip')).join('\n')}\n${Object.entries(th).map(([k,v])=>`  --${k}: ${v};`).join('\n')}\n  --spacing: ${rem(t.unit)};\n}`}},
   shadcn:{note:'shadcn/ui theme (Tailwind v4). Replace the :root and .dark blocks in globals.css. Your colours and shadows are mapped to shadcn’s names (shadow-2xs to shadow-2xl, inset-shadow-sm), so its components pick them up. The @theme inline block at the end writes Stylist’s exact radius sizes: keep it after shadcn’s own. Its --spacing is Stylist’s unit, so shadcn’s heights (h-9) and widths scale with it too. shadcn buttons stay rounded-md with Full: add rounded-full to them for pill controls. Letter spacing: the tracking-tighter…widest classes use Stylist’s scale; for the default, add tracking-(--tracking) to body in @layer base. Nested corners: shadcn writes these radii into its components, so swap rounded-md for rounded-(--radius-menu) on DropdownMenuContent and similar popovers, and for rounded-(--radius-segmented) on TabsList.',
     out:t=>{const m=(c,M)=>({background:c.background,foreground:c.text,card:c.surface,'card-foreground':c.text,popover:c.surface,'popover-foreground':c.text,primary:c.accent,'primary-foreground':c['on-accent'],secondary:c.background,'secondary-foreground':c.text,muted:c.background,'muted-foreground':c['text-subdued'],accent:c.hover,'accent-foreground':c.text,
       // support from neutrals: secondary buttons and badges on the subtle shade with its text; hovered menu items on soft
@@ -2565,7 +2552,7 @@ function renderCustom(){
     <div class="c-add"><input class="k-input" id="newTok" placeholder="New token, e.g. warning-soft"><button class="k-btn" data-act="addtok">Add token</button></div></div>`;
   // components
   const comps=APP.components.map(c=>({c,uses:compUses(c,tg),hs:heightStatus(c)}));
-  h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom components</h4><p>Rendered with the variables Stylist exports for ${TGT[tg]}, so a change here is what the app gets.${tg==='tw'?' Utility classes aren’t compiled here: give each snippet its own CSS.':''}</p></div><span class="k-badge">${comps.length}</span></div>
+  h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom components</h4><p>Rendered with the variables Stylist exports for ${TGT[tg]}, so a change here is what the app gets.</p></div><span class="k-badge">${comps.length}</span></div>
     ${comps.length?`<div class="c-comps">${comps.map(({c,uses,hs},i)=>`<div class="c-comp"><div class="k-row sb"><b>${escH(c.name)}</b>${hs?` <span class="k-badge${hs.f?" acc":""}" title="${hs.f?"Uses the control height tokens":"Hard-coded height: won’t follow Stylist’s heights"}">${hs.f?"Follows heights":"Fixed "+escH(hs.v)}</span>`:""}<span class="k-mut">${uses.length} tokens</span></div><div class="c-host" data-ci="${i}"></div><div class="c-toks">${uses.map(u=>`<span class="k-badge${T[u]?' acc':''}">--${escH(u)}</span>`).join('')}</div></div>`).join('')}</div>`
     :'<p class="c-empty">No components.json yet. Add one to preview the app’s custom components here.</p>'}</div>`;
   // changelog

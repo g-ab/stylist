@@ -9,6 +9,8 @@ never changes a value the app already has.
   and setting names (`style`, `neutrals`, `containers`, `accentHue`…).
 - **Version numbers:** Stylist 2.0, framework 8, stylist.json format 2.
 
+- **Removed:** leftover code from the Tailwind-only export, dropped on 6 Dec (nothing in Stylist used it).
+
 ### Upgrading
 - **Apps made before 2.0** (Stylist 1.x): their files aren't translated. Open the app in Stylist, check it looks right,
   and Send to agent again; the assistant applies the setup and updates the app's code to the new token names
@@ -18,7 +20,6 @@ never changes a value the app already has.
 - **From 2.0 on:** `export.py <app>` upgrades in place and keeps every value.
 
 ## 10 Dec 2026
-- **Tailwind classes without doubled words:** `text`, `text-subdued`, `text-accent`, `bg-page`, `bg-surface`, `bg-accent-soft`, `border-default`, `border-accent` and so on, instead of `text-text`, `bg-background` or `border-border`. Each colour only exists where it makes sense (no `bg-default`).
 - **Danger is now called destructive:** `--destructive`, `--destructive-hover`, `--on-destructive`, `--destructive-soft`, `--destructive-text` and `--destructive-border`, the same name shadcn uses.
 - **Scrim:** a `--scrim` token for the dim behind dialogs and side panels (black at 40% in light, 60% in dark). The preview's dialog and the Motion view use it.
 - **Status colours:** danger, warning and success, each with hover, soft, text, border and text-on-top shades, following your neutrals in light and dark. Danger is now a proper red instead of a fixed orange. In the preview, "Too thin" shows as a warning.

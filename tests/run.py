@@ -164,13 +164,6 @@ async def main():
         sm = await pg.evaluate("()=>[derive('light').scrim,derive('dark').scrim,getComputedStyle(document.querySelector('.pv .scrim')||document.body).backgroundColor]")
         check("scrim: black at 40% in light, 60% in dark, used by the preview's dialog", sm[0] == "oklch(0 0 0 / 0.4)" and sm[1] == "oklch(0 0 0 / 0.6)", sm)
 
-        tw = await pg.evaluate("coreCSS('tw')")
-        want = ["@utility text {", "--text-color-subdued: var(--text-subdued)", "--background-color-page: var(--background)", "--border-color-default: var(--border)",
-                "--text-color-accent: var(--accent-text)", "--border-color-destructive: var(--destructive-border)", "--background-color-accent-soft: var(--accent-soft)", "--color-gray-3: var(--gray-3)"]
-        avoid = ["--color-text:", "--color-text-subdued:", "--color-background:", "--color-border:", "--color-accent-text:"]
-        check("Tailwind: each colour in its own utility, no doubled class names (text, bg-page, border-default, text-accent)",
-              all(w in tw for w in want) and not any(a in tw for a in avoid), [w for w in want if w not in tw] + [a for a in avoid if a in tw])
-
         # 6. Every swatch in the Tokens view copies as a hex code
         hx = await pg.evaluate("""()=>{showView('tok');const bad=[...document.querySelectorAll('#tokBody [data-copy]')].map(e=>colorHex(e.dataset.copy)).filter(h=>!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h));
             return {n:document.querySelectorAll('#tokBody [data-copy]').length,bad:bad.length}}""")
