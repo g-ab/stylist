@@ -867,6 +867,18 @@ async def main():
 
         await browser.close()
 
+    # 11b. Nothing unused or unreachable (CLAUDE.md, "Before building anything"): every function in src/js is called somewhere,
+    # and every export format in FMT is offered by the Export view or is a package target.
+    js = "".join(p.read_text() for p in sorted((root / "src" / "js").glob("*.js")))
+    page = js + (root / "src" / "index.html").read_text()
+    defined = set(re.findall(r"(?:^|[;\s{])function\s+([A-Za-z_$][\w$]*)\s*\(", js)) | set(re.findall(r"(?:^|[;\s{])const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>", js))
+    outside = "".join((root / f).read_text() for f in ("export.py", "migrate.py", "tests/run.py"))
+    unused = sorted(n for n in defined if len(re.findall(r"(?<![\w$])" + re.escape(n) + r"(?![\w$])", page)) <= 1 and n not in outside)
+    check("no unused functions in src/js", not unused, unused)
+    fmts = set(re.findall(r"^  (\w+):\{note:", js, re.M))
+    offered = set(re.findall(r'data-f="(\w+)"', page)) | set(re.findall(r'data-t="(\w+)"', page))
+    check("every export format is offered by the Export view or is a package target", fmts and fmts <= offered, sorted(fmts - offered))
+
     # 12. Every released version's packages keep opening and upgrade unchanged (CLAUDE.md): each fixture in
     # tests/fixtures (v<framework>-<library>, saved when that version shipped) is upgraded with export.py, and no token
     # value, setting or app token may change. Add the current version's packages before the next FRAMEWORK bump.

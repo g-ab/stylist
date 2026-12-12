@@ -9,7 +9,7 @@ never changes a value the app already has.
   and setting names (`style`, `neutrals`, `containers`, `accentHue`…).
 - **Version numbers:** Stylist 2.0, framework 8, stylist.json format 2.
 
-- **Removed:** leftover code from the Tailwind-only export, dropped on 6 Dec (nothing in Stylist used it).
+- **Removed:** leftover code from the Tailwind-only export, dropped on 6 Dec (nothing in Stylist used it), and two unused helpers. New checks fail on unused functions and on export formats nothing offers; the repo rules now ask where a change is seen before it's built.
 
 ### Upgrading
 - **Apps made before 2.0** (Stylist 1.x): their files aren't translated. Open the app in Stylist, check it looks right,

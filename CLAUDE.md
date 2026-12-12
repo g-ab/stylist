@@ -14,6 +14,20 @@ Stylist is a UI styling tool.
 - `tests/run.py`: the checks; `tests/sample-app/`: a real package from the current version, the app the tests open, upgrade and send.
 - `docs/interface.md`: what Stylist does, its tokens, the package format and the Cast hand-off. The claude.ai project doc `claude/stylist-cast-interface.md` is a copy of it.
 
+## Before building anything
+1. **Find where gab meets it.** Name the path from the change to something a person sees or an app receives: a control
+   or view in Stylist, a file in the package, a line export.py writes, a step in APPLY.md or MIGRATE.md. If there is no
+   such path, stop and say so before writing code (12 Dec 2026: Tailwind class work went into an export Stylist no
+   longer offered).
+2. **Say it in the plan.** Every proposed change gets one line, "Where you'll see it: …", so gab can catch a wrong
+   assumption before it's built.
+3. **Check the docs against the code.** Where docs/interface.md says something was retired or removed, confirm in the
+   code before relying on it.
+4. **Retiring something removes it.** Its code, checks, docs and CHANGELOG line go in the same commit; nothing is left
+   in place for later.
+5. **The checks guard this:** `tests/run.py` fails on a function nothing calls and on an export format the Export view
+   doesn't offer (check 11b).
+
 ## Every change
 1. Edit `src/`, never `dist/index.html` by hand.
 2. `python3 build.py && python3 tests/run.py`: all checks must pass. Add a check when you fix a bug that could come back.
