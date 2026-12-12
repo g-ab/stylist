@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 .DS_Store
 tests/output/
+
+# Stylist move: large capture data, not committed
+.stylist/review/values.json
+.stylist/review/values-after.json

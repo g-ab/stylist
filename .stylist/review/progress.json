@@ -1,5 +1,6 @@
 {
- "step": "started",
- "at": "2026-12-12T22:50:52+00:00",
- "note": "Started: moving Stylist's own chrome onto Stylist tokens"
+ "step": "captured",
+ "at": "2026-12-12T22:52:17+00:00",
+ "screens": 11,
+ "note": "Captured 11 screens of Stylist as it is"
 }
