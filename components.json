@@ -3,31 +3,121 @@
   "components": [
     {
       "name": "Heading bar",
+      "tokens": [
+        "space-6",
+        "background",
+        "gray-4",
+        "font-ui",
+        "text-base",
+        "text",
+        "control-md",
+        "radius-lg",
+        "gray-3",
+        "gray-10",
+        "warning-soft",
+        "warning-text",
+        "gray-5",
+        "surface",
+        "accent",
+        "on-accent"
+      ],
       "html": "<div class=\"hb\"><span class=\"sym\">S</span><button class=\"appb\">Cast <i>▾</i></button><span class=\"chip\">stylist-review</span><span class=\"sp\"></span><button class=\"ghost\">Export… ▾</button><button class=\"pri\">Send to agent</button></div>",
       "css": ".hb{display:flex;align-items:center;gap:var(--space-6);padding:0 var(--space-6);height:56px;background:var(--background);border-bottom:1px solid var(--gray-4);font-family:var(--font-ui);font-size:var(--text-base);color:var(--text)}.sym{font-weight:700}.sp{flex:1}button{font:inherit;cursor:pointer}.appb{height:var(--control-md);padding:0 10px;border:0;border-radius:var(--radius-lg);background:var(--gray-3);color:var(--text)}.appb i{font-style:normal;color:var(--gray-10)}.chip{display:inline-flex;align-items:center;height:var(--control-md);padding:0 10px;border-radius:var(--radius-lg);background:var(--warning-soft);color:var(--warning-text)}.ghost{height:var(--control-md);padding:0 11px;border:1px solid var(--gray-5);border-radius:var(--radius-lg);background:var(--surface);color:var(--text)}.pri{height:var(--control-md);padding:0 11px;border:0;border-radius:var(--radius-lg);background:var(--accent);color:var(--on-accent)}"
     },
     {
       "name": "Panel tabs",
+      "tokens": [
+        "space-1",
+        "space-2",
+        "background",
+        "radius-lg",
+        "text-subdued",
+        "font-ui",
+        "hover",
+        "surface",
+        "text",
+        "shadow-raised"
+      ],
       "html": "<div class=\"pt\"><button aria-selected=\"true\">◐</button><button>◯</button><button>T</button><button>⌜</button><button>▢</button><button>☆</button></div>",
       "css": ".pt{display:flex;gap:var(--space-1);padding:var(--space-2);background:var(--background)}.pt button{width:27px;height:27px;border:0;border-radius:var(--radius-lg);background:none;color:var(--text-subdued);font:14px var(--font-ui);cursor:pointer}.pt button:hover{background:var(--hover)}.pt button[aria-selected=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow-raised),0 0 0 1px rgba(0,0,0,.04)}"
     },
     {
       "name": "Segmented control",
+      "tokens": [
+        "space-1",
+        "hover",
+        "radius-lg",
+        "space-3",
+        "space-2",
+        "radius-md",
+        "font-ui",
+        "text-subdued",
+        "surface",
+        "text",
+        "shadow-raised"
+      ],
       "html": "<div class=\"segs\"><button aria-pressed=\"true\">From neutrals</button><button>Harmony</button></div>",
       "css": ".segs{display:flex;gap:var(--space-1);padding:var(--space-1);width:260px;background:var(--hover);border-radius:var(--radius-lg)}.segs button{flex:1;padding:var(--space-3) var(--space-2);border:0;border-radius:var(--radius-md);background:none;font:480 12.5px var(--font-ui);color:var(--text-subdued);cursor:pointer}.segs button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow-raised)}"
     },
     {
       "name": "Control group",
+      "tokens": [
+        "space-6",
+        "space-8",
+        "background",
+        "font-ui",
+        "space-4",
+        "text-base",
+        "text",
+        "gray-10",
+        "radius-pill",
+        "gray-5",
+        "surface",
+        "shadow-raised"
+      ],
       "html": "<div class=\"grp\"><h2>Neutrals <output>grey</output></h2><div class=\"trk\"><span></span></div><div class=\"ends\"><span>Cool</span><span>Grey</span><span>Warm</span></div></div>",
       "css": ".grp{width:260px;padding:var(--space-6) var(--space-8);background:var(--background);font-family:var(--font-ui);}h2{display:flex;justify-content:space-between;margin:0 0 var(--space-4);font:580 var(--text-base) var(--font-ui);color:var(--text)}output{font:400 11.5px ui-monospace,monospace;color:var(--gray-10)}.trk{position:relative;height:4px;border-radius:var(--radius-pill);background:var(--gray-5)}.trk span{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow-raised),0 0 0 1px rgba(0,0,0,.06)}.ends{display:flex;justify-content:space-between;margin-top:var(--space-4);font-size:11.5px;color:var(--gray-10)}"
     },
     {
       "name": "Start card",
+      "tokens": [
+        "space-12",
+        "space-8",
+        "background",
+        "radius-2xl",
+        "shadow-floating",
+        "font-ui",
+        "text-base",
+        "text",
+        "space-3",
+        "text-subdued",
+        "space-4",
+        "control-md",
+        "border",
+        "radius-lg",
+        "surface",
+        "accent",
+        "on-accent"
+      ],
       "html": "<div class=\"sc\"><b>Open from GitHub</b><p>Connect your app’s repo. Private repos need a token.</p><div class=\"row\"><input placeholder=\"owner/repo\"><button>Open</button></div></div>",
       "css": ".sc{width:300px;padding:var(--space-12) var(--space-12) var(--space-8);background:var(--background);border-radius:var(--radius-2xl);box-shadow:0 0 0 1px rgba(0,0,0,.06),var(--shadow-floating);font-family:var(--font-ui);font-size:var(--text-base);color:var(--text)}b{font-weight:580;font-size:15px}p{margin:var(--space-3) 0 var(--space-8);color:var(--text-subdued)}.row{display:flex;gap:var(--space-4)}input{flex:1;min-width:0;height:var(--control-md);padding:0 9px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);font:12px ui-monospace,monospace}button{height:var(--control-md);padding:0 12px;border:0;border-radius:var(--radius-lg);background:var(--accent);color:var(--on-accent);font:inherit}"
     },
     {
       "name": "Menu",
+      "tokens": [
+        "space-2",
+        "surface",
+        "gray-4",
+        "radius-menu",
+        "shadow-overlay",
+        "font-ui",
+        "text-base",
+        "text",
+        "space-4",
+        "gray-10",
+        "radius-md",
+        "hover"
+      ],
       "html": "<div class=\"m\"><div class=\"hd\"><b>Cast</b><small>g-ab/cast · main</small></div><button>Copy link</button><button>Reload from GitHub</button><hr><button class=\"sel\">✓ CSS <small>Plain CSS variables</small></button><button>shadcn</button></div>",
       "css": ".m{width:220px;padding:var(--space-2);background:var(--surface);border:1px solid var(--gray-4);border-radius:var(--radius-menu);box-shadow:var(--shadow-overlay);font-family:var(--font-ui);font-size:var(--text-base);color:var(--text)}.hd{padding:var(--space-4) 9px}.hd small,.sel small{display:block;color:var(--gray-10);font-size:11.5px}button{display:block;width:100%;padding:var(--space-4) 9px;border:0;border-radius:var(--radius-md);background:none;font:inherit;color:var(--text);text-align:left}button:hover{background:var(--hover)}hr{border:0;border-top:1px solid var(--gray-4);margin:var(--space-2) 0}"
     }
