@@ -1,6 +1,5 @@
 {
- "step": "captured",
- "at": "2026-12-12T22:52:17+00:00",
- "screens": 11,
- "note": "Captured 11 screens of Stylist as it is"
+ "step": "mapped",
+ "at": "2026-12-12T23:00:32+00:00",
+ "note": "Chrome connected to tokens: focus, colours, corners, shadows, heights, spacing, type"
 }
