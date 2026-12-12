@@ -12,7 +12,7 @@ Stylist is a UI styling tool.
 - `MIGRATE.md` and `migrate.py`: moving an app with its own CSS onto Stylist (the Move onto Stylist screen links to MIGRATE.md). It defines the files on the app's `stylist-review` branch that Stylist reads (`18-move.js`, `19-review.js`): change both sides together.
 - `export.py`: styles, restyles or upgrades an app's folder from a pasted setup, using `dist/index.html` headless (so build first). It also keeps the app's AI instructions current from `templates/agents-block.md`: change that file when the requests or steps change.
 - `tests/run.py`: the checks; `tests/sample-app/`: a real package from the current version, the app the tests open, upgrade and send.
-- `docs/interface.md`: what Stylist does, its tokens, the package format and the Cast hand-off. The claude.ai project doc `claude/stylist-cast-interface.md` is a copy of it.
+- `docs/interface.md`: what Stylist does, its tokens, the package format and the Cast hand-off.
 
 ## Before building anything
 1. **Find where gab meets it.** Name the path from the change to something a person sees or an app receives: a control

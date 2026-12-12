@@ -23,7 +23,7 @@ The setup's first line asks the AI to apply it and links to [APPLY.md](APPLY.md)
 2. Change the style.
 3. **Send to agent**, then paste it in the app's AI chat (or attach the file and say **"apply this"**).
 
-The AI runs `export.py` with your setup, shows which values changed, and commits. It stops without writing anything if the setup wasn't made from the app's current style (load the app first, as in step 1) or if someone edited the theme file by hand.
+The AI runs `export.py` with your setup, shows which values changed, and commits. It stops without writing anything if the setup wasn't made from the app's current style (load the app first, as in step 1) or if someone edited the theme file by hand. Then load the app in Stylist: its Custom tab lists each hand edit, to match with Stylist's controls or revert. Stylist doesn't keep hand edits to its own tokens, since its palettes are what guarantee contrast; a value the app added can move to its own tokens.
 
 **Fonts:** Google fonts load from the theme file, so changing a font in Stylist is all it takes. A font file you uploaded yourself doesn't travel yet: add it to the app separately.
 
@@ -36,7 +36,7 @@ Stylist remembers the app, and the repo you typed. The app menu's **Copy link to
 ### Upgrade an app
 1. In the app's AI chat, say **"upgrade Stylist"**.
 
-The AI runs `export.py` with no new settings. It reads which Stylist version made the app's files (Stylist's own version shows next to its name, top left), rewrites them for the latest one, and tells you what's new. Nothing the app already has changes: new settings start at values that keep the look, and renamed tokens keep their old names working, with a list of where the app's code still uses them. If the upgrade brings new tokens, the AI offers to connect them, separately.
+The AI runs `export.py` with no new settings. For apps made with Stylist 2.0 or later (an older app: load it in Stylist and send it again instead), it reads which Stylist version made the app's files (Stylist's own version shows next to its name, top left), rewrites them for the latest one, and tells you what's new. Nothing the app already has changes: new settings start at values that keep the look, and renamed tokens keep their old names working, with a list of where the app's code still uses them. If the upgrade brings new tokens, the AI offers to connect them, separately.
 
 ### Without an AI
 Run the same thing yourself from a copy of this repo:
