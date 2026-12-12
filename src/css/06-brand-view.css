@@ -11,7 +11,7 @@
 .brv .ph-mark{width:44px;height:44px;border-radius:var(--r-lg);background:var(--text);display:grid;place-items:center}
 .brv .ph-mark i{width:10px;height:10px;border:1.5px solid var(--surface);transform:rotate(45deg)}
 .brv .ph-logo{display:flex;align-items:center;gap:10px}
-.brv .ph-logo b{width:72px;height:10px;border-radius:5px;background:var(--border)}
+.brv .ph-logo b{width:72px;height:10px;border-radius:var(--radius-md);background:var(--border)}
 .brv .ph-fav{width:44px;height:44px;border-radius:var(--r-md);background:var(--background);box-shadow:inset 0 0 0 1px var(--border)}
 .brv .b-hdr{display:flex;align-items:center;gap:22px;height:var(--bar-height);padding:0 16px;border-bottom:1px solid var(--border)}
 .brv .b-hdr .lg{height:22px;display:flex;align-items:center}
@@ -54,8 +54,8 @@
 .brv .b-tab.on{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--border)}
 .brv .b-tab .fv{width:16px;height:16px;display:grid;place-items:center}
 .brv .b-tab .fv img{width:16px;height:16px}
-.brv .b-tab .fv i{width:14px;height:14px;border-radius:3px;background:var(--border)}
+.brv .b-tab .fv i{width:14px;height:14px;border-radius:var(--radius-xs);background:var(--border)}
 .brv .b-sizes{display:flex;align-items:flex-end;gap:24px;padding:22px 16px}
 .brv .b-sizes div{display:grid;justify-items:center;gap:6px;font:11px var(--font-mono);color:var(--text-subdued)}
-.brv .b-sizes span{display:grid;place-items:center;border-radius:4px;box-shadow:inset 0 0 0 1px var(--border);background:repeating-conic-gradient(var(--background) 0 25%,var(--surface) 0 50%) 0 0/8px 8px}
+.brv .b-sizes span{display:grid;place-items:center;border-radius:var(--radius-sm);box-shadow:inset 0 0 0 1px var(--border);background:repeating-conic-gradient(var(--background) 0 25%,var(--surface) 0 50%) 0 0/8px 8px}
 

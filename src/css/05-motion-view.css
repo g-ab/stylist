@@ -60,7 +60,7 @@
 .k-bars i.sup{background:var(--support)}
 .k-leg{display:flex;gap:14px;font-size:12px;color:var(--text-subdued)}
 .k-leg span{display:inline-flex;align-items:center;gap:6px}
-.k-leg i{width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.k-leg i{width:8px;height:8px;border-radius:var(--radius-xs);background:var(--accent)}
 .k-leg .s i{background:var(--support)}
 .k-leg .w i{background:var(--warning)}
 .k-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--r-sm);font:500 12px var(--font-ui);background:var(--support-soft);color:var(--support-text)}
@@ -78,6 +78,6 @@
 .toks .t-use .t-ub{display:flex;flex-wrap:wrap;gap:4px 10px}
 .toks .t-use em{font-style:normal;color:var(--text)}
 .toks .t-use em.cu{color:var(--accent-text)}
-.toks [data-name]:not([data-copy]){border-radius:6px;outline:none}
+.toks [data-name]:not([data-copy]){border-radius:var(--radius-md);outline:none}
 .toks [data-name]:not([data-copy]):focus-visible{box-shadow:0 0 0 2px var(--accent-border)}
 .pv.mot{background:transparent;box-shadow:none;border-radius:0;overflow:visible}
