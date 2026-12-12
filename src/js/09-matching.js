@@ -61,9 +61,8 @@ ABSORB['radius-round']=v=>{S.pill=parseFloat(v)>100;return `pill controls ${S.pi
 ABSORB['radius-factor']=v=>{const x=parseFloat(v);return isFinite(x)?setR(x*8):null};
 const absorbName=(tg,v)=>{const n=inName(tg,v);return n&&ABSORB[n]?n:null};
 function resolveReview(id,act){const r=APP.review.find(x=>x.id===id);if(!r)return;const tg=APP.target;
-  if(act==='pin')APP.pins[r.mode][pinKey(tg,r.v)]=r.to;
-  else if(act==='match'){const n=absorbName(tg,r.v),res=n&&ABSORB[n](r.to);if(!res){toast('Stylist’s controls can’t make that value. Pin it instead');return}
-    toast(res+' (closest match; pin it if it must be exact)')}
+  if(act==='match'){const n=absorbName(tg,r.v),res=n&&ABSORB[n](r.to);if(!res){toast('Stylist’s controls can’t make that value: revert it, or change the controls yourself');return}
+    toast(res+' (the closest step)')}
   else if(act==='move'){const twin=APP.review.find(x=>x!==r&&x.v===r.v&&x.kind==='added');
     APP.tokens[r.v]={light:r.mode==='light'?r.to:(twin?twin.to:r.to),dark:r.mode==='dark'?r.to:(twin?twin.to:r.to)};
     if(twin)APP.review=APP.review.filter(x=>x!==twin)}

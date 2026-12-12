@@ -29,7 +29,7 @@ $('stBack').onclick=stHomeBack;$('stCancel').onclick=stHomeBack;
 // a new app starts on Stylist's defaults: grey neutrals, black accent, support from the neutrals, the default Style
 function startNew(name,target,style){undoReset();S=JSON.parse(JSON.stringify(DEFAULTS));if(DENS[style])styleInto(style);else loadFont(S.ui);
   APP=appDefault();APP.name=name;APP.target=TGT[target]?target:'css';APP.source='New app, not exported yet';
-  APP.origin={new:true,style:[],sent:[],loaded:today(),base:{settings:{...S},pins:{light:{},dark:{}}}};saveApp();apply();showView('comp');toast(`${name}: ready to style`)}
+  APP.origin={new:true,style:[],sent:[],loaded:today(),base:{settings:{...S}}};saveApp();apply();showView('comp');toast(`${name}: ready to style`)}
 $('stNewForm').onsubmit=e=>{e.preventDefault();const n=$('stName').value.trim();if(!n){$('stName').focus();return}
   startNew(n,($('stDest').querySelector('[aria-checked="true"]')||{}).dataset?.t||'css',($('stStyle').querySelector('[aria-checked="true"]')||{}).dataset?.s||'default')};
 // drop the app's files anywhere on the start screen

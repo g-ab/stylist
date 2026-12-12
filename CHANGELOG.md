@@ -1,6 +1,7 @@
 # Changelog
 
 ## 12 Dec 2026 · after 2.0
+- **Pins are gone.** Stylist no longer keeps a hand edit to its own tokens: its palettes are what guarantee contrast, so a value edited outside Stylist is matched to the closest step or reverted (a value the app added can still move to its own tokens). The Custom tab loses Pin, Pin all and the pinned list; the Tokens view no longer marks values as pinned; custom tokens' "Pinned value" is now "Fixed value". Known exception to 2.0's promise: an app with a pinned value would get Stylist's value back on its next export. No app had one (none was on 2.0 yet). Files with a `pins` entry open and drop it.
 - **The Changelog card is gone** from the Custom tab, along with the "Why?" field under each change and the log it kept. Pins stay. Matching a value still tells you it's the closest step. New packages no longer carry `changelog` in stylist.json; a 2.0 file that has one opens as before and drops it on its next export (no style value changes).
 
 ## 2.0 · 12 Dec 2026 · the first release

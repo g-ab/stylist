@@ -13,11 +13,7 @@ const fontNote=()=>{const g=[S.ui,S.mono].filter((n,i,a)=>!custom[n]&&a.indexOf(
 // shadcn uses Tailwind's 8 shadow sizes: Stylist's levels land on sm, lg and 2xl, the rest are filled in between
 function shadcnShadows(c,M){const D=M==='dark',g=grayScale(D),at=e=>shadowAt(e,D,g);
   return {'shadow-2xs':at(.08),'shadow-xs':at(.15),'shadow-sm':c['shadow-raised'],shadow:at(.32),'shadow-md':at(.45),'shadow-lg':c['shadow-floating'],'shadow-xl':at(.8),'shadow-2xl':c['shadow-overlay'],'inset-shadow-sm':c['shadow-inset']}}
-// PT = the target being written; pins are applied to every block of it
-let PT=null;
-function pinMap(o,role){if(!PT)return o;const r={...o},p=(APP.pins&&APP.pins[role])||{};
-  for(const k in r){const v=(PT==='shadcn'||PT==='radix')&&!k.startsWith('stylist-')?p['@'+PT+':'+k]:p[inName(PT,k)];if(v!=null)r[k]=v}return r}
-const block=(sel,o,role='light')=>`${sel} {\n${Object.entries(pinMap(o,role)).map(([k,v])=>`  --${k}: ${v};`).join('\n')}\n}`;
+const block=(sel,o)=>`${sel} {\n${Object.entries(o).map(([k,v])=>`  --${k}: ${v};`).join('\n')}\n}`;
 const appRefs=()=>[...new Set(Object.values(APP.tokens).map(d=>d.ref).filter(Boolean))];
 function base(t){return {...Object.fromEntries(Object.entries(t.light)),'font-ui':t.font.ui,'font-mono':t.font.mono,
   ...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),'radius-round':t.round,...nestVars(t),

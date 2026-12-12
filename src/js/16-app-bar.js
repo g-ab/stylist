@@ -35,7 +35,7 @@ $('mReload').onclick=async()=>{appClose();const g=ghParse(APP.origin.from.slice(
 $('mForget').onclick=()=>{appClose();ghForget();toast('GitHub token forgotten');$('appBtn').focus()};
 $('mLink').onclick=async()=>{appClose();const url=`${location.origin}${location.pathname}?app=${APP.origin.from.slice(7)}`;
   try{await navigator.clipboard.writeText(url);toast('Link copied: it opens Stylist with this app loaded')}catch(e){toast(url)}};
-$('mRevert').onclick=()=>{const b=APP.origin&&APP.origin.base;appClose();if(!b)return;S=sanitizeS({...b.settings});APP.pins=JSON.parse(JSON.stringify(b.pins||{light:{},dark:{}}));saveApp();apply();
+$('mRevert').onclick=()=>{const b=APP.origin&&APP.origin.base;appClose();if(!b)return;S=sanitizeS({...b.settings});saveApp();apply();
   toast(APP.origin.new?'Back to how it started':'Back to the style as loaded')};
 $('mRename').onclick=()=>{const box=$('appInfo'),cur=APP.name||'';box.innerHTML=`<label class="ai-ren"><span>App name</span><input id="appRen" value="${escH(cur)}" maxlength="60" autocomplete="off"></label>`;
   const i=$('appRen');i.focus();i.select();

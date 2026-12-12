@@ -951,7 +951,6 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .toks .t-sh span{height:72px;border-radius:var(--r-lg);background:var(--surface);margin-bottom:10px}
 .toks .t-sh b{font-size:12.5px;font-weight:500}
 .toks .t-sh small{font-size:12px;color:var(--text-subdued)}
-.toks .t-pin{font:500 10px var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--accent-text)}
 
 /* tokens view: "used by" line at the foot of a card */
 .toks .t-use{display:grid;gap:4px;min-height:40px;padding-top:12px;border-top:1px solid var(--border);font-size:12px}
@@ -1740,7 +1739,7 @@ const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 const DEFAULTS={accent:'black',support:'neutrals',sup:'analogous',supFam:null,fam:'blue',sat:100,warm:50,
  ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
 let S={...DEFAULTS},mode='light';
-// ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and pins, never component code ----
+// ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and fixed values, never component code ----
 const SCHEMA=2;     // stylist.json format version. 2 (Stylist 2.0): plain setting names (SETTING_NAMES)
 const FRAMEWORK=8;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. 8 (Stylist 2.0): + status colours, scrim; plainer token and setting names. Bump when a property is added (e.g. shadows) and fill its default in migrate().
 // Stylist's version: <major>.<minor>, 2.0 being the first release (framework 8). Bump the minor with FRAMEWORK, and also
@@ -1765,31 +1764,32 @@ function settingsFromFile(s){const r=renameKeys(s,SETTING_CODE);if(r.appStyle)r.
 const RESERVED=['grid','grid-major','axis','pencil','fill','cut','clay']; // never core tokens: names an app may define in its own app tokens
 // a fresh start: no app loaded yet, so no app tokens or components until one is opened (Open from GitHub, Open app style…)
 const appDefault=()=>({brand:{},name:'Your app',target:'css',tokens:{},components:[],
-  pins:{light:{},dark:{}},review:[],reviewNote:'',snapshot:null,exported:null,source:'No app loaded',origin:null});
+  review:[],reviewNote:'',snapshot:null,exported:null,source:'No app loaded',origin:null});
 let APP=appDefault();
 // Where the style being edited came from, so a setup can say it (and export.py can check it): the fingerprint of the
-// app's settings + pins as loaded, plus those of every setup or package made since (the app may already hold one of them).
+// app's settings as loaded, plus those of every setup or package made since (the app may already hold one of them).
 // {style:[fp…], sent:[fp…], loaded:'YYYY-MM-DD', from:'github:owner/repo'|'files', new?:true}
 function canon(v){return Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v)}
-function styleFp(settings,pins){return fnv(canon({pins:pins||{light:{},dark:{}},settings:settings||{}}))}
+// pins were removed (12 Dec 2026); the empty `pins` keeps every fingerprint as it was, here and in export.py
+function styleFp(settings){return fnv(canon({pins:{light:{},dark:{}},settings:settings||{}}))}
 const today=()=>new Date().toISOString().slice(0,10);
 // A setup copied or downloaded, or a package saved: the app may hold that style next, so a later setup from this session
 // still fits it, and closing the app doesn't warn about it.
-function markSent(){noteSent(recipeSettings(),APP.pins);saveApp()}
+function markSent(){noteSent(recipeSettings());saveApp()}
 // The style now differs from everything the app could hold (as loaded or started, or anything sent since)
-function unsent(){const o=APP.origin;if(!o)return false;const cur=styleFp(recipeSettings(),APP.pins),known=new Set([...(o.style||[]),...(o.sent||[])]);
-  if(o.base){const keep=S;S=o.base.settings;known.add(styleFp(recipeSettings(),o.base.pins));S=keep}
+function unsent(){const o=APP.origin;if(!o)return false;const cur=styleFp(recipeSettings()),known=new Set([...(o.style||[]),...(o.sent||[])]);
+  if(o.base){const keep=S;S=o.base.settings;known.add(styleFp(recipeSettings()));S=keep}
   return !known.has(cur)}
-// Send to agent has nothing to send: a loaded app (not a new one) whose settings, pins and brand are as loaded. A setup
+// Send to agent has nothing to send: a loaded app (not a new one) whose settings and brand are as loaded. A setup
 // would only report "No token values changed". A new app always sends: its first setup writes every file.
-function sendIdle(){const o=APP.origin;if(!o||o.new||!o.base||!appLoaded())return false;let base;{const keep=S;S=o.base.settings;base=styleFp(recipeSettings(),o.base.pins);S=keep}
-  let br=false;try{br=brChanged()}catch(e){}return !br&&styleFp(recipeSettings(),APP.pins)===base}
+function sendIdle(){const o=APP.origin;if(!o||o.new||!o.base||!appLoaded())return false;let base;{const keep=S;S=o.base.settings;base=styleFp(recipeSettings());S=keep}
+  let br=false;try{br=brChanged()}catch(e){}return !br&&styleFp(recipeSettings())===base}
 function renderSendBtn(){const b=$('copy');if(!b)return;const idle=sendIdle();b.setAttribute('aria-disabled',String(idle));b.classList.toggle('idle',idle);
   b.title=idle?'No changes since you loaded it':''}
-function noteSent(settings,pins){if(!APP.origin)return;APP.origin.sent=[...new Set([...(APP.origin.sent||[]),styleFp(settings,pins)])].slice(-20)}
+function noteSent(settings){if(!APP.origin)return;APP.origin.sent=[...new Set([...(APP.origin.sent||[]),styleFp(settings)])].slice(-20)}
 // an app counts as loaded once its files were opened, or it was started here as a new app
 const appLoaded=()=>APP.source!=='No app loaded'||!!(APP.components||[]).length||!!Object.keys(APP.tokens||{}).length||!!APP.snapshot;
-try{const a=JSON.parse(localStorage.getItem('stylist.app.v1')||'null');if(a)APP={...APP,...a,pins:{light:{},dark:{},...(a.pins||{})}};if(APP.name==='Blueprint')APP.name='Your app';if(/^Built-in/.test(APP.source||'')){APP.tokens={};APP.components=[];APP.source='No app loaded'} /* the old built-in setup was Cast's: drop it unless an app was opened */if(APP.brand&&APP.brand.mark){mergeMark(APP.brand);mergeMark(APP.brandBase)}}catch(e){}
+try{const a=JSON.parse(localStorage.getItem('stylist.app.v1')||'null');if(a){APP={...APP,...a};delete APP.pins}if(APP.name==='Blueprint')APP.name='Your app';if(/^Built-in/.test(APP.source||'')){APP.tokens={};APP.components=[];APP.source='No app loaded'} /* the old built-in setup was Cast's: drop it unless an app was opened */if(APP.brand&&APP.brand.mark){mergeMark(APP.brand);mergeMark(APP.brandBase)}}catch(e){}
 const saveApp=()=>{try{localStorage.setItem('stylist.app.v1',JSON.stringify(APP))}catch(e){toast('Too big to remember after a reload')}};
 // names in each target: shadcn renames some core tokens; Stylist-only tokens get a stylist- prefix there
 const SHAD={background:'background',text:'foreground',surface:'card','text-subdued':'muted-foreground',border:'border',destructive:'destructive',accent:'primary','on-accent':'primary-foreground',hover:'accent'};
@@ -1807,7 +1807,6 @@ const RX_BACK={'color-background':'background','color-panel-solid':'surface','ac
 function rxOut(n){if(/^(gray|accent)-\d+$/.test(n))return n;const m=n.match(/^support-(\d+)$/);if(m)return radixNames().s+'-'+m[1];
   return {background:'color-background',surface:'color-panel-solid','on-accent':'accent-contrast'}[n]||'stylist-'+n}
 const inName=(tg,v)=>tg==='shadcn'||tg==='radix'?(v.startsWith('stylist-')?v.slice(8):(tg==='shadcn'?SHAD_BACK:RX_BACK)[v]||null):v;
-const pinKey=(tg,v)=>{const n=inName(tg,v);return (tg==='shadcn'||tg==='radix')&&!v.startsWith('stylist-')?'@'+tg+':'+v:n};
 let BG={mode:'white',color:'#f3efe8'};try{const b=JSON.parse(localStorage.getItem('stylist.bg.v1')||'null');if(b)BG={...BG,...b}}catch(e){}
 const saveBG=()=>{try{localStorage.setItem('stylist.bg.v1',JSON.stringify(BG))}catch(e){}};
 function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)<.18}
@@ -1838,14 +1837,14 @@ function grayScale(D){
   for(let i=0;i<40&&(cr(y(10),y(0))<4.6||cr(y(10),y(1))<4.6);i++)L[10]+=D?.01:-.01;
   return {L,C,h,css:L.map((l,i)=>ok(l,C*GCF[i],Math.round(h))),Y:L.map((l,i)=>y(i))};
 }
-// core tokens only: app tokens are stripped (they live in the app layer), then Stylist-name pins win
+// core tokens only: app tokens are stripped (they live in the app layer)
 function derive(m){
   const c=deriveRaw(m);for(const k of RESERVED)delete c[k];
   const D=m==='dark',g=grayScale(D);
   if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (neutral in dark); 100 = twice today's tint
   Object.assign(c,shadowSet(D,g));
   {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-border'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
-  const p=(APP.pins&&APP.pins[m])||{};for(const k in p)if(k[0]!=='@'&&k in c)c[k]=p[k];return c;
+  return c;
 }
 // containers (cards, panels, menus): their own tint, in the direction the Neutrals slider sets. The page background keeps following Neutrals.
 function surface(D,g){const t=(S.tint??50)/50,h=Math.round(g.h);
@@ -1885,10 +1884,7 @@ function apply(){
   const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background=mode==='dark'?c.surface:'#ffffff';bp.querySelector('[data-b=paper]').style.background=c.background;
   bp.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===BG.mode));
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
-  // preview: shadcn-only pins shown on the Stylist token they come from; base pins (fonts, corners, sizes) on the preview's own names
-  const pv={...c},lp=APP.pins.light||{},mp=APP.pins[mode]||{},extra={};
-  for(const k in mp)if(k.startsWith('@shadcn:')&&APP.target==='shadcn'){const n=inName('shadcn',k.slice(8));if(n&&n in pv)pv[n]=mp[k]}
-  for(const k in lp){let n=k;if(k[0]==='@'){if(!k.startsWith('@shadcn:')||APP.target!=='shadcn')continue;n=inName('shadcn',k.slice(8))}if(n&&!(n in c))extra[PREVIEW_ALIAS[n]||n]=lp[k]}
+  const pv={...c};
   const appNames=Object.keys(APP.tokens);
   document.querySelectorAll('.pv').forEach(el=>{
     for(const k in pv)el.style.setProperty('--'+k,pv[k]);
@@ -1899,7 +1895,6 @@ function apply(){
     for(const k in r)el.style.setProperty('--r-'+k,r[k]+'px');el.style.setProperty('--r-round',S.pill?'9999px':'0px');
     el.style.setProperty('--bar-height',effBar()+'px');el.style.setProperty('--ctl',hp.md+'px');for(const k of HK)el.style.setProperty('--ctl-'+k,hp[k]+'px');el.style.setProperty('--icon-stroke',iconOf().stroke);{const tr=trackOf();el.style.setProperty('--tracking',tr.base+'em');for(const k of TK)el.style.setProperty('--tracking-'+k,tr[k]+'em')}el.style.setProperty('--focus-width',fo.w+'px');el.style.setProperty('--focus-offset',fo.off+'px');el.style.setProperty('--focus-ring',fo.shape==='ring'?'0 0 0 var(--focus-offset) var(--surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000');el.style.setProperty('--focus-outline',fo.shape==='outline'?'var(--focus-width) solid var(--focus)':'none');
     el.style.setProperty('--inset',d.inset+'px');el.style.setProperty('--gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
-    for(const k in extra)el.style.setProperty('--'+k,extra[k]);
   });
   $('sat').value=S.sat;$('warm').value=S.warm;
   $('hueOut').textContent=`${isBlack()?'black':S.fam} · ${S.sat}%`;
@@ -1940,9 +1935,9 @@ function apply(){
 }
 function setupText(d){ // short: a request line, the settings (compact) and any changed logos; the steps live in APPLY.md
   d=d||brandDelta();
-  const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:APP.target,settings:recipeSettings(),pins:APP.pins};
+  const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:APP.target,settings:recipeSettings()};
   if(APP.origin){const o=APP.origin; // the app may already hold this very style (sent before): that fits too
-    cj.from={style:[...new Set([...o.style,...(o.sent||[]),styleFp(cj.settings,cj.pins)])],loaded:o.loaded,...(o.from?{source:o.from}:{}),...(o.new?{new:true}:{})}}
+    cj.from={style:[...new Set([...o.style,...(o.sent||[]),styleFp(cj.settings)])],loaded:o.loaded,...(o.from?{source:o.from}:{}),...(o.new?{new:true}:{})}}
   if(d.files.length||d.removed.length)cj.brand={files:d.files.map(f=>({name:f.name,hash:f.hash,base:f.base})),removed:d.removed};
   const own=[S.ui,S.mono].filter(n=>custom[n]),notes=[];
   if(d.files.length)notes.push('Logos changed in Stylist are at the end; export.py writes them.');
@@ -2084,8 +2079,8 @@ function showUse(el){const f=el.closest('.t-card')?.querySelector('.t-use');if(!
 for(const ev of ['mouseover','focusin'])document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('#tokBody [data-name]');if(el)showUse(el)});
 function renderTokens(){
   const t=tokens(),el=$('tokBody');if(!el||$('vTok').hidden)return;
-  const sw=(names,m)=>names.map(n=>`<div class="t-sw"><span class="t-chip" data-copy="${t[m][n]}" data-name="--${n}" tabindex="0" role="button" title="--${n} · click to copy the hex" style="background:${t[m][n]}"></span><b>${LABEL[n]}${APP.pins[m]&&APP.pins[m][n]!=null?' <span class="t-pin">pinned</span>':''}</b><code>--${n}</code><small>${short(t[m][n])}</small></div>`).join('');
-  // colours in use, laid out like the scales: one row per group, each colour labelled with the scale step it comes from, or custom / pinned
+  const sw=(names,m)=>names.map(n=>`<div class="t-sw"><span class="t-chip" data-copy="${t[m][n]}" data-name="--${n}" tabindex="0" role="button" title="--${n} · click to copy the hex" style="background:${t[m][n]}"></span><b>${LABEL[n]}</b><code>--${n}</code><small>${short(t[m][n])}</small></div>`).join('');
+  // colours in use, laid out like the scales: one row per group, each colour labelled with the scale step it comes from, or custom / fixed
   const CGROUPS=[['Base',['background','surface','text','text-subdued','border','hover']],['Overlay',['scrim']],['Accent',['accent','accent-hover','on-accent','accent-soft','accent-text','accent-border']],['Support',['support','support-hover','on-support','support-soft','support-text','support-border']],['Destructive',['destructive','destructive-hover','on-destructive','destructive-soft','destructive-text','destructive-border']],['Warning',['warning','warning-hover','on-warning','warning-soft','warning-text','warning-border']],['Success',['success','success-hover','on-success','success-soft','success-text','success-border']]];
   const srcOf=(v,m)=>{for(const f of ['gray','accent','support'])for(let i=1;i<=12;i++)if(t[m][f+'-'+i]===v)return f+' '+i;return STATUS_SRC[m][v]||null};
   const cell=(n,label,v,src,bg)=>`<div class="t-cc"><span class="t-st" data-copy="${v}" data-name="--${escH(n)}" data-label="${escH(label)}" data-src="${escH(src)}" tabindex="0" role="button" title="${escH(label)} · --${escH(n)} · ${escH(short(v))} · click to copy" style="background:linear-gradient(${v},${v}),${bg}"></span><b>${escH(label)}</b><small>${escH(src)}</small></div>`;
@@ -2093,9 +2088,9 @@ function renderTokens(){
   const lumOn=(v,bg)=>{const h=colorHex(v),b=colorHex(bg),c=i=>parseInt(h.slice(i,i+2),16),a=h.length>7?parseInt(h.slice(7,9),16)/255:1,mix=i=>a*c(i)+(1-a)*parseInt(b.slice(i,i+2),16);return relLum(mix(1),mix(3),mix(5))};
   const bySoft=(list,m)=>list.map(x=>[x,lumOn(x.v,t[m].surface)]).sort((p,q)=>m==='light'?q[1]-p[1]:p[1]-q[1]).map(p=>p[0]);
   const crow=(g,cells)=>`<div class="t-crow"><span class="t-sn">${g}</span><div class="t-cells">${cells}</div></div>`;
-  const cols=['light','dark'].map(m=>{const pin=n=>APP.pins[m]&&APP.pins[m][n]!=null;
-    const core=CGROUPS.map(([g,ns])=>crow(g,bySoft(ns.map(n=>({n,v:t[m][n]})),m).map(({n,v})=>cell(n,LABEL[n]||n,v,pin(n)?'pinned':srcOf(v,m)||'custom',t[m].surface)).join(''))).join('');
-    const app=bySoft(Object.entries(APP.tokens).map(([n,d])=>({n,d,v:resolveApp(d,m,t[m])})),m).map(({n,d,v})=>cell(n,LABEL[n]||n,v,d.ref?d.ref.replace(/-(\d+)$/,' $1')+((d.pct??100)<100?' · '+d.pct+'%':''):'pinned',t[m].surface)).join('');
+  const cols=['light','dark'].map(m=>{
+    const core=CGROUPS.map(([g,ns])=>crow(g,bySoft(ns.map(n=>({n,v:t[m][n]})),m).map(({n,v})=>cell(n,LABEL[n]||n,v,srcOf(v,m)||'custom',t[m].surface)).join(''))).join('');
+    const app=bySoft(Object.entries(APP.tokens).map(([n,d])=>({n,d,v:resolveApp(d,m,t[m])})),m).map(({n,d,v})=>cell(n,LABEL[n]||n,v,d.ref?d.ref.replace(/-(\d+)$/,' $1')+((d.pct??100)<100?' · '+d.pct+'%':''):'fixed',t[m].surface)).join('');
     return `<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${core}${app?crow('Your app',app):''}</div>`}).join('');
   const modes=`<div class="k-card t-card"><div class="blk-h"><div><h4>Colours in use</h4></div></div><div class="t-scls">${cols}</div>${USE_FOOT('colour')}</div>`;
   const type=t.type.map(s=>`<div class="t-ty"><span class="t-tn"><b>${s.name}</b><small>${s.size}px · ${s.weight}${s.mono?' · mono':''}</small></span><span class="t-ts" style="font:${s.weight} ${s.size}px/1.4 var(${s.mono?'--font-mono':'--font-ui'});${s.upper?'text-transform:uppercase;letter-spacing:.08em;':''}">${s.sample}</span></div>`).join('');
@@ -2138,11 +2133,7 @@ const fontNote=()=>{const g=[S.ui,S.mono].filter((n,i,a)=>!custom[n]&&a.indexOf(
 // shadcn uses Tailwind's 8 shadow sizes: Stylist's levels land on sm, lg and 2xl, the rest are filled in between
 function shadcnShadows(c,M){const D=M==='dark',g=grayScale(D),at=e=>shadowAt(e,D,g);
   return {'shadow-2xs':at(.08),'shadow-xs':at(.15),'shadow-sm':c['shadow-raised'],shadow:at(.32),'shadow-md':at(.45),'shadow-lg':c['shadow-floating'],'shadow-xl':at(.8),'shadow-2xl':c['shadow-overlay'],'inset-shadow-sm':c['shadow-inset']}}
-// PT = the target being written; pins are applied to every block of it
-let PT=null;
-function pinMap(o,role){if(!PT)return o;const r={...o},p=(APP.pins&&APP.pins[role])||{};
-  for(const k in r){const v=(PT==='shadcn'||PT==='radix')&&!k.startsWith('stylist-')?p['@'+PT+':'+k]:p[inName(PT,k)];if(v!=null)r[k]=v}return r}
-const block=(sel,o,role='light')=>`${sel} {\n${Object.entries(pinMap(o,role)).map(([k,v])=>`  --${k}: ${v};`).join('\n')}\n}`;
+const block=(sel,o)=>`${sel} {\n${Object.entries(o).map(([k,v])=>`  --${k}: ${v};`).join('\n')}\n}`;
 const appRefs=()=>[...new Set(Object.values(APP.tokens).map(d=>d.ref).filter(Boolean))];
 function base(t){return {...Object.fromEntries(Object.entries(t.light)),'font-ui':t.font.ui,'font-mono':t.font.mono,
   ...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),'radius-round':t.round,...nestVars(t),
@@ -2224,12 +2215,12 @@ const coreNames=()=>Object.keys(derive('light'));
 // ---- writing ----
 function aliasCSS(tg){if(tg==='json'||!TOKEN_RENAMES.length)return '';
   return `\n\n/* Older names, kept so app code written for an older Stylist keeps working. Switch to the new names when convenient. */\n${tg==='radix'?RT:':root'} {\n${TOKEN_RENAMES.map(r=>`  --${outName(tg,r.from)}: var(--${outName(tg,r.to)});`).join('\n')}\n}\n`}
-function coreCSS(tg){PT=tg;try{return `/* Generated by Stylist ${VERSION} · ${APP.name} · ${TGT[tg]}. Don't edit by hand: change it in Stylist, or pin the value there. Custom tokens go in app-tokens.css. */\n`+(t=>FMT[tg].out(t)+(tg==='json'?'':motionCSS(t,tg)))(tokens())+aliasCSS(tg)}finally{PT=null}}
+function coreCSS(tg){return `/* Generated by Stylist ${VERSION} · ${APP.name} · ${TGT[tg]}. Don't edit by hand: change it in Stylist. Custom tokens go in app-tokens.css. */\n`+(t=>FMT[tg].out(t)+(tg==='json'?'':motionCSS(t,tg)))(tokens())+aliasCSS(tg)}
 function appCSS(tg){
   const T=APP.tokens,L={},D={};
   for(const n in T){L[n]=appExpr(T[n],'light',tg);const d=appExpr(T[n],'dark',tg);if(d!==L[n])D[n]=d}
   const ser=(sel,o)=>`${sel} {\n${Object.entries(o).map(([k,v])=>`  --${k}: ${v};`).join('\n')}\n}`;
-  let s=`/* Stylist app tokens · ${APP.name}. Owned by the app: add tokens here, built from core tokens. Stylist edits only where they point and pinned values. Load after the core file. */\n`+ser(tg==='radix'?RT:':root',L);
+  let s=`/* Stylist app tokens · ${APP.name}. Owned by the app: add tokens here, built from core tokens. Stylist edits only where they point and fixed values. Load after the core file. */\n`+ser(tg==='radix'?RT:':root',L);
   if(Object.keys(D).length)s+=tg==='css'?`\n\n@media (prefers-color-scheme: dark) {\n${ser(':root:not([data-theme="light"])',D).replace(/^/gm,'  ')}\n}\n\n`+ser(':root[data-theme="dark"]',D):'\n\n'+ser(tg==='radix'?RT_DARK:'.dark',D);
   return s;
 }
@@ -2248,7 +2239,7 @@ function parseAppTokens(s,tg){const p=parseCSS(s),T={};
   return T}
 const normComps=o=>(Array.isArray(o)?o:o.components||[]).filter(c=>c&&c.name).map(c=>({name:String(c.name),html:String(c.html||''),css:String(c.css||''),tokens:Array.isArray(c.tokens)?c.tokens:[]}));
 function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
-  o.pins={light:{},dark:{},...(o.pins||{})};delete o.changelog; // retired 12 Dec 2026 (the Changelog card); 2.0 files may still have it
+  delete o.pins;delete o.changelog; // both retired 12 Dec 2026 (pins, the Changelog card); 2.0 files may still have them
   o.settings=o.settings||{};
   o.framework=+o.framework||1;
   // Files from before 2.0 (framework < 8) get no translation: no app was styled before the first release, so settings
@@ -2293,15 +2284,15 @@ async function openFiles(list){undoReset();
   for(const c of css){if(c===app||c===core)continue;if(!core)core=c;else if(!app)app=c}
   if(!cj&&!core&&!app&&!comps){if(svgs.length){if(brIn){shipBrand(brIn);saveApp();apply();toast('Brand files placed, and kept as the defaults');return}toast('Drop brand SVGs on a slot in the Brand panel');return}toast('No Stylist files found. Use stylist.json, the theme CSS, app-tokens.css or components.json');return}
   if(brIn)shipBrand(brIn);
-  const fp0=cj?styleFp(cj.settings,cj.pins):null; // the app's style as it is in its repo, before any migration
+  const fp0=cj?styleFp(cj.settings):null; // the app's style as it is in its repo, before any migration
   cj=migrate(cj);
   if(cj&&cj.framework>FRAMEWORK)toast('Made with a newer Stylist: some settings may be ignored');
   const tg=cj&&TGT[cj.target]?cj.target:detectTarget(core?core.text:'');
   if(cj)S=settingsIn(S,cj.settings,cj.app);
-  APP={...APP,name:cj&&cj.app||APP.name,target:tg,pins:cj?cj.pins:{light:{},dark:{}},snapshot:cj&&cj.snapshot||null,exported:cj&&cj.exported||null};
+  APP={...APP,name:cj&&cj.app||APP.name,target:tg,snapshot:cj&&cj.snapshot||null,exported:cj&&cj.exported||null};
   if(app){const T=parseAppTokens(app.text,tg),cn=new Set(coreNames());for(const n in T)if(cn.has(n)){delete T[n];toast(`--${n} is a core token, so it was left out of the app tokens`)}APP.tokens=T}
   if(comps)APP.components=normComps(comps);
-  APP.review=[];APP.reviewNote='';APP.origin={style:fp0?[fp0]:[],sent:[],loaded:today(),from:'files',base:{settings:{...S},pins:JSON.parse(JSON.stringify(APP.pins||{light:{},dark:{}}))}};
+  APP.review=[];APP.reviewNote='';APP.origin={style:fp0?[fp0]:[],sent:[],loaded:today(),from:'files',base:{settings:{...S}}};
   if(core){const cur=parseCSS(core.text),snap=APP.snapshot||parseCSS(coreCSS(tg));APP.review=diffCore(snap,cur);
     APP.reviewNote=APP.snapshot?'':'There was no stylist.json, so the file is compared with what Stylist would export now.'}
   const missing=[!cj&&'stylist.json',!core&&'the theme CSS',!app&&'app-tokens.css',!comps&&'components.json'].filter(Boolean);
@@ -2317,9 +2308,9 @@ function recipeSettings(){return settingsToFile(Object.fromEntries(RECIPE_KEYS.m
 function buildPackage(tg){const core=coreCSS(tg),snap=parseCSS(core);
   const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:tg,exported:new Date().toISOString(),
     settings:recipeSettings(),
-    fontFiles:[S.ui,S.mono].filter(n=>custom[n]),brand:brandFiles().map(f=>f.name),pins:APP.pins,snapshot:snap};
+    fontFiles:[S.ui,S.mono].filter(n=>custom[n]),brand:brandFiles().map(f=>f.name),snapshot:snap};
   return {snap,files:[
-   {name:'stylist.json',type:'application/json',text:JSON.stringify(cj,null,2),note:'Stylist’s recipe: settings, pins and a snapshot of the core file. Keep it in the app’s repo, and open it in Stylist to restyle.'},
+   {name:'stylist.json',type:'application/json',text:JSON.stringify(cj,null,2),note:'Stylist’s recipe: settings and a snapshot of the core file. Keep it in the app’s repo, and open it in Stylist to restyle.'},
    {name:'stylist-theme.css',type:'text/css',text:core,note:`Core tokens for ${TGT[tg]}. Generated: don’t edit it by hand. ${FMT[tg].note}`},
    {name:'app-tokens.css',type:'text/css',text:appCSS(tg),note:'App tokens, owned by the app. Load it after stylist-theme.css. Custom components use these and the core tokens, never raw values.'},
    {name:'stylist-motion.ts',type:'text/plain',note:'The same springs for Motion (Framer Motion): import { spring } and use spring.moderate, spring.moderate.exit… Wrap the app once in <MotionConfig reducedMotion="user">.',
@@ -2445,9 +2436,8 @@ ABSORB['radius-round']=v=>{S.pill=parseFloat(v)>100;return `pill controls ${S.pi
 ABSORB['radius-factor']=v=>{const x=parseFloat(v);return isFinite(x)?setR(x*8):null};
 const absorbName=(tg,v)=>{const n=inName(tg,v);return n&&ABSORB[n]?n:null};
 function resolveReview(id,act){const r=APP.review.find(x=>x.id===id);if(!r)return;const tg=APP.target;
-  if(act==='pin')APP.pins[r.mode][pinKey(tg,r.v)]=r.to;
-  else if(act==='match'){const n=absorbName(tg,r.v),res=n&&ABSORB[n](r.to);if(!res){toast('Stylist’s controls can’t make that value. Pin it instead');return}
-    toast(res+' (closest match; pin it if it must be exact)')}
+  if(act==='match'){const n=absorbName(tg,r.v),res=n&&ABSORB[n](r.to);if(!res){toast('Stylist’s controls can’t make that value: revert it, or change the controls yourself');return}
+    toast(res+' (the closest step)')}
   else if(act==='move'){const twin=APP.review.find(x=>x!==r&&x.v===r.v&&x.kind==='added');
     APP.tokens[r.v]={light:r.mode==='light'?r.to:(twin?twin.to:r.to),dark:r.mode==='dark'?r.to:(twin?twin.to:r.to)};
     if(twin)APP.review=APP.review.filter(x=>x!==twin)}
@@ -2518,26 +2508,25 @@ function renderCustom(){
   const el=$('cusBody');if(!el||$('vCus').hidden)return;
   const t=tokens(),T=APP.tokens,tg=APP.target,R=APP.review||[],sw=v=>isColor(v)?`<span class="c-sw" style="background:${escH(v)}"></span>`:'';
   let h='';
-  // changes + pins
-  const pins=[];for(const m of ['light','dark'])for(const k in APP.pins[m]||{})pins.push({m,k,v:APP.pins[m][k]});
-  if(R.length||pins.length){
-    h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Changes in the core files</h4><p>${R.length?`${R.length} value${R.length>1?'s differ':' differs'} from what Stylist last exported. Match it with Stylist’s controls, pin it as an exception, or revert to Stylist’s value.`:'Nothing left to review.'} ${escH(APP.reviewNote||'')}</p></div>
-      ${R.length?'<div class="k-row" style="gap:6px;flex-wrap:nowrap"><button class="k-btn sm" data-act="allpin">Pin all</button><button class="k-btn sm ghost" data-act="allrev">Revert all</button></div>':''}</div>`;
+  // changes made by hand to the core files: Stylist keeps no hand edits (its palettes guarantee contrast), so each is
+  // matched with the controls, reverted, or for a value the app added, moved to its own tokens
+  if(R.length){
+    h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Changes in the core files</h4><p>${R.length?`${R.length} value${R.length>1?'s differ':' differs'} from what Stylist last exported, edited outside Stylist. Match it with Stylist’s controls or revert to Stylist’s value: Stylist doesn’t keep hand edits, so its palettes keep their contrast.`:'Nothing left to review.'} ${escH(APP.reviewNote||'')}</p></div>
+      ${R.length?'<div class="k-row" style="gap:6px;flex-wrap:nowrap"><button class="k-btn sm ghost" data-act="allrev">Revert all</button></div>':''}</div>`;
     for(const r of R){const lab={changed:'Changed',added:'Added',removed:'Removed'}[r.kind],cls={changed:'acc',added:'sup',removed:'dng'}[r.kind];
-      const acts=r.kind==='changed'?`${absorbName(tg,r.v)?`<button class="k-btn sm" data-rv="match" data-id="${r.id}">Match with controls</button>`:''}<button class="k-btn sm pri" data-rv="pin" data-id="${r.id}">Pin</button><button class="k-btn sm ghost" data-rv="revert" data-id="${r.id}">Revert</button>`
+      const acts=r.kind==='changed'?`${absorbName(tg,r.v)?`<button class="k-btn sm" data-rv="match" data-id="${r.id}">Match with controls</button>`:''}<button class="k-btn sm ghost" data-rv="revert" data-id="${r.id}">Revert</button>`
         :r.kind==='added'?`<button class="k-btn sm pri" data-rv="move" data-id="${r.id}">Move to app tokens</button><button class="k-btn sm ghost" data-rv="revert" data-id="${r.id}">Discard</button>`
         :`<button class="k-btn sm pri" data-rv="restore" data-id="${r.id}">Restore</button>`;
       h+=`<div class="c-chg"><div class="c-diff"><span class="k-badge ${cls}">${lab}</span><code>--${escH(r.v)}</code><span class="k-mut">${r.mode}</span>
         ${r.from!=null?sw(r.from)+`<span class="v" title="${escH(r.from)}">${escH(short(r.from))}</span>`:''}${r.kind==='changed'?'<span class="k-mut">→</span>':''}${r.to!=null?sw(r.to)+`<span class="v" title="${escH(r.to)}">${escH(short(r.to))}</span>`:''}</div>
         <div class="c-acts">${acts}</div></div>`}
-    if(pins.length)h+=`<div class="c-sub">Pinned: kept on every export</div>`+pins.map(p=>`<div class="c-chg"><div class="c-diff"><code>--${escH(p.k.replace(/^@shadcn:/,''))}</code>${p.k[0]==='@'?'<span class="k-badge">shadcn only</span>':''}<span class="k-mut">${p.m}</span>${sw(p.v)}<span class="v" title="${escH(p.v)}">${escH(short(p.v))}</span></div><div class="c-acts"><button class="k-btn sm ghost" data-unpin="${p.m}|${escH(p.k)}">Unpin</button></div></div>`).join('');
     h+='</div>'}
   // app tokens
   const rows=Object.entries(T).map(([n,d])=>{const L=resolveApp(d,'light',t.light),D=resolveApp(d,'dark',t.dark);
-    const ctl=d.ref?`<span class="k-sel"><select class="k-input" data-tok="${escH(n)}"><option value="@pin">Pinned value</option>${refOptions(d.ref)}</select>${iconSVG('chevron')}</span><input class="k-input pct" type="number" min="1" max="100" data-pct="${escH(n)}" value="${d.pct??100}" title="Strength, %" aria-label="Strength in percent">`
-      :`<span class="k-sel" style="flex:none;width:130px"><select class="k-input" data-tok="${escH(n)}"><option value="@pin" selected>Pinned value</option>${refOptions('')}</select>${iconSVG('chevron')}</span><input class="k-input raw" data-raw="${escH(n)}|light" value="${escH(d.light)}" aria-label="Light value"><input class="k-input raw" data-raw="${escH(n)}|dark" value="${escH(d.dark)}" aria-label="Dark value">`;
+    const ctl=d.ref?`<span class="k-sel"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed">Fixed value</option>${refOptions(d.ref)}</select>${iconSVG('chevron')}</span><input class="k-input pct" type="number" min="1" max="100" data-pct="${escH(n)}" value="${d.pct??100}" title="Strength, %" aria-label="Strength in percent">`
+      :`<span class="k-sel" style="flex:none;width:130px"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed" selected>Fixed value</option>${refOptions('')}</select>${iconSVG('chevron')}</span><input class="k-input raw" data-raw="${escH(n)}|light" value="${escH(d.light)}" aria-label="Light value"><input class="k-input raw" data-raw="${escH(n)}|dark" value="${escH(d.dark)}" aria-label="Dark value">`;
     return `<div class="c-tok"><code>--${escH(n)}</code><span class="c-chip" style="background:${escH(L)}" title="Light"></span><span class="c-chip" style="background:${escH(D)}" title="Dark"></span><div class="c-ctl">${ctl}</div><button class="k-btn ghost icon sm" data-del="${escH(n)}" aria-label="Remove --${escH(n)}" title="Remove">${iconSVG('close')}</button></div>`}).join('');
-  h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom tokens</h4><p>Owned by the app. Point each one at a core token so it follows every restyle, or pin a value when it must stay put.</p></div><span class="k-badge">${Object.keys(T).length}</span></div>
+  h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom tokens</h4><p>Owned by the app. Point each one at a core token so it follows every restyle, or give it a fixed value.</p></div><span class="k-badge">${Object.keys(T).length}</span></div>
     ${rows?`<div class="c-tok head"><span>Token</span><span>Light</span><span>Dark</span><span>Points to</span><span></span></div>${rows}`:'<p class="c-empty">No app tokens yet.</p>'}
     <div class="c-add"><input class="k-input" id="newTok" placeholder="New token, e.g. warning-soft"><button class="k-btn" data-act="addtok">Add token</button></div></div>`;
   // components
@@ -2561,13 +2550,12 @@ cus.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
     if(!n){toast('Give the token a name');return}if(APP.tokens[n]){toast(`--${n} already exists`);return}
     if(coreNames().includes(n)){toast(`--${n} is a core token. Pick another name`);return}
     APP.tokens[n]={ref:'accent-9'};saveApp();apply()}
-  else if(a==='allpin'||a==='allrev'){[...APP.review].forEach(r=>resolveReview(r.id,a==='allpin'?(r.kind==='changed'?'pin':r.kind==='added'?'move':'restore'):(r.kind==='removed'?'restore':'revert')))}
+  else if(a==='allrev'){[...APP.review].forEach(r=>resolveReview(r.id,r.kind==='removed'?'restore':'revert'))}
   else if(b.dataset.rv)resolveReview(b.dataset.id,b.dataset.rv);
-  else if(b.dataset.unpin){const [m,...k]=b.dataset.unpin.split('|');delete APP.pins[m][k.join('|')];saveApp();apply()}
   else if(b.dataset.del){delete APP.tokens[b.dataset.del];saveApp();apply()}});
 cus.addEventListener('change',e=>{const x=e.target;
   if(x.dataset.tok){const n=x.dataset.tok,d=APP.tokens[n],t=tokens();
-    APP.tokens[n]=x.value==='@pin'?{light:resolveApp(d,'light',t.light),dark:resolveApp(d,'dark',t.dark)}:{ref:x.value,...(d.ref&&d.pct?{pct:d.pct}:{})};saveApp();apply()}
+    APP.tokens[n]=x.value==='@fixed'?{light:resolveApp(d,'light',t.light),dark:resolveApp(d,'dark',t.dark)}:{ref:x.value,...(d.ref&&d.pct?{pct:d.pct}:{})};saveApp();apply()}
   else if(x.dataset.pct){const d=APP.tokens[x.dataset.pct],v=Math.max(1,Math.min(100,Math.round(+x.value||100)));if(v>=100)delete d.pct;else d.pct=v;saveApp();apply()}
   else if(x.dataset.raw){const [n,m]=x.dataset.raw.split('|');APP.tokens[n][m]=x.value.trim();saveApp();apply()}});
 // ---- sidebar tabs: one category of controls at a time ----
@@ -3111,7 +3099,7 @@ $('mReload').onclick=async()=>{appClose();const g=ghParse(APP.origin.from.slice(
 $('mForget').onclick=()=>{appClose();ghForget();toast('GitHub token forgotten');$('appBtn').focus()};
 $('mLink').onclick=async()=>{appClose();const url=`${location.origin}${location.pathname}?app=${APP.origin.from.slice(7)}`;
   try{await navigator.clipboard.writeText(url);toast('Link copied: it opens Stylist with this app loaded')}catch(e){toast(url)}};
-$('mRevert').onclick=()=>{const b=APP.origin&&APP.origin.base;appClose();if(!b)return;S=sanitizeS({...b.settings});APP.pins=JSON.parse(JSON.stringify(b.pins||{light:{},dark:{}}));saveApp();apply();
+$('mRevert').onclick=()=>{const b=APP.origin&&APP.origin.base;appClose();if(!b)return;S=sanitizeS({...b.settings});saveApp();apply();
   toast(APP.origin.new?'Back to how it started':'Back to the style as loaded')};
 $('mRename').onclick=()=>{const box=$('appInfo'),cur=APP.name||'';box.innerHTML=`<label class="ai-ren"><span>App name</span><input id="appRen" value="${escH(cur)}" maxlength="60" autocomplete="off"></label>`;
   const i=$('appRen');i.focus();i.select();
@@ -3161,7 +3149,7 @@ $('stBack').onclick=stHomeBack;$('stCancel').onclick=stHomeBack;
 // a new app starts on Stylist's defaults: grey neutrals, black accent, support from the neutrals, the default Style
 function startNew(name,target,style){undoReset();S=JSON.parse(JSON.stringify(DEFAULTS));if(DENS[style])styleInto(style);else loadFont(S.ui);
   APP=appDefault();APP.name=name;APP.target=TGT[target]?target:'css';APP.source='New app, not exported yet';
-  APP.origin={new:true,style:[],sent:[],loaded:today(),base:{settings:{...S},pins:{light:{},dark:{}}}};saveApp();apply();showView('comp');toast(`${name}: ready to style`)}
+  APP.origin={new:true,style:[],sent:[],loaded:today(),base:{settings:{...S}}};saveApp();apply();showView('comp');toast(`${name}: ready to style`)}
 $('stNewForm').onsubmit=e=>{e.preventDefault();const n=$('stName').value.trim();if(!n){$('stName').focus();return}
   startNew(n,($('stDest').querySelector('[aria-checked="true"]')||{}).dataset?.t||'css',($('stStyle').querySelector('[aria-checked="true"]')||{}).dataset?.s||'default')};
 // drop the app's files anywhere on the start screen

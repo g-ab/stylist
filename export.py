@@ -20,8 +20,8 @@ For an app that already uses Stylist:
   1. open the app's current files, as "Open app style…" does;
   2. stop if the setup wasn't made from the app's current style (not loaded in Stylist
      first, or the app changed since), or if the theme file was edited by hand since the last export: those edits must
-     be matched, pinned or reverted in Stylist first, never overwritten silently;
-  3. apply the setup's settings and pins;
+     be matched or reverted in Stylist first, never overwritten silently;
+  3. apply the setup's settings;
   4. write the package files back into APP_DIR: those the app already has (plus the
      theme, app tokens and stylist.json);
   5. print which token values changed, for the commit message and the review.
@@ -164,8 +164,9 @@ def read_setup(path):
 
 
 def style_fp(cj):
-    """Fingerprint of an app's style (settings + pins), the same as Stylist's styleFp()."""
-    body = {"pins": cj.get("pins") or {"light": {}, "dark": {}}, "settings": cj.get("settings") or {}}
+    """Fingerprint of an app's style (its settings), the same as Stylist's styleFp(). Pins were removed on 12 Dec 2026;
+    the empty "pins" keeps every fingerprint as it was."""
+    body = {"pins": {"light": {}, "dark": {}}, "settings": cj.get("settings") or {}}
     return fnv(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False))
 
 
@@ -256,7 +257,7 @@ async def run(app_dir, setup, brand_files=(), removed=()):
             if(APP.review.length)return {review:APP.review.map(r=>`${r.kind} --${r.v}: ${r.from??'(none)'} → ${r.to??'(none)'}`)};
             const before=first?{light:{},dark:{}}:(APP.snapshot||parseCSS(coreCSS(APP.target)));
             if(setup){const cj=migrate({stylist:1,framework:FRAMEWORK,...setup});S=settingsIn(S,cj.settings,cj.app);
-              if(cj.pins)APP.pins={light:{},dark:{},...cj.pins};if(cj.target&&TGT[cj.target])APP.target=cj.target;if(cj.app)APP.name=cj.app;apply()}
+              if(cj.target&&TGT[cj.target])APP.target=cj.target;if(cj.app)APP.name=cj.app;apply()}
             const pk=buildPackage(APP.target),after=pk.snap,changed=[];
             for(const m of ['light','dark'])for(const k of new Set([...Object.keys(before[m]||{}),...Object.keys(after[m]||{})])){
               const a=(before[m]||{})[k],b=(after[m]||{})[k];if(a!==b)changed.push(`${m} --${k}: ${a??'(none)'} → ${b??'(none)'}`)}
@@ -271,7 +272,7 @@ async def run(app_dir, setup, brand_files=(), removed=()):
         print(f"Stopped: the theme file was edited by hand since the last export ({len(out['review'])} values):")
         for line in out["review"]:
             print("  " + line)
-        print("Load the app in Stylist again (app menu → Reload from GitHub, or Open app style on the start screen) to match, pin or revert each one, then export again.")
+        print("Load the app in Stylist again (app menu → Reload from GitHub, or Open app style on the start screen) to match or revert each one, then export again.")
         sys.exit(2)
 
     have = {n for n, _ in out["files"]} if first else {n for n, _ in files} | ALWAYS

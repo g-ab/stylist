@@ -14,14 +14,14 @@ function grayScale(D){
   for(let i=0;i<40&&(cr(y(10),y(0))<4.6||cr(y(10),y(1))<4.6);i++)L[10]+=D?.01:-.01;
   return {L,C,h,css:L.map((l,i)=>ok(l,C*GCF[i],Math.round(h))),Y:L.map((l,i)=>y(i))};
 }
-// core tokens only: app tokens are stripped (they live in the app layer), then Stylist-name pins win
+// core tokens only: app tokens are stripped (they live in the app layer)
 function derive(m){
   const c=deriveRaw(m);for(const k of RESERVED)delete c[k];
   const D=m==='dark',g=grayScale(D);
   if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (neutral in dark); 100 = twice today's tint
   Object.assign(c,shadowSet(D,g));
   {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-border'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
-  const p=(APP.pins&&APP.pins[m])||{};for(const k in p)if(k[0]!=='@'&&k in c)c[k]=p[k];return c;
+  return c;
 }
 // containers (cards, panels, menus): their own tint, in the direction the Neutrals slider sets. The page background keeps following Neutrals.
 function surface(D,g){const t=(S.tint??50)/50,h=Math.round(g.h);
@@ -61,10 +61,7 @@ function apply(){
   const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background=mode==='dark'?c.surface:'#ffffff';bp.querySelector('[data-b=paper]').style.background=c.background;
   bp.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===BG.mode));
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
-  // preview: shadcn-only pins shown on the Stylist token they come from; base pins (fonts, corners, sizes) on the preview's own names
-  const pv={...c},lp=APP.pins.light||{},mp=APP.pins[mode]||{},extra={};
-  for(const k in mp)if(k.startsWith('@shadcn:')&&APP.target==='shadcn'){const n=inName('shadcn',k.slice(8));if(n&&n in pv)pv[n]=mp[k]}
-  for(const k in lp){let n=k;if(k[0]==='@'){if(!k.startsWith('@shadcn:')||APP.target!=='shadcn')continue;n=inName('shadcn',k.slice(8))}if(n&&!(n in c))extra[PREVIEW_ALIAS[n]||n]=lp[k]}
+  const pv={...c};
   const appNames=Object.keys(APP.tokens);
   document.querySelectorAll('.pv').forEach(el=>{
     for(const k in pv)el.style.setProperty('--'+k,pv[k]);
@@ -75,7 +72,6 @@ function apply(){
     for(const k in r)el.style.setProperty('--r-'+k,r[k]+'px');el.style.setProperty('--r-round',S.pill?'9999px':'0px');
     el.style.setProperty('--bar-height',effBar()+'px');el.style.setProperty('--ctl',hp.md+'px');for(const k of HK)el.style.setProperty('--ctl-'+k,hp[k]+'px');el.style.setProperty('--icon-stroke',iconOf().stroke);{const tr=trackOf();el.style.setProperty('--tracking',tr.base+'em');for(const k of TK)el.style.setProperty('--tracking-'+k,tr[k]+'em')}el.style.setProperty('--focus-width',fo.w+'px');el.style.setProperty('--focus-offset',fo.off+'px');el.style.setProperty('--focus-ring',fo.shape==='ring'?'0 0 0 var(--focus-offset) var(--surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000');el.style.setProperty('--focus-outline',fo.shape==='outline'?'var(--focus-width) solid var(--focus)':'none');
     el.style.setProperty('--inset',d.inset+'px');el.style.setProperty('--gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
-    for(const k in extra)el.style.setProperty('--'+k,extra[k]);
   });
   $('sat').value=S.sat;$('warm').value=S.warm;
   $('hueOut').textContent=`${isBlack()?'black':S.fam} · ${S.sat}%`;
@@ -116,9 +112,9 @@ function apply(){
 }
 function setupText(d){ // short: a request line, the settings (compact) and any changed logos; the steps live in APPLY.md
   d=d||brandDelta();
-  const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:APP.target,settings:recipeSettings(),pins:APP.pins};
+  const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:APP.target,settings:recipeSettings()};
   if(APP.origin){const o=APP.origin; // the app may already hold this very style (sent before): that fits too
-    cj.from={style:[...new Set([...o.style,...(o.sent||[]),styleFp(cj.settings,cj.pins)])],loaded:o.loaded,...(o.from?{source:o.from}:{}),...(o.new?{new:true}:{})}}
+    cj.from={style:[...new Set([...o.style,...(o.sent||[]),styleFp(cj.settings)])],loaded:o.loaded,...(o.from?{source:o.from}:{}),...(o.new?{new:true}:{})}}
   if(d.files.length||d.removed.length)cj.brand={files:d.files.map(f=>({name:f.name,hash:f.hash,base:f.base})),removed:d.removed};
   const own=[S.ui,S.mono].filter(n=>custom[n]),notes=[];
   if(d.files.length)notes.push('Logos changed in Stylist are at the end; export.py writes them.');

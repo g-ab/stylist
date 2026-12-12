@@ -1,4 +1,4 @@
-// ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and pins, never component code ----
+// ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and fixed values, never component code ----
 const SCHEMA=2;     // stylist.json format version. 2 (Stylist 2.0): plain setting names (SETTING_NAMES)
 const FRAMEWORK=8;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. 8 (Stylist 2.0): + status colours, scrim; plainer token and setting names. Bump when a property is added (e.g. shadows) and fill its default in migrate().
 // Stylist's version: <major>.<minor>, 2.0 being the first release (framework 8). Bump the minor with FRAMEWORK, and also
@@ -23,31 +23,32 @@ function settingsFromFile(s){const r=renameKeys(s,SETTING_CODE);if(r.appStyle)r.
 const RESERVED=['grid','grid-major','axis','pencil','fill','cut','clay']; // never core tokens: names an app may define in its own app tokens
 // a fresh start: no app loaded yet, so no app tokens or components until one is opened (Open from GitHub, Open app style…)
 const appDefault=()=>({brand:{},name:'Your app',target:'css',tokens:{},components:[],
-  pins:{light:{},dark:{}},review:[],reviewNote:'',snapshot:null,exported:null,source:'No app loaded',origin:null});
+  review:[],reviewNote:'',snapshot:null,exported:null,source:'No app loaded',origin:null});
 let APP=appDefault();
 // Where the style being edited came from, so a setup can say it (and export.py can check it): the fingerprint of the
-// app's settings + pins as loaded, plus those of every setup or package made since (the app may already hold one of them).
+// app's settings as loaded, plus those of every setup or package made since (the app may already hold one of them).
 // {style:[fp…], sent:[fp…], loaded:'YYYY-MM-DD', from:'github:owner/repo'|'files', new?:true}
 function canon(v){return Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v)}
-function styleFp(settings,pins){return fnv(canon({pins:pins||{light:{},dark:{}},settings:settings||{}}))}
+// pins were removed (12 Dec 2026); the empty `pins` keeps every fingerprint as it was, here and in export.py
+function styleFp(settings){return fnv(canon({pins:{light:{},dark:{}},settings:settings||{}}))}
 const today=()=>new Date().toISOString().slice(0,10);
 // A setup copied or downloaded, or a package saved: the app may hold that style next, so a later setup from this session
 // still fits it, and closing the app doesn't warn about it.
-function markSent(){noteSent(recipeSettings(),APP.pins);saveApp()}
+function markSent(){noteSent(recipeSettings());saveApp()}
 // The style now differs from everything the app could hold (as loaded or started, or anything sent since)
-function unsent(){const o=APP.origin;if(!o)return false;const cur=styleFp(recipeSettings(),APP.pins),known=new Set([...(o.style||[]),...(o.sent||[])]);
-  if(o.base){const keep=S;S=o.base.settings;known.add(styleFp(recipeSettings(),o.base.pins));S=keep}
+function unsent(){const o=APP.origin;if(!o)return false;const cur=styleFp(recipeSettings()),known=new Set([...(o.style||[]),...(o.sent||[])]);
+  if(o.base){const keep=S;S=o.base.settings;known.add(styleFp(recipeSettings()));S=keep}
   return !known.has(cur)}
-// Send to agent has nothing to send: a loaded app (not a new one) whose settings, pins and brand are as loaded. A setup
+// Send to agent has nothing to send: a loaded app (not a new one) whose settings and brand are as loaded. A setup
 // would only report "No token values changed". A new app always sends: its first setup writes every file.
-function sendIdle(){const o=APP.origin;if(!o||o.new||!o.base||!appLoaded())return false;let base;{const keep=S;S=o.base.settings;base=styleFp(recipeSettings(),o.base.pins);S=keep}
-  let br=false;try{br=brChanged()}catch(e){}return !br&&styleFp(recipeSettings(),APP.pins)===base}
+function sendIdle(){const o=APP.origin;if(!o||o.new||!o.base||!appLoaded())return false;let base;{const keep=S;S=o.base.settings;base=styleFp(recipeSettings());S=keep}
+  let br=false;try{br=brChanged()}catch(e){}return !br&&styleFp(recipeSettings())===base}
 function renderSendBtn(){const b=$('copy');if(!b)return;const idle=sendIdle();b.setAttribute('aria-disabled',String(idle));b.classList.toggle('idle',idle);
   b.title=idle?'No changes since you loaded it':''}
-function noteSent(settings,pins){if(!APP.origin)return;APP.origin.sent=[...new Set([...(APP.origin.sent||[]),styleFp(settings,pins)])].slice(-20)}
+function noteSent(settings){if(!APP.origin)return;APP.origin.sent=[...new Set([...(APP.origin.sent||[]),styleFp(settings)])].slice(-20)}
 // an app counts as loaded once its files were opened, or it was started here as a new app
 const appLoaded=()=>APP.source!=='No app loaded'||!!(APP.components||[]).length||!!Object.keys(APP.tokens||{}).length||!!APP.snapshot;
-try{const a=JSON.parse(localStorage.getItem('stylist.app.v1')||'null');if(a)APP={...APP,...a,pins:{light:{},dark:{},...(a.pins||{})}};if(APP.name==='Blueprint')APP.name='Your app';if(/^Built-in/.test(APP.source||'')){APP.tokens={};APP.components=[];APP.source='No app loaded'} /* the old built-in setup was Cast's: drop it unless an app was opened */if(APP.brand&&APP.brand.mark){mergeMark(APP.brand);mergeMark(APP.brandBase)}}catch(e){}
+try{const a=JSON.parse(localStorage.getItem('stylist.app.v1')||'null');if(a){APP={...APP,...a};delete APP.pins}if(APP.name==='Blueprint')APP.name='Your app';if(/^Built-in/.test(APP.source||'')){APP.tokens={};APP.components=[];APP.source='No app loaded'} /* the old built-in setup was Cast's: drop it unless an app was opened */if(APP.brand&&APP.brand.mark){mergeMark(APP.brand);mergeMark(APP.brandBase)}}catch(e){}
 const saveApp=()=>{try{localStorage.setItem('stylist.app.v1',JSON.stringify(APP))}catch(e){toast('Too big to remember after a reload')}};
 // names in each target: shadcn renames some core tokens; Stylist-only tokens get a stylist- prefix there
 const SHAD={background:'background',text:'foreground',surface:'card','text-subdued':'muted-foreground',border:'border',destructive:'destructive',accent:'primary','on-accent':'primary-foreground',hover:'accent'};
@@ -65,7 +66,6 @@ const RX_BACK={'color-background':'background','color-panel-solid':'surface','ac
 function rxOut(n){if(/^(gray|accent)-\d+$/.test(n))return n;const m=n.match(/^support-(\d+)$/);if(m)return radixNames().s+'-'+m[1];
   return {background:'color-background',surface:'color-panel-solid','on-accent':'accent-contrast'}[n]||'stylist-'+n}
 const inName=(tg,v)=>tg==='shadcn'||tg==='radix'?(v.startsWith('stylist-')?v.slice(8):(tg==='shadcn'?SHAD_BACK:RX_BACK)[v]||null):v;
-const pinKey=(tg,v)=>{const n=inName(tg,v);return (tg==='shadcn'||tg==='radix')&&!v.startsWith('stylist-')?'@'+tg+':'+v:n};
 let BG={mode:'white',color:'#f3efe8'};try{const b=JSON.parse(localStorage.getItem('stylist.bg.v1')||'null');if(b)BG={...BG,...b}}catch(e){}
 const saveBG=()=>{try{localStorage.setItem('stylist.bg.v1',JSON.stringify(BG))}catch(e){}};
 function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)<.18}

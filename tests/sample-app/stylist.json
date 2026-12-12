@@ -4,7 +4,7 @@
   "framework": 8,
   "app": "Fixture",
   "target": "css",
-  "exported": "2026-12-12T21:51:12.876Z",
+  "exported": "2026-12-12T22:13:08.843Z",
   "settings": {
     "appStyle": null,
     "accent": "black",
@@ -68,10 +68,6 @@
   },
   "fontFiles": [],
   "brand": [],
-  "pins": {
-    "light": {},
-    "dark": {}
-  },
   "snapshot": {
     "light": {
       "background": "oklch(0.962 0.000 0)",

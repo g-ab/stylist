@@ -184,7 +184,7 @@ async def main():
             S={...S,radius:16,fam:'teal'};APP.name='Fixture';APP.target='css';apply();return setupText()}""", fx_files)
         block = json.loads(setup[setup.index("{"):setup.rindex("}") + 1])
         keys = await pg.evaluate("RECIPE_KEYS.map(k=>SETTING_NAMES[k]||k)")
-        check("copy setup is a full recipe", set(keys) <= set(block["settings"]) and "pins" in block and block["settings"]["radius"] == 16, list(block)[:6])
+        check("copy setup is a full recipe", set(keys) <= set(block["settings"]) and "pins" not in block and block["settings"]["radius"] == 16, list(block)[:6])
         code_names = {"dens", "warm", "tint", "fam", "sat", "sup", "supFam", "sh", "h", "track", "shStr", "shSoft"}
         check("setups use plain setting names, none of the code's short ones", not (code_names & set(block["settings"])) and not (code_names & set((block["settings"].get("appStyle") or {}))), sorted(block["settings"]))
         steps = await pg.evaluate("$('copy').textContent")
@@ -865,6 +865,18 @@ async def main():
             check(f"export dialog at {w}x{h}", d["fits"] and d["button"] and d["files"] > 3 and not errors and ("download" not in d or d["download"].endswith("-stylist.zip")), {**d, "errors": errors[:2]})
             await pg.close()
 
+        # 11c. Hand edits to the core files (Custom tab): Stylist keeps none (no pins, 12 Dec 2026). A changed colour offers
+        # only Revert (Match where a control can make it); nothing can keep it, and old files' pins are dropped on opening.
+        pg, errors = await open_page(browser)
+        he = await pg.evaluate("""()=>{APP.review=[{id:'r1',kind:'changed',v:'accent',mode:'light',from:'#2563eb',to:'#1d4ed8'},{id:'r2',kind:'added',v:'brand-x',mode:'light',from:null,to:'#123456'}];
+            showView('cus');renderCustom();const b=[...document.querySelectorAll('#cusBody [data-rv]')].map(x=>x.dataset.rv),all=[...document.querySelectorAll('#cusBody [data-act]')].map(x=>x.dataset.act);
+            const old=migrate({stylist:2,framework:8,settings:{},pins:{light:{accent:'#1d4ed8'},dark:{}},changelog:[{a:1}]});
+            return {buttons:b,all,oldPins:'pins' in old,oldLog:'changelog' in old,derived:derive('light').accent}}""")
+        check("hand edits: only match or revert (no pin); old files' pins and changelog dropped on opening",
+              "pin" not in he["buttons"] and "revert" in he["buttons"] and "move" in he["buttons"] and "allpin" not in he["all"] and not he["oldPins"] and not he["oldLog"] and he["derived"] != "#1d4ed8" and not errors,
+              {**he, "errors": errors[:2]})
+        await pg.close()
+
         await browser.close()
 
     # 11b. Nothing unused or unreachable (CLAUDE.md, "Before building anything"): every function in src/js is called somewhere,
@@ -896,7 +908,8 @@ async def main():
             changed = sorted(k for k in before if after.get(k) != before[k])
             sj0, sj1 = json.loads((fx / "stylist.json").read_text()), json.loads((app / "stylist.json").read_text())
             set_changed = sorted(k for k in sj0["settings"] if sj1["settings"].get(k) != sj0["settings"][k])
-            same_app = (fx / "app-tokens.css").read_text() == (app / "app-tokens.css").read_text()
+            # values, not text: headers name the version and may be reworded
+            same_app = tokens_of((fx / "app-tokens.css").read_text()) == tokens_of((app / "app-tokens.css").read_text())
             check(f"fixture {fx.name}: opens and upgrades with no value changed", r.returncode == 0 and len(before) > 50 and len(sj0["settings"]) > 10 and not changed and not set_changed and same_app,
                   {"exit": r.returncode, "tokens": changed[:5], "settings": set_changed, "app tokens same": same_app, "out": r.stdout[-200:] if r.returncode else ""})
 

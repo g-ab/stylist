@@ -22,8 +22,8 @@ function showUse(el){const f=el.closest('.t-card')?.querySelector('.t-use');if(!
 for(const ev of ['mouseover','focusin'])document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('#tokBody [data-name]');if(el)showUse(el)});
 function renderTokens(){
   const t=tokens(),el=$('tokBody');if(!el||$('vTok').hidden)return;
-  const sw=(names,m)=>names.map(n=>`<div class="t-sw"><span class="t-chip" data-copy="${t[m][n]}" data-name="--${n}" tabindex="0" role="button" title="--${n} · click to copy the hex" style="background:${t[m][n]}"></span><b>${LABEL[n]}${APP.pins[m]&&APP.pins[m][n]!=null?' <span class="t-pin">pinned</span>':''}</b><code>--${n}</code><small>${short(t[m][n])}</small></div>`).join('');
-  // colours in use, laid out like the scales: one row per group, each colour labelled with the scale step it comes from, or custom / pinned
+  const sw=(names,m)=>names.map(n=>`<div class="t-sw"><span class="t-chip" data-copy="${t[m][n]}" data-name="--${n}" tabindex="0" role="button" title="--${n} · click to copy the hex" style="background:${t[m][n]}"></span><b>${LABEL[n]}</b><code>--${n}</code><small>${short(t[m][n])}</small></div>`).join('');
+  // colours in use, laid out like the scales: one row per group, each colour labelled with the scale step it comes from, or custom / fixed
   const CGROUPS=[['Base',['background','surface','text','text-subdued','border','hover']],['Overlay',['scrim']],['Accent',['accent','accent-hover','on-accent','accent-soft','accent-text','accent-border']],['Support',['support','support-hover','on-support','support-soft','support-text','support-border']],['Destructive',['destructive','destructive-hover','on-destructive','destructive-soft','destructive-text','destructive-border']],['Warning',['warning','warning-hover','on-warning','warning-soft','warning-text','warning-border']],['Success',['success','success-hover','on-success','success-soft','success-text','success-border']]];
   const srcOf=(v,m)=>{for(const f of ['gray','accent','support'])for(let i=1;i<=12;i++)if(t[m][f+'-'+i]===v)return f+' '+i;return STATUS_SRC[m][v]||null};
   const cell=(n,label,v,src,bg)=>`<div class="t-cc"><span class="t-st" data-copy="${v}" data-name="--${escH(n)}" data-label="${escH(label)}" data-src="${escH(src)}" tabindex="0" role="button" title="${escH(label)} · --${escH(n)} · ${escH(short(v))} · click to copy" style="background:linear-gradient(${v},${v}),${bg}"></span><b>${escH(label)}</b><small>${escH(src)}</small></div>`;
@@ -31,9 +31,9 @@ function renderTokens(){
   const lumOn=(v,bg)=>{const h=colorHex(v),b=colorHex(bg),c=i=>parseInt(h.slice(i,i+2),16),a=h.length>7?parseInt(h.slice(7,9),16)/255:1,mix=i=>a*c(i)+(1-a)*parseInt(b.slice(i,i+2),16);return relLum(mix(1),mix(3),mix(5))};
   const bySoft=(list,m)=>list.map(x=>[x,lumOn(x.v,t[m].surface)]).sort((p,q)=>m==='light'?q[1]-p[1]:p[1]-q[1]).map(p=>p[0]);
   const crow=(g,cells)=>`<div class="t-crow"><span class="t-sn">${g}</span><div class="t-cells">${cells}</div></div>`;
-  const cols=['light','dark'].map(m=>{const pin=n=>APP.pins[m]&&APP.pins[m][n]!=null;
-    const core=CGROUPS.map(([g,ns])=>crow(g,bySoft(ns.map(n=>({n,v:t[m][n]})),m).map(({n,v})=>cell(n,LABEL[n]||n,v,pin(n)?'pinned':srcOf(v,m)||'custom',t[m].surface)).join(''))).join('');
-    const app=bySoft(Object.entries(APP.tokens).map(([n,d])=>({n,d,v:resolveApp(d,m,t[m])})),m).map(({n,d,v})=>cell(n,LABEL[n]||n,v,d.ref?d.ref.replace(/-(\d+)$/,' $1')+((d.pct??100)<100?' · '+d.pct+'%':''):'pinned',t[m].surface)).join('');
+  const cols=['light','dark'].map(m=>{
+    const core=CGROUPS.map(([g,ns])=>crow(g,bySoft(ns.map(n=>({n,v:t[m][n]})),m).map(({n,v})=>cell(n,LABEL[n]||n,v,srcOf(v,m)||'custom',t[m].surface)).join(''))).join('');
+    const app=bySoft(Object.entries(APP.tokens).map(([n,d])=>({n,d,v:resolveApp(d,m,t[m])})),m).map(({n,d,v})=>cell(n,LABEL[n]||n,v,d.ref?d.ref.replace(/-(\d+)$/,' $1')+((d.pct??100)<100?' · '+d.pct+'%':''):'fixed',t[m].surface)).join('');
     return `<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${core}${app?crow('Your app',app):''}</div>`}).join('');
   const modes=`<div class="k-card t-card"><div class="blk-h"><div><h4>Colours in use</h4></div></div><div class="t-scls">${cols}</div>${USE_FOOT('colour')}</div>`;
   const type=t.type.map(s=>`<div class="t-ty"><span class="t-tn"><b>${s.name}</b><small>${s.size}px · ${s.weight}${s.mono?' · mono':''}</small></span><span class="t-ts" style="font:${s.weight} ${s.size}px/1.4 var(${s.mono?'--font-mono':'--font-ui'});${s.upper?'text-transform:uppercase;letter-spacing:.08em;':''}">${s.sample}</span></div>`).join('');
