@@ -1746,13 +1746,14 @@ const DEFAULTS={accent:'black',support:'neutrals',sup:'analogous',supFam:null,fa
  ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
 let S={...DEFAULTS},mode='light';
 // ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and pins, never component code ----
-const SCHEMA=1;     // stylist.json format version
-const FRAMEWORK=7;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. Bump when a property is added (e.g. shadows) and fill its default in migrate().
-// Stylist's version: <format>.<framework>. Bump the second number with FRAMEWORK, and also when a token is renamed.
+const SCHEMA=2;     // stylist.json format version. 2 (Stylist 2.0): plain setting names (SETTING_NAMES)
+const FRAMEWORK=8;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. 8 (Stylist 2.0): + status colours, scrim; plainer token and setting names. Bump when a property is added (e.g. shadows) and fill its default in migrate().
+// Stylist's version: <major>.<minor>, 2.0 being the first release (framework 8). Bump the minor with FRAMEWORK, and also
+// when a token is renamed; the major only for a change that breaks apps (CLAUDE.md, "Rules that keep upgrades safe").
 // Shown in the header and written into every app's files (stylist.json, the theme's header), so an upgrade knows where it starts.
-const VERSION='1.7';
+const VERSION='2.0';
 // what each framework added: an upgrade lists what's new since the app's version
-const FRAMEWORK_NOTES={}; // from the first release on: framework → what it added
+const FRAMEWORK_NOTES={8:'Stylist 2.0, the first release: status colours (destructive, warning, success), a scrim, and plainer token and setting names. Files from before 2.0 aren’t translated: re-send your setup from Stylist'}; // framework → what it added
 // Tokens renamed over time, e.g. {since:'2.1',from:'surface',to:'card'} (Stylist's own names, no --).
 // Exports keep each old name pointing to the new one, so app code written for an older version keeps working;
 // export.py lists where the app's code still uses an old name. Remove an entry only in a new major version.
@@ -2268,8 +2269,9 @@ const normComps=o=>(Array.isArray(o)?o:o.components||[]).filter(c=>c&&c.name).ma
 function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
   o.pins={light:{},dark:{},...(o.pins||{})};o.changelog=Array.isArray(o.changelog)?o.changelog:[];o.settings=o.settings||{};
   o.framework=+o.framework||1;
-  // no app was styled before the first release, so files from earlier versions get no translation: settings they
-  // lack fall back to DEFAULTS (sanitizeS). From the release on, a new setting adds a line here that keeps older files' look.
+  // Files from before 2.0 (framework < 8) get no translation: no app was styled before the first release, so settings
+  // they lack fall back to DEFAULTS (sanitizeS). From 2.0 on, each new setting adds a line here that keeps older files'
+  // look, e.g. if(o.framework<9)o.settings.newThing=<the value that looked like before>.
   if(v<SCHEMA)o.migratedFrom=v;return o}
 // the app's own Style as stored: kept only when it has what a Style needs (anything missing is filled by stOf())
 function validAppStyle(a){if(!a||typeof a!=='object'||!isFinite(+a.unit)||!a.h||typeof a.h!=='object')return null;

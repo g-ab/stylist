@@ -874,6 +874,27 @@ async def main():
 
         await browser.close()
 
+    # 12. Every released version's packages keep opening and upgrade unchanged (CLAUDE.md): each fixture in
+    # tests/fixtures (v<framework>-<library>, saved when that version shipped) is upgraded with export.py, and no token
+    # value, setting or app token may change. Add the current version's packages before the next FRAMEWORK bump.
+    import shutil, subprocess, tempfile
+    def tokens_of(css):
+        return dict(re.findall(r"^\s*(--[\w-]+):\s*(.+?);\s*$", css, re.M))
+    fixtures = sorted((root / "tests" / "fixtures").glob("v*-*"))
+    check("fixtures: saved packages for Plain CSS, shadcn and Radix from 2.0 on", {f.name.split("-", 1)[1] for f in fixtures if f.name.startswith("v8-")} == {"css", "shadcn", "radix"}, [f.name for f in fixtures])
+    for fx in fixtures:
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp) / fx.name
+            shutil.copytree(fx, app)
+            r = subprocess.run([sys.executable, str(root / "export.py"), str(app)], capture_output=True, text=True)
+            before, after = tokens_of((fx / "stylist-theme.css").read_text()), tokens_of((app / "stylist-theme.css").read_text())
+            changed = sorted(k for k in before if after.get(k) != before[k])
+            sj0, sj1 = json.loads((fx / "stylist.json").read_text()), json.loads((app / "stylist.json").read_text())
+            set_changed = sorted(k for k in sj0["settings"] if sj1["settings"].get(k) != sj0["settings"][k])
+            same_app = (fx / "app-tokens.css").read_text() == (app / "app-tokens.css").read_text()
+            check(f"fixture {fx.name}: opens and upgrades with no value changed", r.returncode == 0 and len(before) > 50 and len(sj0["settings"]) > 10 and not changed and not set_changed and same_app,
+                  {"exit": r.returncode, "tokens": changed[:5], "settings": set_changed, "app tokens same": same_app, "out": r.stdout[-200:] if r.returncode else ""})
+
     failed = [n for n, ok, _ in RESULTS if not ok]
     print(f"\n{len(RESULTS) - len(failed)}/{len(RESULTS)} passed")
     sys.exit(1 if failed else 0)

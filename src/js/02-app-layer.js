@@ -1,11 +1,12 @@
 // ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and pins, never component code ----
-const SCHEMA=1;     // stylist.json format version
-const FRAMEWORK=7;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. Bump when a property is added (e.g. shadows) and fill its default in migrate().
-// Stylist's version: <format>.<framework>. Bump the second number with FRAMEWORK, and also when a token is renamed.
+const SCHEMA=2;     // stylist.json format version. 2 (Stylist 2.0): plain setting names (SETTING_NAMES)
+const FRAMEWORK=8;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. 8 (Stylist 2.0): + status colours, scrim; plainer token and setting names. Bump when a property is added (e.g. shadows) and fill its default in migrate().
+// Stylist's version: <major>.<minor>, 2.0 being the first release (framework 8). Bump the minor with FRAMEWORK, and also
+// when a token is renamed; the major only for a change that breaks apps (CLAUDE.md, "Rules that keep upgrades safe").
 // Shown in the header and written into every app's files (stylist.json, the theme's header), so an upgrade knows where it starts.
-const VERSION='1.7';
+const VERSION='2.0';
 // what each framework added: an upgrade lists what's new since the app's version
-const FRAMEWORK_NOTES={}; // from the first release on: framework → what it added
+const FRAMEWORK_NOTES={8:'Stylist 2.0, the first release: status colours (destructive, warning, success), a scrim, and plainer token and setting names. Files from before 2.0 aren’t translated: re-send your setup from Stylist'}; // framework → what it added
 // Tokens renamed over time, e.g. {since:'2.1',from:'surface',to:'card'} (Stylist's own names, no --).
 // Exports keep each old name pointing to the new one, so app code written for an older version keeps working;
 // export.py lists where the app's code still uses an old name. Remove an entry only in a new major version.

@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0 · 12 Dec 2026 · the first release
+Stylist's foundations are settled: from here on, an app's files keep working with every later 2.x version, and upgrading
+never changes a value the app already has.
+- **What 2.0 brings together** (built 5–10 Dec): Neutrals, Accent (black or a hue) and Support as three colour controls;
+  Styles holding every control but colour; status colours (destructive, warning, success) and a scrim; plainer token
+  names (`--background`, `--surface`, `--text`, `--text-subdued`, `--border`, `--accent-soft`, `-hover`, `-border`…)
+  and setting names (`style`, `neutrals`, `containers`, `accentHue`…).
+- **Version numbers:** Stylist 2.0, framework 8, stylist.json format 2.
+
+### Upgrading
+- **Apps made before 2.0** (Stylist 1.x): their files aren't translated. Open the app in Stylist, check it looks right,
+  and Send to agent again; the assistant applies the setup and updates the app's code to the new token names
+  (`--paper` → `--background`, `--sheet` → `--surface`, `--ink` → `--text`, `--muted` → `--text-subdued`,
+  `--rule` → `--border`, `--fill-sel` → `--accent-soft`, `--accent-strong` → `--accent-hover`,
+  `--accent-line` → `--accent-border`, `--danger` → `--destructive`, `--bar` → `--bar-height`).
+- **From 2.0 on:** `export.py <app>` upgrades in place and keeps every value.
+
 ## 10 Dec 2026
 - **Tailwind classes without doubled words:** `text`, `text-subdued`, `text-accent`, `bg-page`, `bg-surface`, `bg-accent-soft`, `border-default`, `border-accent` and so on, instead of `text-text`, `bg-background` or `border-border`. Each colour only exists where it makes sense (no `bg-default`).
 - **Danger is now called destructive:** `--destructive`, `--destructive-hover`, `--on-destructive`, `--destructive-soft`, `--destructive-text` and `--destructive-border`, the same name shadcn uses.

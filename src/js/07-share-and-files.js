@@ -47,8 +47,9 @@ const normComps=o=>(Array.isArray(o)?o:o.components||[]).filter(c=>c&&c.name).ma
 function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
   o.pins={light:{},dark:{},...(o.pins||{})};o.changelog=Array.isArray(o.changelog)?o.changelog:[];o.settings=o.settings||{};
   o.framework=+o.framework||1;
-  // no app was styled before the first release, so files from earlier versions get no translation: settings they
-  // lack fall back to DEFAULTS (sanitizeS). From the release on, a new setting adds a line here that keeps older files' look.
+  // Files from before 2.0 (framework < 8) get no translation: no app was styled before the first release, so settings
+  // they lack fall back to DEFAULTS (sanitizeS). From 2.0 on, each new setting adds a line here that keeps older files'
+  // look, e.g. if(o.framework<9)o.settings.newThing=<the value that looked like before>.
   if(v<SCHEMA)o.migratedFrom=v;return o}
 // the app's own Style as stored: kept only when it has what a Style needs (anything missing is filled by stOf())
 function validAppStyle(a){if(!a||typeof a!=='object'||!isFinite(+a.unit)||!a.h||typeof a.h!=='object')return null;
