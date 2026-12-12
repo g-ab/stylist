@@ -22,6 +22,9 @@
   --chrome-gray-10: var(--gray-10);
   --chrome-hover: var(--hover);
   --chrome-on-accent: var(--on-accent);
+  --chrome-shadow-floating: var(--shadow-floating);
+  --chrome-shadow-overlay: var(--shadow-overlay);
+  --chrome-shadow-raised: var(--shadow-raised);
   --chrome-surface: var(--surface);
   --chrome-text: var(--text);
   --chrome-text-subdued: var(--text-subdued);

@@ -343,6 +343,9 @@
   --chrome-gray-10: var(--gray-10);
   --chrome-hover: var(--hover);
   --chrome-on-accent: var(--on-accent);
+  --chrome-shadow-floating: var(--shadow-floating);
+  --chrome-shadow-overlay: var(--shadow-overlay);
+  --chrome-shadow-raised: var(--shadow-raised);
   --chrome-surface: var(--surface);
   --chrome-text: var(--text);
   --chrome-text-subdued: var(--text-subdued);
@@ -364,7 +367,7 @@ aside{background:var(--chrome-background);border-right:1px solid var(--chrome-gr
 .aico{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:var(--radius-lg);background:none;color:var(--chrome-text-subdued);cursor:pointer}
 .aico:hover,.aico[aria-expanded="true"]{background:var(--chrome-hover);color:var(--chrome-text)}
 .aico svg,.amlist svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.amlist{position:absolute;right:0;top:calc(100% + 6px);z-index:35;width:220px;background:var(--chrome-surface);border:1px solid var(--chrome-gray-4);border-radius:var(--radius-menu);box-shadow:0 12px 32px rgba(0,0,0,.16);padding:4px}
+.amlist{position:absolute;right:0;top:calc(100% + 6px);z-index:35;width:220px;background:var(--chrome-surface);border:1px solid var(--chrome-gray-4);border-radius:var(--radius-menu);box-shadow:var(--chrome-shadow-overlay);padding:4px}
 .amlist[hidden]{display:none}
 .amlist button{display:flex;align-items:center;gap:9px;width:100%;padding:8px 9px;border:0;border-radius:var(--radius-md);background:none;font:inherit;color:var(--chrome-text);cursor:pointer;text-align:left}
 .amlist button:hover{background:var(--chrome-hover)}
@@ -375,7 +378,7 @@ aside{background:var(--chrome-background);border-right:1px solid var(--chrome-gr
 .ptabs{display:flex;gap:2px;margin:4px 12px 0;padding:3px;background:var(--chrome-hover);border-radius:var(--radius-segmented)}
 .ptabs button{flex:1;min-width:0;padding:0;height:34px;display:grid;place-items:center;border:0;border-radius:var(--radius-lg);background:none;color:var(--chrome-gray-10);cursor:pointer}
 .ptabs button:hover{color:var(--chrome-text)}
-.ptabs button[aria-selected="true"]{background:var(--chrome-surface);color:var(--chrome-text);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.ptabs button[aria-selected="true"]{background:var(--chrome-surface);color:var(--chrome-text);box-shadow:var(--chrome-shadow-raised)}
 .ptabs button:focus-visible{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:var(--chrome-focus-offset)}
 .ptabs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .grp[hidden]{display:none}
@@ -393,7 +396,7 @@ aside{background:var(--chrome-background);border-right:1px solid var(--chrome-gr
 .fbtn svg{width:10px;height:10px;flex:none;fill:none;stroke:var(--chrome-gray-10);stroke-width:1.4}
 .fbtn .cu{font:480 11.5px var(--chrome-sans);color:var(--chrome-gray-10);border:1px solid var(--chrome-gray-4);border-radius:var(--radius-sm);padding:1px 5px}
 .frow.drop .fbtn{border-color:var(--chrome-accent-border);border-style:dashed;background:var(--chrome-background)}
-.fpop{position:fixed;z-index:30;width:300px;height:420px;display:grid;grid-template-rows:auto 1fr auto;background:var(--chrome-surface);border:1px solid var(--chrome-gray-5);border-radius:var(--radius-menu);box-shadow:0 12px 32px rgba(0,0,0,.18);overflow:hidden}
+.fpop{position:fixed;z-index:30;width:300px;height:420px;display:grid;grid-template-rows:auto 1fr auto;background:var(--chrome-surface);border:1px solid var(--chrome-gray-5);border-radius:var(--radius-menu);box-shadow:var(--chrome-shadow-overlay);overflow:hidden}
 .fpop[hidden]{display:none}
 .fpop input{margin:8px;padding:7px 9px;border:1px solid var(--chrome-gray-5);border-radius:var(--radius-md);font:inherit;outline:none}
 .fpop input:focus{border-color:var(--chrome-accent-border)}
@@ -408,7 +411,7 @@ aside{background:var(--chrome-background);border-right:1px solid var(--chrome-gr
 .fup svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4}
 .segs{display:flex;gap:2px;padding:2px;background:var(--chrome-hover);border-radius:var(--radius-lg)}
 .segs button{flex:1;padding:6px 4px;border:0;border-radius:var(--radius-md);background:none;font:inherit;color:var(--chrome-text-subdued);cursor:pointer}
-.segs button[aria-pressed="true"]{background:var(--chrome-surface);color:var(--chrome-text);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.segs button[aria-pressed="true"]{background:var(--chrome-surface);color:var(--chrome-text);box-shadow:var(--chrome-shadow-raised)}
 input[type=range]{width:100%;margin:0;accent-color:var(--chrome-accent-border)}
 .hue{height:10px;border-radius:var(--radius-md);margin-bottom:6px;background:linear-gradient(90deg,oklch(.6 .17 0),oklch(.6 .17 60),oklch(.6 .17 120),oklch(.6 .17 180),oklch(.6 .17 240),oklch(.6 .17 300),oklch(.6 .17 360))}
 .warm{height:10px;border-radius:var(--radius-md);margin-bottom:6px;background:linear-gradient(90deg,oklch(.9 .03 250),oklch(.9 0 0),oklch(.9 .03 75))}
@@ -533,7 +536,7 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .rdot[hidden]{display:none}
 .grp h2 .rdot{margin:0 auto 0 6px}
 .bbtn .rdot{margin:0 3px 0 0}
-#rtip{position:fixed;z-index:1000;pointer-events:none;background:var(--chrome-surface);color:var(--chrome-text);border:1px solid var(--chrome-gray-4);border-radius:var(--radius-lg);box-shadow:0 4px 14px rgba(0,0,0,.1);padding:6px 10px;font:12.5px/1.35 var(--chrome-sans);max-width:260px}
+#rtip{position:fixed;z-index:1000;pointer-events:none;background:var(--chrome-surface);color:var(--chrome-text);border:1px solid var(--chrome-gray-4);border-radius:var(--radius-lg);box-shadow:var(--chrome-shadow-floating);padding:6px 10px;font:12.5px/1.35 var(--chrome-sans);max-width:260px}
 #rtip[hidden]{display:none}
 .sd-b{display:flex;justify-content:flex-end;gap:8px}.sd-b button{height:32px;padding:0 14px;border-radius:var(--radius-lg);font:inherit;font-weight:480;cursor:pointer}
 .sd-c{border:1px solid var(--chrome-gray-5);background:var(--chrome-surface);color:var(--chrome-text)}.sd-o{border:1px solid var(--chrome-accent-border);background:var(--chrome-accent);color:var(--chrome-on-accent)}
@@ -593,7 +596,7 @@ main.dk .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,25
 .mh .sp{flex:1}
 .mh .segs{width:180px;background:rgba(0,0,0,.06)}
 .mh .segs button{color:rgba(0,0,0,.6)}
-.mh .segs button[aria-pressed="true"]{background:rgba(255,255,255,.85);color:var(--chrome-text);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.mh .segs button[aria-pressed="true"]{background:rgba(255,255,255,.85);color:var(--chrome-text);box-shadow:var(--chrome-shadow-raised)}
 .frames{padding:20px;display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .frame{display:grid;gap:6px;min-width:0}
 .frame.wide{grid-column:1/-1}
@@ -683,14 +686,14 @@ body.noapp .tb-what{display:inline}
 .start .btn{height:34px;padding:0 14px;border-radius:var(--radius-lg)}
 .st-row input,.st-f input{height:34px}
 /* the app button: white, like the selected icon tab */
-.appbtn{height:36px;background:var(--chrome-surface);box-shadow:0 1px 2px rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.04);border-radius:var(--radius-lg)}
-.appbtn:hover,.appbtn[aria-expanded="true"]{background:var(--chrome-surface);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.1)}
+.appbtn{height:36px;background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised),0 0 0 1px rgba(0,0,0,.04);border-radius:var(--radius-lg)}
+.appbtn:hover,.appbtn[aria-expanded="true"]{background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised),0 0 0 1px rgba(0,0,0,.1)}
 /* panel icon tabs: no grey tray, square tabs */
 .ptabs{background:none;padding:0;gap:0;margin:6px 12px 0}
 .ptabs button{flex:0 0 auto;width:27px;height:27px;border-radius:var(--radius-lg)}
 .ptabs{justify-content:space-between}
 .ptabs button:hover{background:var(--chrome-hover)}
-.ptabs button[aria-selected="true"]{background:var(--chrome-surface);box-shadow:0 1px 2px rgba(0,0,0,.1),0 0 0 1px rgba(0,0,0,.04)}
+.ptabs button[aria-selected="true"]{background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised),0 0 0 1px rgba(0,0,0,.04)}
 .ptabs svg{width:17px;height:17px}
 /* view tabs: as tall as the buttons */
 .mh .segs.views{padding:2px;border-radius:var(--radius-lg)}
@@ -741,8 +744,8 @@ main.dk .modebtn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.
 aside input[type=range]{-webkit-appearance:none;appearance:none;height:18px;background:none;cursor:pointer}
 aside input[type=range]::-webkit-slider-runnable-track{height:4px;border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
 aside input[type=range]::-moz-range-track{height:4px;border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
-aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border:0;border-radius:50%;background:var(--chrome-surface);box-shadow:0 1px 3px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06)}
-aside input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--chrome-surface);box-shadow:0 1px 3px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06)}
+aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border:0;border-radius:50%;background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised),0 0 0 1px rgba(0,0,0,.06)}
+aside input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised),0 0 0 1px rgba(0,0,0,.06)}
 aside input[type=range]:focus-visible{outline:none}
 aside input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 4px var(--chrome-focus)}
 aside input[type=range]:disabled{cursor:not-allowed;opacity:.5}
@@ -750,7 +753,7 @@ aside input[type=range]:disabled{cursor:not-allowed;opacity:.5}
 /* ---------- heading bar layout (5 Dec): with an app loaded, a full-width bar on top (Stylist's symbol, the app menu, the
    branch chip; Export… and Send to agent on the right), the panel flush on the left, the workspace beside it.
    No app loaded: the start screen, its actions floating as before. */
-:root{--float:0 0 0 1px rgba(0,0,0,.06),0 2px 4px rgba(0,0,0,.04),0 10px 28px rgba(0,0,0,.08)}
+:root{--float:0 0 0 1px rgba(0,0,0,.06),var(--chrome-shadow-floating)}
 body:not(.noapp){display:block}
 body:not(.noapp)>.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:30;display:flex;align-items:center;gap:12px;padding:0 12px 0 16px;background:var(--chrome-background);border-bottom:1px solid var(--chrome-gray-4);box-sizing:border-box}
 body:not(.noapp)>.topbar .tb-l{display:flex;align-items:center;gap:10px;min-width:0}
@@ -882,7 +885,7 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 .view-pane[hidden]{display:none}
 .xmod{position:fixed;inset:0;z-index:40;background:rgba(20,25,30,.35);display:grid;place-items:center}
 .xmod[hidden]{display:none}
-.xcard{width:min(760px,92vw);height:min(620px,88vh);background:var(--chrome-surface);border-radius:var(--radius-xl);box-shadow:0 20px 60px rgba(0,0,0,.25);display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden}
+.xcard{width:min(760px,92vw);height:min(620px,88vh);background:var(--chrome-surface);border-radius:var(--radius-xl);box-shadow:var(--chrome-shadow-overlay);display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden}
 .xhead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}
 .xhead h2{margin:0;font-size:15px;font-weight:580}
 .xhead button{border:0;background:none;padding:6px;border-radius:var(--radius-md);cursor:pointer;color:var(--chrome-gray-10)}
@@ -890,7 +893,7 @@ body.noapp>.start{height:100%;padding:84px 24px 48px}
 .xhead svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
 .xfmt{display:flex;gap:2px;margin:6px 18px 10px;padding:2px;background:var(--chrome-hover);border-radius:var(--radius-lg)}
 .xfmt button{flex:1;padding:6px 8px;border:0;border-radius:var(--radius-md);background:none;font:inherit;color:var(--chrome-text-subdued);cursor:pointer}
-.xfmt button[aria-pressed="true"]{background:var(--chrome-surface);color:var(--chrome-text);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.xfmt button[aria-pressed="true"]{background:var(--chrome-surface);color:var(--chrome-text);box-shadow:var(--chrome-shadow-raised)}
 .xcode{margin:0 18px;overflow:auto;background:var(--chrome-background);border-radius:var(--radius-lg);padding:12px 14px;font:12px/1.55 var(--chrome-mono);color:var(--chrome-text);white-space:pre;tab-size:2}
 .xfoot{display:flex;align-items:center;gap:10px;padding:12px 18px 16px}
 .xfoot p{margin:0;flex:1;color:var(--chrome-gray-10);font-size:12px}
@@ -1467,7 +1470,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 .rv-show input{width:14px;height:14px;margin:0;accent-color:var(--chrome-destructive)}
 .rv .seg{display:flex;gap:2px;background:var(--chrome-background);border-radius:var(--radius-lg);padding:2px}
 .rv .seg button{height:26px;padding:0 10px;border:0;border-radius:var(--radius-md);background:none;font:480 12px var(--chrome-sans);color:var(--chrome-text);cursor:pointer}
-.rv .seg button[aria-pressed="true"]{background:var(--chrome-surface);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.rv .seg button[aria-pressed="true"]{background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised)}
 .rv .seg button:disabled{color:var(--chrome-gray-8);cursor:default}
 .rv-stage{display:flex;justify-content:center;min-height:0}
 /* sized by JS to the capture's proportions (at most 62% of the window's height), so outlines land on their places */

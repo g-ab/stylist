@@ -3,7 +3,7 @@
 .view-pane[hidden]{display:none}
 .xmod{position:fixed;inset:0;z-index:40;background:rgba(20,25,30,.35);display:grid;place-items:center}
 .xmod[hidden]{display:none}
-.xcard{width:min(760px,92vw);height:min(620px,88vh);background:var(--chrome-surface);border-radius:var(--radius-xl);box-shadow:0 20px 60px rgba(0,0,0,.25);display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden}
+.xcard{width:min(760px,92vw);height:min(620px,88vh);background:var(--chrome-surface);border-radius:var(--radius-xl);box-shadow:var(--chrome-shadow-overlay);display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden}
 .xhead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}
 .xhead h2{margin:0;font-size:15px;font-weight:580}
 .xhead button{border:0;background:none;padding:6px;border-radius:var(--radius-md);cursor:pointer;color:var(--chrome-gray-10)}
@@ -11,7 +11,7 @@
 .xhead svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
 .xfmt{display:flex;gap:2px;margin:6px 18px 10px;padding:2px;background:var(--chrome-hover);border-radius:var(--radius-lg)}
 .xfmt button{flex:1;padding:6px 8px;border:0;border-radius:var(--radius-md);background:none;font:inherit;color:var(--chrome-text-subdued);cursor:pointer}
-.xfmt button[aria-pressed="true"]{background:var(--chrome-surface);color:var(--chrome-text);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.xfmt button[aria-pressed="true"]{background:var(--chrome-surface);color:var(--chrome-text);box-shadow:var(--chrome-shadow-raised)}
 .xcode{margin:0 18px;overflow:auto;background:var(--chrome-background);border-radius:var(--radius-lg);padding:12px 14px;font:12px/1.55 var(--chrome-mono);color:var(--chrome-text);white-space:pre;tab-size:2}
 .xfoot{display:flex;align-items:center;gap:10px;padding:12px 18px 16px}
 .xfoot p{margin:0;flex:1;color:var(--chrome-gray-10);font-size:12px}
