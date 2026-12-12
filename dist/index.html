@@ -645,7 +645,7 @@ body.noapp .tb-what{display:inline}
 .st-head h2{font-size:32px;font-weight:580;letter-spacing:-.01em;margin-bottom:10px}
 .st-head p,.st-card p{color:var(--chrome-text-subdued);line-height:1.5}
 .st-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8);width:100%}
-@media (max-width:860px){.st-cards{grid-template-columns:1fr}}
+@media (max-width:860px){.st-cards{grid-template-columns:minmax(0,1fr)}}
 .st-card{background:var(--chrome-surface);border:1px solid var(--chrome-gray-4);border-radius:var(--radius-2xl);padding:var(--space-12);display:flex;flex-direction:column;gap:14px;margin:0}
 .st-card h3{font-size:17px;font-weight:580;margin-bottom:var(--space-2)}
 .st-ico svg{width:28px;height:28px;fill:none;stroke:var(--chrome-text);stroke-width:1.2}
