@@ -4,7 +4,7 @@
   "framework": 8,
   "app": "Stylist",
   "target": "css",
-  "exported": "2026-12-12T23:21:26.277Z",
+  "exported": "2026-12-12T23:31:37.061Z",
   "settings": {
     "appStyle": {
       "name": "Stylist",
@@ -124,7 +124,7 @@
       "str": 100
     },
     "icons": {
-      "set": "lucide",
+      "set": "phosphor",
       "stroke": 2,
       "weight": "regular"
     },
@@ -133,7 +133,12 @@
     }
   },
   "fontFiles": [],
-  "brand": [],
+  "brand": [
+    "brand/logo.svg",
+    "brand/mark.svg",
+    "brand/favicon.svg",
+    "brand/README.md"
+  ],
   "snapshot": {
     "light": {
       "background": "oklch(0.962 0.003 75)",
@@ -241,7 +246,6 @@
       "space-8": "32px",
       "space-12": "48px",
       "space-16": "64px",
-      "icon-stroke": "2",
       "tracking": "0em",
       "tracking-tighter": "-0.05em",
       "tracking-tight": "-0.025em",

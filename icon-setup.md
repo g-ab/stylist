@@ -1,6 +1,6 @@
-# Icons: Lucide, stroke 2
+# Icons: Phosphor (regular)
 
-1. `npm install lucide-react` (ISC licence)
-2. Import `stylist-icons.css` once, after `stylist-theme.css`.
+1. `npm install @phosphor-icons/react` (MIT licence)
+2. Wrap the app once in `<StylistIcons>` from `stylist-icons.tsx`. Plain HTML instead: `@phosphor-icons/web` with the class `ph-regular`.
 
-Filled or one-off bold icons stay a per-case choice in code.
+A different weight on one icon stays a per-case choice in code (`weight` on that icon).
