@@ -1,6 +1,7 @@
 # Changelog
 
 ## 13 Dec 2026
+- **Progress shows task rows:** on the Move onto Stylist screen, both before and after your review, each step is now a row of its own: a green check and Done when it's finished, a spinning ring with its number while it runs, a plain ring while it waits. Counts sit on the right (4 screens, 37 changes); click a row for its details. The step in progress opens by itself and says when your assistant last gave news. When GitHub can't be read, that step turns red and says so while Stylist keeps trying; when the assistant has gone quiet, it says No news. The Progress card is now as wide as the card next to it.
 - **The App preview tab is gone.** It showed the same components as the Custom tab's Custom components card, which also says whether each follows the control heights and flags tokens the library doesn't define. The app's components now live in Custom only; APPLY.md, the app's AGENTS.md section and export.py's reminder point there.
 - **Panel titles without readouts:** the grey value at the right of each group title ("black · 100%", "or drop a file", "0em", "80 · 160 · 240 ms"…) is gone; the controls show the values.
 - **Reset dots don't move anything:** when a value changes and its reset dot appears, the label keeps its place: no line gets taller and no label wraps.

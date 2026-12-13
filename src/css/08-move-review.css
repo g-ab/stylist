@@ -6,27 +6,14 @@
 .mv-head h2{font-size:28px;font-weight:580;letter-spacing:-.01em}
 .mv-head p{color:var(--chrome-text-subdued);line-height:1.55;font-size:15px}
 .mv-cols{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:flex-start}
-.mv-ask{flex:999 1 500px;min-width:0}
-.mv-prog{flex:1 1 320px;min-width:0}
+.mv-ask{flex:1 1 420px;min-width:0}
+.mv-prog{flex:1 1 420px;min-width:0}
 .st-move h3{font-size:16px;font-weight:580}
 .mv-line{display:flex;gap:var(--space-4);align-items:center}
 .mv-line code{flex:1;min-width:0;background:var(--chrome-surface);border:1px solid var(--chrome-gray-4);border-radius:var(--radius-lg);padding:9px 11px;font:12px/1.5 var(--chrome-mono);color:var(--chrome-text);overflow-wrap:anywhere;user-select:all}
 .mv-notes{margin:0;padding:var(--space-6) 0 0;border-top:1px solid var(--chrome-gray-4);list-style:none;display:flex;flex-direction:column;gap:var(--space-4);font-size:var(--text-base);color:var(--chrome-text-subdued);line-height:1.5}
 .mv-notes b{font-weight:580;color:var(--chrome-text)}.mv-notes code{font:12px var(--chrome-mono)}
 .mv-ph{display:flex;align-items:baseline;gap:var(--space-4)}.mv-ph h3{flex:1}.mv-ph span{font-size:12px;color:var(--chrome-text-subdued)}.mv-ph .st-lnk{font-size:12px;color:var(--chrome-text-subdued)}
-.mv-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-6)}
-.mv-steps li{display:flex;gap:10px;align-items:flex-start}
-.mv-steps li>span:not(.mv-dot):not(.sr-only){display:flex;flex-direction:column;gap:var(--space-1)}
-.mv-steps b{font-weight:480}.mv-steps small{font-size:12px;color:var(--chrome-text-subdued)}
-.mv-steps li.todo b{color:var(--chrome-gray-9)}
-.mv-dot{flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--chrome-gray-7);display:flex;align-items:center;justify-content:center}
-.mv-steps li.done .mv-dot{background:var(--chrome-accent);border:0}
-.mv-steps li.done .mv-dot::after{content:'';width:8px;height:4px;border:solid var(--chrome-surface);border-width:0 0 1.5px 1.5px;transform:translateY(-1px) rotate(-45deg)}
-.mv-steps li.now .mv-dot{border:2px solid var(--chrome-accent-border)}.mv-steps li.now .mv-dot::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--chrome-accent)}
-/* the step in progress breathes, so a waiting screen doesn't look frozen */
-@media (prefers-reduced-motion:no-preference){.mv-steps li.now .mv-dot::after{animation:mvPulse 1.6s ease-in-out infinite}}
-@keyframes mvPulse{50%{transform:scale(.45);opacity:.45}}
-.mv-steps li.note{font-size:12.5px;color:var(--chrome-text-subdued);background:var(--chrome-surface);border-radius:var(--radius-lg);padding:var(--space-4) 10px}
 .mv-note{font-size:12.5px;line-height:1.5;color:var(--chrome-text);background:var(--chrome-surface);border-radius:var(--radius-lg);padding:var(--space-4) 10px}
 .mv-note.err{color:var(--chrome-destructive-text)}
 .mv-note.stale{color:var(--chrome-warning-text);background:var(--chrome-warning-soft)}

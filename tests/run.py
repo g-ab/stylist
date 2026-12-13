@@ -255,6 +255,33 @@ async def main():
             r6 = subprocess.run([sys.executable, str(root / "export.py"), str(empty)], capture_output=True, text=True)
             check("export.py asks for a setup on a new app", r6.returncode == 1 and "first time" in r6.stderr, r6.stderr[-200:])
 
+        # Task rows (15-task-rows.js): a mark per status, the running row opens by itself, a click sticks, nothing jumps,
+        # and the status colours come from Stylist's own app tokens, so they change with dark mode
+        tr = await pg.evaluate("""async()=>{const ol=document.createElement('ol');ol.style.width='420px';document.body.append(ol);
+          const rows=s=>[{key:'a',label:'Read',status:'done',details:[{label:'Files',meta:3}]},
+            {key:'b',label:'Match',amount:'7 changes',status:s,step:2,details:[{label:'Places',meta:12},{label:'Last news',ago:Date.now()-30000}]},
+            {key:'c',label:'Review',status:'waiting',step:3},
+            {key:'d',label:'Push',status:'failed',step:4,pill:{text:'Can’t reach GitHub',tone:'destructive',retry:true},details:[{label:'Trying again'}]}];
+          const wait=()=>new Promise(r=>setTimeout(r,400)),li=k=>ol.querySelector(`[data-key=${k}]`),hd=k=>li(k).querySelector('.tr-head');
+          taskRows(ol,rows('running'));await wait();
+          const o={marks:[...ol.children].map(x=>{const m=x.querySelector('.tr-mark');return x.dataset.st+':'+(m.querySelector('.tr-badge.ok')?'ok':m.querySelector('.tr-badge.bad')?'bad':m.querySelector('.tr-ring.on')?'spin':m.querySelector('.tr-ring')?'ring':'?')+':'+(m.querySelector('b')?.textContent||'')}),
+            pills:[...ol.children].map(x=>{const p=x.querySelector('.tr-pill');return p.hidden?'':p.textContent+'/'+p.dataset.tone}),
+            open:[...ol.children].map(x=>x.hasAttribute('data-open')),waitingBtn:hd('c').disabled,ago:li('b').querySelector('[data-ago]').textContent};
+          const h0=hd('b').getBoundingClientRect().height,t0=hd('c').getBoundingClientRect().top;
+          hd('b').click();await wait();o.closedByClick=!li('b').hasAttribute('data-open')&&hd('b').getAttribute('aria-expanded')==='false';
+          o.headSame=hd('b').getBoundingClientRect().height===h0;o.below=Math.round(t0-hd('c').getBoundingClientRect().top);
+          const same=li('b');taskRows(ol,rows('running'));o.kept=li('b')===same&&!li('b').hasAttribute('data-open');
+          taskRows(ol,rows('done'));o.doneNow=li('b').dataset.st==='done'&&li('b').querySelector('.tr-badge.ok')!==null;
+          const ok=()=>getComputedStyle(li('a').querySelector('.tr-badge')).backgroundColor,pill=()=>getComputedStyle(li('a').querySelector('.tr-pill')).backgroundColor;
+          o.light=[ok(),pill()];document.documentElement.dataset.theme='dark';o.dark=[ok(),pill()];document.documentElement.dataset.theme='light';
+          ol.remove();return o}""")
+        check("task rows: done, running, waiting and failed marks, each step's number in its ring", tr["marks"] == ["done:ok:", "running:spin:2", "waiting:ring:3", "failed:bad:"]
+              and tr["pills"] == ["Done/success", "", "", "Can’t reach GitHub/destructive"] and tr["ago"] == "30 s ago", tr)
+        check("task rows: running and failed rows open by themselves, a click closes and sticks, a row with no details can't open",
+              tr["open"] == [False, True, False, True] and tr["waitingBtn"] and tr["closedByClick"] and tr["kept"] and tr["doneNow"], tr)
+        check("task rows: opening and closing moves no header, only the rows below", tr["headSame"] and tr["below"] > 0, tr)
+        check("task rows: status colours from --chrome-* app tokens, different in dark mode", all(tr["light"]) and "rgba(0, 0, 0, 0)" not in tr["light"] and tr["light"][0] != tr["dark"][0] and tr["light"][1] != tr["dark"][1], tr)
+
         check("no page errors (main page)", not errors, errors[:3])
         await pg.close()
 
@@ -318,7 +345,7 @@ async def main():
         await gh.fill("#stRepo", "g-ab/plain")
         await gh.click("#stGhGo")
         await gh.wait_for_timeout(500)
-        m1 = await gh.evaluate("({move:!$('stMove').hidden,home:$('stHome').hidden,mod:$('ghmod').hidden,title:$('mvTitle').textContent,line:$('mvLine').textContent,steps:[...$('mvSteps').children].map(li=>li.className),open:$('mvOpen').hidden,mv:JSON.parse(sessionStorage.getItem('stylist.move.v1')||'null')})")
+        m1 = await gh.evaluate("({move:!$('stMove').hidden,home:$('stHome').hidden,mod:$('ghmod').hidden,title:$('mvTitle').textContent,line:$('mvLine').textContent,steps:[...$('mvSteps').children].map(li=>({done:'done',running:'now',waiting:'todo',failed:'failed'})[li.dataset.st]),open:$('mvOpen').hidden,mv:JSON.parse(sessionStorage.getItem('stylist.move.v1')||'null')})")
         check("move: no Stylist files → Move onto Stylist, no dialog", m1["move"] and m1["home"] and m1["mod"] and "g-ab/plain isn’t on Stylist yet" == m1["title"], m1)
         check("move: the line names the repo and MIGRATE.md, matching the app's look", m1["line"] == "Move github.com/g-ab/plain onto Stylist, matching its look: follow https://github.com/g-ab/stylist/blob/main/MIGRATE.md", m1["line"])
         check("move: no choice before the move (every move matches the app)", await gh.evaluate("!document.getElementById('mvPick')"), "mvPick present")
@@ -326,7 +353,7 @@ async def main():
         push("progress.json", {"step": "captured", "screens": 2})
         await gh.evaluate("mvPoll()")
         await gh.wait_for_timeout(300)
-        m2 = await gh.evaluate("({steps:[...$('mvSteps').children].map(li=>li.className+':'+li.querySelector('small').textContent)})")
+        m2 = await gh.evaluate("({steps:[...$('mvSteps').children].map(li=>({done:'done',running:'now',waiting:'todo',failed:'failed'})[li.dataset.st]+':'+li.querySelector('.tr-amt').textContent)})")
         check("move: progress read from stylist-review", m2["steps"][2] == "done:2 screens" and m2["steps"][3].startswith("now"), m2)
         shots = [{"id": "start", "name": "Start", "w": 1440, "h": 900, "before": "screens/start.png", "after": "screens/start-after.png"},
                  {"id": "phone", "name": "Start · phone", "w": 390, "h": 844, "before": "screens/phone.png", "after": "screens/phone-after.png"}]
@@ -339,7 +366,7 @@ async def main():
         push("progress.json", {"step": "ready", "screens": 2, "changes": 3, "places": 93, "note": "Ready when you are."})
         await gh.evaluate("mvPoll()")
         await gh.wait_for_timeout(300)
-        m3 = await gh.evaluate("({open:!$('mvOpen').hidden,note:$('mvNote').textContent,steps:[...$('mvSteps').children].map(li=>li.className)})")
+        m3 = await gh.evaluate("({open:!$('mvOpen').hidden,note:$('mvNote').textContent,steps:[...$('mvSteps').children].map(li=>({done:'done',running:'now',waiting:'todo',failed:'failed'})[li.dataset.st])})")
         check("move: review ready → Open the review", m3["open"] and m3["steps"] == ["done"] * 5 and "Ready when you are." in m3["note"], m3)
         await gh.click("#mvOpen")
         await gh.wait_for_timeout(600)
@@ -357,7 +384,8 @@ async def main():
         check("review: Next screen → the next screen and its changes", r3["name"] == "Start · phone" and r3["cards"] == ["corners-9", "type-10"] and r3["segs"] == ["on", " cur"] and r3["next"] == "Finish the review" and r3["sample"], r3)
         await gh.click("#rvNextCh")
         await gh.wait_for_timeout(300)
-        steps = "[...$('mvSteps').children].map(li=>li.className)"
+        steps = "[...$('mvSteps').children].map(li=>({done:'done',running:'now',waiting:'todo',failed:'failed'})[li.dataset.st])"
+        details = "[...document.querySelectorAll('#mvSteps .tr-details li')].map(d=>[...d.children].map(c=>c.textContent).join(' ')).join(' | ')"
         r4 = await gh.evaluate("({rv:document.body.classList.contains('reviewing'),move:!$('stMove').hidden,title:$('mvTitle').textContent,line:$('mvLine').textContent,sum:$('mvSum').textContent,back:$('mvBack').textContent,phase:MV.phase,steps:" + steps + ",stepsText:[...$('mvSteps').children].map(li=>li.textContent)})")
         check("done: back on the Move layout, with the line to paste back", not r4["rv"] and r4["move"] and r4["title"] == "Applying your review to g-ab/plain" and r4["phase"] == "apply"
               and r4["line"] == "Apply the Stylist review on stylist-review (made 2026-12-02T10:00:00Z)." and "Every change uses Stylist’s tokens" in r4["sum"] and "All 3 changes use Stylist’s tokens" in " ".join(r4["stepsText"])
@@ -377,10 +405,10 @@ async def main():
         push("progress.json", {"step": "applying", "note": "Got your line: applying it"})
         await gh.click("#mvCheck")
         await gh.wait_for_timeout(400)
-        rr = await gh.evaluate("({steps:" + steps + ",text:$('mvSteps').textContent,note:$('mvNote').textContent,loaded:appLoaded()})")
+        rr = await gh.evaluate("({steps:" + steps + ",text:" + details + ",note:$('mvNote').textContent,loaded:appLoaded()})")
         check("done: 'applying' shows, and the editor waits until it's applied", rr["steps"] == ["done", "done", "now", "todo"] and "Applying on stylist-review" in rr["text"] and "Got your line" in rr["note"] and not rr["loaded"], rr)
-        stale = await gh.evaluate("MV.changedAt=Date.now()-11*60000;MV.prog.at=null;mvTick();({on:!$('mvStale').hidden,t:$('mvStale').textContent})")
-        check("waiting: a hint when the assistant has been quiet for 10 minutes", stale["on"] and "No news from your assistant for 11 minutes" in stale["t"], stale)
+        stale = await gh.evaluate("MV.changedAt=Date.now()-11*60000;MV.prog.at=null;mvTick();({on:!$('mvStale').hidden,t:$('mvStale').textContent,pill:(e=>e&&!e.hidden?e.textContent+'/'+e.dataset.tone:'')($('mvSteps').querySelector('[data-st=running] .tr-pill'))})")
+        check("waiting: a hint when the assistant has been quiet for 10 minutes, and 'No news' on the running step", stale["on"] and "No news from your assistant for 11 minutes" in stale["t"] and stale["pill"] == "No news/warning", stale)
         push("progress.json", {"step": "applied", "pr": "https://github.com/g-ab/plain/pull/3"})
         await gh.click("#mvCheck")
         await gh.wait_for_timeout(1000)

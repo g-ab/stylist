@@ -324,6 +324,7 @@
   --chrome-background: var(--background);
   --chrome-border: var(--border);
   --chrome-destructive: var(--destructive);
+  --chrome-destructive-soft: var(--destructive-soft);
   --chrome-destructive-text: var(--destructive-text);
   --chrome-focus: var(--focus);
   --chrome-focus-offset: var(--focus-offset);
@@ -339,9 +340,14 @@
   --chrome-gray-10: var(--gray-10);
   --chrome-hover: var(--hover);
   --chrome-on-accent: var(--on-accent);
+  --chrome-on-destructive: var(--on-destructive);
+  --chrome-on-success: var(--on-success);
   --chrome-shadow-floating: var(--shadow-floating);
   --chrome-shadow-overlay: var(--shadow-overlay);
   --chrome-shadow-raised: var(--shadow-raised);
+  --chrome-success: var(--success);
+  --chrome-success-soft: var(--success-soft);
+  --chrome-success-text: var(--success-text);
   --chrome-surface: var(--surface);
   --chrome-text: var(--text);
   --chrome-text-subdued: var(--text-subdued);
@@ -1412,27 +1418,14 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .mv-head h2{font-size:28px;font-weight:580;letter-spacing:-.01em}
 .mv-head p{color:var(--chrome-text-subdued);line-height:1.55;font-size:15px}
 .mv-cols{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:flex-start}
-.mv-ask{flex:999 1 500px;min-width:0}
-.mv-prog{flex:1 1 320px;min-width:0}
+.mv-ask{flex:1 1 420px;min-width:0}
+.mv-prog{flex:1 1 420px;min-width:0}
 .st-move h3{font-size:16px;font-weight:580}
 .mv-line{display:flex;gap:var(--space-4);align-items:center}
 .mv-line code{flex:1;min-width:0;background:var(--chrome-surface);border:1px solid var(--chrome-gray-4);border-radius:var(--radius-lg);padding:9px 11px;font:12px/1.5 var(--chrome-mono);color:var(--chrome-text);overflow-wrap:anywhere;user-select:all}
 .mv-notes{margin:0;padding:var(--space-6) 0 0;border-top:1px solid var(--chrome-gray-4);list-style:none;display:flex;flex-direction:column;gap:var(--space-4);font-size:var(--text-base);color:var(--chrome-text-subdued);line-height:1.5}
 .mv-notes b{font-weight:580;color:var(--chrome-text)}.mv-notes code{font:12px var(--chrome-mono)}
 .mv-ph{display:flex;align-items:baseline;gap:var(--space-4)}.mv-ph h3{flex:1}.mv-ph span{font-size:12px;color:var(--chrome-text-subdued)}.mv-ph .st-lnk{font-size:12px;color:var(--chrome-text-subdued)}
-.mv-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-6)}
-.mv-steps li{display:flex;gap:10px;align-items:flex-start}
-.mv-steps li>span:not(.mv-dot):not(.sr-only){display:flex;flex-direction:column;gap:var(--space-1)}
-.mv-steps b{font-weight:480}.mv-steps small{font-size:12px;color:var(--chrome-text-subdued)}
-.mv-steps li.todo b{color:var(--chrome-gray-9)}
-.mv-dot{flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--chrome-gray-7);display:flex;align-items:center;justify-content:center}
-.mv-steps li.done .mv-dot{background:var(--chrome-accent);border:0}
-.mv-steps li.done .mv-dot::after{content:'';width:8px;height:4px;border:solid var(--chrome-surface);border-width:0 0 1.5px 1.5px;transform:translateY(-1px) rotate(-45deg)}
-.mv-steps li.now .mv-dot{border:2px solid var(--chrome-accent-border)}.mv-steps li.now .mv-dot::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--chrome-accent)}
-/* the step in progress breathes, so a waiting screen doesn't look frozen */
-@media (prefers-reduced-motion:no-preference){.mv-steps li.now .mv-dot::after{animation:mvPulse 1.6s ease-in-out infinite}}
-@keyframes mvPulse{50%{transform:scale(.45);opacity:.45}}
-.mv-steps li.note{font-size:12.5px;color:var(--chrome-text-subdued);background:var(--chrome-surface);border-radius:var(--radius-lg);padding:var(--space-4) 10px}
 .mv-note{font-size:12.5px;line-height:1.5;color:var(--chrome-text);background:var(--chrome-surface);border-radius:var(--radius-lg);padding:var(--space-4) 10px}
 .mv-note.err{color:var(--chrome-destructive-text)}
 .mv-note.stale{color:var(--chrome-warning-text);background:var(--chrome-warning-soft)}
@@ -1503,6 +1496,66 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 .rv-smp{display:flex;gap:var(--space-6);align-items:baseline;background:var(--chrome-background);border-radius:var(--radius-lg);padding:var(--space-4) 10px;color:var(--chrome-text-subdued);overflow:hidden}
 .rv-smp i{font-style:normal;color:var(--chrome-gray-9)}
 .rv-panel>.btn.pri{height:34px;border-radius:var(--radius-lg)}
+/* Task rows (15-task-rows.js): steps an agent works through over time. Capsules: one raised row per step, fully
+   rounded while closed, smaller corners when open. Colours through --chrome-* app tokens, motion through the core
+   motion tokens (movement drops out with reduced motion; spinners stop). */
+.tr{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-2)}
+.tr-row{--tr-h:calc(var(--control-lg) + var(--space-1));--tr-pad:calc((var(--tr-h) - var(--control-xs)) / 2);background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised);border-radius:calc(var(--tr-h) / 2);overflow:hidden;transition:border-radius var(--motion-slow) var(--ease-slow)}
+.tr-row[data-open]{border-radius:var(--radius-lg)}
+.tr-row:has(.tr-head:focus-visible){outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:var(--chrome-focus-offset)}
+.tr-head{display:flex;align-items:center;gap:var(--space-3);width:100%;height:var(--tr-h);padding:0 var(--space-3) 0 var(--tr-pad);border:0;background:none;font:inherit;font-size:var(--text-base);color:var(--chrome-text);text-align:left;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-fast)}
+.tr-head:hover:not(:disabled){background:var(--chrome-hover)}
+.tr-head:focus-visible{outline:none}
+.tr-head:disabled{cursor:default;opacity:1}
+.tr-head:disabled .tr-caret{visibility:hidden}
+.tr-mark{flex:none;width:var(--control-xs);height:var(--control-xs);display:flex;align-items:center;justify-content:center}
+.tr-label{flex:1;min-width:6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:480}
+.tr-row[data-st=waiting] .tr-label{color:var(--chrome-text-subdued)}
+.tr-amt{flex:none;font-size:12px;color:var(--chrome-text-subdued);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr-amt:empty{display:none}
+.tr-pill{flex:none;display:inline-flex;align-items:center;gap:var(--space-1);height:var(--control-xs);padding:0 var(--space-2);border-radius:var(--radius-pill);font-size:12px;font-weight:480;white-space:nowrap;animation:trFade var(--motion-slow) var(--ease-slow) both}
+.tr-pill[hidden]{display:none}
+.tr-pill[data-tone=success]{background:var(--chrome-success-soft);color:var(--chrome-success-text)}
+.tr-pill[data-tone=warning]{background:var(--chrome-warning-soft);color:var(--chrome-warning-text)}
+.tr-pill[data-tone=destructive]{background:var(--chrome-destructive-soft);color:var(--chrome-destructive-text)}
+.tr-retry{width:12px;height:12px;fill:currentColor}
+.tr-caret{flex:none;width:16px;height:16px;margin-left:calc(-1 * var(--space-1));fill:var(--chrome-text-subdued);transition:rotate var(--motion-slow) var(--ease-slow)}
+.tr-row[data-open] .tr-caret{rotate:180deg}
+
+/* marks: a badge when done or failed, a ring with the step number while running or waiting */
+.tr-badge{position:relative;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;animation:trPop var(--motion-slow) var(--ease-slow) both}
+.tr-badge.ok{background:var(--chrome-success);color:var(--chrome-on-success)}
+.tr-badge.ok::after{content:'';width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.tr-badge.bad{background:var(--chrome-destructive);color:var(--chrome-on-destructive)}
+.tr-badge.bad::before,.tr-badge.bad::after{content:'';position:absolute;width:10px;height:2px;border-radius:1px;background:currentColor;rotate:45deg}
+.tr-badge.bad::after{rotate:-45deg}
+.tr-ring{position:relative;width:var(--control-xs);height:var(--control-xs);display:flex;align-items:center;justify-content:center}
+.tr-ring svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:2}
+.tr-track{stroke:var(--chrome-gray-5)}
+.tr-arc{stroke:var(--chrome-accent);stroke-linecap:round}
+.tr-ring b{position:relative;font-size:11px;font-weight:580;font-variant-numeric:tabular-nums;color:var(--chrome-text)}
+.tr-row[data-st=waiting] .tr-ring b{color:var(--chrome-text-subdued)}
+
+/* details: drop down under the row, a thin line under the mark */
+.tr-more{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows var(--motion-slow) var(--ease-slow),opacity var(--motion-slow) var(--ease-slow),visibility 0s var(--motion-slow)}
+.tr-row[data-open] .tr-more{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+.tr-more>div{min-height:0;overflow:hidden}
+.tr-body{display:grid;grid-template-columns:var(--control-xs) minmax(0,1fr);gap:var(--space-3);padding:0 var(--space-3) var(--space-3) var(--tr-pad)}
+.tr-rail{justify-self:center;width:1px;background:var(--chrome-border)}
+.tr-details{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-2);font-size:12px;line-height:1.4;color:var(--chrome-text-subdued)}
+.tr-details li{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}
+.tr-meta{flex:none;font-family:var(--chrome-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr-row[data-open] .tr-details li{animation:trUp var(--motion-slow) var(--ease-slow) both;animation-delay:calc(var(--j) * 60ms + 80ms)}
+.tr-new{animation:trUp var(--motion-slow) var(--ease-slow) both;animation-delay:calc(var(--i) * 80ms)}
+
+@media (prefers-reduced-motion:no-preference){
+  .tr-ring.on svg{animation:trSpin 1.1s linear infinite}
+  .tr-retry{animation:trSpin 1.2s linear infinite}
+}
+@keyframes trUp{from{opacity:0;translate:0 calc(6px * var(--motion-move))}}
+@keyframes trFade{from{opacity:0}}
+@keyframes trPop{from{opacity:0;scale:calc(1 - .6 * var(--motion-move))}}
+@keyframes trSpin{to{rotate:360deg}}
 </style>
 </head>
 <body>
@@ -1584,7 +1637,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
           <li><b>Fonts in screenshots:</b> the assistant’s browser can’t load web fonts. Type is reviewed live here instead.</li>
         </ul></div>
       <div class="st-card mv-prog"><div class="mv-ph"><h3>Progress</h3><span id="mvChecked">checks the repo every 15 s</span><button class="st-lnk" id="mvCheck" type="button">Check now</button></div>
-        <ol class="mv-steps" id="mvSteps" aria-live="polite"></ol>
+        <ol class="tr" id="mvSteps" aria-live="polite"></ol>
         <p class="mv-note" id="mvNote" hidden></p><p class="mv-note err" id="mvErr" hidden></p><p class="mv-note stale" id="mvStale" hidden></p>
         <button class="btn pri mv-open" id="mvOpen" type="button" hidden>Open the review</button>
         <p class="mv-later" id="mvLater">You can close this tab: connecting the repo again brings you back here.</p></div>
@@ -3386,6 +3439,50 @@ const sendDownload=async()=>{const name=(APP.name||'app').toLowerCase().replace(
 $('sendDl').onclick=sendDownload;
 
 $('ver').textContent='Stylist v'+VERSION;
+// ---- Task rows: steps an agent works through over time (13 Dec 2026) ----
+// Rebuilt from "06 Task Rows" (beautifului.dev) in Stylist's own CSS (09-task-rows.css), Capsules look: one raised row
+// per step. taskRows(el, rows) draws the rows in el (an <ol>) and, called again, updates them in place, keeping each row
+// by its key so only what changed moves: rows fade in once, a mark pops when its status changes, a pill fades in when it
+// appears, details drop down. A row with details opens by itself while it runs (or fails) and closes when it's done,
+// until the person opens or closes it themselves; then it stays as they left it.
+//   rows: [{key, label, amount, status:'done'|'running'|'waiting'|'failed', step,
+//           pill:{text, tone:'success'|'warning'|'destructive', retry}, details:[{label, meta, ago}]}]
+// A done row gets a "Done" pill unless it brings its own. A detail's `ago` (a time in ms) shows as "12 s ago":
+// trAgo(el) keeps those current without redrawing anything.
+const TR_SAY={done:'done',running:'in progress',waiting:'not yet',failed:'failed'};
+const TR_CARET='<svg class="ph tr-caret" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>';
+const TR_RETRY='<svg class="ph tr-retry" viewBox="0 0 256 256" aria-hidden="true"><path d="M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z"/></svg>';
+const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<10?'just now':s<60?s+' s ago':Math.round(s/60)+' min ago'};
+
+function trMark(st,n){
+  if(st==='done')return '<span class="tr-badge ok"></span>';
+  if(st==='failed')return '<span class="tr-badge bad"></span>';
+  const on=st==='running';
+  return `<span class="tr-ring${on?' on':''}"><svg viewBox="0 0 24 24"><circle class="tr-track" cx="12" cy="12" r="11"/>${on?'<circle class="tr-arc" cx="12" cy="12" r="11" pathLength="100" stroke-dasharray="28 72"/>':''}</svg><b>${n==null?'':n}</b></span>`}
+function trOpen(li,o){li.toggleAttribute('data-open',o);const h=li.querySelector('.tr-head');if(li._has)h.setAttribute('aria-expanded',o);else h.removeAttribute('aria-expanded')}
+function trAgo(el){el.querySelectorAll('[data-ago]').forEach(x=>{x.textContent=ago(+x.dataset.ago)})}
+
+function taskRows(el,rows,{done='Done'}={}){
+  const S=el._tr||(el._tr={manual:{}});el.classList.add('tr');
+  const keys=new Set(rows.map(r=>r.key));
+  [...el.children].forEach(li=>{if(!keys.has(li.dataset.key))li.remove()});
+  rows.forEach((r,i)=>{
+    let li=[...el.children].find(x=>x.dataset.key===r.key);
+    if(!li){li=document.createElement('li');li.className='tr-row tr-new';li.dataset.key=r.key;li.style.setProperty('--i',i);
+      li.innerHTML=`<button class="tr-head" type="button"><span class="tr-mark" aria-hidden="true"></span><span class="tr-label"></span><span class="tr-amt"></span><span class="tr-pill" hidden></span>${TR_CARET}<span class="sr-only"></span></button><div class="tr-more"><div><div class="tr-body"><span class="tr-rail" aria-hidden="true"></span><ul class="tr-details"></ul></div></div></div>`;
+      li.querySelector('.tr-head').onclick=()=>{if(!li._has)return;const o=!li.hasAttribute('data-open');S.manual[li.dataset.key]=o;trOpen(li,o)}}
+    if(el.children[i]!==li)el.insertBefore(li,el.children[i]||null);
+    const q=s=>li.querySelector(s),st=r.status||'waiting';
+    if(li.dataset.st!==st||li._step!==r.step){li.dataset.st=st;li._step=r.step;q('.tr-mark').innerHTML=trMark(st,r.step)}
+    q('.tr-label').textContent=r.label;q('.tr-amt').textContent=r.amount||'';q('.sr-only').textContent=TR_SAY[st]||st;
+    const p=r.pill||(st==='done'?{text:done,tone:'success'}:null),pk=p?JSON.stringify(p):'',pe=q('.tr-pill');
+    if(pe._k!==pk){pe._k=pk;pe.hidden=!p;if(p){pe.dataset.tone=p.tone||'';pe.innerHTML=escH(p.text)+(p.retry?TR_RETRY:'')}}
+    const d=r.details||[],ul=q('.tr-details');li._has=d.length>0;q('.tr-head').disabled=!li._has;
+    const html=d.map((x,j)=>`<li style="--j:${j}"><span>${escH(x.label||'')}</span>${x.ago?`<span class="tr-meta" data-ago="${+x.ago}" aria-live="off"></span>`:x.meta!=null&&x.meta!==''?`<span class="tr-meta">${escH(String(x.meta))}</span>`:''}</li>`).join('');
+    if(ul._h!==html){ul._h=html;ul.innerHTML=html}
+    const auto=st==='running'||st==='failed',m=S.manual[r.key];
+    trOpen(li,li._has&&(m==null?auto:m))});
+  trAgo(el)}
 // ---- App bar: which app is being styled, where it came from, and what can be done with it ----
 // The menu reads APP and APP.origin (see 02-app-layer.js): source, load date, the style as loaded (for Revert).
 const appClose=()=>{$('appList').hidden=true;$('appBtn').setAttribute('aria-expanded','false')};
@@ -3518,7 +3615,6 @@ async function mvUnmerged(g,t){try{if(!await ghRead(g,'stylist.json',{as:'text',
 function mvStart(g){MV={g:{owner:g.owner,repo:g.repo,ref:g.ref,path:g.path},phase:'wait',prog:null,since:Date.now()};mvSave();renderStart();mvPoll()}
 function mvStop(){clearTimeout(mvTimer);mvTimer=null}
 function mvLeave(){mvStop();MV=null;mvSave();rvClose();renderStart()}
-const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<10?'just now':s<60?s+' s ago':Math.round(s/60)+' min ago'};
 function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'||ph==='opening')&&!appLoaded();$('stMove').hidden=!on;if(!on)return;
   $('stHome').hidden=true;$('stNewForm').hidden=true;
   const r=mvLabel(),p=MV.prog||{},at=p.step==null?0:MV_STEPS.indexOf(p.step)+1,wait=ph==='wait';
@@ -3530,31 +3626,42 @@ function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'|
   $('mvAskP').innerHTML=wait?`Open a Claude Code session on <b>${escH(r)}</b> (web or desktop) and paste:`:'In the same Claude Code session:';
   $('mvLine').textContent=wait?mvAskLine(r):(MV.line||'');
   $('mvNotes').hidden=!wait;$('mvSum').hidden=wait;if(!wait)$('mvSum').textContent=MV.sum||'';
-  let rows,cur,done;
-  if(wait){const ready=at>=4&&!p.missing,n=(k,s)=>p[k]!=null?s:'';
-    rows=[['Repo connected',ghTk?'Private · read with your token':'Read from GitHub'],
-      ['Assistant started',at>=1?'Working on '+MV_BRANCH:'It pushes '+MV_BRANCH+' when it begins'],
-      ['App running, screens captured',n('screens',`${p.screens} screen${p.screens===1?'':'s'}`)],
-      ['Values matched to tokens',n('changes',`${p.places!=null?p.places+' places → ':''}${p.changes} change${p.changes===1?'':'s'} to review`)],
-      ['Review ready',ready?'Saved on '+MV_BRANCH:'']];
+  // the steps as Task rows (15-task-rows.js): a short count on the right, the rest in the row's details
+  const N=(n,one)=>n==null?'':`${n} ${one}${n===1?'':'s'}`;let rows,cur,done;
+  if(wait){const ready=at>=4&&!p.missing;
+    rows=[{label:'Repo connected',details:[{label:ghTk?'Private, read with your token':'Read from GitHub',meta:r}]},
+      {label:'Assistant started',details:[{label:at>=1?'Working on':'It pushes this branch when it begins',meta:MV_BRANCH}]},
+      {label:'App running, screens captured',amount:N(p.screens,'screen')},
+      {label:'Values matched to tokens',amount:N(p.changes,'change'),details:p.changes==null?[]:[...(p.places!=null?[{label:'Places in the app’s styles',meta:p.places}]:[]),{label:'Changes to review',meta:p.changes}]},
+      {label:'Review ready',details:ready?[{label:'Saved on',meta:MV_BRANCH}]:[]}];
     cur=Math.min(at+1,5);done=ready;$('mvOpen').hidden=!ready;$('mvLater').hidden=ready}
-  else{rows=[['Review done',MV.sum0||''],
-      ['Line received',at>=5?'Applying on '+MV_BRANCH:'Waiting for you to paste the line'],
-      ['Pull request opened',at>=6?(p.pr?'A draft, not merged':'Applied on '+MV_BRANCH):''],
-      [`Opening ${MV.g.repo} in the editor`,ph==='opening'?`Reading the Stylist files from ${MV_BRANCH}…`:'From '+MV_BRANCH+', before merging']];
+  else{rows=[{label:'Review done',details:MV.sum0?[{label:MV.sum0}]:[]},
+      {label:'Line received',details:[at>=5?{label:'Applying on',meta:MV_BRANCH}:{label:'Waiting for you to paste the line'}]},
+      {label:'Pull request opened',details:at>=6?[p.pr?{label:'A draft, not merged'}:{label:'Applied on',meta:MV_BRANCH}]:[]},
+      {label:`Opening ${MV.g.repo} in the editor`,details:[{label:ph==='opening'?'Reading the Stylist files from':'Opens before merging, from',meta:MV_BRANCH}]}];
     cur=ph==='opening'?3:at>=6?3:at>=5?2:1;done=false;$('mvOpen').hidden=true;$('mvLater').hidden=false}
-  $('mvSteps').innerHTML=rows.map((x,i)=>{const st=i<cur||done?'done':i===cur?'now':'todo';
-    return `<li class="${st}"><span class="mv-dot" aria-hidden="true"></span><span><b>${escH(x[0])}</b><small>${escH(i<=cur||done?(x[1]||(st==='now'?'In progress':'')):'Waiting')}</small></span><span class="sr-only">${st==='done'?'done':st==='now'?'in progress':'not yet'}</span></li>`}).join('');
+  // the running step: when the assistant last gave news; it fails while GitHub can't be read, and says "No news" when quiet
+  const err=MV.err||'',quiet=mvQuiet();MV.quiet=quiet;
+  taskRows($('mvSteps'),rows.map((x,i)=>{const st=i<cur||done?'done':i===cur?'running':'waiting',o={key:(wait?'w':'a')+i,step:i+1,...x,status:st,details:st==='waiting'?[]:[...(x.details||[])]};
+    if(st==='running'){o.details.push(mvNews());
+      if(err){o.status='failed';o.pill={text:/token/.test(err)?'Token stopped working':/opened/.test(err)?'Not opened yet':'Can’t reach GitHub',tone:'destructive',retry:!/token/.test(err)}}
+      else if(quiet)o.pill={text:'No news',tone:'warning'}}
+    return o}));
   $('mvNote').hidden=!p.note;$('mvNote').textContent=p.note?`From your assistant: ${p.note}`:'';
   $('mvErr').hidden=!MV.err;$('mvErr').textContent=MV.err||'';
   mvTick()}
 // "checked 10 s ago", and a hint when the assistant has been quiet for a while (it may be waiting for the user)
-function mvTick(){if(!MV||$('stMove').hidden)return;const p=MV.prog||{};
-  $('mvChecked').textContent=MV.checkedAt?`checked ${ago(MV.checkedAt)}`:'checks the repo every 15 s';
-  const last=Date.parse(p.at||'')||MV.changedAt||MV.since,quiet=last&&Date.now()-last>MV_STALE;
+function mvLast(){const p=MV.prog||{};return Date.parse(p.at||'')||MV.changedAt||MV.since}
+function mvNews(){const p=MV.prog||{};return Date.parse(p.at||'')||MV.changedAt?{label:'Last news from your assistant',ago:mvLast()}:{label:'Started waiting',ago:MV.since}}
+// minutes without news while Stylist waits on the assistant, or 0
+function mvQuiet(){const p=MV.prog||{},last=mvLast(),quiet=last&&Date.now()-last>MV_STALE;
   const waiting=MV.phase==='wait'?!(MV_STEPS.indexOf(p.step)>=3&&!p.missing):MV.phase==='apply';
-  $('mvStale').hidden=!(quiet&&waiting);
-  if(quiet&&waiting)$('mvStale').textContent=`No news from your assistant for ${Math.round((Date.now()-last)/60000)} minutes. It may be waiting for you in Claude Code, or its session may have stopped: open it to check.`}
+  return quiet&&waiting?Math.round((Date.now()-last)/60000):0}
+function mvTick(){if(!MV||$('stMove').hidden)return;
+  const q=mvQuiet();if(!q!==!MV.quiet){renderMove();return}
+  $('mvChecked').textContent=MV.checkedAt?`checked ${ago(MV.checkedAt)}`:'checks the repo every 15 s';trAgo($('mvSteps'));
+  $('mvStale').hidden=!q;
+  if(q)$('mvStale').textContent=`No news from your assistant for ${q} minutes. It may be waiting for you in Claude Code, or its session may have stopped: open it to check.`}
 setInterval(mvTick,5000);
 // read progress.json now, then every 15 s while a screen waits; after Done, also look for the Stylist files on the
 // default branch: when they're there, open them like any connected app

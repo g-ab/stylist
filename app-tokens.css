@@ -5,6 +5,7 @@
   --chrome-background: var(--background);
   --chrome-border: var(--border);
   --chrome-destructive: var(--destructive);
+  --chrome-destructive-soft: var(--destructive-soft);
   --chrome-destructive-text: var(--destructive-text);
   --chrome-focus: var(--focus);
   --chrome-focus-offset: var(--focus-offset);
@@ -20,9 +21,14 @@
   --chrome-gray-10: var(--gray-10);
   --chrome-hover: var(--hover);
   --chrome-on-accent: var(--on-accent);
+  --chrome-on-destructive: var(--on-destructive);
+  --chrome-on-success: var(--on-success);
   --chrome-shadow-floating: var(--shadow-floating);
   --chrome-shadow-overlay: var(--shadow-overlay);
   --chrome-shadow-raised: var(--shadow-raised);
+  --chrome-success: var(--success);
+  --chrome-success-soft: var(--success-soft);
+  --chrome-success-text: var(--success-text);
   --chrome-surface: var(--surface);
   --chrome-text: var(--text);
   --chrome-text-subdued: var(--text-subdued);

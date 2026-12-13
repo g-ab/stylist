@@ -120,6 +120,35 @@
       ],
       "html": "<div class=\"m\"><div class=\"hd\"><b>Cast</b><small>g-ab/cast · main</small></div><button>Copy link</button><button>Reload from GitHub</button><hr><button class=\"sel\">✓ CSS <small>Plain CSS variables</small></button><button>shadcn</button></div>",
       "css": ".m{width:220px;padding:var(--space-2);background:var(--surface);border:1px solid var(--gray-4);border-radius:var(--radius-menu);box-shadow:var(--shadow-overlay);font-family:var(--font-ui);font-size:var(--text-base);color:var(--text)}.hd{padding:var(--space-4) 9px}.hd small,.sel small{display:block;color:var(--gray-10);font-size:11.5px}button{display:block;width:100%;padding:var(--space-4) 9px;border:0;border-radius:var(--radius-md);background:none;font:inherit;color:var(--text);text-align:left}button:hover{background:var(--hover)}hr{border:0;border-top:1px solid var(--gray-4);margin:var(--space-2) 0}"
+    },
+    {
+      "name": "Task rows",
+      "tokens": [
+        "surface",
+        "shadow-raised",
+        "radius-lg",
+        "space-2",
+        "space-3",
+        "control-xs",
+        "font-ui",
+        "font-mono",
+        "text-base",
+        "text",
+        "text-subdued",
+        "success",
+        "on-success",
+        "success-soft",
+        "success-text",
+        "destructive",
+        "on-destructive",
+        "destructive-soft",
+        "destructive-text",
+        "gray-5",
+        "accent",
+        "border"
+      ],
+      "html": "<ol class=\"tr\"><li class=\"r\"><div class=\"h\"><span class=\"b\">✓</span><span class=\"l\">Repo connected</span><span class=\"p\">Done</span></div></li><li class=\"r\"><div class=\"h\"><span class=\"b\">✓</span><span class=\"l\">Screens captured</span><span class=\"a\">4 screens</span><span class=\"p\">Done</span></div></li><li class=\"r o\"><div class=\"h\"><span class=\"g on\">3</span><span class=\"l\">Values matched to tokens</span><span class=\"a\">37 changes</span></div><div class=\"d\"><i></i><ul><li>Places in the app’s styles<span>212</span></li><li>Last news from your assistant<span>40 s ago</span></li></ul></div></li><li class=\"r\"><div class=\"h\"><span class=\"b x\">✕</span><span class=\"l\">Pull request opened</span><span class=\"p x\">Can’t reach GitHub</span></div></li><li class=\"r w\"><div class=\"h\"><span class=\"g\">5</span><span class=\"l\">Review ready</span></div></li></ol>",
+      "css": ".tr{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-2);width:380px;font-family:var(--font-ui);font-size:var(--text-base);color:var(--text)}.r{background:var(--surface);box-shadow:var(--shadow-raised);border-radius:22px;overflow:hidden}.r.o{border-radius:var(--radius-lg)}.h{display:flex;align-items:center;gap:var(--space-3);height:44px;padding:0 var(--space-3) 0 10px}.l{flex:1;font-weight:480}.w .l{color:var(--text-subdued)}.a{font-size:12px;color:var(--text-subdued)}.p{display:inline-flex;align-items:center;height:var(--control-xs);padding:0 var(--space-2);border-radius:999px;font-size:12px;background:var(--success-soft);color:var(--success-text)}.p.x{background:var(--destructive-soft);color:var(--destructive-text)}.b{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--success);color:var(--on-success);font-size:12px}.b.x{background:var(--destructive);color:var(--on-destructive)}.g{width:20px;height:20px;border-radius:50%;border:2px solid var(--gray-5);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:580}.g.on{border-top-color:var(--accent)}.d{display:grid;grid-template-columns:24px 1fr;gap:var(--space-3);padding:0 var(--space-3) var(--space-3) 10px}.d i{justify-self:center;width:1px;background:var(--border)}.d ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-2);font-size:12px;color:var(--text-subdued)}.d li{display:flex;justify-content:space-between}.d li span{font-family:var(--font-mono)}"
     }
   ]
 }

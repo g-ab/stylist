@@ -35,7 +35,6 @@ async function mvUnmerged(g,t){try{if(!await ghRead(g,'stylist.json',{as:'text',
 function mvStart(g){MV={g:{owner:g.owner,repo:g.repo,ref:g.ref,path:g.path},phase:'wait',prog:null,since:Date.now()};mvSave();renderStart();mvPoll()}
 function mvStop(){clearTimeout(mvTimer);mvTimer=null}
 function mvLeave(){mvStop();MV=null;mvSave();rvClose();renderStart()}
-const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<10?'just now':s<60?s+' s ago':Math.round(s/60)+' min ago'};
 function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'||ph==='opening')&&!appLoaded();$('stMove').hidden=!on;if(!on)return;
   $('stHome').hidden=true;$('stNewForm').hidden=true;
   const r=mvLabel(),p=MV.prog||{},at=p.step==null?0:MV_STEPS.indexOf(p.step)+1,wait=ph==='wait';
@@ -47,31 +46,42 @@ function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'|
   $('mvAskP').innerHTML=wait?`Open a Claude Code session on <b>${escH(r)}</b> (web or desktop) and paste:`:'In the same Claude Code session:';
   $('mvLine').textContent=wait?mvAskLine(r):(MV.line||'');
   $('mvNotes').hidden=!wait;$('mvSum').hidden=wait;if(!wait)$('mvSum').textContent=MV.sum||'';
-  let rows,cur,done;
-  if(wait){const ready=at>=4&&!p.missing,n=(k,s)=>p[k]!=null?s:'';
-    rows=[['Repo connected',ghTk?'Private · read with your token':'Read from GitHub'],
-      ['Assistant started',at>=1?'Working on '+MV_BRANCH:'It pushes '+MV_BRANCH+' when it begins'],
-      ['App running, screens captured',n('screens',`${p.screens} screen${p.screens===1?'':'s'}`)],
-      ['Values matched to tokens',n('changes',`${p.places!=null?p.places+' places → ':''}${p.changes} change${p.changes===1?'':'s'} to review`)],
-      ['Review ready',ready?'Saved on '+MV_BRANCH:'']];
+  // the steps as Task rows (15-task-rows.js): a short count on the right, the rest in the row's details
+  const N=(n,one)=>n==null?'':`${n} ${one}${n===1?'':'s'}`;let rows,cur,done;
+  if(wait){const ready=at>=4&&!p.missing;
+    rows=[{label:'Repo connected',details:[{label:ghTk?'Private, read with your token':'Read from GitHub',meta:r}]},
+      {label:'Assistant started',details:[{label:at>=1?'Working on':'It pushes this branch when it begins',meta:MV_BRANCH}]},
+      {label:'App running, screens captured',amount:N(p.screens,'screen')},
+      {label:'Values matched to tokens',amount:N(p.changes,'change'),details:p.changes==null?[]:[...(p.places!=null?[{label:'Places in the app’s styles',meta:p.places}]:[]),{label:'Changes to review',meta:p.changes}]},
+      {label:'Review ready',details:ready?[{label:'Saved on',meta:MV_BRANCH}]:[]}];
     cur=Math.min(at+1,5);done=ready;$('mvOpen').hidden=!ready;$('mvLater').hidden=ready}
-  else{rows=[['Review done',MV.sum0||''],
-      ['Line received',at>=5?'Applying on '+MV_BRANCH:'Waiting for you to paste the line'],
-      ['Pull request opened',at>=6?(p.pr?'A draft, not merged':'Applied on '+MV_BRANCH):''],
-      [`Opening ${MV.g.repo} in the editor`,ph==='opening'?`Reading the Stylist files from ${MV_BRANCH}…`:'From '+MV_BRANCH+', before merging']];
+  else{rows=[{label:'Review done',details:MV.sum0?[{label:MV.sum0}]:[]},
+      {label:'Line received',details:[at>=5?{label:'Applying on',meta:MV_BRANCH}:{label:'Waiting for you to paste the line'}]},
+      {label:'Pull request opened',details:at>=6?[p.pr?{label:'A draft, not merged'}:{label:'Applied on',meta:MV_BRANCH}]:[]},
+      {label:`Opening ${MV.g.repo} in the editor`,details:[{label:ph==='opening'?'Reading the Stylist files from':'Opens before merging, from',meta:MV_BRANCH}]}];
     cur=ph==='opening'?3:at>=6?3:at>=5?2:1;done=false;$('mvOpen').hidden=true;$('mvLater').hidden=false}
-  $('mvSteps').innerHTML=rows.map((x,i)=>{const st=i<cur||done?'done':i===cur?'now':'todo';
-    return `<li class="${st}"><span class="mv-dot" aria-hidden="true"></span><span><b>${escH(x[0])}</b><small>${escH(i<=cur||done?(x[1]||(st==='now'?'In progress':'')):'Waiting')}</small></span><span class="sr-only">${st==='done'?'done':st==='now'?'in progress':'not yet'}</span></li>`}).join('');
+  // the running step: when the assistant last gave news; it fails while GitHub can't be read, and says "No news" when quiet
+  const err=MV.err||'',quiet=mvQuiet();MV.quiet=quiet;
+  taskRows($('mvSteps'),rows.map((x,i)=>{const st=i<cur||done?'done':i===cur?'running':'waiting',o={key:(wait?'w':'a')+i,step:i+1,...x,status:st,details:st==='waiting'?[]:[...(x.details||[])]};
+    if(st==='running'){o.details.push(mvNews());
+      if(err){o.status='failed';o.pill={text:/token/.test(err)?'Token stopped working':/opened/.test(err)?'Not opened yet':'Can’t reach GitHub',tone:'destructive',retry:!/token/.test(err)}}
+      else if(quiet)o.pill={text:'No news',tone:'warning'}}
+    return o}));
   $('mvNote').hidden=!p.note;$('mvNote').textContent=p.note?`From your assistant: ${p.note}`:'';
   $('mvErr').hidden=!MV.err;$('mvErr').textContent=MV.err||'';
   mvTick()}
 // "checked 10 s ago", and a hint when the assistant has been quiet for a while (it may be waiting for the user)
-function mvTick(){if(!MV||$('stMove').hidden)return;const p=MV.prog||{};
-  $('mvChecked').textContent=MV.checkedAt?`checked ${ago(MV.checkedAt)}`:'checks the repo every 15 s';
-  const last=Date.parse(p.at||'')||MV.changedAt||MV.since,quiet=last&&Date.now()-last>MV_STALE;
+function mvLast(){const p=MV.prog||{};return Date.parse(p.at||'')||MV.changedAt||MV.since}
+function mvNews(){const p=MV.prog||{};return Date.parse(p.at||'')||MV.changedAt?{label:'Last news from your assistant',ago:mvLast()}:{label:'Started waiting',ago:MV.since}}
+// minutes without news while Stylist waits on the assistant, or 0
+function mvQuiet(){const p=MV.prog||{},last=mvLast(),quiet=last&&Date.now()-last>MV_STALE;
   const waiting=MV.phase==='wait'?!(MV_STEPS.indexOf(p.step)>=3&&!p.missing):MV.phase==='apply';
-  $('mvStale').hidden=!(quiet&&waiting);
-  if(quiet&&waiting)$('mvStale').textContent=`No news from your assistant for ${Math.round((Date.now()-last)/60000)} minutes. It may be waiting for you in Claude Code, or its session may have stopped: open it to check.`}
+  return quiet&&waiting?Math.round((Date.now()-last)/60000):0}
+function mvTick(){if(!MV||$('stMove').hidden)return;
+  const q=mvQuiet();if(!q!==!MV.quiet){renderMove();return}
+  $('mvChecked').textContent=MV.checkedAt?`checked ${ago(MV.checkedAt)}`:'checks the repo every 15 s';trAgo($('mvSteps'));
+  $('mvStale').hidden=!q;
+  if(q)$('mvStale').textContent=`No news from your assistant for ${q} minutes. It may be waiting for you in Claude Code, or its session may have stopped: open it to check.`}
 setInterval(mvTick,5000);
 // read progress.json now, then every 15 s while a screen waits; after Done, also look for the Stylist files on the
 // default branch: when they're there, open them like any connected app
