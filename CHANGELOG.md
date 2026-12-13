@@ -1,7 +1,7 @@
 # Changelog
 
 ## 13 Dec 2026
-- **Dark mode for Stylist itself:** the light/dark switch next to the views now turns Stylist's own panel, heading bar, menus and dialogs dark too, not just the preview.
+- **Dark mode for Stylist itself:** the light/dark switch next to the views now turns Stylist's own panel, heading bar, menus and dialogs dark too, not just the preview. The start screen has the same switch, next to What is Stylist?: what you pick there carries into the editor, the editor's switch changes it, and Stylist remembers it next time.
 - **Start screen:** What is Stylist? is a plain button, without the floating surface behind it. Each card now ends the same way: its field (or drop area) on its own row, then a full-width button, so Open from GitHub's repository field has room. The intro under the title is 16px.
 - **Start new:** the name field is now **Style name**, and the two explanatory lines (under the title and under Style) are gone.
 

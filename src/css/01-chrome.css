@@ -438,6 +438,8 @@ body.noapp .tb-l{display:none}
 .st-sym{display:flex;justify-content:center;color:var(--chrome-gray-10);margin-bottom:var(--space-8)}.st-sym svg{width:32px;height:32px;fill:currentColor}
 body.noapp .tb-what{display:inline-flex;align-items:center;height:var(--control-md);padding:0 var(--space-6);border:1px solid var(--chrome-gray-5);border-radius:var(--radius-lg);background:var(--chrome-surface);font:480 var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);color:var(--chrome-text)}
 body.noapp .tb-what:hover{background:var(--chrome-background);color:var(--chrome-text)}
+/* the Light / Dark switch, on the start screen too (the editor's is #mode, in the views header) */
+.tb-mode{display:none}body.noapp .tb-mode{display:grid;width:var(--control-md);height:var(--control-md)}
 body.noapp>.start{height:100%;padding:84px var(--space-12) 48px}
 .st-card{background:var(--chrome-background);border:0;border-radius:var(--radius-2xl);box-shadow:var(--float)}
 .start .btn{height:var(--control-md);padding:0 var(--space-6);font-size:var(--text-base);border-radius:var(--radius-lg)}

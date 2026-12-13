@@ -89,5 +89,10 @@ document.querySelectorAll('[data-sh]').forEach(x=>x.addEventListener('input',()=
 $('shOp').addEventListener('input',e=>{const v=Math.round(+e.target.value*2)/2;if(!isFinite(v)||e.target.value==='')return;S.sh={...shOf(),op:Math.max(0,Math.min(60,v))};apply()});
 $('shColor').addEventListener('input',e=>{S.sh={...shOf(),color:e.target.value};apply()});
 // Light / Dark: one button; the icon shows the mode you're in (sun, moon)
-const renderMode=()=>{const b=$('mode'),d=mode==='dark',l=d?'Switch to light':'Switch to dark';b.classList.toggle('dark',d);b.setAttribute('aria-label',l);b.title=l};
-$('mode').onclick=()=>{mode=mode==='dark'?'light':'dark';renderMode();apply()};renderMode();
+// Two copies of the switch: #mode in the editor's views header, #stMode on the start screen. Both flip the same mode
+// (the preview and Stylist's own interface), and the choice is remembered in this browser.
+const MODE_KEY='stylist.mode.v1';
+try{const m=localStorage.getItem(MODE_KEY);if(m==='dark'||m==='light')mode=m}catch(e){}
+const renderMode=()=>{const d=mode==='dark',l=d?'Switch to light':'Switch to dark';
+  for(const b of [$('mode'),$('stMode')]){b.classList.toggle('dark',d);b.setAttribute('aria-label',l);b.title=l}};
+$('mode').onclick=$('stMode').onclick=()=>{mode=mode==='dark'?'light':'dark';try{localStorage.setItem(MODE_KEY,mode)}catch(e){}renderMode();apply()};renderMode();

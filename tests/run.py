@@ -924,9 +924,30 @@ async def main():
         await pg.click("#mode")
         await pg.wait_for_timeout(200)
         back = await pg.evaluate(chrome)
-        check("Stylist's interface follows the light/dark switch",
-              light[0] == "light" and dark[0] == "dark" and dark[1] != light[1] and dark[2] != light[2] and back == light and not errors,
-              {"light": light, "dark": dark, "back": back, "errors": errors[:2]})
+        # the start screen has the same switch: dark chosen there is remembered, holds in the editor, and the editor's
+        # switch takes it back
+        await pg.evaluate("localStorage.clear();sessionStorage.clear()")
+        await pg.reload()
+        await pg.wait_for_timeout(300)
+        th = "[document.documentElement.dataset.theme,$('mode').classList.contains('dark'),$('stMode').classList.contains('dark')]"
+        home_btn = await pg.evaluate("getComputedStyle($('stMode')).display!=='none'")
+        await pg.click("#stMode")
+        await pg.wait_for_timeout(200)
+        home_dark = await pg.evaluate(th)
+        await pg.reload()
+        await pg.wait_for_timeout(300)
+        kept = await pg.evaluate(th)
+        await pg.evaluate("startNew('Website','css',0)")
+        await pg.wait_for_timeout(200)
+        editor = await pg.evaluate(th + ".concat(getComputedStyle($('stMode')).display)")
+        await pg.click("#mode")
+        await pg.wait_for_timeout(200)
+        editor_back = await pg.evaluate(th + ".concat(localStorage.getItem('stylist.mode.v1'))")
+        check("Stylist's interface follows the light/dark switch, from the start screen too, and remembers it",
+              light[0] == "light" and dark[0] == "dark" and dark[1] != light[1] and dark[2] != light[2] and back == light
+              and home_btn and home_dark == ["dark", True, True] and kept == ["dark", True, True]
+              and editor == ["dark", True, True, "none"] and editor_back == ["light", False, False, "light"] and not errors,
+              {"light": light, "dark": dark, "back": back, "home": [home_btn, home_dark, kept], "editor": [editor, editor_back], "errors": errors[:2]})
         await ctx.close()
 
         await browser.close()
