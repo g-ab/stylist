@@ -2,12 +2,12 @@
 $('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('views').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   showView(b.dataset.v)};
 function showView(v){$('views').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
-  $('vComp').hidden=v!=='comp';$('vApp').hidden=v!=='app';if(v==='app'&&typeof renderAppPreview==='function')renderAppPreview();$('vTok').hidden=v!=='tok';$('vCus').hidden=v!=='cus';$('vBrand').hidden=v!=='brand';$('vMot').hidden=v!=='mot';renderTokens();renderCustom();renderBrand();renderMotion();requestAnimationFrame(()=>placeInds(true))}
+  $('vComp').hidden=v!=='comp';$('vTok').hidden=v!=='tok';$('vCus').hidden=v!=='cus';$('vBrand').hidden=v!=='brand';$('vMot').hidden=v!=='mot';renderTokens();renderCustom();renderBrand();renderMotion();requestAnimationFrame(()=>placeInds(true))}
 // gallery: tabs and segmented controls respond to clicks
 function slideInd(c,instant){const ind=c.querySelector(':scope>.seg-ind,:scope>.tab-ind'),b=c.querySelector(':scope>[aria-pressed="true"],:scope>[aria-selected="true"]');if(!ind)return;
   if(!b||!b.offsetWidth){ind.style.opacity=0;return}if(instant){ind.style.transition='none'}ind.style.opacity=1;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`;if(instant){ind.offsetWidth;ind.style.transition=''}}
-function placeInds(instant){document.querySelectorAll('#vComp .has-ind,#vApp .has-ind').forEach(c=>slideInd(c,instant))}
-document.querySelectorAll('#vComp .k-tabs,#vComp .k-seg,#vApp .k-tabs,#vApp .k-seg').forEach(c=>{const tab=c.classList.contains('k-tabs');c.classList.add('has-ind');const i=document.createElement('span');i.className=tab?'tab-ind':'seg-ind';c.prepend(i)});
+function placeInds(instant){document.querySelectorAll('#vComp .has-ind').forEach(c=>slideInd(c,instant))}
+document.querySelectorAll('#vComp .k-tabs,#vComp .k-seg').forEach(c=>{const tab=c.classList.contains('k-tabs');c.classList.add('has-ind');const i=document.createElement('span');i.className=tab?'tab-ind':'seg-ind';c.prepend(i)});
 document.querySelectorAll('.k-tabs').forEach(t=>t.onclick=e=>{const b=e.target.closest('button');if(b){t.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));slideInd(t)}});
 document.querySelectorAll('.k-seg').forEach(t=>t.onclick=e=>{const b=e.target.closest('button');if(b){t.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));slideInd(t)}});
 // ---- Tokens view: a read-only picture of every token, live ----

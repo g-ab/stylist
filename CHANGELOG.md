@@ -1,6 +1,7 @@
 # Changelog
 
 ## 13 Dec 2026
+- **The App preview tab is gone.** It showed the same components as the Custom tab's Custom components card, which also says whether each follows the control heights and flags tokens the library doesn't define. The app's components now live in Custom only; APPLY.md, the app's AGENTS.md section and export.py's reminder point there.
 - **Panel titles without readouts:** the grey value at the right of each group title ("black · 100%", "or drop a file", "0em", "80 · 160 · 240 ms"…) is gone; the controls show the values.
 - **Reset dots don't move anything:** when a value changes and its reset dot appears, the label keeps its place: no line gets taller and no label wraps.
 - **No dividers around the panel:** the line under the heading bar and the one between the side panel and the workspace are gone.

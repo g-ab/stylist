@@ -101,7 +101,6 @@ function apply(){
   $('uscale').innerHTML=[1,2,4,6,8].map(n=>`<div><span>×${n}</span><i style="width:${n*U}px"></i><span>${rem(n*U)} (${pxs(n*U)})</span></div>`).join('');
   if(typeof renderTokens==='function')renderTokens();
   if(typeof renderCustom==='function')renderCustom();
-  if(typeof renderAppPreview==='function'&&!$('vApp').hidden)renderAppPreview();
   try{localStorage.setItem('stylist.style.v1',JSON.stringify(S))}catch(e){}
   undoNote();
 }

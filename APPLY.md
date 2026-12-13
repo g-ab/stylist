@@ -36,7 +36,7 @@ changed in Stylist after it. Applying it means writing the app's Stylist files f
 3. Values the app needs that aren't Stylist's (a brand colour for one feature, say) go in `app-tokens.css`.
    Never edit `stylist-theme.css` by hand: it's regenerated.
 4. With shadcn or Radix, the theme file uses the library's own variable names: import it after the library's styles.
-5. **Fill `components.json`** so Stylist's App preview shows the app's own components, styled live. List the
+5. **Fill `components.json`** so Stylist's Custom tab shows the app's own components, styled live. List the
    components that make the app recognisable and aren't plain controls (a canvas, a card, a toolbar, a title bar…),
    up to about 8. Each entry is `{"name", "html", "css"}`:
    - `html`: a small, static snapshot of the component as the app renders it, with realistic content.
@@ -58,4 +58,4 @@ changed in Stylist after it. Applying it means writing the app's Stylist files f
   Commit as "Upgrade Stylist to Y" with what's new.
 - **A brand .zip** (Stylist's "Download brand files"): replace the files in the app's `brand/` with it.
 - **The app gets a new component, or one changes a lot:** update its entry in `components.json` in the same
-  commit (First time, step 5), so Stylist's App preview stays true to the app.
+  commit (First time, step 5), so Stylist's Custom tab stays true to the app.

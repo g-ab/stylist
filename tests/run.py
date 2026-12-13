@@ -646,7 +646,7 @@ async def main():
         check("no page errors (versions)", not verr, verr[:3])
         await vp.close()
 
-        # 6b. App components never draw over each other or outside App preview and Custom, whatever their CSS: fixed and
+        # 6b. App components never draw over each other or outside the Custom tab, whatever their CSS: fixed and
         # viewport widths, long text, nowrap rows, tables, badges and dropdowns sticking out, negative margins, a fixed
         # overlay, a component that grows after it's shown. Small ones keep the old columns.
         LONG = "Lorem ipsum dolor sit amet " * 40
@@ -665,7 +665,7 @@ async def main():
         small = json.dumps({"app": "Small", "components": [{"name": f"S{i}", "html": f'<div class="s">S{i}</div>', "css": f".s{{width:{w};height:40px}}"} for i, w in enumerate(["auto", "200px", "auto", "150px"])]})
         lay = """async([comps])=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();const pk=buildPackage('css');
             await openFiles([...pk.files.filter(f=>!f.name.endsWith('components.json')).map(f=>new File([f.text],f.name.split('/').pop())),new File([comps],'components.json')]);
-            const o={};for(const [v,g] of [['app','.ap-grid'],['cus','.cus .c-comps']]){showView(v);await new Promise(r=>setTimeout(r,100));
+            const o={};for(const [v,g] of [['cus','.cus .c-comps']]){showView(v);await new Promise(r=>setTimeout(r,100));
               const grow=[...document.querySelectorAll(g+' [data-ci]')].find(h=>h.shadowRoot.querySelector('.g'));if(grow)Object.assign(grow.shadowRoot.querySelector('.g').style,{width:'900px',height:'120px'});
               await new Promise(r=>setTimeout(r,300));
               const G=document.querySelector(g),gr=G.getBoundingClientRect(),ink=[...G.children].map(e=>{const h=e.querySelector('[data-ci]'),hr=h.getBoundingClientRect(),clip=getComputedStyle(h).overflowX!=='visible';

@@ -16,7 +16,7 @@ Your app keeps its Stylist files in its own repo: `stylist.json` (your settings)
 2. Design the style, then **Send to agent** (top right), then **Copy** or **Download file**.
 3. Paste it in your app's AI chat: nothing else to type. (A downloaded file: attach it and say **"apply this"**.)
 
-The setup's first line asks the AI to apply it and links to [APPLY.md](APPLY.md), the steps any AI follows: it gets Stylist and runs `export.py`, which adds the Stylist files and a Stylist section to the app's `AGENTS.md` (so "restyle the app" and "upgrade Stylist" work later, with any AI). Then it connects the app's styles to the tokens one area at a time (colours, corners, shadows, spacing…) without changing the layout, and lists the app's own components in `components.json` so Stylist's **App preview** can show them. Logos you added in the Brand tab travel with it.
+The setup's first line asks the AI to apply it and links to [APPLY.md](APPLY.md), the steps any AI follows: it gets Stylist and runs `export.py`, which adds the Stylist files and a Stylist section to the app's `AGENTS.md` (so "restyle the app" and "upgrade Stylist" work later, with any AI). Then it connects the app's styles to the tokens one area at a time (colours, corners, shadows, spacing…) without changing the layout, and lists the app's own components in `components.json` so Stylist's **Custom** tab can show them. Logos you added in the Brand tab travel with it.
 
 ### Restyle an app
 1. Load its current style: on Stylist's start screen, **Open from GitHub**, type the repo (e.g. `g-ab/cast`) or paste its link, then **Open**. Already loaded earlier? The app menu (its name, top centre) → **Reload from GitHub**.

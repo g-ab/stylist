@@ -316,7 +316,7 @@ async def run(app_dir, setup, brand_files=(), removed=()):
         print("switch the app's styles to the tokens one area at a time, then fill components.json (APPLY.md, First time).")
         return
     if no_comps:
-        print("components.json lists none of the app's components: add them (APPLY.md, First time, step 5) so Stylist's App preview shows them.")
+        print("components.json lists none of the app's components: add them (APPLY.md, First time, step 5) so Stylist's Custom tab shows them.")
     print(f"Target: {out['target']}")
     if was_version and vtuple(was_version) < vtuple(out["version"]):
         new = [out["notes"][str(f)] for f in range(was_fw + 1, out["framework"] + 1) if str(f) in out["notes"]]

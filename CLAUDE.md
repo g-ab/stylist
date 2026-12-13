@@ -57,7 +57,7 @@ the current one, and must never change a value the app already has. To keep that
   packages of the current version to `tests/fixtures/v<framework>-<library>` and add checks that upgrade every
   fixture and fail if any existing value changes. 2.0's are in `tests/fixtures/v8-css`, `v8-shadcn`, `v8-radix` (check 12 in
   `tests/run.py`); never edit a saved fixture.
-- Stylist knows no app: no app tokens, components or sample content of any app are built in. App preview shows only the components of the app that is loaded.
+- Stylist knows no app: no app tokens, components or sample content of any app are built in. The Custom tab shows only the components of the app that is loaded (the App preview tab was removed 13 Dec 2026).
 - Settings are stored in Stylist's own terms; a library (shadcn, Radix) only changes captions, greyed controls and the export.
 
 ## Style
