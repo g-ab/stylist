@@ -1,6 +1,7 @@
 # Changelog
 
 ## 13 Dec 2026
+- **No dividers around the panel:** the line under the heading bar and the one between the side panel and the workspace are gone.
 - **Dark mode for Stylist itself:** the light/dark switch next to the views now turns Stylist's own panel, heading bar, menus and dialogs dark too, not just the preview. The start screen has the same switch, next to What is Stylist?: what you pick there carries into the editor, the editor's switch changes it, and Stylist remembers it next time.
 - **Stylist's symbol is its brand file:** the start screen and the heading bar now show `brand/mark.svg`, the symbol handed over from Stylist's Brand tab, instead of a hand-copied drawing, in its own colour in light mode. In dark mode it's drawn in the interface's grey, until a dark symbol is added.
 - **Start screen:** What is Stylist? is a plain button, without the floating surface behind it. Each card now ends the same way: its field (or drop area) on its own row, then a full-width button, so Open from GitHub's repository field has room. The intro under the title is 16px.
