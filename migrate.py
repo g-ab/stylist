@@ -41,6 +41,8 @@ KINDS = {"color": ("colours", "Text colour"), "background": ("colours", "Backgro
          "radius": ("corners", "Corners"), "shadow": ("shadows", "Shadow"), "font": ("type", "Font"), "size": ("type", "Type size"),
          "weight": ("type", "Weight"), "height": ("sizes", "Control height")}
 
+TEXT_KINDS = {"color", "font", "size", "weight"}
+
 # every visible element: a stable path (to match the same element before and after), its box, and its style values
 GRAB = r"""() => {
   const out = [], path = el => { const p = []; for (let e = el; e && e !== document.body; e = e.parentElement) {
@@ -50,14 +52,32 @@ GRAB = r"""() => {
     const s = getComputedStyle(el); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0) continue;
     const v = {}, set = (k, x) => { if (x && x !== 'none' && x !== 'rgba(0, 0, 0, 0)' && x !== '0px' && x !== 'normal') v[k] = x };
     const text = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    // text changes are outlined on the text itself, not the whole element (padding, fixed heights, flex boxes)
+    let tbox = null;
+    if (text) { const rs = []; for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) {
+        const g = document.createRange(); g.selectNodeContents(n); for (const q of g.getClientRects()) if (q.width && q.height) rs.push(q) }
+      if (rs.length) { const x = Math.min(...rs.map(q => q.left)), y = Math.min(...rs.map(q => q.top));
+        tbox = [x, y, Math.max(...rs.map(q => q.right)) - x, Math.max(...rs.map(q => q.bottom)) - y].map(Math.round) } }
     if (text) { set('color', s.color); set('font', s.fontFamily.split(',')[0].replace(/["']/g, '').trim()); set('size', s.fontSize); set('weight', s.fontWeight) }
     set('background', s.backgroundColor);
     if (parseFloat(s.borderTopWidth) > 0) set('border', s.borderTopColor);
     set('radius', s.borderTopLeftRadius); set('shadow', s.boxShadow);
     if (/^(button|input|select|textarea)$/i.test(el.tagName) || el.getAttribute('role') === 'button') set('height', Math.round(r.height) + 'px');
-    if (Object.keys(v).length) out.push({ path: path(el), box: [r.x, r.y, r.width, r.height].map(Math.round), text: text ? el.textContent.trim().slice(0, 40) : '', v });
+    if (Object.keys(v).length) out.push({ path: path(el), box: [r.x, r.y, r.width, r.height].map(Math.round), ...(tbox ? { tbox } : {}), text: text ? el.textContent.trim().slice(0, 40) : '', v });
   }
   return out }"""
+
+# before measuring and taking the screenshot: no smooth scrolling (a link to a section of the page scrolls instantly),
+# web fonts loaded, running animations and transitions finished, and the scroll position still for a few frames, so
+# the outlines drawn from the measured boxes land on the picture
+NO_SMOOTH = "html,body,*{scroll-behavior:auto!important}"
+SETTLE = r"""async () => {
+  try { await document.fonts.ready } catch (e) {}
+  for (const a of document.getAnimations()) { try { if (a.effect && a.effect.getTiming().iterations !== Infinity) a.finish() } catch (e) {} }
+  const frame = () => new Promise(r => requestAnimationFrame(() => r()));
+  let last = '', still = 0;
+  for (let i = 0; i < 120 && still < 4; i++) { await frame(); const now = scrollX + ',' + scrollY; still = now === last ? still + 1 : 0; last = now }
+  await frame() }"""
 
 
 def die(msg):
@@ -79,8 +99,9 @@ async def capture(url, screens_file, review_dir, after):
             if not re.fullmatch(r"[A-Za-z0-9-]+", s.get("id", "")):
                 die(f"screen id {s.get('id')!r}: use letters, digits and dashes")
             w, h = int(s.get("w", 1440)), int(s.get("h", 900))
-            page = await browser.new_page(viewport={"width": w, "height": h})
+            page = await browser.new_page(viewport={"width": w, "height": h}, reduced_motion="reduce")
             await page.goto(url.rstrip("/") + s.get("path", "/"), wait_until="load")
+            await page.add_style_tag(content=NO_SMOOTH)
             await page.wait_for_timeout(800)
             for step in s.get("steps", []):
                 if "click" in step:
@@ -89,9 +110,11 @@ async def capture(url, screens_file, review_dir, after):
                     await page.fill(step["fill"], step.get("value", ""))
                 await page.wait_for_timeout(int(step.get("wait", 400)))
             name = f"{s['id']}{'-after' if after else ''}.png"
-            await page.screenshot(path=str(out_dir / "screens" / name))
-            values["screens"].append({"id": s["id"], "name": s.get("name", s["id"]), "w": w, "h": h, "file": "screens/" + name})
+            # measure and take the picture back to back, once the page has settled
+            await page.evaluate(SETTLE)
             values["elements"][s["id"]] = await page.evaluate(GRAB)
+            await page.screenshot(path=str(out_dir / "screens" / name), animations="disabled")
+            values["screens"].append({"id": s["id"], "name": s.get("name", s["id"]), "w": w, "h": h, "file": "screens/" + name})
             await page.close()
             print(f"captured {s['id']}: {len(values['elements'][s['id']])} elements")
         await browser.close()
@@ -154,7 +177,8 @@ def review(review_dir, app, made):
                                              "label": f"{frm} → {to}", "places": 0, "where": {},
                                              **({"note": label} if cat in ("colours", "type") else {})})
                 c["places"] += 1
-                c["where"].setdefault(s["id"], []).append(e["box"])
+                # a text change is outlined on the text; any other change on the element
+                c["where"].setdefault(s["id"], []).append(e.get("tbox") if kind in TEXT_KINDS and e.get("tbox") else e["box"])
                 if cat == "colours":
                     c["swatch"] = {"colour": frm}
                 elif cat == "corners":

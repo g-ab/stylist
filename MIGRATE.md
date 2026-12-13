@@ -99,5 +99,7 @@ Run steps 5–8 again (capture as is from the default branch's code, connect, ca
 - `review.json`: `{"format": 1, "app", "made", "fonts": [...], "screens": [{"id", "name", "w", "h", "before", "after"}],
   "changes": [{"id", "category": "colours" | "corners" | "shadows" | "type" | "sizes", "from", "to", "label", "note"?, "places",
   "where": {"<screen id>": [[x, y, w, h], …]}, "swatch"?, "sample"?}], "matched": [{"category", "places"}]}`. Boxes are in pixels
-  of that screen's capture. `migrate.py review` writes it; edit `label` or `note` to make a change clearer if needed.
+  of that screen's capture: a text change (colour, font, size, weight) is outlined on the text itself, any other change on
+  the element. `migrate.py capture` measures and takes the picture once the page has settled (no smooth scrolling, fonts
+  loaded, animations finished, reduced motion), so the outlines land on the picture. `migrate.py review` writes it; edit `label` or `note` to make a change clearer if needed.
 - `screens/<id>.png` and `screens/<id>-after.png`: the captures.

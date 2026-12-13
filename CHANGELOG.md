@@ -1,6 +1,7 @@
 # Changelog
 
 ## 14 Dec 2026 · review screen
+- **Show changes outlines land on the picture:** `migrate.py capture` now waits for the page to settle (smooth scrolling, fonts, animations) before measuring and taking the screenshot, back to back. Before, a screen reached by a link that smooth-scrolls (like "Home: buy") was measured after the picture, so every outline sat 15–20px off. Text changes are outlined on the text itself, not the whole element. Reviews captured before this need capturing again (MIGRATE.md steps 5–8).
 - **Segments open their screen again:** each segment of the progress bar opens its screen, like the cards. The bar is centred at 60% width.
 - **Overlay no longer squeezes the capture:** the slider's row is always kept, so Now and Overlay show the screen at the same size and shape, sized to fit the window.
 - **Flatter review:** the heading bar and the changes panel sit on the page ground with no shadow, corners or extra spacing; only the screen's container stays white. ← Back is the same link as on the Move screen; Done is now **Finish review**.

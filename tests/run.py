@@ -544,6 +544,36 @@ async def main():
         await gh.evaluate("ghForget()")
         g12 = await gh.evaluate("[ghParse('https://github.com/g-ab/x/tree/main/styles'),ghParse('g-ab/x/ui/theme'),ghParse('g-ab/x')]")
         check("GitHub links with a folder", g12[0] == {"owner": "g-ab", "repo": "x", "ref": "main", "path": "styles"} and g12[1]["path"] == "ui/theme" and g12[2]["path"] == "", g12)
+        # migrate.py capture: outlines land on the picture (14 Dec): a screen reached by a link that smooth-scrolls to its
+        # section, a heading that slides in, and a label with padding above its text. The capture measures once the page
+        # has settled, and text is outlined on the text itself.
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            app_dir = Path(td) / "app"; app_dir.mkdir()
+            (app_dir / "index.html").write_text("""<!doctype html><style>html{scroll-behavior:smooth}body{margin:0;font:16px sans-serif}
+              .spacer{height:1400px}@keyframes up{from{transform:translateY(40px)}to{transform:none}}
+              h2{animation:up 3s both;margin:40px;font-size:32px;color:#222}label{display:block;padding-top:40px;margin:0 40px;color:#555}</style>
+              <a id="go" href="#buy">Buy</a><div class="spacer"></div><section id="buy"><h2>Simple pricing</h2><label>Source language</label></section>
+              <div class="spacer"></div>""")
+            (Path(td) / "screens.json").write_text(json.dumps([{"id": "buy", "name": "Buy", "path": "/index.html", "w": 800, "h": 600, "steps": [{"click": "#go", "wait": 50}]}]))
+            r = subprocess.run([sys.executable, str(root / "migrate.py"), "capture", app_dir.as_uri(), str(Path(td) / "screens.json"), str(Path(td) / "rv")], capture_output=True, text=True)
+            els = json.loads((Path(td) / "rv" / "values.json").read_text())["elements"]["buy"] if r.returncode == 0 else []
+            got = {e["text"]: e for e in els if e["text"] in ("Simple pricing", "Source language")}
+            pg = await browser.new_page(viewport={"width": 800, "height": 600})
+            await pg.goto((app_dir / "index.html").as_uri())
+            await pg.add_style_tag(content="html{scroll-behavior:auto!important}")
+            await pg.click("#go")
+            await pg.evaluate("document.getAnimations().forEach(a=>a.finish())")
+            await pg.wait_for_timeout(200)
+            want = await pg.evaluate("""()=>{const b=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)},
+              t=e=>{const g=document.createRange();g.selectNodeContents(e.firstChild);const r=g.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)},
+              h=document.querySelector('h2'),l=document.querySelector('label');return {h2:b(h),label:b(l),labelText:t(l)}}""")
+            await pg.close()
+            near = lambda a, b: a and b and all(abs(x - y) <= 1 for x, y in zip(a, b))
+            check("migrate.py capture: boxes measured once smooth scrolling and animations have settled; text outlined on the text",
+                  r.returncode == 0 and near(got.get("Simple pricing", {}).get("box"), want["h2"]) and near(got.get("Source language", {}).get("box"), want["label"])
+                  and near(got.get("Source language", {}).get("tbox"), want["labelText"]) and got["Source language"]["tbox"][3] < got["Source language"]["box"][3],
+                  {"err": r.stderr[-300:], "got": {k: [v.get("box"), v.get("tbox")] for k, v in got.items()}, "want": want})
         # migrate.py review: values that changed between the two captures become changes, with their places
         import tempfile
         with tempfile.TemporaryDirectory() as td:
@@ -551,7 +581,7 @@ async def main():
             shot = [{"id": "start", "name": "Start", "w": 800, "h": 600, "file": "screens/start.png"}]
             (Path(td) / "values.json").write_text(json.dumps({"screens": shot, "elements": {"start": [
                 el("div:0", [10, 10, 100, 40], radius="9px", background="rgb(255, 255, 255)"),
-                el("div:1", [10, 60, 100, 40], radius="9px", size="10px", font="Inter"),
+                {**el("div:1", [10, 60, 100, 40], radius="9px", size="10px", font="Inter"), "tbox": [20, 70, 40, 14]},
                 el("div:2", [10, 110, 100, 40], radius="12px")]}}))
             (Path(td) / "values-after.json").write_text(json.dumps({"screens": [{**shot[0], "file": "screens/start-after.png"}], "elements": {"start": [
                 el("div:0", [10, 10, 100, 40], radius="8px", background="rgb(255, 255, 255)"),
@@ -562,7 +592,7 @@ async def main():
             ch = {c["id"]: c for c in rv.get("changes", [])}
             check("migrate.py review: changes with their places, unchanged counted", r.returncode == 0 and set(ch) == {"corners-9px-to-8px", "type-10px-to-11px"}
                   and ch["corners-9px-to-8px"]["places"] == 2 and ch["corners-9px-to-8px"]["where"]["start"] == [[10, 10, 100, 40], [10, 60, 100, 40]]
-                  and ch["type-10px-to-11px"]["sample"]["text"] == "Open" and rv["screens"][0]["after"] == "screens/start-after.png" and rv["fonts"] == ["Inter"]
+                  and ch["type-10px-to-11px"]["where"]["start"] == [[20, 70, 40, 14]] and ch["type-10px-to-11px"]["sample"]["text"] == "Open" and rv["screens"][0]["after"] == "screens/start-after.png" and rv["fonts"] == ["Inter"]
                   and {m["category"]: m["places"] for m in rv["matched"]} == {"colours": 1, "corners": 1, "type": 1}, (r.stderr[-300:], rv))
             bad = subprocess.run([sys.executable, str(root / "migrate.py"), "progress", td, "applied", "--pr", "https://evil.example/pull/1"], capture_output=True, text=True)
             good = subprocess.run([sys.executable, str(root / "migrate.py"), "progress", td, "applied", "--pr", "https://github.com/g-ab/x/pull/12"], capture_output=True, text=True)
