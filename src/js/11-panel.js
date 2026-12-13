@@ -33,7 +33,6 @@ function renderLens(){const L=APP.target,off=LENS_OFF[L]||{};
 $('hfields').innerHTML=HK.map(k=>`<label class="hf"><span>${k}</span><span class="unitf"><input type="number" data-h="${k}" aria-label="${k} control height in px"><span>px</span></span></label>`).join('');
 function renderHeights(){const u=unitOf(),hp=effHpx();
   $('hfields').querySelectorAll('input').forEach(x=>{const k=x.dataset.h;x.step=u;x.min=H_MIN*u;x.max=H_MAX*u;if(document.activeElement!==x)x.value=hp[k]});
-  $('hOut').textContent=HK.map(k=>hp[k]).join(' · ')+'px';
   // which of Stylist's controls follow the heights (read-only)
   $('follow').innerHTML=[['Button','Follows'],['Input','Follows'],['Select','Follows'],['Segmented control','Follows'],['Toolbar button','Follows · md'],['Bar','md + 2 × inset'],
     ['Checkbox · radio','Own size',1],['Switch','Own size',1],['Tabs','Text + padding',1]].map(([n,v,o])=>`<div class="${o?'own':''}"><span>${n}</span><span>${v}</span></div>`).join('');
@@ -42,15 +41,13 @@ $('hfields').addEventListener('input',e=>{const x=e.target;if(!x.dataset.h)retur
   S.h={...hOf(),[x.dataset.h]:Math.max(H_MIN,Math.min(H_MAX,Math.round(v/unitOf())))};apply()});
 $('hfields').addEventListener('change',e=>{if(e.target.dataset.h)e.target.value=hPx()[e.target.dataset.h]});
 // ---- letter spacing ----
-function renderTrack(){const t=trackOf();document.querySelectorAll('[data-tr]').forEach(x=>{if(document.activeElement!==x)x.value=t[x.dataset.tr]});
-  $('trOut').textContent=`${t.base}em`}
+function renderTrack(){const t=trackOf();document.querySelectorAll('[data-tr]').forEach(x=>{if(document.activeElement!==x)x.value=t[x.dataset.tr]})}
 const trIn=document.querySelector('[data-tr="base"]');trIn.addEventListener('input',()=>{const v=parseFloat(trIn.value);if(!isFinite(v))return;S.track={base:qT(v)};apply()});
 trIn.closest('.grp').addEventListener('change',e=>{const x=e.target;if(x.dataset&&x.dataset.tr)x.value=trackOf()[x.dataset.tr]});
 // ---- focus ----
 function renderFocus(){const f=effFocus();
   document.querySelectorAll('#fShape button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f.shape));
   [['fW','w'],['fOff','off'],['fStr','str']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=f[k]});
-  $('fOut').textContent=`${f.shape} · ${f.w}px`;
   const col=derive(mode).focus,ring=f.shape==='ring'?`box-shadow:0 0 0 ${f.off}px #f3f4f6,0 0 0 ${f.off+f.w}px ${col}`:`outline:${f.w}px solid ${col};outline-offset:${f.off}px`;
   $('fdemo').innerHTML=`<span class="b" style="${ring}">Focused</span><span class="i" style="${ring}">Field</span>`}
 $('fShape').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.focus={...focusOf(),shape:b.dataset.v};apply()}};
@@ -71,8 +68,6 @@ function renderIcons(){const ic=iconOf(),set=ICON_SETS[ic.set];
   document.querySelectorAll('#icWeight button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ic.weight));
   document.querySelectorAll('[data-ic]').forEach(g=>{const k=g.dataset.ic;g.hidden=g.dataset.tab!==document.querySelector('#ptabs [aria-selected="true"]')?.dataset.tab||(k==='stroke'?ic.set==='phosphor':ic.set!=='phosphor')});
   if(document.activeElement!==$('icStroke'))$('icStroke').value=ic.stroke;
-  $('icStrokeOut').textContent=ic.stroke+'px';
-  $('icOut').textContent=ic.set==='phosphor'?ic.weight:`${ic.stroke}px`;
   $('icStrip').style.setProperty('--icon-stroke',ic.stroke);
   $('icStrip').innerHTML=IC_GROUPS.map(([g,rs])=>`<div><span>${g}</span>${rs.map(r=>iconSVG(r)).join('')}</div>`).join('');
   hydrateIcons(document.querySelector('main'))}

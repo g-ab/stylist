@@ -30,7 +30,7 @@ aside{background:var(--chrome-background);display:flex;flex-direction:column;min
 .grp{padding:14px 0}
 .grp:last-child{border-bottom:0}
 .grp h2{margin:0 0 10px;font:580 12.5px var(--chrome-sans);color:var(--chrome-text);display:flex;justify-content:space-between;align-items:center}
-.grp h2 output{font:400 11.5px var(--chrome-mono);color:var(--chrome-gray-10)}
+
 .fpick{display:grid;gap:var(--space-4)}
 .frow{display:grid;gap:var(--space-2)}
 .frow>span{font-size:11.5px;color:var(--chrome-gray-10)}
@@ -64,8 +64,6 @@ input[type=range]{width:100%;margin:0;accent-color:var(--chrome-accent-border)}
 .chips button{padding:5px 9px;border:1px solid var(--chrome-gray-4);border-radius:999px;background:var(--chrome-surface);font:inherit;font-size:12px;color:var(--chrome-text-subdued);cursor:pointer}
 .chips button:hover{border-color:var(--chrome-gray-7);color:var(--chrome-text)}
 .chips button[aria-pressed="true"]{background:var(--chrome-accent);border-color:var(--chrome-accent-border);color:var(--chrome-on-accent)}
-.grp h2 output .pair{display:inline-flex;gap:3px;vertical-align:-2px;margin-right:var(--space-3)}
-.grp h2 output .pair i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .swatches button.linked[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 3.5px var(--chrome-gray-8)}
 .swatches button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 3.5px var(--chrome-accent-border)}
 .swatches button{width:24px;height:24px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
@@ -131,12 +129,12 @@ input[type=range]{width:100%;margin:0;accent-color:var(--chrome-accent-border)}
 .shsw input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .shsw i{position:absolute;inset:0;pointer-events:none}
 #shColTxt{font:12.5px var(--chrome-mono);color:var(--chrome-text)}
-.mhd,.mrow{display:grid;grid-template-columns:1fr 84px 70px;gap:var(--space-4);align-items:center}
+.mhd,.mrow{display:grid;grid-template-columns:minmax(0,1fr) 84px 70px;gap:var(--space-4);align-items:center}
 .mhd{margin-bottom:var(--space-3)}.mhd span{font-size:11px;color:var(--chrome-gray-9)}
 .mrow{margin-bottom:var(--space-4)}.mrow>span{font-size:12.5px;color:var(--chrome-text);line-height:1.25}.mrow>span b{font-weight:400}.mrow>span small{display:block;font-size:11px;color:var(--chrome-gray-9)}
 .mrow .unitf{height:32px;padding:0 var(--space-4)}
-.frow2{display:grid;grid-template-columns:70px 1fr;gap:var(--space-2) 10px;align-items:center;margin-bottom:var(--space-4)}
-.frow2>span{font-size:12.5px;color:var(--chrome-text-subdued)}
+.frow2{display:grid;grid-template-columns:78px 1fr;gap:var(--space-2) 10px;align-items:center;margin-bottom:var(--space-4)}
+.frow2>span{font-size:12.5px;color:var(--chrome-text-subdued);white-space:nowrap}
 .frow2 .unitf{height:32px}
 .frow2 .why,.hwhy{grid-column:2;font-size:11px;color:var(--chrome-gray-9);line-height:1.35}
 .why:empty{display:none}
@@ -178,7 +176,10 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .rdot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--chrome-accent)}
 .rdot:hover{background:var(--chrome-gray-4)}.rdot:focus-visible{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:var(--chrome-focus-offset)}
 .rdot[hidden]{display:none}
-.grp h2 .rdot{margin:0 auto 0 var(--space-3)}
+/* the dot never moves its label: it hangs over the line box (16px dot, 8px of it counted), and labels that could wrap
+   onto a second line to make room for it don't (the focus rows' label column is as wide as the shadow rows', 78px) */
+.rdot{margin-block:-4px;vertical-align:middle}.mrow>span>b,.hf>:first-child{white-space:nowrap}
+.grp h2 .rdot{margin:-4px auto -4px var(--space-3)}
 .bbtn .rdot{margin:0 3px 0 0}
 #rtip{position:fixed;z-index:1000;pointer-events:none;background:var(--chrome-surface);color:var(--chrome-text);border:1px solid var(--chrome-gray-4);border-radius:var(--radius-lg);box-shadow:var(--chrome-shadow-floating);padding:var(--space-3) 10px;font:12.5px/1.35 var(--chrome-sans);max-width:260px}
 #rtip[hidden]{display:none}

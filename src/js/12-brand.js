@@ -72,7 +72,7 @@ function renderBrandSlots(){const B=APP.brand||{};let n=0;refitBrand();
   const md=v=>v==='light'?'Light mode':'Dark mode';
   $('brSlots').innerHTML=`<div class="bgrp bmain"><b>Symbol</b><small>Avatars, icon buttons and sign-in. Also fills Logo and Favicon when they’re empty</small>${['light','dark'].map(v=>slot('main',v,md(v))).join('')}${mainWarns().map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`+
   BR_SLOTS.map(([k,l,w,vs])=>{const ws=brandWarns(k);return `<div class="bgrp"><b>${l}</b><small>${w}</small>${vs.map(v=>slot(k,v,md(v))).join('')}${ws.map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`}).join('');
-  $('brOut').textContent=n?`${n} file${n>1?'s':''}`:'none yet';$('brDl').disabled=!n}
+  $('brDl').disabled=!n}
 // just the brand files (logos, favicon, the light/dark switch, a README), without the whole package
 $('brDl').onclick=()=>{const fs=brandFiles();if(!fs.length){toast('Drop a symbol or logo first');return}
   downloadZip(fs,(APP.name||'app').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-brand.zip','Brand files saved')};
@@ -218,26 +218,26 @@ function resetDefs(){const st=stOf(S.dens),C={...DEFAULTS,...(styleColour()||{})
   const fo=focusOf(),ic=iconOf(),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),warmLab=w=>w<45?'cool':w>55?'warm':'grey';
   return [
    // a hue's family only counts while a hue is used; a harmony only while support uses one
-   {at:()=>h2('hueOut'),what:'accent',def:`${C.accent==='black'?'black':C.fam} · ${C.sat}%`,ch:()=>S.accent!==C.accent||S.sat!==C.sat||(S.accent==='hue'&&S.fam!==C.fam),go:()=>{S.accent=C.accent;S.fam=C.fam;S.sat=C.sat}},
-   {at:()=>h2('supOut'),what:'support',def:C.support==='neutrals'?'from neutrals':SUP[C.sup].name,ch:()=>S.support!==C.support||(S.support==='harmony'&&(S.sup!==C.sup||(S.supFam||null)!==(C.supFam||null))),go:()=>{S.support=C.support;S.sup=C.sup;S.supFam=C.supFam||null}},
-   {at:()=>h2('warmOut'),what:'neutrals',def:warmLab(C.warm),ch:()=>S.warm!==C.warm,go:()=>{S.warm=C.warm}},
-   {at:()=>h2('tintOut'),what:'containers',def:C.tint===0?'white':C.tint+'%',ch:()=>S.tint!==C.tint,go:()=>{S.tint=C.tint}},
+   {at:()=>h2('hueH'),what:'accent',def:`${C.accent==='black'?'black':C.fam} · ${C.sat}%`,ch:()=>S.accent!==C.accent||S.sat!==C.sat||(S.accent==='hue'&&S.fam!==C.fam),go:()=>{S.accent=C.accent;S.fam=C.fam;S.sat=C.sat}},
+   {at:()=>h2('supH'),what:'support',def:C.support==='neutrals'?'from neutrals':SUP[C.sup].name,ch:()=>S.support!==C.support||(S.support==='harmony'&&(S.sup!==C.sup||(S.supFam||null)!==(C.supFam||null))),go:()=>{S.support=C.support;S.sup=C.sup;S.supFam=C.supFam||null}},
+   {at:()=>h2('warmH'),what:'neutrals',def:warmLab(C.warm),ch:()=>S.warm!==C.warm,go:()=>{S.warm=C.warm}},
+   {at:()=>h2('tintH'),what:'containers',def:C.tint===0?'white':C.tint+'%',ch:()=>S.tint!==C.tint,go:()=>{S.tint=C.tint}},
    {at:()=>row('.shr[data-k="color"]>span'),what:'shadow colour',def:`${st.sh.color||'Auto'} · ${st.sh.op}%`,ch:()=>shOf().color!==st.sh.color||shOf().op!==st.sh.op,go:()=>{S.sh={...shOf(),color:st.sh.color,op:st.sh.op}}},
    ...[['blur','shadow blur'],['spread','shadow spread'],['x','shadow offset X'],['y','shadow offset Y']].map(([k,w])=>({at:()=>row(`.shr[data-k="${k}"]>span`),what:w,def:st.sh[k]+'px',ch:()=>shOf()[k]!==st.sh[k],go:()=>{S.sh={...shOf(),[k]:st.sh[k]}}})),
    ...[['fshape','shape',''],['fw','w','px'],['foff','off','px'],['fstr','str','%']].map(([c,k,u])=>({at:()=>row(`[data-lens-ctl="${c}"]>span`),what:'focus '+({shape:'shape',w:'width',off:'offset',str:'strength'})[k],def:st.focus[k]+u,ch:()=>fo[k]!==st.focus[k],go:()=>{S.focus={...focusOf(),[k]:st.focus[k]}}})),
-   {at:()=>h2('rOut'),what:'radius',def:radLab(st.radius,st.pill),ch:()=>S.radius!==st.radius||!!S.pill!==st.pill,go:()=>{S.radius=st.radius;S.pill=st.pill}},
+   {at:()=>h2('rH'),what:'radius',def:radLab(st.radius,st.pill),ch:()=>S.radius!==st.radius||!!S.pill!==st.pill,go:()=>{S.radius=st.radius;S.pill=st.pill}},
    ...['ui','mono'].map(k=>({at:()=>row(`.frow[data-k="${k}"]>span`),what:k==='ui'?'interface font':'numbers & labels font',def:st[k],ch:()=>S[k]!==st[k],go:()=>{S[k]=st[k];loadFont(st[k])}})),
    {at:()=>row('.tf>span:first-child'),what:'tracking',def:st.track.base+'em',ch:()=>trackOf().base!==st.track.base,go:()=>{S.track={...st.track}}},
-   {at:()=>h2('icOut'),what:'icon set',def:st.icons.set[0].toUpperCase()+st.icons.set.slice(1),ch:()=>ic.set!==st.icons.set,go:()=>{S.icons={...iconOf(),set:st.icons.set}}},
-   {at:()=>h2('icStrokeOut'),what:'icon stroke',def:st.icons.stroke,ch:()=>ic.stroke!==st.icons.stroke,go:()=>{S.icons={...iconOf(),stroke:st.icons.stroke}}},
+   {at:()=>h2('icH'),what:'icon set',def:st.icons.set[0].toUpperCase()+st.icons.set.slice(1),ch:()=>ic.set!==st.icons.set,go:()=>{S.icons={...iconOf(),set:st.icons.set}}},
+   {at:()=>h2('icStrokeH'),what:'icon stroke',def:st.icons.stroke,ch:()=>ic.stroke!==st.icons.stroke,go:()=>{S.icons={...iconOf(),stroke:st.icons.stroke}}},
    {at:()=>row('[data-ic="weight"] h2'),what:'icon weight',def:st.icons.weight,ch:()=>ic.weight!==st.icons.weight,go:()=>{S.icons={...iconOf(),weight:st.icons.weight}}},
-   {at:()=>h2('brOut'),what:'brand',def:APP.brandBase&&Object.keys(APP.brandBase).length?'the app’s files':'empty',ch:()=>brChanged(),go:()=>{brResetAll();saveApp()}},
+   {at:()=>h2('brH'),what:'brand',def:APP.brandBase&&Object.keys(APP.brandBase).length?'the app’s files':'empty',ch:()=>brChanged(),go:()=>{brResetAll();saveApp()}},
    ...MK.map(k=>({at:()=>row(`.mrow[data-k="${k}"]>span>b`),what:k+' motion',def:`${st.motion[k].d}ms · ${st.motion[k].b}% bounce`,ch:()=>!same(motionOf()[k],st.motion[k]),go:()=>{S.motion={...motionOf(),[k]:{...st.motion[k]}}}})),
-   {at:()=>h2('mExOut'),what:'exit speed',def:st.motion.exit+'%',ch:()=>motionOf().exit!==st.motion.exit,go:()=>{S.motion={...motionOf(),exit:st.motion.exit}}},
+   {at:()=>h2('mExH'),what:'exit speed',def:st.motion.exit+'%',ch:()=>motionOf().exit!==st.motion.exit,go:()=>{S.motion={...motionOf(),exit:st.motion.exit}}},
    {at:()=>$('mRed').closest('.grp').querySelector('h2'),what:'reduced motion',def:st.motion.reduced==='fade'?'fades only':'no animation',ch:()=>motionOf().reduced!==st.motion.reduced,go:()=>{S.motion={...motionOf(),reduced:st.motion.reduced}}},
-   {at:()=>h2('densOut'),what:'style',def:`${st.name}’s own values`,ch:()=>styleEdits().length>0,go:()=>{switchStyle(S.dens);return 'own'}},
+   {at:()=>h2('densH'),what:'style',def:`${st.name}’s own values`,ch:()=>styleEdits().length>0,go:()=>{switchStyle(S.dens);return 'own'}},
    ...HK.map(k=>({at:()=>row(`.hf input[data-h="${k}"]`)&&row(`.hf input[data-h="${k}"]`).closest('.hf').firstElementChild,what:`${k} height`,def:`${st.h[k]*st.unit}px`,ch:()=>hOf()[k]!==st.h[k],go:()=>{S.h={...hOf(),[k]:st.h[k]}}})),
-   {at:()=>h2('unitOut'),what:'spacing unit',def:`${st.unit}px`,ch:()=>unitOf()!==st.unit,go:()=>{S.unit=st.unit}}]}
+   {at:()=>h2('unitH'),what:'spacing unit',def:`${st.unit}px`,ch:()=>unitOf()!==st.unit,go:()=>{S.unit=st.unit}}]}
 const resetFrom=r=>r.what==='brand'?'the app’s files':COLOUR_RESET.has(r.what)?(styleColour()?stOf(S.dens).name:'default colours'):stOf(S.dens).name;
 let RS=[];
 function renderResets(){RS=resetDefs();RS.forEach((r,i)=>{const el=r.at();if(!el)return;let d=el.querySelector(':scope>.rdot[data-ri]');

@@ -76,7 +76,6 @@ function apply(){
     el.style.setProperty('--inset',d.inset+'px');el.style.setProperty('--gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
   });
   $('sat').value=S.sat;$('warm').value=S.warm;
-  $('hueOut').textContent=`${isBlack()?'black':S.fam} · ${S.sat}%`;
   document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(isBlack()?'black':S.fam)));
   renderBlackCtl();
   document.querySelectorAll('#supFrom button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(fromNeutrals()?'neutrals':'harmony')));
@@ -85,16 +84,11 @@ function apply(){
   if(fromNeutrals())$('supN').innerHTML=[['soft','support-soft'],['subtle','support-5'],['strong','support'],['text','support-text']].map(([n,k])=>`<span title="--${k}"><i style="background:${c[k]}"></i><code>${n}</code></span>`).join('');
   document.querySelectorAll('#supMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sup));
   document.querySelectorAll('#supSw button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===supFam());b.classList.toggle('linked',S.sup!=='custom')});
-  $('supOut').innerHTML=fromNeutrals()?'from neutrals':`<span class="pair"><i style="background:${c.accent}"></i><i style="background:${c.support}"></i></span>${supFam()} · ${S.sup==='custom'?'unlinked':'linked'}`;
-  $('warmOut').textContent=S.warm<45?'cool':S.warm>55?'warm':'grey';
   $('tint').value=S.tint;renderShadowCtl();renderMotionCtl();
-  $('tintOut').textContent=S.tint===0?'white':S.tint===50?'as today':S.tint<50?'barely tinted':'tinted';
-  {const s=shOf();$('shOut').textContent=s.op?`blur ${s.blur} · y ${s.y} · ${s.op}%`:'none'}
   loadFont(S.ui);loadFont(S.mono);
   document.querySelectorAll('.fbtn').forEach(b=>{const n=S[b.dataset.k];b.innerHTML=`<span class="fn" style="font-family:${fam(n)},system-ui">${n}</span>${custom[n]?'<span class="cu">File</span>':''}<svg viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>`});
-  document.querySelectorAll('#round button').forEach(b=>{const c=CORNERS[+b.dataset.i];b.setAttribute('aria-pressed',c.r===S.radius&&!!c.pill===!!S.pill)});$('rOut').textContent=`${cornerName()} · ${r.sm}/${r.md}/${r.lg}/${r.xl}px`;
+  document.querySelectorAll('#round button').forEach(b=>{const c=CORNERS[+b.dataset.i];b.setAttribute('aria-pressed',c.r===S.radius&&!!c.pill===!!S.pill)})
   const U=unitOf();renderDensList();
-  {const n=typeof styleEdits==='function'?styleEdits().length:0;$('densOut').textContent=n?`${n} change${n>1?'s':''}`:''}
   renderDensSpec();
   if(typeof renderLens==='function'){renderHeights();renderFocus();renderLens();renderHeightGuides();renderAppBar();if(typeof renderStart==='function')renderStart()}
   if(typeof renderIcons==='function')renderIcons();
@@ -104,7 +98,6 @@ function apply(){
   if(typeof renderTrack==='function')renderTrack();
   if(typeof renderResets==='function')renderResets();renderSendBtn();
   if(document.activeElement!==$('unit'))$('unit').value=+(U/16).toFixed(4);
-  $('unitOut').textContent=pxs(U);
   $('uscale').innerHTML=[1,2,4,6,8].map(n=>`<div><span>×${n}</span><i style="width:${n*U}px"></i><span>${rem(n*U)} (${pxs(n*U)})</span></div>`).join('');
   if(typeof renderTokens==='function')renderTokens();
   if(typeof renderCustom==='function')renderCustom();

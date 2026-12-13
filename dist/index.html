@@ -383,7 +383,7 @@ aside{background:var(--chrome-background);display:flex;flex-direction:column;min
 .grp{padding:14px 0}
 .grp:last-child{border-bottom:0}
 .grp h2{margin:0 0 10px;font:580 12.5px var(--chrome-sans);color:var(--chrome-text);display:flex;justify-content:space-between;align-items:center}
-.grp h2 output{font:400 11.5px var(--chrome-mono);color:var(--chrome-gray-10)}
+
 .fpick{display:grid;gap:var(--space-4)}
 .frow{display:grid;gap:var(--space-2)}
 .frow>span{font-size:11.5px;color:var(--chrome-gray-10)}
@@ -417,8 +417,6 @@ input[type=range]{width:100%;margin:0;accent-color:var(--chrome-accent-border)}
 .chips button{padding:5px 9px;border:1px solid var(--chrome-gray-4);border-radius:999px;background:var(--chrome-surface);font:inherit;font-size:12px;color:var(--chrome-text-subdued);cursor:pointer}
 .chips button:hover{border-color:var(--chrome-gray-7);color:var(--chrome-text)}
 .chips button[aria-pressed="true"]{background:var(--chrome-accent);border-color:var(--chrome-accent-border);color:var(--chrome-on-accent)}
-.grp h2 output .pair{display:inline-flex;gap:3px;vertical-align:-2px;margin-right:var(--space-3)}
-.grp h2 output .pair i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .swatches button.linked[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 3.5px var(--chrome-gray-8)}
 .swatches button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 3.5px var(--chrome-accent-border)}
 .swatches button{width:24px;height:24px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
@@ -484,12 +482,12 @@ input[type=range]{width:100%;margin:0;accent-color:var(--chrome-accent-border)}
 .shsw input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .shsw i{position:absolute;inset:0;pointer-events:none}
 #shColTxt{font:12.5px var(--chrome-mono);color:var(--chrome-text)}
-.mhd,.mrow{display:grid;grid-template-columns:1fr 84px 70px;gap:var(--space-4);align-items:center}
+.mhd,.mrow{display:grid;grid-template-columns:minmax(0,1fr) 84px 70px;gap:var(--space-4);align-items:center}
 .mhd{margin-bottom:var(--space-3)}.mhd span{font-size:11px;color:var(--chrome-gray-9)}
 .mrow{margin-bottom:var(--space-4)}.mrow>span{font-size:12.5px;color:var(--chrome-text);line-height:1.25}.mrow>span b{font-weight:400}.mrow>span small{display:block;font-size:11px;color:var(--chrome-gray-9)}
 .mrow .unitf{height:32px;padding:0 var(--space-4)}
-.frow2{display:grid;grid-template-columns:70px 1fr;gap:var(--space-2) 10px;align-items:center;margin-bottom:var(--space-4)}
-.frow2>span{font-size:12.5px;color:var(--chrome-text-subdued)}
+.frow2{display:grid;grid-template-columns:78px 1fr;gap:var(--space-2) 10px;align-items:center;margin-bottom:var(--space-4)}
+.frow2>span{font-size:12.5px;color:var(--chrome-text-subdued);white-space:nowrap}
 .frow2 .unitf{height:32px}
 .frow2 .why,.hwhy{grid-column:2;font-size:11px;color:var(--chrome-gray-9);line-height:1.35}
 .why:empty{display:none}
@@ -531,7 +529,10 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .rdot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--chrome-accent)}
 .rdot:hover{background:var(--chrome-gray-4)}.rdot:focus-visible{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:var(--chrome-focus-offset)}
 .rdot[hidden]{display:none}
-.grp h2 .rdot{margin:0 auto 0 var(--space-3)}
+/* the dot never moves its label: it hangs over the line box (16px dot, 8px of it counted), and labels that could wrap
+   onto a second line to make room for it don't (the focus rows' label column is as wide as the shadow rows', 78px) */
+.rdot{margin-block:-4px;vertical-align:middle}.mrow>span>b,.hf>:first-child{white-space:nowrap}
+.grp h2 .rdot{margin:-4px auto -4px var(--space-3)}
 .bbtn .rdot{margin:0 3px 0 0}
 #rtip{position:fixed;z-index:1000;pointer-events:none;background:var(--chrome-surface);color:var(--chrome-text);border:1px solid var(--chrome-gray-4);border-radius:var(--radius-lg);box-shadow:var(--chrome-shadow-floating);padding:var(--space-3) 10px;font:12.5px/1.35 var(--chrome-sans);max-width:260px}
 #rtip[hidden]{display:none}
@@ -1604,43 +1605,43 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <div class="setup" id="setup" hidden></div>
   <div class="ptabs" id="ptabs" role="tablist" aria-label="Style controls"><button role="tab" data-tab="style" aria-label="Style" title="Style"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="40" width="176" height="176" rx="24"/><rect x="80" y="80" width="96" height="40" rx="20"/><path d="M80 168H176"/></g></svg></button><button role="tab" data-tab="col" aria-label="Colour" title="Colour"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg></button><button role="tab" data-tab="type" aria-label="Typeface" title="Typeface"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/></svg></button><button role="tab" data-tab="rad" aria-label="Radius" title="Radius"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M40 216V120a80 80 0 0 1 80-80h96" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="120" r="12"/></svg></button><button role="tab" data-tab="sh" aria-label="Shadows" title="Shadows"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg></button><button role="tab" data-tab="ico" aria-label="Icons" title="Icons"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M71.59,61.47a8,8,0,0,0-15.18,0l-40,120A8,8,0,0,0,24,192h80a8,8,0,0,0,7.59-10.53ZM35.1,176,64,89.3,92.9,176ZM208,76a52,52,0,1,0-52,52A52.06,52.06,0,0,0,208,76Zm-88,0a36,36,0,1,1,36,36A36,36,0,0,1,120,76Zm104,68H136a8,8,0,0,0-8,8v56a8,8,0,0,0,8,8h88a8,8,0,0,0,8-8V152A8,8,0,0,0,224,144Zm-8,56H144V160h72Z"/></svg></button><button role="tab" data-tab="brand" aria-label="Brand" title="Brand"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/></svg></button><button role="tab" data-tab="dens" aria-label="Density" title="Density"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z"/></svg></button><button role="tab" data-tab="motion" aria-label="Motion" title="Motion"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M239.24,131.4c-22,46.8-41.4,68.6-61.2,68.6-25.1,0-40.73-33.32-57.28-68.6C107.7,103.56,92.9,72,78,72c-16.4,0-36.31,37.21-46.72,59.4a8,8,0,0,1-14.48-6.8C38.71,77.8,58.16,56,78,56c25.1,0,40.73,33.32,57.28,68.6C148.3,152.44,163.1,184,178,184c16.4,0,36.31-37.21,46.72-59.4a8,8,0,0,1,14.48,6.8Z"/></svg></button><button role="tab" data-tab="space" aria-label="Spacing" title="Spacing"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M237.66,133.66l-32,32a8,8,0,0,1-11.32-11.32L212.69,136H43.31l18.35,18.34a8,8,0,0,1-11.32,11.32l-32-32a8,8,0,0,1,0-11.32l32-32a8,8,0,0,1,11.32,11.32L43.31,120H212.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,237.66,133.66Z"/></svg></button></div>
   <div class="ctl">
-    <div class="grp" data-tab="type"><h2>Typeface <output>or drop a file</output></h2>
+    <div class="grp" data-tab="type"><h2>Typeface</h2>
       <div class="fpick">
         <div class="frow" data-k="ui"><span>Interface</span><button class="fbtn" data-k="ui"></button></div>
         <div class="frow" data-k="mono"><span>Numbers &amp; labels</span><button class="fbtn" data-k="mono"></button></div>
       </div>
       
     </div>
-    <div class="grp" data-tab="type"><h2>Letter spacing <output id="trOut"></output></h2>
+    <div class="grp" data-tab="type"><h2 id="trH">Letter spacing</h2>
       <label class="tf"><span>Tracking</span><span class="unitf"><input type="number" data-tr="base" step="0.005" min="-0.2" max="0.5" inputmode="decimal" aria-label="Tracking in em"><span>em</span></span></label>
       <p class="hint">Applies to all text, and the tight-to-widest steps used by headings and labels move with it. The arrow keys move 0.005em.</p>
       </div>
     <div class="grp" data-tab="col">
-      <h2>Accent <output id="hueOut"></output></h2>
+      <h2 id="hueH">Accent</h2>
       <div class="swatches" id="swatches" style="margin:0 0 4px"></div>
       <div class="sub"><span>Muted</span><span>Vivid</span></div>
       <input type="range" id="sat" min="10" max="100" aria-label="Accent strength">
     </div>
     <div class="grp" data-tab="col">
-      <h2>Neutrals <output id="warmOut"></output></h2>
+      <h2 id="warmH">Neutrals</h2>
       <div class="warm"></div><input type="range" id="warm" min="0" max="100" aria-label="Cool to warm greys">
       <div class="sub" style="margin-top:4px"><span>Cool</span><span>Grey</span><span>Warm</span></div>
     </div>
     <div class="grp" data-tab="col">
-      <h2>Support <output id="supOut"></output></h2>
+      <h2 id="supH">Support</h2>
       <div class="segs" id="supFrom" role="group" aria-label="Where support comes from"><button data-v="neutrals">From neutrals</button><button data-v="harmony">Harmony</button></div>
       <div id="supHarm" style="margin-top:10px"><div class="chips" id="supMode" role="group" aria-label="How support relates to the accent"></div>
       <div class="swatches" id="supSw" style="margin-top:10px"></div></div>
       <div class="supn" id="supN" hidden></div>
     </div>
     <div class="grp" data-tab="col">
-      <h2>Containers <output id="tintOut"></output></h2>
+      <h2 id="tintH">Containers</h2>
       <input type="range" id="tint" min="0" max="100" aria-label="Container tint, white to tinted">
       <div class="sub" style="margin-top:4px"><span>White</span><span>Tinted</span></div>
       <p class="hint">Cards, panels and menus. The tint takes the Neutrals direction; the page background keeps following Neutrals.</p>
     </div>
     <div class="grp" data-tab="sh">
-      <h2>Shadows <output id="shOut"></output></h2>
+      <h2 id="shH">Shadows</h2>
       <div class="shr" data-k="color"><span>Color</span><div class="shcol"><label class="shsw" title="Pick a shadow colour"><input type="color" id="shColor" aria-label="Shadow colour"><i></i></label><span id="shColTxt">Auto</span><label class="unitf"><input type="number" id="shOp" min="0" max="60" step="0.5" aria-label="Shadow opacity in percent"><span>%</span></label></div></div>
       <div class="shr" data-k="blur"><span>Blur</span><input type="range" data-sh="blur" min="0" max="40" step="0.5" aria-label="Shadow blur"><label class="unitf"><input type="number" data-sh="blur" min="0" max="40" step="0.5" aria-label="Shadow blur in px"><span>px</span></label></div>
       <div class="shr" data-k="spread"><span>Spread</span><input type="range" data-sh="spread" min="-10" max="10" step="1" aria-label="Shadow spread"><label class="unitf"><input type="number" data-sh="spread" min="-10" max="10" step="1" aria-label="Shadow spread in px"><span>px</span></label></div>
@@ -1649,7 +1650,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <p class="hint">Cards use this shadow. Menus and dialogs scale it up.</p>
       
     </div>
-    <div class="grp" data-tab="sh"><h2>Focus <output id="fOut"></output></h2>
+    <div class="grp" data-tab="sh"><h2 id="fH">Focus</h2>
       <div class="frow2" data-lens-ctl="fshape"><span>Shape</span><div class="segs" id="fShape"><button data-v="ring">Ring</button><button data-v="outline">Outline</button></div><small class="why"></small></div>
       <div class="frow2" data-lens-ctl="fw"><span>Width</span><label class="unitf"><input type="number" id="fW" min="1" max="6" step="1" aria-label="Focus width"><span>px</span></label><small class="why"></small></div>
       <div class="frow2" data-lens-ctl="foff"><span>Offset</span><label class="unitf"><input type="number" id="fOff" min="0" max="6" step="1" aria-label="Focus offset"><span>px</span></label><small class="why"></small></div>
@@ -1657,39 +1658,39 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <div class="fdemo" id="fdemo"></div>
       
     </div>
-    <div class="grp" data-tab="rad"><h2>Radius <output id="rOut"></output></h2><div class="ctiles" id="round" role="group" aria-label="Radius"></div></div>
-    <div class="grp" data-tab="ico"><h2>Icon set <output id="icOut"></output></h2>
+    <div class="grp" data-tab="rad"><h2 id="rH">Radius</h2><div class="ctiles" id="round" role="group" aria-label="Radius"></div></div>
+    <div class="grp" data-tab="ico"><h2 id="icH">Icon set</h2>
       <div class="segs" id="icSet"><button data-v="lucide">Lucide</button><button data-v="tabler">Tabler</button><button data-v="phosphor">Phosphor</button></div></div>
-    <div class="grp" data-tab="ico" data-ic="stroke"><h2>Stroke <output id="icStrokeOut"></output></h2>
+    <div class="grp" data-tab="ico" data-ic="stroke"><h2 id="icStrokeH">Stroke</h2>
       <input type="range" id="icStroke" min="1" max="3" step="0.25" aria-label="Icon stroke width">
       <div class="sub" style="margin-top:4px"><span>Thin</span><span>Heavy</span></div></div>
     <div class="grp" data-tab="ico" data-ic="weight"><h2>Weight</h2><div class="wtiles" id="icWeight"></div></div>
     <div class="grp" data-tab="ico"><h2>Preview</h2><div class="icstrip" id="icStrip"></div></div>
-    <div class="grp" data-tab="brand"><h2>Brand <output id="brOut"></output></h2>
+    <div class="grp" data-tab="brand"><h2 id="brH">Brand</h2>
       <div id="brSlots"></div>
       <p class="hint">The symbol fills every spot. Drop a Logo or Favicon only when that spot needs its own file. An empty dark slot uses the light one.</p>
       <button class="btn brdl" id="brDl" type="button">Download brand files</button>
       <p class="hint">The fitted SVGs, the light/dark switch and how to use them, as a .zip. Give it to your app’s AI to replace its brand/ folder.</p>
       <input type="file" id="brFile" accept=".svg,image/svg+xml" hidden></div>
-    <div class="grp" data-tab="style"><h2>Style <output id="densOut"></output></h2><div class="amenu libdd styledd"><button class="libbtn" id="densBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="densNm"></span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><div class="amlist liblist" id="dens" role="listbox" aria-label="Style" hidden></div></div><p class="hint">Controls global elements such as text size, spacing, card padding, borders and typeface.</p><div class="dspec" id="dspec" aria-live="polite"></div></div>
-    <div class="grp" data-tab="dens"><h2>Control heights <output id="hOut"></output></h2>
+    <div class="grp" data-tab="style"><h2 id="densH">Style</h2><div class="amenu libdd styledd"><button class="libbtn" id="densBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="densNm"></span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><div class="amlist liblist" id="dens" role="listbox" aria-label="Style" hidden></div></div><p class="hint">Controls global elements such as text size, spacing, card padding, borders and typeface.</p><div class="dspec" id="dspec" aria-live="polite"></div></div>
+    <div class="grp" data-tab="dens"><h2 id="hH">Control heights</h2>
       <div class="hfields" id="hfields" data-lens-ctl="h"></div><small class="why hwhy"></small>
       <p class="hint">Every control at a size uses the same height, so a button and a field next to each other line up. The arrow keys move one spacing unit.</p></div>
     <div class="grp" data-tab="dens"><h2>Follow these heights</h2><div class="follow" id="follow"></div></div>
-    <div class="grp" data-tab="motion"><h2>Speeds <output id="mOut"></output></h2>
+    <div class="grp" data-tab="motion"><h2 id="mH">Speeds</h2>
       <div class="mhd"><span></span><span>Duration</span><span>Bounce</span></div>
       <div class="mrow" data-k="fast"><span><b>Fast</b><small>Hover, focus, tooltips</small></span><label class="unitf"><input type="number" data-m="fast" data-f="d" min="0" max="1000" step="10" aria-label="Fast duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="fast" data-f="b" min="0" max="60" step="1" aria-label="Fast bounce in percent"><span>%</span></label></div>
       <div class="mrow" data-k="moderate"><span><b>Moderate</b><small>Tabs, switches, dropdowns</small></span><label class="unitf"><input type="number" data-m="moderate" data-f="d" min="0" max="1000" step="10" aria-label="Moderate duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="moderate" data-f="b" min="0" max="60" step="1" aria-label="Moderate bounce in percent"><span>%</span></label></div>
       <div class="mrow" data-k="slow"><span><b>Slow</b><small>Dialogs, side panels</small></span><label class="unitf"><input type="number" data-m="slow" data-f="d" min="0" max="1000" step="10" aria-label="Slow duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="slow" data-f="b" min="0" max="60" step="1" aria-label="Slow bounce in percent"><span>%</span></label></div>
       <p class="hint">Bigger things move slower. Components use these three, never their own timing.</p></div>
-    <div class="grp" data-tab="motion"><h2>Exit <output id="mExOut"></output></h2>
+    <div class="grp" data-tab="motion"><h2 id="mExH">Exit</h2>
       <input type="range" id="mExit" min="40" max="100" step="5" aria-label="Exit speed, as a share of the enter time">
       <div class="sub" style="margin-top:4px"><span>Quicker</span><span>Same as enter</span></div>
       <p class="hint">Closing is a plain ease-in without bounce, a bit quicker than opening.</p></div>
     <div class="grp" data-tab="motion"><h2>Reduced motion</h2>
       <div class="segs" id="mRed"><button data-v="fade">Fades only</button><button data-v="none">No animation</button></div>
       <p class="hint">When someone asks their device for less motion.</p></div>
-    <div class="grp" data-tab="space"><h2>Spacing unit <output id="unitOut"></output></h2>
+    <div class="grp" data-tab="space"><h2 id="unitH">Spacing unit</h2>
       <label class="unitf"><input type="number" id="unit" min="0.125" max="0.75" step="0.125" inputmode="decimal" aria-label="Spacing unit in rem"><span>rem</span></label>
       <div class="uscale" id="uscale"></div></div>
   </div>
@@ -2248,7 +2249,6 @@ function apply(){
     el.style.setProperty('--inset',d.inset+'px');el.style.setProperty('--gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
   });
   $('sat').value=S.sat;$('warm').value=S.warm;
-  $('hueOut').textContent=`${isBlack()?'black':S.fam} · ${S.sat}%`;
   document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(isBlack()?'black':S.fam)));
   renderBlackCtl();
   document.querySelectorAll('#supFrom button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(fromNeutrals()?'neutrals':'harmony')));
@@ -2257,16 +2257,11 @@ function apply(){
   if(fromNeutrals())$('supN').innerHTML=[['soft','support-soft'],['subtle','support-5'],['strong','support'],['text','support-text']].map(([n,k])=>`<span title="--${k}"><i style="background:${c[k]}"></i><code>${n}</code></span>`).join('');
   document.querySelectorAll('#supMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sup));
   document.querySelectorAll('#supSw button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===supFam());b.classList.toggle('linked',S.sup!=='custom')});
-  $('supOut').innerHTML=fromNeutrals()?'from neutrals':`<span class="pair"><i style="background:${c.accent}"></i><i style="background:${c.support}"></i></span>${supFam()} · ${S.sup==='custom'?'unlinked':'linked'}`;
-  $('warmOut').textContent=S.warm<45?'cool':S.warm>55?'warm':'grey';
   $('tint').value=S.tint;renderShadowCtl();renderMotionCtl();
-  $('tintOut').textContent=S.tint===0?'white':S.tint===50?'as today':S.tint<50?'barely tinted':'tinted';
-  {const s=shOf();$('shOut').textContent=s.op?`blur ${s.blur} · y ${s.y} · ${s.op}%`:'none'}
   loadFont(S.ui);loadFont(S.mono);
   document.querySelectorAll('.fbtn').forEach(b=>{const n=S[b.dataset.k];b.innerHTML=`<span class="fn" style="font-family:${fam(n)},system-ui">${n}</span>${custom[n]?'<span class="cu">File</span>':''}<svg viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>`});
-  document.querySelectorAll('#round button').forEach(b=>{const c=CORNERS[+b.dataset.i];b.setAttribute('aria-pressed',c.r===S.radius&&!!c.pill===!!S.pill)});$('rOut').textContent=`${cornerName()} · ${r.sm}/${r.md}/${r.lg}/${r.xl}px`;
+  document.querySelectorAll('#round button').forEach(b=>{const c=CORNERS[+b.dataset.i];b.setAttribute('aria-pressed',c.r===S.radius&&!!c.pill===!!S.pill)})
   const U=unitOf();renderDensList();
-  {const n=typeof styleEdits==='function'?styleEdits().length:0;$('densOut').textContent=n?`${n} change${n>1?'s':''}`:''}
   renderDensSpec();
   if(typeof renderLens==='function'){renderHeights();renderFocus();renderLens();renderHeightGuides();renderAppBar();if(typeof renderStart==='function')renderStart()}
   if(typeof renderIcons==='function')renderIcons();
@@ -2276,7 +2271,6 @@ function apply(){
   if(typeof renderTrack==='function')renderTrack();
   if(typeof renderResets==='function')renderResets();renderSendBtn();
   if(document.activeElement!==$('unit'))$('unit').value=+(U/16).toFixed(4);
-  $('unitOut').textContent=pxs(U);
   $('uscale').innerHTML=[1,2,4,6,8].map(n=>`<div><span>×${n}</span><i style="width:${n*U}px"></i><span>${rem(n*U)} (${pxs(n*U)})</span></div>`).join('');
   if(typeof renderTokens==='function')renderTokens();
   if(typeof renderCustom==='function')renderCustom();
@@ -2390,8 +2384,7 @@ $('supSw').onclick=e=>{const b=e.target.closest('button');if(b){S.sup='custom';S
 ['sat','warm','tint'].forEach(k=>$(k).oninput=e=>{S[k]=+e.target.value;apply()});
 // motion controls
 function renderMotionCtl(){const m=motionOf();document.querySelectorAll('[data-m]').forEach(x=>{if(document.activeElement!==x)x.value=m[x.dataset.m][x.dataset.f]});
-  $('mExit').value=m.exit;$('mExOut').textContent=m.exit+'% of enter';$('mRed').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m.reduced));
-  $('mOut').textContent=MK.map(k=>m[k].d).join(' · ')+' ms'}
+  $('mExit').value=m.exit;$('mRed').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m.reduced))}
 document.querySelectorAll('[data-m]').forEach(x=>x.addEventListener('input',()=>{if(x.value==='')return;const v=Math.round(+x.value);if(!isFinite(v))return;const m=motionOf(),k=x.dataset.m,f=x.dataset.f;
   m[k]={...m[k],[f]:Math.max(+x.min,Math.min(+x.max,v))};S.motion=m;apply()}));
 $('mExit').oninput=e=>{S.motion={...motionOf(),exit:+e.target.value};apply()};
@@ -2949,7 +2942,6 @@ function renderLens(){const L=APP.target,off=LENS_OFF[L]||{};
 $('hfields').innerHTML=HK.map(k=>`<label class="hf"><span>${k}</span><span class="unitf"><input type="number" data-h="${k}" aria-label="${k} control height in px"><span>px</span></span></label>`).join('');
 function renderHeights(){const u=unitOf(),hp=effHpx();
   $('hfields').querySelectorAll('input').forEach(x=>{const k=x.dataset.h;x.step=u;x.min=H_MIN*u;x.max=H_MAX*u;if(document.activeElement!==x)x.value=hp[k]});
-  $('hOut').textContent=HK.map(k=>hp[k]).join(' · ')+'px';
   // which of Stylist's controls follow the heights (read-only)
   $('follow').innerHTML=[['Button','Follows'],['Input','Follows'],['Select','Follows'],['Segmented control','Follows'],['Toolbar button','Follows · md'],['Bar','md + 2 × inset'],
     ['Checkbox · radio','Own size',1],['Switch','Own size',1],['Tabs','Text + padding',1]].map(([n,v,o])=>`<div class="${o?'own':''}"><span>${n}</span><span>${v}</span></div>`).join('');
@@ -2958,15 +2950,13 @@ $('hfields').addEventListener('input',e=>{const x=e.target;if(!x.dataset.h)retur
   S.h={...hOf(),[x.dataset.h]:Math.max(H_MIN,Math.min(H_MAX,Math.round(v/unitOf())))};apply()});
 $('hfields').addEventListener('change',e=>{if(e.target.dataset.h)e.target.value=hPx()[e.target.dataset.h]});
 // ---- letter spacing ----
-function renderTrack(){const t=trackOf();document.querySelectorAll('[data-tr]').forEach(x=>{if(document.activeElement!==x)x.value=t[x.dataset.tr]});
-  $('trOut').textContent=`${t.base}em`}
+function renderTrack(){const t=trackOf();document.querySelectorAll('[data-tr]').forEach(x=>{if(document.activeElement!==x)x.value=t[x.dataset.tr]})}
 const trIn=document.querySelector('[data-tr="base"]');trIn.addEventListener('input',()=>{const v=parseFloat(trIn.value);if(!isFinite(v))return;S.track={base:qT(v)};apply()});
 trIn.closest('.grp').addEventListener('change',e=>{const x=e.target;if(x.dataset&&x.dataset.tr)x.value=trackOf()[x.dataset.tr]});
 // ---- focus ----
 function renderFocus(){const f=effFocus();
   document.querySelectorAll('#fShape button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f.shape));
   [['fW','w'],['fOff','off'],['fStr','str']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=f[k]});
-  $('fOut').textContent=`${f.shape} · ${f.w}px`;
   const col=derive(mode).focus,ring=f.shape==='ring'?`box-shadow:0 0 0 ${f.off}px #f3f4f6,0 0 0 ${f.off+f.w}px ${col}`:`outline:${f.w}px solid ${col};outline-offset:${f.off}px`;
   $('fdemo').innerHTML=`<span class="b" style="${ring}">Focused</span><span class="i" style="${ring}">Field</span>`}
 $('fShape').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.focus={...focusOf(),shape:b.dataset.v};apply()}};
@@ -2987,8 +2977,6 @@ function renderIcons(){const ic=iconOf(),set=ICON_SETS[ic.set];
   document.querySelectorAll('#icWeight button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ic.weight));
   document.querySelectorAll('[data-ic]').forEach(g=>{const k=g.dataset.ic;g.hidden=g.dataset.tab!==document.querySelector('#ptabs [aria-selected="true"]')?.dataset.tab||(k==='stroke'?ic.set==='phosphor':ic.set!=='phosphor')});
   if(document.activeElement!==$('icStroke'))$('icStroke').value=ic.stroke;
-  $('icStrokeOut').textContent=ic.stroke+'px';
-  $('icOut').textContent=ic.set==='phosphor'?ic.weight:`${ic.stroke}px`;
   $('icStrip').style.setProperty('--icon-stroke',ic.stroke);
   $('icStrip').innerHTML=IC_GROUPS.map(([g,rs])=>`<div><span>${g}</span>${rs.map(r=>iconSVG(r)).join('')}</div>`).join('');
   hydrateIcons(document.querySelector('main'))}
@@ -3076,7 +3064,7 @@ function renderBrandSlots(){const B=APP.brand||{};let n=0;refitBrand();
   const md=v=>v==='light'?'Light mode':'Dark mode';
   $('brSlots').innerHTML=`<div class="bgrp bmain"><b>Symbol</b><small>Avatars, icon buttons and sign-in. Also fills Logo and Favicon when they’re empty</small>${['light','dark'].map(v=>slot('main',v,md(v))).join('')}${mainWarns().map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`+
   BR_SLOTS.map(([k,l,w,vs])=>{const ws=brandWarns(k);return `<div class="bgrp"><b>${l}</b><small>${w}</small>${vs.map(v=>slot(k,v,md(v))).join('')}${ws.map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`}).join('');
-  $('brOut').textContent=n?`${n} file${n>1?'s':''}`:'none yet';$('brDl').disabled=!n}
+  $('brDl').disabled=!n}
 // just the brand files (logos, favicon, the light/dark switch, a README), without the whole package
 $('brDl').onclick=()=>{const fs=brandFiles();if(!fs.length){toast('Drop a symbol or logo first');return}
   downloadZip(fs,(APP.name||'app').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-brand.zip','Brand files saved')};
@@ -3222,26 +3210,26 @@ function resetDefs(){const st=stOf(S.dens),C={...DEFAULTS,...(styleColour()||{})
   const fo=focusOf(),ic=iconOf(),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),warmLab=w=>w<45?'cool':w>55?'warm':'grey';
   return [
    // a hue's family only counts while a hue is used; a harmony only while support uses one
-   {at:()=>h2('hueOut'),what:'accent',def:`${C.accent==='black'?'black':C.fam} · ${C.sat}%`,ch:()=>S.accent!==C.accent||S.sat!==C.sat||(S.accent==='hue'&&S.fam!==C.fam),go:()=>{S.accent=C.accent;S.fam=C.fam;S.sat=C.sat}},
-   {at:()=>h2('supOut'),what:'support',def:C.support==='neutrals'?'from neutrals':SUP[C.sup].name,ch:()=>S.support!==C.support||(S.support==='harmony'&&(S.sup!==C.sup||(S.supFam||null)!==(C.supFam||null))),go:()=>{S.support=C.support;S.sup=C.sup;S.supFam=C.supFam||null}},
-   {at:()=>h2('warmOut'),what:'neutrals',def:warmLab(C.warm),ch:()=>S.warm!==C.warm,go:()=>{S.warm=C.warm}},
-   {at:()=>h2('tintOut'),what:'containers',def:C.tint===0?'white':C.tint+'%',ch:()=>S.tint!==C.tint,go:()=>{S.tint=C.tint}},
+   {at:()=>h2('hueH'),what:'accent',def:`${C.accent==='black'?'black':C.fam} · ${C.sat}%`,ch:()=>S.accent!==C.accent||S.sat!==C.sat||(S.accent==='hue'&&S.fam!==C.fam),go:()=>{S.accent=C.accent;S.fam=C.fam;S.sat=C.sat}},
+   {at:()=>h2('supH'),what:'support',def:C.support==='neutrals'?'from neutrals':SUP[C.sup].name,ch:()=>S.support!==C.support||(S.support==='harmony'&&(S.sup!==C.sup||(S.supFam||null)!==(C.supFam||null))),go:()=>{S.support=C.support;S.sup=C.sup;S.supFam=C.supFam||null}},
+   {at:()=>h2('warmH'),what:'neutrals',def:warmLab(C.warm),ch:()=>S.warm!==C.warm,go:()=>{S.warm=C.warm}},
+   {at:()=>h2('tintH'),what:'containers',def:C.tint===0?'white':C.tint+'%',ch:()=>S.tint!==C.tint,go:()=>{S.tint=C.tint}},
    {at:()=>row('.shr[data-k="color"]>span'),what:'shadow colour',def:`${st.sh.color||'Auto'} · ${st.sh.op}%`,ch:()=>shOf().color!==st.sh.color||shOf().op!==st.sh.op,go:()=>{S.sh={...shOf(),color:st.sh.color,op:st.sh.op}}},
    ...[['blur','shadow blur'],['spread','shadow spread'],['x','shadow offset X'],['y','shadow offset Y']].map(([k,w])=>({at:()=>row(`.shr[data-k="${k}"]>span`),what:w,def:st.sh[k]+'px',ch:()=>shOf()[k]!==st.sh[k],go:()=>{S.sh={...shOf(),[k]:st.sh[k]}}})),
    ...[['fshape','shape',''],['fw','w','px'],['foff','off','px'],['fstr','str','%']].map(([c,k,u])=>({at:()=>row(`[data-lens-ctl="${c}"]>span`),what:'focus '+({shape:'shape',w:'width',off:'offset',str:'strength'})[k],def:st.focus[k]+u,ch:()=>fo[k]!==st.focus[k],go:()=>{S.focus={...focusOf(),[k]:st.focus[k]}}})),
-   {at:()=>h2('rOut'),what:'radius',def:radLab(st.radius,st.pill),ch:()=>S.radius!==st.radius||!!S.pill!==st.pill,go:()=>{S.radius=st.radius;S.pill=st.pill}},
+   {at:()=>h2('rH'),what:'radius',def:radLab(st.radius,st.pill),ch:()=>S.radius!==st.radius||!!S.pill!==st.pill,go:()=>{S.radius=st.radius;S.pill=st.pill}},
    ...['ui','mono'].map(k=>({at:()=>row(`.frow[data-k="${k}"]>span`),what:k==='ui'?'interface font':'numbers & labels font',def:st[k],ch:()=>S[k]!==st[k],go:()=>{S[k]=st[k];loadFont(st[k])}})),
    {at:()=>row('.tf>span:first-child'),what:'tracking',def:st.track.base+'em',ch:()=>trackOf().base!==st.track.base,go:()=>{S.track={...st.track}}},
-   {at:()=>h2('icOut'),what:'icon set',def:st.icons.set[0].toUpperCase()+st.icons.set.slice(1),ch:()=>ic.set!==st.icons.set,go:()=>{S.icons={...iconOf(),set:st.icons.set}}},
-   {at:()=>h2('icStrokeOut'),what:'icon stroke',def:st.icons.stroke,ch:()=>ic.stroke!==st.icons.stroke,go:()=>{S.icons={...iconOf(),stroke:st.icons.stroke}}},
+   {at:()=>h2('icH'),what:'icon set',def:st.icons.set[0].toUpperCase()+st.icons.set.slice(1),ch:()=>ic.set!==st.icons.set,go:()=>{S.icons={...iconOf(),set:st.icons.set}}},
+   {at:()=>h2('icStrokeH'),what:'icon stroke',def:st.icons.stroke,ch:()=>ic.stroke!==st.icons.stroke,go:()=>{S.icons={...iconOf(),stroke:st.icons.stroke}}},
    {at:()=>row('[data-ic="weight"] h2'),what:'icon weight',def:st.icons.weight,ch:()=>ic.weight!==st.icons.weight,go:()=>{S.icons={...iconOf(),weight:st.icons.weight}}},
-   {at:()=>h2('brOut'),what:'brand',def:APP.brandBase&&Object.keys(APP.brandBase).length?'the app’s files':'empty',ch:()=>brChanged(),go:()=>{brResetAll();saveApp()}},
+   {at:()=>h2('brH'),what:'brand',def:APP.brandBase&&Object.keys(APP.brandBase).length?'the app’s files':'empty',ch:()=>brChanged(),go:()=>{brResetAll();saveApp()}},
    ...MK.map(k=>({at:()=>row(`.mrow[data-k="${k}"]>span>b`),what:k+' motion',def:`${st.motion[k].d}ms · ${st.motion[k].b}% bounce`,ch:()=>!same(motionOf()[k],st.motion[k]),go:()=>{S.motion={...motionOf(),[k]:{...st.motion[k]}}}})),
-   {at:()=>h2('mExOut'),what:'exit speed',def:st.motion.exit+'%',ch:()=>motionOf().exit!==st.motion.exit,go:()=>{S.motion={...motionOf(),exit:st.motion.exit}}},
+   {at:()=>h2('mExH'),what:'exit speed',def:st.motion.exit+'%',ch:()=>motionOf().exit!==st.motion.exit,go:()=>{S.motion={...motionOf(),exit:st.motion.exit}}},
    {at:()=>$('mRed').closest('.grp').querySelector('h2'),what:'reduced motion',def:st.motion.reduced==='fade'?'fades only':'no animation',ch:()=>motionOf().reduced!==st.motion.reduced,go:()=>{S.motion={...motionOf(),reduced:st.motion.reduced}}},
-   {at:()=>h2('densOut'),what:'style',def:`${st.name}’s own values`,ch:()=>styleEdits().length>0,go:()=>{switchStyle(S.dens);return 'own'}},
+   {at:()=>h2('densH'),what:'style',def:`${st.name}’s own values`,ch:()=>styleEdits().length>0,go:()=>{switchStyle(S.dens);return 'own'}},
    ...HK.map(k=>({at:()=>row(`.hf input[data-h="${k}"]`)&&row(`.hf input[data-h="${k}"]`).closest('.hf').firstElementChild,what:`${k} height`,def:`${st.h[k]*st.unit}px`,ch:()=>hOf()[k]!==st.h[k],go:()=>{S.h={...hOf(),[k]:st.h[k]}}})),
-   {at:()=>h2('unitOut'),what:'spacing unit',def:`${st.unit}px`,ch:()=>unitOf()!==st.unit,go:()=>{S.unit=st.unit}}]}
+   {at:()=>h2('unitH'),what:'spacing unit',def:`${st.unit}px`,ch:()=>unitOf()!==st.unit,go:()=>{S.unit=st.unit}}]}
 const resetFrom=r=>r.what==='brand'?'the app’s files':COLOUR_RESET.has(r.what)?(styleColour()?stOf(S.dens).name:'default colours'):stOf(S.dens).name;
 let RS=[];
 function renderResets(){RS=resetDefs();RS.forEach((r,i)=>{const el=r.at();if(!el)return;let d=el.querySelector(':scope>.rdot[data-ri]');

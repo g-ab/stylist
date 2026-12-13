@@ -99,7 +99,7 @@ async def main():
         check("black accent exported: Plain CSS, shadcn --primary, Radix accentColor gray", bx["css"] and bx["shadcn"] and bx["radix"], bx)
         check("black accent round trips in every library", bx["rt_css"] and bx["rt_shadcn"] and bx["rt_radix"], bx)
         ui = await pg.evaluate("""()=>{S={...DEFAULTS,fam:'teal'};apply();const sw=$('swatches'),first=sw.firstElementChild,o={first:first.dataset.f,sep:first.nextElementSibling.classList.contains('sep')};
-            first.click();o.black=S.accent==='black'&&S.fam==='teal'&&first.getAttribute('aria-pressed')==='true'&&$('hueOut').textContent.startsWith('black')&&$('sat').classList.contains('blk')&&/gradient/.test($('sat').style.getPropertyValue('--trk'));
+            first.click();o.black=S.accent==='black'&&S.fam==='teal'&&first.getAttribute('aria-pressed')==='true'&&isBlack()&&$('sat').classList.contains('blk')&&/gradient/.test($('sat').style.getPropertyValue('--trk'));
             sw.querySelector('[data-f="teal"]').click();o.back=S.accent==='hue'&&S.fam==='teal'&&!$('sat').classList.contains('blk');return o}""")
         check("black swatch first, set apart; picking a hue again brings it back", ui["first"] == "black" and ui["sep"] and ui["black"] and ui["back"], ui)
 
@@ -127,7 +127,7 @@ async def main():
               const a=JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')]),c0=derive('light');
               $('supFrom').querySelector('[data-v=neutrals]').click();const n=derive('light').support;$('supFrom').querySelector('[data-v=harmony]').click();
               hm[sup]=a===JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')])&&n!==c0.support&&v(coreCSS('shadcn'),':root','secondary')===c0.background&&v(coreCSS('shadcn'),':root','accent')===c0.hover&&S.sup===sup}
-            o.harmony=hm;o.ui=(()=>{S={...DEFAULTS,support:'neutrals'};apply();const a=!$('supN').hidden&&$('supHarm').hidden&&$('supN').querySelectorAll('i').length===4&&$('supOut').textContent==='from neutrals';
+            o.harmony=hm;o.ui=(()=>{S={...DEFAULTS,support:'neutrals'};apply();const a=!$('supN').hidden&&$('supHarm').hidden&&$('supN').querySelectorAll('i').length===4&&fromNeutrals();
               S={...S,support:'harmony'};apply();return a&&$('supN').hidden&&!$('supHarm').hidden})();
             return o}""")
         check("support from neutrals exported: Plain CSS, shadcn --secondary/--accent, Radix support scale", sx["css"] and sx["shadcn"] and sx["radix"], sx)
@@ -750,8 +750,8 @@ async def main():
         dt = await pg.evaluate("""()=>{localStorage.clear();startNew('Dots','css');renderResets();const o={start:[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip)};
             S={...S,radius:4,accent:'hue',fam:'teal',sh:{...shOf(),blur:9}};apply();o.edited=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip).sort();
             setStyle('soft');o.soft=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip);S={...S,focus:{...focusOf(),w:3}};apply();o.softEdit=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip).sort();
-            $('densOut').closest('h2').querySelector('.rdot').click();o.back=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip);o.w=focusOf().w;
-            $('hueOut').closest('h2').querySelector('.rdot').click();o.end=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip);o.accent=S.accent;return o}""")
+            $('densH').closest('h2').querySelector('.rdot').click();o.back=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip);o.w=focusOf().w;
+            $('hueH').closest('h2').querySelector('.rdot').click();o.end=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip);o.accent=S.accent;return o}""")
         check("reset dots compare with the chosen Style; colour dots with the default colours",
               dt["start"] == [] and dt["edited"] == ["Reset accent to black · 100% (default colours)", "Reset radius to 8px (Stylist)", "Reset shadow blur to 3px (Stylist)", "Reset style to Stylist’s own values"]
               and dt["soft"] == ["Reset accent to black · 100% (default colours)"] and dt["softEdit"] == ["Reset accent to black · 100% (default colours)", "Reset focus width to 2px (Soft)", "Reset style to Soft’s own values"]
@@ -768,12 +768,12 @@ async def main():
         ap = await pg.evaluate("""()=>{localStorage.clear();startNew('Website','css');S={...S,accent:'hue',fam:'teal',sat:60,warm:30,radius:6,ui:'Inter',sh:{...shOf(),blur:7}};
             S.appStyle=makeAppStyle('Website');S.dens='app';apply();renderResets();const o={matched:[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip),name:$('densNm').textContent,
               list:[...$('dens').querySelectorAll('.lh,button')].map(e=>e.classList.contains('lh')?'#'+e.textContent:e.dataset.v)};
-            S={...S,fam:'blue',radius:10};apply();o.edited=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip).sort();o.count=$('densOut').textContent;
+            S={...S,fam:'blue',radius:10};apply();o.edited=[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip).sort();o.count=styleEdits().length;
             switchStyle('soft');o.soft={dots:[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip).sort(),fam:S.fam,radius:S.radius};
             switchStyle('app');o.back={dots:[...document.querySelectorAll('.rdot[data-ri]')].filter(d=>!d.hidden).map(d=>d.dataset.tip),fam:S.fam,sat:S.sat,warm:S.warm,radius:S.radius,ui:S.ui,blur:shOf().blur};return o}""")
         check("the app's own Style: listed under 'Your app', no dots as matched, edits reset to its values (colour too)",
               ap["matched"] == [] and ap["name"] == "Website" and ap["list"] == ["#Stylist’s Styles", "default", "soft", "dense", "#Your app", "app"]
-              and ap["edited"] == ["Reset accent to teal · 60% (Website)", "Reset radius to 6px (Website)", "Reset style to Website’s own values"] and ap["count"] == "2 changes"
+              and ap["edited"] == ["Reset accent to teal · 60% (Website)", "Reset radius to 6px (Website)", "Reset style to Website’s own values"] and ap["count"] == 2
               and ap["soft"]["fam"] == "blue" and ap["soft"]["radius"] == 12 and "Reset accent to black · 100% (default colours)" in ap["soft"]["dots"]
               and ap["back"] == {"dots": [], "fam": "teal", "sat": 60, "warm": 30, "radius": 6, "ui": "Inter", "blur": 7}, ap)
         rt = await pg.evaluate("""async()=>{const pk=buildPackage('css');S={...DEFAULTS};apply();await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));renderResets();
@@ -943,6 +943,15 @@ async def main():
         await pg.click("#mode")
         await pg.wait_for_timeout(200)
         editor_back = await pg.evaluate(th + ".concat(localStorage.getItem('stylist.mode.v1'))")
+        # a reset dot appearing never moves its label or the group below it (13 Dec), on every panel tab
+        jumps = await pg.evaluate("""()=>{const out=[];const tabs=[...document.querySelectorAll('.ptabs button')];
+          for(const tb of tabs){tb.click();document.querySelectorAll('.rdot[data-ri]').forEach(d=>{const el=d.parentElement,g=el.closest('.grp');
+            if(!g||g.offsetParent===null)return;const was=d.hidden,m=()=>[el.getBoundingClientRect().height,g.getBoundingClientRect().height].join();
+            d.hidden=true;const a=m();d.hidden=false;const b=m();d.hidden=was;if(a!==b)out.push((el.textContent||'').trim().slice(0,20)+': '+a+' → '+b)})}
+          tabs[0].click();return out}""")
+        check("a reset dot appearing doesn't move its label", not jumps, jumps)
+        no_readouts = await pg.evaluate("document.querySelectorAll('aside output').length")
+        check("the panel's group titles carry no value readouts", no_readouts == 0, no_readouts)
         # Stylist's symbol (heading bar, start screen) is its brand file, built in by build.py
         mark_d = re.search(r'<path d="([^"]+)"', (root / "brand" / "mark.svg").read_text()).group(1)
         marks = await pg.evaluate("[...document.querySelectorAll('.tb-l .logo .brandmark, .st-sym .brandmark')].map(s=>s.querySelector('path').getAttribute('d'))")

@@ -75,8 +75,7 @@ $('supSw').onclick=e=>{const b=e.target.closest('button');if(b){S.sup='custom';S
 ['sat','warm','tint'].forEach(k=>$(k).oninput=e=>{S[k]=+e.target.value;apply()});
 // motion controls
 function renderMotionCtl(){const m=motionOf();document.querySelectorAll('[data-m]').forEach(x=>{if(document.activeElement!==x)x.value=m[x.dataset.m][x.dataset.f]});
-  $('mExit').value=m.exit;$('mExOut').textContent=m.exit+'% of enter';$('mRed').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m.reduced));
-  $('mOut').textContent=MK.map(k=>m[k].d).join(' · ')+' ms'}
+  $('mExit').value=m.exit;$('mRed').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m.reduced))}
 document.querySelectorAll('[data-m]').forEach(x=>x.addEventListener('input',()=>{if(x.value==='')return;const v=Math.round(+x.value);if(!isFinite(v))return;const m=motionOf(),k=x.dataset.m,f=x.dataset.f;
   m[k]={...m[k],[f]:Math.max(+x.min,Math.min(+x.max,v))};S.motion=m;apply()}));
 $('mExit').oninput=e=>{S.motion={...motionOf(),exit:+e.target.value};apply()};
