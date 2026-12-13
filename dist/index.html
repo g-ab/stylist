@@ -1463,9 +1463,14 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 .rv-bar .st-back{align-self:center}
 .rv-bar b{font-weight:580;font-size:14px}
 .rv-pill{height:22px;padding:0 var(--space-4);border-radius:999px;background:var(--chrome-hover);display:flex;align-items:center;font-size:12px;color:var(--chrome-text-subdued)}
-.rv-prog{display:flex;flex-direction:column;gap:var(--space-2)}
-.rv-segs{display:flex;gap:3px}.rv-segs span{flex:1;height:6px;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
-.rv-segs span.on{background:var(--chrome-accent)}.rv-segs span.cur{box-shadow:0 0 0 1.5px var(--chrome-accent-border)}
+/* progress under the screens: centred, 60% wide; each segment opens its screen */
+.rv-prog{flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);width:60%;align-self:center}
+.rv-segs{display:flex;gap:3px;width:100%}
+.rv-segs button{flex:1;min-width:0;height:16px;padding:5px 0;border:0;background:none;cursor:pointer;display:flex}
+.rv-segs button::before{content:'';flex:1;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
+.rv-segs button:hover::before{background:var(--chrome-gray-6)}
+.rv-segs button.on::before{background:var(--chrome-accent)}.rv-segs button.cur::before{box-shadow:0 0 0 1.5px var(--chrome-accent-border)}
+.rv-segs button:focus-visible{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:1px;border-radius:var(--radius-xs)}
 .rv-prog>span{font-size:12px;color:var(--chrome-text-subdued)}
 .rv .btn{flex:none;height:var(--control-md);padding:0 var(--space-6);font-size:var(--text-base);border-radius:var(--radius-lg)}
 .rv-loading{margin:auto;color:var(--chrome-text-subdued)}
@@ -1481,18 +1486,19 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 .rv .seg button{height:var(--control-sm);padding:0 10px;border:0;border-radius:var(--radius-md);background:none;font:480 12px var(--chrome-sans);color:var(--chrome-text);cursor:pointer}
 .rv .seg button[aria-pressed="true"]{background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised)}
 .rv .seg button:disabled{color:var(--chrome-gray-8);cursor:default}
-.rv-stage{display:flex;justify-content:center;min-height:0}
+.rv-stage{flex:none;display:flex;justify-content:center}
 /* sized by JS to the capture's proportions (at most 62% of the window's height), so outlines land on their places */
 .rv-shot{position:relative;border:1px solid var(--chrome-gray-3);border-radius:var(--radius-menu);overflow:hidden;background:var(--chrome-background);max-width:100%}
-.rv-shot img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rv-shot img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
 .rv-div{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--chrome-accent);pointer-events:none}
 .rv-div i{position:absolute;top:50%;left:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--chrome-accent);color:var(--chrome-on-accent);font:11px/24px var(--chrome-sans);font-style:normal;text-align:center}
 .rv-tag{position:absolute;bottom:10px;border-radius:var(--radius-md);padding:3px var(--space-4);font-size:12px;font-weight:480}
 .rv-tag.l{left:10px;background:rgba(255,255,255,.92);border:1px solid var(--chrome-gray-4)}.rv-tag.r{right:10px;background:var(--chrome-accent);color:var(--chrome-on-accent)}
 .rv-boxes span{position:absolute;border:2px solid var(--chrome-destructive);border-radius:var(--radius-md);box-sizing:border-box;background:rgba(229,72,77,.08);pointer-events:none}
 .rv-split{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--chrome-text-subdued);align-self:center;width:min(520px,100%)}
+.rv-split.off{visibility:hidden}
 .rv-split input{flex:1;accent-color:var(--chrome-accent-border)}
-.rv-cap{margin:0;font-size:12px;color:var(--chrome-text-subdued)}
+.rv-cap{flex:none;margin:0;font-size:12px;color:var(--chrome-text-subdued);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rv-strip{flex:none;display:flex;gap:var(--space-3);overflow-x:auto;padding:var(--space-3) var(--space-1) var(--space-1);border-top:1px solid var(--chrome-gray-3)}
 /* screen cards: plain rounded cards (they were on --radius-segmented, a pill in Soft) */
 .rv-strip button{flex:none;width:132px;border:1px solid var(--chrome-gray-4);border-radius:var(--radius-lg);background:var(--chrome-surface);padding:5px;display:flex;flex-direction:column;gap:5px;cursor:pointer;text-align:left;font:12px var(--chrome-sans);color:var(--chrome-text)}
@@ -1948,7 +1954,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
         <div class="seg" role="group" aria-label="View" id="rvView"><button type="button" data-v="now" aria-pressed="true">Now</button><button type="button" data-v="overlay" aria-pressed="false">Overlay</button></div></div>
       <div class="rv-stage"><div class="rv-shot" id="rvShot"><img id="rvBefore" alt=""><img id="rvAfter" alt="" hidden><span class="rv-div" id="rvDiv" hidden><i>↔</i></span>
         <span class="rv-tag l" id="rvTagL" hidden>Today</span><span class="rv-tag r" id="rvTagR" hidden>With changes</span><div class="rv-boxes" id="rvBoxes"></div></div></div>
-      <label class="rv-split" id="rvSplitL" hidden>Today<input type="range" id="rvSplit" min="0" max="100" value="50" aria-label="Divider between today and with changes">With changes</label>
+      <label class="rv-split off" id="rvSplitL">Today<input type="range" id="rvSplit" min="0" max="100" value="50" aria-label="Divider between today and with changes">With changes</label>
       <p class="rv-cap" id="rvCap"></p>
       <div class="rv-strip" id="rvStrip" aria-label="Screens"></div>
       <div class="rv-prog"><div class="rv-segs" id="rvSegs"></div><span id="rvCount"></span></div>
@@ -3769,7 +3775,8 @@ function rvGo(i){const s=rvShots()[i];if(!s)return;RV.at=i;const h=rvHere(s);if(
 
 function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.data.changes||[];
   const seen=shots.filter(x=>RV.reviewed[x.id]).length;
-  $('rvSegs').innerHTML=shots.map((x,i)=>`<span class="${RV.reviewed[x.id]?'on':''}${i===RV.at?' cur':''}" title="${escH(x.name)}"></span>`).join('');
+  // one segment per screen: it opens that screen, like its card in the strip
+  $('rvSegs').innerHTML=shots.map((x,i)=>`<button type="button" data-i="${i}" class="${RV.reviewed[x.id]?'on':''}${i===RV.at?' cur':''}" title="${escH(x.name)}" aria-label="${escH(x.name)}${RV.reviewed[x.id]?', seen':''}" aria-current="${i===RV.at}"></button>`).join('');
   $('rvCount').textContent=`${seen} of ${shots.length} screens seen · ${all.length} change${all.length===1?'':'s'} to Stylist’s tokens`;
   $('rvDone').classList.toggle('pri',seen===shots.length);
   $('rvName').textContent=s.name;
@@ -3778,15 +3785,18 @@ function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.d
   const ov=RV.view==='overlay'&&!!RV.urls[s.after];
   $('rvView').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===RV.view)));
   $('rvView').querySelector('[data-v="overlay"]').disabled=!s.after;
-  $('rvShot').style.aspectRatio=`${s.w} / ${s.h}`;$('rvShot').style.width=`min(100%, calc(62vh * ${s.w} / ${s.h}))`;
+  $('rvShot').style.aspectRatio=`${s.w} / ${s.h}`;// as tall as the window allows once the bar, tools, caption, slider row, strip and progress are counted (~448px)
+  $('rvShot').style.width=`min(100%, calc(max(240px, 100vh - 448px) * ${s.w} / ${s.h}))`;
   $('rvBefore').src=RV.urls[s.before]||'';$('rvBefore').alt=s.name+', as it is';
   $('rvAfter').hidden=!ov;if(ov){$('rvAfter').src=RV.urls[s.after];$('rvAfter').alt=s.name+', with the changes';$('rvAfter').style.clipPath=`inset(0 0 0 ${RV.split}%)`}
-  for(const id of ['rvDiv','rvTagL','rvTagR','rvSplitL'])$(id).hidden=!ov;
+  for(const id of ['rvDiv','rvTagL','rvTagR'])$(id).hidden=!ov;
+  // the divider's slider keeps its row in Now too (hidden, not removed), so switching views never resizes the capture
+  $('rvSplitL').classList.toggle('off',!ov);$('rvSplit').disabled=!ov;
   $('rvDiv').style.left=RV.split+'%';$('rvSplit').value=RV.split;
   const sel=here.find(c=>c.id===RV.sel),boxes=RV.show&&sel?sel.where[s.id]:[];
   $('rvBoxes').innerHTML=boxes.map(b=>`<span style="left:${b[0]/s.w*100}%;top:${b[1]/s.h*100}%;width:${b[2]/s.w*100}%;height:${b[3]/s.h*100}%"></span>`).join('');
   $('rvShow').checked=RV.show;
-  $('rvCap').textContent=(ov?'Today on the left, with the changes on the right: drag the divider to compare':'As the app looks today')
+  $('rvCap').title=$('rvCap').textContent=(ov?'Today on the left, with the changes on the right: drag the divider to compare':'As the app looks today')
     +(RV.show&&sel?` · ${sel.label||sel.from+' → '+sel.to}: ${boxes.length} place${boxes.length===1?'':'s'} outlined`:'')+(RV.data.fontsApprox===false?'':' · Fonts in captures are approximate');
   $('rvStrip').innerHTML=shots.map((x,i)=>{const n=rvHere(x).length,rv=!!RV.reviewed[x.id];
     return `<button type="button" data-i="${i}" class="${i===RV.at?'cur':''}" aria-current="${i===RV.at}"><span class="th"><img src="${RV.urls[x.before]||''}" alt=""></span>`
@@ -3816,7 +3826,7 @@ $('rvPrev').onclick=()=>rvGo(RV.at-1);$('rvNext').onclick=()=>rvGo(RV.at+1);
 $('rvShow').onchange=e=>{RV.show=e.target.checked;rvRender()};
 $('rvView').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;RV.view=b.dataset.v;rvRender()};
 $('rvSplit').oninput=e=>{RV.split=+e.target.value;rvRender()};
-$('rvStrip').onclick=e=>{const b=e.target.closest('button[data-i]');if(b)rvGo(+b.dataset.i)};
+$('rvStrip').onclick=$('rvSegs').onclick=e=>{const b=e.target.closest('button[data-i]');if(b)rvGo(+b.dataset.i)};
 $('rvCards').onclick=e=>{const card=e.target.closest('.rv-card');if(!card)return;RV.sel=card.dataset.id;rvStore();rvRender()};
 $('rvCards').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('rv-card')){e.preventDefault();RV.sel=e.target.dataset.id;rvRender()}};
 $('rvNextCh').onclick=rvConfirm;$('rvDone').onclick=rvDone;

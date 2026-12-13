@@ -397,12 +397,20 @@ async def main():
         check("review layout: flat bar and panel on the page ground, changes scroll in the panel under Next screen, progress under the screens, screen cards not pills",
               lay["bar"] == ["none", "0px"] and lay["panel"][:2] == ["none", "0px"] and lay["panel"][2] and lay["scroll"] == "auto" and lay["nextFirst"]
               and lay["progUnder"] and lay["cardRadius"] < 20 and lay["done"] == "Finish review" and lay["back"] == "← Back", lay)
+        shot = "(()=>{const r=$('rvShot').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})()"
+        size_now = await gh.evaluate(shot)
         await gh.click("#rvView button[data-v='overlay']")
+        size_ov = await gh.evaluate(shot)
+        check("review: switching to Overlay keeps the capture's size (the slider's row is always there)", size_now == size_ov and size_now[0] > 0, {"now": size_now, "overlay": size_ov})
         r2 = await gh.evaluate("({after:!$('rvAfter').hidden,clip:$('rvAfter').style.clipPath,div:!$('rvDiv').hidden,count:$('rvCount').textContent,choices:document.querySelectorAll('#rvCards [data-k], #rvCards .rv-dec').length})")
         check("review: awareness only (nothing to choose per change), and the Overlay with its divider", r2["after"] and r2["clip"] == "inset(0px 0px 0px 50%)" and r2["div"] and r2["choices"] == 0, r2)
         await gh.evaluate("$('rvShow').click()")
         r2b = await gh.evaluate("$('rvBoxes').children.length")
         check("review: Show changes off hides the outlines", r2b == 0, r2b)
+        await gh.click("#rvSegs button[data-i='1']")
+        sg = await gh.evaluate("[$('rvName').textContent,document.querySelector('#rvStrip button.cur').dataset.i,$('rvSegs').children[1].getAttribute('aria-current')]")
+        await gh.click("#rvSegs button[data-i='0']")
+        check("review: a progress segment opens its screen", sg == ["Start · phone", "1", "true"], sg)
         await gh.click("#rvNextCh")
         r3 = await gh.evaluate("({name:$('rvName').textContent,cards:[...$('rvCards').children].map(c=>c.dataset.id),segs:[...$('rvSegs').children].map(s=>s.className),next:$('rvNextCh').textContent,sample:!!document.querySelector('#rvCards .rv-smp')})")
         check("review: Next screen → the next screen and its changes", r3["name"] == "Start · phone" and r3["cards"] == ["corners-9", "type-10"] and r3["segs"] == ["on", " cur"] and r3["next"] == "Finish review" and r3["sample"], r3)

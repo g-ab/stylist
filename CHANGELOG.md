@@ -1,6 +1,8 @@
 # Changelog
 
 ## 14 Dec 2026 · review screen
+- **Segments open their screen again:** each segment of the progress bar opens its screen, like the cards. The bar is centred at 60% width.
+- **Overlay no longer squeezes the capture:** the slider's row is always kept, so Now and Overlay show the screen at the same size and shape, sized to fit the window.
 - **Flatter review:** the heading bar and the changes panel sit on the page ground with no shadow, corners or extra spacing; only the screen's container stays white. ← Back is the same link as on the Move screen; Done is now **Finish review**.
 - **Progress under the screens:** the segments and "N of 12 screens seen" moved from the heading bar to below the screen cards. The "3 of 12" next to the screen's name is gone.
 - **Changes panel:** Next screen sits at the top; the changes scroll inside the panel, and each card is tighter.

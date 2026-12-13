@@ -31,7 +31,8 @@ function rvGo(i){const s=rvShots()[i];if(!s)return;RV.at=i;const h=rvHere(s);if(
 
 function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.data.changes||[];
   const seen=shots.filter(x=>RV.reviewed[x.id]).length;
-  $('rvSegs').innerHTML=shots.map((x,i)=>`<span class="${RV.reviewed[x.id]?'on':''}${i===RV.at?' cur':''}" title="${escH(x.name)}"></span>`).join('');
+  // one segment per screen: it opens that screen, like its card in the strip
+  $('rvSegs').innerHTML=shots.map((x,i)=>`<button type="button" data-i="${i}" class="${RV.reviewed[x.id]?'on':''}${i===RV.at?' cur':''}" title="${escH(x.name)}" aria-label="${escH(x.name)}${RV.reviewed[x.id]?', seen':''}" aria-current="${i===RV.at}"></button>`).join('');
   $('rvCount').textContent=`${seen} of ${shots.length} screens seen · ${all.length} change${all.length===1?'':'s'} to Stylist’s tokens`;
   $('rvDone').classList.toggle('pri',seen===shots.length);
   $('rvName').textContent=s.name;
@@ -40,15 +41,18 @@ function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.d
   const ov=RV.view==='overlay'&&!!RV.urls[s.after];
   $('rvView').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===RV.view)));
   $('rvView').querySelector('[data-v="overlay"]').disabled=!s.after;
-  $('rvShot').style.aspectRatio=`${s.w} / ${s.h}`;$('rvShot').style.width=`min(100%, calc(62vh * ${s.w} / ${s.h}))`;
+  $('rvShot').style.aspectRatio=`${s.w} / ${s.h}`;// as tall as the window allows once the bar, tools, caption, slider row, strip and progress are counted (~448px)
+  $('rvShot').style.width=`min(100%, calc(max(240px, 100vh - 448px) * ${s.w} / ${s.h}))`;
   $('rvBefore').src=RV.urls[s.before]||'';$('rvBefore').alt=s.name+', as it is';
   $('rvAfter').hidden=!ov;if(ov){$('rvAfter').src=RV.urls[s.after];$('rvAfter').alt=s.name+', with the changes';$('rvAfter').style.clipPath=`inset(0 0 0 ${RV.split}%)`}
-  for(const id of ['rvDiv','rvTagL','rvTagR','rvSplitL'])$(id).hidden=!ov;
+  for(const id of ['rvDiv','rvTagL','rvTagR'])$(id).hidden=!ov;
+  // the divider's slider keeps its row in Now too (hidden, not removed), so switching views never resizes the capture
+  $('rvSplitL').classList.toggle('off',!ov);$('rvSplit').disabled=!ov;
   $('rvDiv').style.left=RV.split+'%';$('rvSplit').value=RV.split;
   const sel=here.find(c=>c.id===RV.sel),boxes=RV.show&&sel?sel.where[s.id]:[];
   $('rvBoxes').innerHTML=boxes.map(b=>`<span style="left:${b[0]/s.w*100}%;top:${b[1]/s.h*100}%;width:${b[2]/s.w*100}%;height:${b[3]/s.h*100}%"></span>`).join('');
   $('rvShow').checked=RV.show;
-  $('rvCap').textContent=(ov?'Today on the left, with the changes on the right: drag the divider to compare':'As the app looks today')
+  $('rvCap').title=$('rvCap').textContent=(ov?'Today on the left, with the changes on the right: drag the divider to compare':'As the app looks today')
     +(RV.show&&sel?` · ${sel.label||sel.from+' → '+sel.to}: ${boxes.length} place${boxes.length===1?'':'s'} outlined`:'')+(RV.data.fontsApprox===false?'':' · Fonts in captures are approximate');
   $('rvStrip').innerHTML=shots.map((x,i)=>{const n=rvHere(x).length,rv=!!RV.reviewed[x.id];
     return `<button type="button" data-i="${i}" class="${i===RV.at?'cur':''}" aria-current="${i===RV.at}"><span class="th"><img src="${RV.urls[x.before]||''}" alt=""></span>`
@@ -78,7 +82,7 @@ $('rvPrev').onclick=()=>rvGo(RV.at-1);$('rvNext').onclick=()=>rvGo(RV.at+1);
 $('rvShow').onchange=e=>{RV.show=e.target.checked;rvRender()};
 $('rvView').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.disabled)return;RV.view=b.dataset.v;rvRender()};
 $('rvSplit').oninput=e=>{RV.split=+e.target.value;rvRender()};
-$('rvStrip').onclick=e=>{const b=e.target.closest('button[data-i]');if(b)rvGo(+b.dataset.i)};
+$('rvStrip').onclick=$('rvSegs').onclick=e=>{const b=e.target.closest('button[data-i]');if(b)rvGo(+b.dataset.i)};
 $('rvCards').onclick=e=>{const card=e.target.closest('.rv-card');if(!card)return;RV.sel=card.dataset.id;rvStore();rvRender()};
 $('rvCards').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('rv-card')){e.preventDefault();RV.sel=e.target.dataset.id;rvRender()}};
 $('rvNextCh').onclick=rvConfirm;$('rvDone').onclick=rvDone;
