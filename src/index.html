@@ -49,8 +49,8 @@
         <p class="st-msg" id="stGhMsg" role="status"></p>
       </form>
       <div class="st-card"><span class="st-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></svg></span>
-        <div><h3>Open app style</h3><p>The app’s Stylist files from your computer, or a package you exported.</p></div>
-        <div class="st-drop"><p>Drop <code>stylist.json</code>, <code>components.json</code> and the CSS files anywhere</p></div><button class="btn st-go" id="stFiles" type="button">Choose files…</button>
+        <div><h3>Open app style</h3><p>Use Stylist files from your computer, or a package you exported.</p></div>
+        <div class="st-drop"><p>Drop your<br>package files or</p></div><button class="btn st-go" id="stFiles" type="button">Choose files…</button>
       </div>
       <div class="st-card"><span class="st-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg></span>
         <div><h3>Start new</h3><p>An app with no Stylist files yet, or just exploring a style.</p></div>
@@ -76,20 +76,21 @@
     <div class="mv-head"><h2 id="mvTitle">Your app isn’t on Stylist yet</h2>
       <p id="mvLead">Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.</p></div>
     <div class="mv-cols">
-      <div class="st-card mv-ask"><h3 id="mvAskT">Paste this in Claude Code</h3>
-        <p id="mvAskP">Open a Claude Code session on <b id="mvRepo"></b> (web or desktop) and paste:</p>
-        <div class="mv-line"><code id="mvLine"></code><button class="btn pri" id="mvCopy" type="button">Copy</button></div>
-        <p class="mv-sum" id="mvSum" hidden></p>
-        <ul class="mv-notes" id="mvNotes">
+      <div class="mv-prog"><div class="mv-ph"><h3>Progress</h3><span id="mvChecked">checks the repo every 15 s</span><button class="st-lnk" id="mvCheck" type="button">Check now</button></div>
+        <ol class="tr" id="mvSteps" aria-live="polite"></ol>
+        <p class="mv-note" id="mvNote" hidden></p><p class="mv-note err" id="mvErr" hidden></p><p class="mv-note stale" id="mvStale" hidden></p>
+        <button class="btn pri mv-open" id="mvOpen" type="button" hidden>Open the review</button>
+        <p class="mv-later" id="mvLater">You can close this tab, connecting the repo again will bring you back where you left.</p></div>
+    </div>
+    <div class="mv-paste" id="mvPaste" hidden>
+      <div class="mv-box"><code id="mvLine"></code><button class="btn pri" id="mvCopy" type="button">Copy</button></div>
+      <p class="mv-sum" id="mvSum" hidden></p>
+      <div class="mv-exp" id="mvExp"><button class="mv-exp-h" id="mvExpBtn" type="button" aria-expanded="false" aria-controls="mvNotes">What to expect<svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button>
+        <ul class="mv-notes" id="mvNotes" hidden>
           <li><b>It may ask you</b> how to start the app, and for a test login or demo data if screens are behind one.</li>
           <li><b>Works on independent branch,</b> <code>stylist-review</code></li>
           <li><b>Fonts in screenshots:</b> the assistant’s browser can’t load web fonts. Type is reviewed live here instead.</li>
         </ul></div>
-      <div class="st-card mv-prog"><div class="mv-ph"><h3>Progress</h3><span id="mvChecked">checks the repo every 15 s</span><button class="st-lnk" id="mvCheck" type="button">Check now</button></div>
-        <ol class="tr" id="mvSteps" aria-live="polite"></ol>
-        <p class="mv-note" id="mvNote" hidden></p><p class="mv-note err" id="mvErr" hidden></p><p class="mv-note stale" id="mvStale" hidden></p>
-        <button class="btn pri mv-open" id="mvOpen" type="button" hidden>Open the review</button>
-        <p class="mv-later" id="mvLater">You can close this tab: connecting the repo again brings you back here.</p></div>
     </div>
   </div>
 </section>
@@ -379,11 +380,11 @@
     <div class="ghbody">
       <p class="ghwhy" id="ghWhy"></p>
       <ol class="ghsteps">
-        <li><a id="ghLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token on GitHub</a>. It opens with everything set: read-only, expires in 7 days. Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <code id="ghRepoName"></code>, then <b>Generate token</b>.</li>
+        <li><a id="ghLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token on GitHub</a>.</li>
         <li><label for="ghTokIn">Paste it here</label><input id="ghTokIn" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></li>
       </ol>
       <label class="ghrem"><input type="checkbox" id="ghRem"> Remember on this browser</label>
-      <p class="ghsafe">The token can only read this repo’s files: it can’t change anything, and it stops working after 7 days. Stylist sends it only to GitHub, and keeps it until you close this tab, unless you tick Remember. Stylist’s code is public.</p>
+      <p class="ghsafe">The token is for read only and it expires in 7 days.</p>
       <p class="st-msg" id="ghMsg" role="status"></p>
     </div>
     <div class="sendact"><button class="btn ghforget" id="ghForget" type="button">Forget token</button><button class="btn" id="ghCancel" type="button">Cancel</button><button class="btn pri" id="ghGo" type="submit">Open</button></div>

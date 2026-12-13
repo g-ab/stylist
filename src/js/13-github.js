@@ -78,14 +78,14 @@ function ghNotYet(g){if(!appLoaded()){$('ghmod').hidden=true;mvStart(g);return}
   $('ghNoneTitle').textContent='Your app isn’t on Stylist yet';
   $('ghNoneText').innerHTML=`<code>${r}</code> has no Stylist files. To move it onto Stylist, close ${escH(APP.name||'the app that’s open')} first (app menu → Close app), then connect <code>${r}</code> again.`;
   $('ghmod').setAttribute('aria-labelledby','ghNoneTitle');$('ghmod').hidden=false;$('ghNoneOk').focus()}
-const GH_WHY={notfound:r=>`<code>${r}</code> wasn’t found. If it’s private, Stylist needs a token to read it.`,
+const GH_WHY={notfound:()=>'Your repository wasn’t found, if it’s private, Stylist needs a token to read it.',
   unsure:r=>`No Stylist files found in <code>${r}</code>. If the repo is private, Stylist needs a token to read it.`,
   badtoken:r=>`Your token didn’t work for <code>${r}</code>: it may have expired, or been copied in part. Make a new one.`,
   missed:r=>`Your token can’t see <code>${r}</code>. Check the repo name, or make a token that includes this repo.`};
-function ghAsk(g,why){ghPending=g;const r=escH(`${g.owner}/${g.repo}`);
+function ghAsk(g,why){ghPending=g;
   if(why==='notfound'&&ghTk)why='missed';
   $('ghNone').hidden=true;$('ghTok').hidden=false;$('ghWhy').innerHTML=(GH_WHY[why]||GH_WHY.notfound)(escH(ghLabel(g)));
-  $('ghLink').href=ghTokenUrl(g);$('ghRepoName').textContent=`${g.owner}/${g.repo}`;
+  $('ghLink').href=ghTokenUrl(g);
   $('ghTokIn').value='';$('ghRem').checked=!!(ghTk&&ghTk.remember);$('ghMsg').textContent='';$('ghForget').hidden=!ghTk;
   $('ghmod').setAttribute('aria-labelledby','ghTokTitle');$('ghmod').hidden=false;$('ghTokIn').focus()}
 // the same handling wherever the repo is read; msg(text) shows progress or problems where the user is looking

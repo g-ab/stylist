@@ -1,5 +1,11 @@
 # Changelog
 
+## 14 Dec 2026
+- **Paste the line as a step:** on the Move onto Stylist screen, the line for your coding assistant is no longer a card of its own. It's step 2 of Progress, **Paste this to your agent**, marked **Your turn** (a person mark, no spinner): the line in a box with Copy at its bottom right, and **What to expect** closed until you open it. Once your assistant pushes `stylist-review` the step is done and closes, and the line stays one click away. After your review, **Paste this back to your agent** works the same way, with the review's summary. Progress is the only column now, centred. If nothing happens for 10 minutes on your turn, the step says **Still waiting** and asks whether you've pasted the line yet.
+- **Start screen:** the page is the grey ground instead of white, and the three choices are columns split by thin lines instead of floating cards. Lighter titles, a shorter text for Open app style, and a small drop area that reads into Choose files…. What is Stylist? and the light/dark switch sit further in from the corner.
+- **Token dialog:** shorter: it says the repository wasn't found and why a token is needed, links to Make a token on GitHub, and says the token is read only and expires in 7 days.
+- **Move onto Stylist:** a shorter lead ("…matches all tokens with changes available for review") and closing line, lighter title.
+
 ## 13 Dec 2026
 - **Progress shows task rows:** on the Move onto Stylist screen, both before and after your review, each step is now a row of its own: a green check and Done when it's finished, a spinning ring with its number while it runs, a plain ring while it waits. Counts sit on the right (4 screens, 37 changes); click a row for its details. The step in progress opens by itself and says when your assistant last gave news. When GitHub can't be read, that step turns red and says so while Stylist keeps trying; when the assistant has gone quiet, it says No news. The Progress card is now as wide as the card next to it.
 - **The App preview tab is gone.** It showed the same components as the Custom tab's Custom components card, which also says whether each follows the control heights and flags tokens the library doesn't define. The app's components now live in Custom only; APPLY.md, the app's AGENTS.md section and export.py's reminder point there.

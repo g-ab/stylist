@@ -791,12 +791,12 @@ body:not(.noapp) .mh{padding:18px 20px 10px}
 main.dk .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 2px var(--mainbg),0 0 0 3px var(--chrome-surface)}
 
 /* ---------- start screen, in the editor's look: white ground, floating cards, 30px controls ---------- */
-body.noapp{display:block;background:var(--chrome-surface)}
-body.noapp>.topbar{position:fixed;top:12px;left:12px;right:12px;z-index:30;display:flex;justify-content:flex-end;align-items:center;padding:0;background:none;border:0;pointer-events:none}
+body.noapp{display:block;background:var(--chrome-background)}
+body.noapp>.topbar{position:fixed;top:var(--space-8);left:var(--space-8);right:var(--space-8);z-index:30;display:flex;justify-content:flex-end;align-items:center;padding:0;background:none;border:0;pointer-events:none}
 body.noapp .tb-r{pointer-events:auto;display:flex;align-items:center}
 body.noapp .tb-l{display:none}
-.st-sym{display:flex;justify-content:center;color:var(--chrome-gray-10);margin-bottom:var(--space-8)}.st-sym svg{width:auto;height:32px}
-body.noapp .tb-what{display:inline-flex;align-items:center;height:var(--control-md);padding:0 var(--space-6);border:1px solid var(--chrome-gray-5);border-radius:var(--radius-lg);background:var(--chrome-surface);font:480 var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);color:var(--chrome-text)}
+.st-sym{display:flex;justify-content:center;color:var(--chrome-gray-10);margin-bottom:var(--space-4)}.st-sym svg{width:auto;height:32px}
+body.noapp .tb-what{display:inline-flex;align-items:center;height:var(--control-md);padding:0 var(--space-4);border:1px solid var(--chrome-gray-5);border-radius:var(--radius-lg);background:var(--chrome-surface);font:480 var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);color:var(--chrome-text)}
 body.noapp .tb-what:hover{background:var(--chrome-background);color:var(--chrome-text)}
 /* the Light / Dark switch, on the start screen too (the editor's is #mode, in the views header) */
 .tb-mode{display:none}body.noapp .tb-mode{display:grid;width:var(--control-md);height:var(--control-md)}
@@ -807,7 +807,19 @@ body.noapp>.start{height:100%;padding:84px var(--space-12) 48px}
 .st-f input{font:13px var(--chrome-sans)}
 .st-dest button{border-color:var(--chrome-gray-5);border-radius:var(--radius-lg)}
 .st-drop{border-color:var(--chrome-gray-5);border-radius:var(--radius-menu)}
-.st-head h2{font-size:30px}
+.st-head h2{font-size:30px;font-weight:480}
+/* Start screen choices (14 Dec 2026): three columns on the page ground, split by thin lines, no card surface */
+.st-home{gap:var(--space-16)}
+.st-cards{grid-template-columns:repeat(3,minmax(0,326px));justify-content:center;gap:0}
+.st-cards>.st-card{background:none;box-shadow:none;border-radius:0;min-height:347px;padding:var(--space-6) var(--space-12);gap:var(--space-3)}
+.st-cards>.st-card+.st-card{border-left:1px solid var(--chrome-border)}
+@media (max-width:860px){.st-cards{grid-template-columns:minmax(0,326px)}.st-cards>.st-card{min-height:0}.st-cards>.st-card+.st-card{border-left:0;border-top:1px solid var(--chrome-border)}}
+.st-cards .st-ico{margin-bottom:var(--space-2)}
+.st-cards .st-card h3{font-size:18px;font-weight:480}
+.st-cards .st-in{padding:0 var(--space-3)}
+.st-cards .st-drop{border:1px dashed var(--chrome-border);border-radius:var(--radius-lg);padding:var(--space-4);gap:var(--space-2)}
+.st-cards .st-drop p{font:12px/21px var(--chrome-mono);color:var(--chrome-text-subdued)}
+.st-cards .st-drop+.st-go{margin-top:calc(var(--space-2) - var(--space-3))}
 .st-lnk{border:0;background:none;padding:0;font:inherit;color:var(--chrome-text);text-decoration:underline;cursor:pointer}
 
 /* Stylist's symbol is its brand file (brand/mark.svg, built in by build.py). A mark-dark.svg, when there is one, shows in
@@ -963,7 +975,7 @@ body.noapp>.start{height:100%;padding:84px var(--space-12) 48px}
 .ghsteps input{width:100%;box-sizing:border-box;height:var(--control-md);border:1px solid var(--chrome-border);border-radius:var(--radius-lg);padding:0 10px;font:12px var(--chrome-mono);color:var(--chrome-text)}
 .ghsteps input:focus{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:-1px}
 .ghrem{display:flex;align-items:center;gap:var(--space-4);color:var(--chrome-text)}
-.ghsafe{font-size:12px;color:var(--chrome-text-subdued)}
+.ghsafe{font-size:var(--text-base);color:var(--chrome-text-subdued)}
 .sendact .ghforget{margin-right:auto}
 /* ---------- component gallery (themed by the same variables) ---------- */
 .pv.gal{padding:8px 8px 28px;display:grid;gap:34px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
@@ -1413,17 +1425,23 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 /* Moving an app onto Stylist: the Move onto Stylist screen (inside the start screen) and review mode.
    Stylist's own chrome: neutral greys, floating cards (--float), 30px controls. */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.st-move{width:100%;max-width:1000px;display:flex;flex-direction:column;gap:var(--space-12);margin:0 auto}
+.st-move{width:100%;max-width:1000px;display:flex;flex-direction:column;gap:var(--space-8);margin:0 auto}
 .mv-head{display:flex;flex-direction:column;gap:var(--space-4);max-width:640px}
-.mv-head h2{font-size:28px;font-weight:580;letter-spacing:-.01em}
+.mv-head h2{font-size:28px;font-weight:480;letter-spacing:-.01em}
 .mv-head p{color:var(--chrome-text-subdued);line-height:1.55;font-size:15px}
-.mv-cols{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:flex-start}
-.mv-ask{flex:1 1 420px;min-width:0}
-.mv-prog{flex:1 1 420px;min-width:0}
+.mv-cols{display:flex;justify-content:center}
+/* Progress is the only column (14 Dec 2026): the line to paste lives in its step, as the row's content */
+.mv-prog{flex:none;width:100%;max-width:742px;min-width:0;padding:var(--space-6) var(--space-12);display:flex;flex-direction:column;gap:14px}
 .st-move h3{font-size:16px;font-weight:580}
-.mv-line{display:flex;gap:var(--space-4);align-items:center}
-.mv-line code{flex:1;min-width:0;background:var(--chrome-surface);border:1px solid var(--chrome-gray-4);border-radius:var(--radius-lg);padding:9px 11px;font:12px/1.5 var(--chrome-mono);color:var(--chrome-text);overflow-wrap:anywhere;user-select:all}
-.mv-notes{margin:0;padding:var(--space-6) 0 0;border-top:1px solid var(--chrome-gray-4);list-style:none;display:flex;flex-direction:column;gap:var(--space-4);font-size:var(--text-base);color:var(--chrome-text-subdued);line-height:1.5}
+.mv-paste{display:flex;flex-direction:column;gap:var(--space-3)}
+.mv-box{display:flex;flex-direction:column;align-items:flex-end;gap:var(--space-4);padding:var(--space-4);background:var(--chrome-background);border-radius:var(--radius-lg)}
+.mv-box code{align-self:stretch;font:12px/18px var(--chrome-mono);color:var(--chrome-text);overflow-wrap:anywhere;user-select:all}
+.mv-exp{padding-top:var(--space-3)}
+.mv-exp-h{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);width:100%;height:20px;padding:0;border:0;background:none;font:480 var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);color:var(--chrome-text);cursor:pointer}
+.mv-exp-h svg{flex:none;width:16px;height:16px;fill:var(--chrome-text);transition:rotate var(--motion-slow) var(--ease-slow)}
+.mv-exp-h[aria-expanded=true] svg{rotate:180deg}
+.mv-exp-h:focus-visible{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:var(--chrome-focus-offset)}
+.mv-notes{margin:0;padding:var(--space-4) 0 0;list-style:none;display:flex;flex-direction:column;gap:var(--space-4);font-size:var(--text-base);color:var(--chrome-text-subdued);line-height:1.5}
 .mv-notes b{font-weight:580;color:var(--chrome-text)}.mv-notes code{font:12px var(--chrome-mono)}
 .mv-ph{display:flex;align-items:baseline;gap:var(--space-4)}.mv-ph h3{flex:1}.mv-ph span{font-size:12px;color:var(--chrome-text-subdued)}.mv-ph .st-lnk{font-size:12px;color:var(--chrome-text-subdued)}
 .mv-note{font-size:12.5px;line-height:1.5;color:var(--chrome-text);background:var(--chrome-surface);border-radius:var(--radius-lg);padding:var(--space-4) 10px}
@@ -1511,6 +1529,9 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 .tr-mark{flex:none;width:var(--control-xs);height:var(--control-xs);display:flex;align-items:center;justify-content:center}
 .tr-label{flex:1;min-width:6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:480}
 .tr-row[data-st=waiting] .tr-label{color:var(--chrome-text-subdued)}
+/* a step that waits on the person (14 Dec 2026): a person mark in the warning colours, no spinner */
+.tr-you{width:var(--control-xs);height:var(--control-xs);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--chrome-warning-soft);box-shadow:inset 0 0 0 1.5px var(--chrome-warning-border);animation:trPop var(--motion-slow) var(--ease-slow) both}
+.tr-you svg{width:13px;height:13px;fill:var(--chrome-warning-text)}
 .tr-amt{flex:none;font-size:12px;color:var(--chrome-text-subdued);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tr-amt:empty{display:none}
 .tr-pill{flex:none;display:inline-flex;align-items:center;gap:var(--space-1);height:var(--control-xs);padding:0 var(--space-2);border-radius:var(--radius-pill);font-size:12px;font-weight:480;white-space:nowrap;animation:trFade var(--motion-slow) var(--ease-slow) both}
@@ -1542,6 +1563,9 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 .tr-more>div{min-height:0;overflow:hidden}
 .tr-body{display:grid;grid-template-columns:var(--control-xs) minmax(0,1fr);gap:var(--space-3);padding:0 var(--space-3) var(--space-3) var(--tr-pad)}
 .tr-rail{justify-self:center;width:1px;background:var(--chrome-border)}
+.tr-main{min-width:0;display:flex;flex-direction:column;gap:var(--space-3)}
+.tr-content{padding-top:var(--space-4)}.tr-content:empty{display:none}
+.tr-main:has(.tr-content:not(:empty)){padding-bottom:var(--space-4)}
 .tr-details{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-2);font-size:12px;line-height:1.4;color:var(--chrome-text-subdued)}
 .tr-details li{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}
 .tr-meta{flex:none;font-family:var(--chrome-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1600,8 +1624,8 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
         <p class="st-msg" id="stGhMsg" role="status"></p>
       </form>
       <div class="st-card"><span class="st-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></svg></span>
-        <div><h3>Open app style</h3><p>The app’s Stylist files from your computer, or a package you exported.</p></div>
-        <div class="st-drop"><p>Drop <code>stylist.json</code>, <code>components.json</code> and the CSS files anywhere</p></div><button class="btn st-go" id="stFiles" type="button">Choose files…</button>
+        <div><h3>Open app style</h3><p>Use Stylist files from your computer, or a package you exported.</p></div>
+        <div class="st-drop"><p>Drop your<br>package files or</p></div><button class="btn st-go" id="stFiles" type="button">Choose files…</button>
       </div>
       <div class="st-card"><span class="st-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg></span>
         <div><h3>Start new</h3><p>An app with no Stylist files yet, or just exploring a style.</p></div>
@@ -1627,20 +1651,21 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
     <div class="mv-head"><h2 id="mvTitle">Your app isn’t on Stylist yet</h2>
       <p id="mvLead">Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.</p></div>
     <div class="mv-cols">
-      <div class="st-card mv-ask"><h3 id="mvAskT">Paste this in Claude Code</h3>
-        <p id="mvAskP">Open a Claude Code session on <b id="mvRepo"></b> (web or desktop) and paste:</p>
-        <div class="mv-line"><code id="mvLine"></code><button class="btn pri" id="mvCopy" type="button">Copy</button></div>
-        <p class="mv-sum" id="mvSum" hidden></p>
-        <ul class="mv-notes" id="mvNotes">
+      <div class="mv-prog"><div class="mv-ph"><h3>Progress</h3><span id="mvChecked">checks the repo every 15 s</span><button class="st-lnk" id="mvCheck" type="button">Check now</button></div>
+        <ol class="tr" id="mvSteps" aria-live="polite"></ol>
+        <p class="mv-note" id="mvNote" hidden></p><p class="mv-note err" id="mvErr" hidden></p><p class="mv-note stale" id="mvStale" hidden></p>
+        <button class="btn pri mv-open" id="mvOpen" type="button" hidden>Open the review</button>
+        <p class="mv-later" id="mvLater">You can close this tab, connecting the repo again will bring you back where you left.</p></div>
+    </div>
+    <div class="mv-paste" id="mvPaste" hidden>
+      <div class="mv-box"><code id="mvLine"></code><button class="btn pri" id="mvCopy" type="button">Copy</button></div>
+      <p class="mv-sum" id="mvSum" hidden></p>
+      <div class="mv-exp" id="mvExp"><button class="mv-exp-h" id="mvExpBtn" type="button" aria-expanded="false" aria-controls="mvNotes">What to expect<svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button>
+        <ul class="mv-notes" id="mvNotes" hidden>
           <li><b>It may ask you</b> how to start the app, and for a test login or demo data if screens are behind one.</li>
           <li><b>Works on independent branch,</b> <code>stylist-review</code></li>
           <li><b>Fonts in screenshots:</b> the assistant’s browser can’t load web fonts. Type is reviewed live here instead.</li>
         </ul></div>
-      <div class="st-card mv-prog"><div class="mv-ph"><h3>Progress</h3><span id="mvChecked">checks the repo every 15 s</span><button class="st-lnk" id="mvCheck" type="button">Check now</button></div>
-        <ol class="tr" id="mvSteps" aria-live="polite"></ol>
-        <p class="mv-note" id="mvNote" hidden></p><p class="mv-note err" id="mvErr" hidden></p><p class="mv-note stale" id="mvStale" hidden></p>
-        <button class="btn pri mv-open" id="mvOpen" type="button" hidden>Open the review</button>
-        <p class="mv-later" id="mvLater">You can close this tab: connecting the repo again brings you back here.</p></div>
     </div>
   </div>
 </section>
@@ -1930,11 +1955,11 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
     <div class="ghbody">
       <p class="ghwhy" id="ghWhy"></p>
       <ol class="ghsteps">
-        <li><a id="ghLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token on GitHub</a>. It opens with everything set: read-only, expires in 7 days. Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <code id="ghRepoName"></code>, then <b>Generate token</b>.</li>
+        <li><a id="ghLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a token on GitHub</a>.</li>
         <li><label for="ghTokIn">Paste it here</label><input id="ghTokIn" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></li>
       </ol>
       <label class="ghrem"><input type="checkbox" id="ghRem"> Remember on this browser</label>
-      <p class="ghsafe">The token can only read this repo’s files: it can’t change anything, and it stops working after 7 days. Stylist sends it only to GitHub, and keeps it until you close this tab, unless you tick Remember. Stylist’s code is public.</p>
+      <p class="ghsafe">The token is for read only and it expires in 7 days.</p>
       <p class="st-msg" id="ghMsg" role="status"></p>
     </div>
     <div class="sendact"><button class="btn ghforget" id="ghForget" type="button">Forget token</button><button class="btn" id="ghCancel" type="button">Cancel</button><button class="btn pri" id="ghGo" type="submit">Open</button></div>
@@ -3365,14 +3390,14 @@ function ghNotYet(g){if(!appLoaded()){$('ghmod').hidden=true;mvStart(g);return}
   $('ghNoneTitle').textContent='Your app isn’t on Stylist yet';
   $('ghNoneText').innerHTML=`<code>${r}</code> has no Stylist files. To move it onto Stylist, close ${escH(APP.name||'the app that’s open')} first (app menu → Close app), then connect <code>${r}</code> again.`;
   $('ghmod').setAttribute('aria-labelledby','ghNoneTitle');$('ghmod').hidden=false;$('ghNoneOk').focus()}
-const GH_WHY={notfound:r=>`<code>${r}</code> wasn’t found. If it’s private, Stylist needs a token to read it.`,
+const GH_WHY={notfound:()=>'Your repository wasn’t found, if it’s private, Stylist needs a token to read it.',
   unsure:r=>`No Stylist files found in <code>${r}</code>. If the repo is private, Stylist needs a token to read it.`,
   badtoken:r=>`Your token didn’t work for <code>${r}</code>: it may have expired, or been copied in part. Make a new one.`,
   missed:r=>`Your token can’t see <code>${r}</code>. Check the repo name, or make a token that includes this repo.`};
-function ghAsk(g,why){ghPending=g;const r=escH(`${g.owner}/${g.repo}`);
+function ghAsk(g,why){ghPending=g;
   if(why==='notfound'&&ghTk)why='missed';
   $('ghNone').hidden=true;$('ghTok').hidden=false;$('ghWhy').innerHTML=(GH_WHY[why]||GH_WHY.notfound)(escH(ghLabel(g)));
-  $('ghLink').href=ghTokenUrl(g);$('ghRepoName').textContent=`${g.owner}/${g.repo}`;
+  $('ghLink').href=ghTokenUrl(g);
   $('ghTokIn').value='';$('ghRem').checked=!!(ghTk&&ghTk.remember);$('ghMsg').textContent='';$('ghForget').hidden=!ghTk;
   $('ghmod').setAttribute('aria-labelledby','ghTokTitle');$('ghmod').hidden=false;$('ghTokIn').focus()}
 // the same handling wherever the repo is read; msg(text) shows progress or problems where the user is looking
@@ -3445,11 +3470,16 @@ $('ver').textContent='Stylist v'+VERSION;
 // by its key so only what changed moves: rows fade in once, a mark pops when its status changes, a pill fades in when it
 // appears, details drop down. A row with details opens by itself while it runs (or fails) and closes when it's done,
 // until the person opens or closes it themselves; then it stays as they left it.
-//   rows: [{key, label, amount, status:'done'|'running'|'waiting'|'failed', step,
-//           pill:{text, tone:'success'|'warning'|'destructive', retry}, details:[{label, meta, ago}]}]
-// A done row gets a "Done" pill unless it brings its own. A detail's `ago` (a time in ms) shows as "12 s ago":
+//   rows: [{key, label, amount, status:'done'|'running'|'turn'|'waiting'|'failed', step,
+//           pill:{text, tone:'success'|'warning'|'destructive', retry}, details:[{label, meta, ago}], content}]
+// 'turn' (14 Dec 2026): the step waits on the person, not the agent (a person mark, no spinner, a "Your turn" pill);
+// it opens by itself like a running step. `content` is an element shown above the details (a line to copy, a
+// button): it is moved into the row, never rebuilt, so a focused control keeps its focus across updates; when the
+// row closes while focus is inside it, focus goes to the row's head.
+// A done row gets a "Done" pill unless it brings its own; a 'turn' row gets "Your turn". A detail's `ago` (a time in ms) shows as "12 s ago":
 // trAgo(el) keeps those current without redrawing anything.
-const TR_SAY={done:'done',running:'in progress',waiting:'not yet',failed:'failed'};
+const TR_SAY={done:'done',running:'in progress',turn:'your turn',waiting:'not yet',failed:'failed'};
+const TR_YOU='<span class="tr-you"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg></span>';
 const TR_CARET='<svg class="ph tr-caret" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>';
 const TR_RETRY='<svg class="ph tr-retry" viewBox="0 0 256 256" aria-hidden="true"><path d="M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z"/></svg>';
 const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<10?'just now':s<60?s+' s ago':Math.round(s/60)+' min ago'};
@@ -3457,9 +3487,11 @@ const ago=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<10?'j
 function trMark(st,n){
   if(st==='done')return '<span class="tr-badge ok"></span>';
   if(st==='failed')return '<span class="tr-badge bad"></span>';
+  if(st==='turn')return TR_YOU;
   const on=st==='running';
   return `<span class="tr-ring${on?' on':''}"><svg viewBox="0 0 24 24"><circle class="tr-track" cx="12" cy="12" r="11"/>${on?'<circle class="tr-arc" cx="12" cy="12" r="11" pathLength="100" stroke-dasharray="28 72"/>':''}</svg><b>${n==null?'':n}</b></span>`}
-function trOpen(li,o){li.toggleAttribute('data-open',o);const h=li.querySelector('.tr-head');if(li._has)h.setAttribute('aria-expanded',o);else h.removeAttribute('aria-expanded')}
+function trOpen(li,o){if(!o&&li.hasAttribute('data-open')&&li.querySelector('.tr-more').contains(document.activeElement))li.querySelector('.tr-head').focus();
+  li.toggleAttribute('data-open',o);const h=li.querySelector('.tr-head');if(li._has)h.setAttribute('aria-expanded',o);else h.removeAttribute('aria-expanded')}
 function trAgo(el){el.querySelectorAll('[data-ago]').forEach(x=>{x.textContent=ago(+x.dataset.ago)})}
 
 function taskRows(el,rows,{done='Done'}={}){
@@ -3469,18 +3501,19 @@ function taskRows(el,rows,{done='Done'}={}){
   rows.forEach((r,i)=>{
     let li=[...el.children].find(x=>x.dataset.key===r.key);
     if(!li){li=document.createElement('li');li.className='tr-row tr-new';li.dataset.key=r.key;li.style.setProperty('--i',i);
-      li.innerHTML=`<button class="tr-head" type="button"><span class="tr-mark" aria-hidden="true"></span><span class="tr-label"></span><span class="tr-amt"></span><span class="tr-pill" hidden></span>${TR_CARET}<span class="sr-only"></span></button><div class="tr-more"><div><div class="tr-body"><span class="tr-rail" aria-hidden="true"></span><ul class="tr-details"></ul></div></div></div>`;
+      li.innerHTML=`<button class="tr-head" type="button"><span class="tr-mark" aria-hidden="true"></span><span class="tr-label"></span><span class="tr-amt"></span><span class="tr-pill" hidden></span>${TR_CARET}<span class="sr-only"></span></button><div class="tr-more"><div><div class="tr-body"><span class="tr-rail" aria-hidden="true"></span><div class="tr-main"><div class="tr-content"></div><ul class="tr-details"></ul></div></div></div></div>`;
       li.querySelector('.tr-head').onclick=()=>{if(!li._has)return;const o=!li.hasAttribute('data-open');S.manual[li.dataset.key]=o;trOpen(li,o)}}
     if(el.children[i]!==li)el.insertBefore(li,el.children[i]||null);
     const q=s=>li.querySelector(s),st=r.status||'waiting';
     if(li.dataset.st!==st||li._step!==r.step){li.dataset.st=st;li._step=r.step;q('.tr-mark').innerHTML=trMark(st,r.step)}
     q('.tr-label').textContent=r.label;q('.tr-amt').textContent=r.amount||'';q('.sr-only').textContent=TR_SAY[st]||st;
-    const p=r.pill||(st==='done'?{text:done,tone:'success'}:null),pk=p?JSON.stringify(p):'',pe=q('.tr-pill');
+    const p=r.pill||(st==='done'?{text:done,tone:'success'}:st==='turn'?{text:'Your turn',tone:'warning'}:null),pk=p?JSON.stringify(p):'',pe=q('.tr-pill');
     if(pe._k!==pk){pe._k=pk;pe.hidden=!p;if(p){pe.dataset.tone=p.tone||'';pe.innerHTML=escH(p.text)+(p.retry?TR_RETRY:'')}}
-    const d=r.details||[],ul=q('.tr-details');li._has=d.length>0;q('.tr-head').disabled=!li._has;
+    const c=q('.tr-content');if(r.content){if(r.content.parentNode!==c){c.replaceChildren(r.content)}r.content.hidden=false}else if(c.firstChild)c.replaceChildren();
+    const d=r.details||[],ul=q('.tr-details');li._has=d.length>0||!!r.content;q('.tr-head').disabled=!li._has;
     const html=d.map((x,j)=>`<li style="--j:${j}"><span>${escH(x.label||'')}</span>${x.ago?`<span class="tr-meta" data-ago="${+x.ago}" aria-live="off"></span>`:x.meta!=null&&x.meta!==''?`<span class="tr-meta">${escH(String(x.meta))}</span>`:''}</li>`).join('');
     if(ul._h!==html){ul._h=html;ul.innerHTML=html}
-    const auto=st==='running'||st==='failed',m=S.manual[r.key];
+    const auto=st==='running'||st==='turn'||st==='failed',m=S.manual[r.key];
     trOpen(li,li._has&&(m==null?auto:m))});
   trAgo(el)}
 // ---- App bar: which app is being styled, where it came from, and what can be done with it ----
@@ -3592,6 +3625,8 @@ const MV_STALE=10*60*1000; // no news from the assistant for this long: say it m
 var MV=null;try{MV=JSON.parse(sessionStorage.getItem(MV_KEY)||'null')}catch(e){} // {g, phase:'wait'|'review'|'apply'|'opening', prog, changedAt, checkedAt, line, sum}
 if(MV&&MV.phase==='opening')MV.phase='apply'; // a reload while opening: look again
 let mvTimer=null;
+// the line to paste (with Copy, the notes or the summary): the content of the step that waits on the person (14 Dec 2026)
+const MV_PASTE=$('mvPaste');
 function mvSave(){try{MV?sessionStorage.setItem(MV_KEY,JSON.stringify(MV)):sessionStorage.removeItem(MV_KEY)}catch(e){}}
 const mvLabel=()=>MV?`${MV.g.owner}/${MV.g.repo}`:'';
 
@@ -3620,32 +3655,32 @@ function renderMove(){const ph=MV&&MV.phase,on=!!MV&&(ph==='wait'||ph==='apply'|
   const r=mvLabel(),p=MV.prog||{},at=p.step==null?0:MV_STEPS.indexOf(p.step)+1,wait=ph==='wait';
   $('mvBack').textContent=wait?'← Back':'← Back to the review';
   $('mvTitle').textContent=wait?`${r} isn’t on Stylist yet`:ph==='opening'?`Opening ${MV.g.repo} in the editor…`:`Applying your review to ${r}`;
-  $('mvLead').textContent=wait?'Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens. Nothing changes on your branch until you’ve reviewed it here.'
+  $('mvLead').textContent=wait?'Your coding assistant moves it over: it runs the app, captures its screens and matches all tokens with changes available for review.'
     :`Your assistant applies the review on ${MV_BRANCH}. Then the editor opens with your app from that branch: restyle it as much as you like, and merge into your default branch when you’re ready.`;
-  $('mvAskT').textContent=wait?'Paste this in Claude Code':'Paste this back in Claude Code';
-  $('mvAskP').innerHTML=wait?`Open a Claude Code session on <b>${escH(r)}</b> (web or desktop) and paste:`:'In the same Claude Code session:';
   $('mvLine').textContent=wait?mvAskLine(r):(MV.line||'');
-  $('mvNotes').hidden=!wait;$('mvSum').hidden=wait;if(!wait)$('mvSum').textContent=MV.sum||'';
+  $('mvExp').hidden=!wait;$('mvSum').hidden=wait;if(!wait)$('mvSum').textContent=MV.sum||'';
   // the steps as Task rows (15-task-rows.js): a short count on the right, the rest in the row's details
   const N=(n,one)=>n==null?'':`${n} ${one}${n===1?'':'s'}`;let rows,cur,done;
   if(wait){const ready=at>=4&&!p.missing;
     rows=[{label:'Repo connected',details:[{label:ghTk?'Private, read with your token':'Read from GitHub',meta:r}]},
-      {label:'Assistant started',details:[{label:at>=1?'Working on':'It pushes this branch when it begins',meta:MV_BRANCH}]},
+      {label:'Paste this to your agent',turn:true,content:MV_PASTE,details:[{label:at>=1?'Working on':'Done when it pushes this branch',meta:MV_BRANCH}]},
       {label:'App running, screens captured',amount:N(p.screens,'screen')},
       {label:'Values matched to tokens',amount:N(p.changes,'change'),details:p.changes==null?[]:[...(p.places!=null?[{label:'Places in the app’s styles',meta:p.places}]:[]),{label:'Changes to review',meta:p.changes}]},
       {label:'Review ready',details:ready?[{label:'Saved on',meta:MV_BRANCH}]:[]}];
     cur=Math.min(at+1,5);done=ready;$('mvOpen').hidden=!ready;$('mvLater').hidden=ready}
   else{rows=[{label:'Review done',details:MV.sum0?[{label:MV.sum0}]:[]},
-      {label:'Line received',details:[at>=5?{label:'Applying on',meta:MV_BRANCH}:{label:'Waiting for you to paste the line'}]},
+      {label:'Paste this back to your agent',turn:true,content:MV_PASTE,details:[{label:at>=5?'Applying on':'Done when it starts applying on',meta:MV_BRANCH}]},
       {label:'Pull request opened',details:at>=6?[p.pr?{label:'A draft, not merged'}:{label:'Applied on',meta:MV_BRANCH}]:[]},
       {label:`Opening ${MV.g.repo} in the editor`,details:[{label:ph==='opening'?'Reading the Stylist files from':'Opens before merging, from',meta:MV_BRANCH}]}];
     cur=ph==='opening'?3:at>=6?3:at>=5?2:1;done=false;$('mvOpen').hidden=true;$('mvLater').hidden=false}
   // the running step: when the assistant last gave news; it fails while GitHub can't be read, and says "No news" when quiet
   const err=MV.err||'',quiet=mvQuiet();MV.quiet=quiet;
-  taskRows($('mvSteps'),rows.map((x,i)=>{const st=i<cur||done?'done':i===cur?'running':'waiting',o={key:(wait?'w':'a')+i,step:i+1,...x,status:st,details:st==='waiting'?[]:[...(x.details||[])]};
-    if(st==='running'){o.details.push(mvNews());
+  // the step waiting on the person ('turn': the line to paste) shows no "last news": the assistant hasn't started it
+  taskRows($('mvSteps'),rows.map((x,i)=>{const st=i<cur||done?'done':i===cur?(x.turn?'turn':'running'):'waiting',{turn,...y}=x,o={key:(wait?'w':'a')+i,step:i+1,...y,status:st,details:st==='waiting'?[]:[...(x.details||[])]};
+    if(st==='waiting')delete o.content;
+    if(st==='running'||st==='turn'){if(st==='running')o.details.push(mvNews());
       if(err){o.status='failed';o.pill={text:/token/.test(err)?'Token stopped working':/opened/.test(err)?'Not opened yet':'Can’t reach GitHub',tone:'destructive',retry:!/token/.test(err)}}
-      else if(quiet)o.pill={text:'No news',tone:'warning'}}
+      else if(quiet)o.pill={text:st==='turn'?'Still waiting':'No news',tone:'warning'}}
     return o}));
   $('mvNote').hidden=!p.note;$('mvNote').textContent=p.note?`From your assistant: ${p.note}`:'';
   $('mvErr').hidden=!MV.err;$('mvErr').textContent=MV.err||'';
@@ -3657,11 +3692,14 @@ function mvNews(){const p=MV.prog||{};return Date.parse(p.at||'')||MV.changedAt?
 function mvQuiet(){const p=MV.prog||{},last=mvLast(),quiet=last&&Date.now()-last>MV_STALE;
   const waiting=MV.phase==='wait'?!(MV_STEPS.indexOf(p.step)>=3&&!p.missing):MV.phase==='apply';
   return quiet&&waiting?Math.round((Date.now()-last)/60000):0}
+// the step in progress waits on the person (the line not pasted yet, as far as Stylist can tell)
+function mvTurn(){const p=MV.prog||{},at=p.step==null?0:MV_STEPS.indexOf(p.step)+1;return MV.phase==='wait'?at<1:MV.phase==='apply'&&at<5}
 function mvTick(){if(!MV||$('stMove').hidden)return;
   const q=mvQuiet();if(!q!==!MV.quiet){renderMove();return}
   $('mvChecked').textContent=MV.checkedAt?`checked ${ago(MV.checkedAt)}`:'checks the repo every 15 s';trAgo($('mvSteps'));
   $('mvStale').hidden=!q;
-  if(q)$('mvStale').textContent=`No news from your assistant for ${q} minutes. It may be waiting for you in Claude Code, or its session may have stopped: open it to check.`}
+  if(q)$('mvStale').textContent=mvTurn()?`Nothing from your assistant for ${q} minutes. If you haven’t pasted the line yet, paste it in Claude Code; if you have, open that session to check.`
+    :`No news from your assistant for ${q} minutes. It may be waiting for you in Claude Code, or its session may have stopped: open it to check.`}
 setInterval(mvTick,5000);
 // read progress.json now, then every 15 s while a screen waits; after Done, also look for the Stylist files on the
 // default branch: when they're there, open them like any connected app
@@ -3688,6 +3726,7 @@ $('mvCheck').onclick=()=>{if(MV&&MV.phase!=='opening')mvPoll()};
 // (dens "app"); Stylist's Styles stay one click away in the editor. MIGRATE.md step 6 reads "matching its look".
 const mvAskLine=r=>`Move github.com/${r}${MV.g.path?'/'+MV.g.path:''} onto Stylist, matching its look: follow ${MIGRATE_URL}`;
 $('mvCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('mvLine').textContent);$('mvCopy').textContent='Copied';setTimeout(()=>{$('mvCopy').textContent='Copy'},1600)}catch(e){toast('Select the line and copy it')}};
+$('mvExpBtn').onclick=()=>{const o=$('mvExpBtn').getAttribute('aria-expanded')!=='true';$('mvExpBtn').setAttribute('aria-expanded',o);$('mvNotes').hidden=!o};
 $('mvOpen').onclick=()=>{MV.phase='review';mvStop();mvSave();renderStart();rvOpen()};
 // ---- Review mode: the user goes through the assistant's proposal screen by screen (agreed in the canvas, 30 Nov) ----
 // review.json lists the captured screens (each as it is and with the changes) and the changes, each with its places

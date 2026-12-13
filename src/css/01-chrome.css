@@ -432,12 +432,12 @@ body:not(.noapp) .mh{padding:18px 20px 10px}
 main.dk .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 2px var(--mainbg),0 0 0 3px var(--chrome-surface)}
 
 /* ---------- start screen, in the editor's look: white ground, floating cards, 30px controls ---------- */
-body.noapp{display:block;background:var(--chrome-surface)}
-body.noapp>.topbar{position:fixed;top:12px;left:12px;right:12px;z-index:30;display:flex;justify-content:flex-end;align-items:center;padding:0;background:none;border:0;pointer-events:none}
+body.noapp{display:block;background:var(--chrome-background)}
+body.noapp>.topbar{position:fixed;top:var(--space-8);left:var(--space-8);right:var(--space-8);z-index:30;display:flex;justify-content:flex-end;align-items:center;padding:0;background:none;border:0;pointer-events:none}
 body.noapp .tb-r{pointer-events:auto;display:flex;align-items:center}
 body.noapp .tb-l{display:none}
-.st-sym{display:flex;justify-content:center;color:var(--chrome-gray-10);margin-bottom:var(--space-8)}.st-sym svg{width:auto;height:32px}
-body.noapp .tb-what{display:inline-flex;align-items:center;height:var(--control-md);padding:0 var(--space-6);border:1px solid var(--chrome-gray-5);border-radius:var(--radius-lg);background:var(--chrome-surface);font:480 var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);color:var(--chrome-text)}
+.st-sym{display:flex;justify-content:center;color:var(--chrome-gray-10);margin-bottom:var(--space-4)}.st-sym svg{width:auto;height:32px}
+body.noapp .tb-what{display:inline-flex;align-items:center;height:var(--control-md);padding:0 var(--space-4);border:1px solid var(--chrome-gray-5);border-radius:var(--radius-lg);background:var(--chrome-surface);font:480 var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);color:var(--chrome-text)}
 body.noapp .tb-what:hover{background:var(--chrome-background);color:var(--chrome-text)}
 /* the Light / Dark switch, on the start screen too (the editor's is #mode, in the views header) */
 .tb-mode{display:none}body.noapp .tb-mode{display:grid;width:var(--control-md);height:var(--control-md)}
@@ -448,7 +448,19 @@ body.noapp>.start{height:100%;padding:84px var(--space-12) 48px}
 .st-f input{font:13px var(--chrome-sans)}
 .st-dest button{border-color:var(--chrome-gray-5);border-radius:var(--radius-lg)}
 .st-drop{border-color:var(--chrome-gray-5);border-radius:var(--radius-menu)}
-.st-head h2{font-size:30px}
+.st-head h2{font-size:30px;font-weight:480}
+/* Start screen choices (14 Dec 2026): three columns on the page ground, split by thin lines, no card surface */
+.st-home{gap:var(--space-16)}
+.st-cards{grid-template-columns:repeat(3,minmax(0,326px));justify-content:center;gap:0}
+.st-cards>.st-card{background:none;box-shadow:none;border-radius:0;min-height:347px;padding:var(--space-6) var(--space-12);gap:var(--space-3)}
+.st-cards>.st-card+.st-card{border-left:1px solid var(--chrome-border)}
+@media (max-width:860px){.st-cards{grid-template-columns:minmax(0,326px)}.st-cards>.st-card{min-height:0}.st-cards>.st-card+.st-card{border-left:0;border-top:1px solid var(--chrome-border)}}
+.st-cards .st-ico{margin-bottom:var(--space-2)}
+.st-cards .st-card h3{font-size:18px;font-weight:480}
+.st-cards .st-in{padding:0 var(--space-3)}
+.st-cards .st-drop{border:1px dashed var(--chrome-border);border-radius:var(--radius-lg);padding:var(--space-4);gap:var(--space-2)}
+.st-cards .st-drop p{font:12px/21px var(--chrome-mono);color:var(--chrome-text-subdued)}
+.st-cards .st-drop+.st-go{margin-top:calc(var(--space-2) - var(--space-3))}
 .st-lnk{border:0;background:none;padding:0;font:inherit;color:var(--chrome-text);text-decoration:underline;cursor:pointer}
 
 /* Stylist's symbol is its brand file (brand/mark.svg, built in by build.py). A mark-dark.svg, when there is one, shows in

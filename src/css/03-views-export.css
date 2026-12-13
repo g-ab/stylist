@@ -69,5 +69,5 @@
 .ghsteps input{width:100%;box-sizing:border-box;height:var(--control-md);border:1px solid var(--chrome-border);border-radius:var(--radius-lg);padding:0 10px;font:12px var(--chrome-mono);color:var(--chrome-text)}
 .ghsteps input:focus{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:-1px}
 .ghrem{display:flex;align-items:center;gap:var(--space-4);color:var(--chrome-text)}
-.ghsafe{font-size:12px;color:var(--chrome-text-subdued)}
+.ghsafe{font-size:var(--text-base);color:var(--chrome-text-subdued)}
 .sendact .ghforget{margin-right:auto}
