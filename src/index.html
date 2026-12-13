@@ -45,12 +45,12 @@
       <form class="st-card" id="stGh"><span class="st-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg></span>
         <div><h3>Open from GitHub</h3><p>Connect your app’s repo. Private repos need a token.</p></div>
         <label for="stRepo" class="st-lb">Repository</label>
-        <div class="st-row"><input id="stRepo" placeholder="owner/repo" autocomplete="off" spellcheck="false"><button class="btn pri" id="stGhGo" type="submit">Open</button></div>
+        <input class="st-in" id="stRepo" placeholder="owner/repo" autocomplete="off" spellcheck="false"><button class="btn pri st-go" id="stGhGo" type="submit">Open</button>
         <p class="st-msg" id="stGhMsg" role="status"></p>
       </form>
       <div class="st-card"><span class="st-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></svg></span>
         <div><h3>Open app style</h3><p>The app’s Stylist files from your computer, or a package you exported.</p></div>
-        <div class="st-drop"><p>Drop <code>stylist.json</code>, <code>components.json</code> and the CSS files anywhere</p><button class="btn" id="stFiles" type="button">Choose files…</button></div>
+        <div class="st-drop"><p>Drop <code>stylist.json</code>, <code>components.json</code> and the CSS files anywhere</p></div><button class="btn st-go" id="stFiles" type="button">Choose files…</button>
       </div>
       <div class="st-card"><span class="st-ico"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg></span>
         <div><h3>Start new</h3><p>An app with no Stylist files yet, or just exploring a style.</p></div>
@@ -61,13 +61,13 @@
   <form class="st-new" id="stNewForm" hidden aria-labelledby="stNewT">
     <button class="st-back" id="stBack" type="button">← Back</button>
     <div class="st-card wide">
-      <div><h2 id="stNewT">Start new</h2><p>For an app with no Stylist files yet, or to explore a style. Its first setup writes every file, so the app needs nothing else.</p></div>
-      <label class="st-f"><span>App name</span><input id="stName" maxlength="60" autocomplete="off" required><small>Shown in the app menu, and in every setup you send.</small></label>
+      <div><h2 id="stNewT">Start new</h2></div>
+      <label class="st-f"><span>Style name</span><input id="stName" maxlength="60" autocomplete="off" required><small>Shown in the app menu, and in every setup you send.</small></label>
       <div class="st-f"><span id="stDestH">Destination</span><div class="st-dest" id="stDest" role="radiogroup" aria-labelledby="stDestH">
         <button type="button" role="radio" aria-checked="true" data-t="css"><b>CSS</b><small>Plain variables</small></button>
         <button type="button" role="radio" aria-checked="false" data-t="shadcn"><b>shadcn</b><small>On Tailwind v4</small></button>
         <button type="button" role="radio" aria-checked="false" data-t="radix"><b>Radix</b><small>Radix Themes</small></button></div></div>
-      <div class="st-f"><span id="stStyleH">Style</span><div class="st-dest" id="stStyle" role="radiogroup" aria-labelledby="stStyleH"></div><small>Corners, type, spacing and more. Colour starts the same in every Style; both can change any time.</small></div>
+      <div class="st-f"><span id="stStyleH">Style</span><div class="st-dest" id="stStyle" role="radiogroup" aria-labelledby="stStyleH"></div></div>
       <div class="st-acts"><button class="btn" id="stCancel" type="button">Cancel</button><button class="btn pri" type="submit">Start styling</button></div>
     </div>
   </form>

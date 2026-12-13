@@ -1,5 +1,10 @@
 # Changelog
 
+## 13 Dec 2026
+- **Dark mode for Stylist itself:** the light/dark switch next to the views now turns Stylist's own panel, heading bar, menus and dialogs dark too, not just the preview.
+- **Start screen:** What is Stylist? is a plain button, without the floating surface behind it. Each card now ends the same way: its field (or drop area) on its own row, then a full-width button, so Open from GitHub's repository field has room. The intro under the title is 16px.
+- **Start new:** the name field is now **Style name**, and the two explanatory lines (under the title and under Style) are gone.
+
 ## 12 Dec 2026 · after 2.0
 - **Stylist is styled with Stylist** (on `stylist-review`, not merged yet): its own panel, heading bar, menus and start screen now read Stylist tokens, from a package at the repo root, so you can open `?app=g-ab/stylist` and restyle Stylist like any app. It looks the same, with small moves onto Stylist's steps: text a touch lighter (#1a1a1a → gray 12), secondary text on one grey, control corners 7px → 8px, cards 14px → 16px, shadows from the shadow tokens. The preview is unaffected, and the panel stays light.
 - **Stylist in the Soft Style** (on `stylist-review`): Stylist's own interface now uses Soft, sent from Stylist: rounder corners, taller controls (36px), more room, 14px text and warm-grey neutrals; focus outlines sit 2px out (the chrome draws outlines whatever focus shape is chosen). It also gets a favicon (its brand mark), and loads Inter from its theme instead of its own font link. The start screen's cards now shrink to fit a phone.

@@ -12,7 +12,7 @@ Stylist doesn't replace your component library: it decides how it looks. It defi
 Your app keeps its Stylist files in its own repo: `stylist.json` (your settings), `stylist-theme.css` (the tokens), `app-tokens.css` (the app's own extra tokens), `stylist-icons.css`, `components.json` (the app's components, for Stylist's preview) and `brand/` (logos). The AI keeps them up to date; you never edit them by hand.
 
 ### Style a new app
-1. Open https://g-ab.github.io/stylist/ and choose **Start new**: the app's name, its library (CSS, shadcn or Radix) and a Style (Stylist, Soft or Dense: corners, type, spacing and the rest). Colour starts the same in every Style: grey neutrals and a black accent.
+1. Open https://g-ab.github.io/stylist/ and choose **Start new**: the Style's name, its library (CSS, shadcn or Radix) and a Style (Stylist, Soft or Dense: corners, type, spacing and the rest). Colour starts the same in every Style: grey neutrals and a black accent.
 2. Design the style, then **Send to agent** (top right), then **Copy** or **Download file**.
 3. Paste it in your app's AI chat: nothing else to type. (A downloaded file: attach it and say **"apply this"**.)
 

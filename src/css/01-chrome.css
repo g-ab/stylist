@@ -290,21 +290,22 @@ body.noapp .tb-what{display:inline}
 .st-head{text-align:center;max-width:560px}
 .st-head h2{font-size:32px;font-weight:580;letter-spacing:-.01em;margin-bottom:10px}
 .st-head p,.st-card p{color:var(--chrome-text-subdued);line-height:1.5}
+.st-head p{font-size:16px}
 .st-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8);width:100%}
 @media (max-width:860px){.st-cards{grid-template-columns:minmax(0,1fr)}}
 .st-card{background:var(--chrome-surface);border:1px solid var(--chrome-gray-4);border-radius:var(--radius-2xl);padding:var(--space-12);display:flex;flex-direction:column;gap:14px;margin:0}
 .st-card h3{font-size:17px;font-weight:580;margin-bottom:var(--space-2)}
 .st-ico svg{width:28px;height:28px;fill:none;stroke:var(--chrome-text);stroke-width:1.2}
 .st-lb{font-size:var(--text-base);font-weight:480;margin-top:auto}
-.st-row{display:flex;gap:var(--space-4)}
-.st-row input,.st-f input{flex:1;min-width:0;height:40px;border:1px solid var(--chrome-border);border-radius:var(--radius-menu);padding:0 var(--space-6);font:13px var(--chrome-mono);color:var(--chrome-text)}
+.st-in,.st-f input{flex:none;min-width:0;height:40px;border:1px solid var(--chrome-border);border-radius:var(--radius-menu);padding:0 var(--space-6);font:13px var(--chrome-mono);color:var(--chrome-text)}
 .st-f input{font:15px var(--chrome-sans)}
-.st-row input:focus,.st-f input:focus{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:-1px}
+.st-in:focus,.st-f input:focus{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:-1px}
 .start .btn{flex:none;height:40px;padding:0 var(--space-8);font-size:14px;border-radius:var(--radius-menu)}
 .st-msg{font-size:12.5px;color:var(--chrome-text-subdued);min-height:1em}.st-msg:empty{display:none}
 .st-drop{margin-top:auto;border:1.5px dashed var(--chrome-border);border-radius:var(--radius-xl);padding:var(--space-8);text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .st-drop p{font-size:var(--text-base)}.start code{font:12px var(--chrome-mono)}
-.st-go{margin-top:auto;align-self:flex-start}
+/* every start card ends the same way: its field (or drop area), then a full-width button */
+.st-go{margin-top:auto;align-self:stretch}.st-in+.st-go,.st-drop+.st-go{margin-top:0}
 .st-new{margin:auto 0;width:100%;max-width:560px;display:flex;flex-direction:column;gap:var(--space-8)}
 .st-back{align-self:flex-start;border:0;background:none;padding:0;font:inherit;font-size:var(--text-base);color:var(--chrome-text-subdued);cursor:pointer}.st-back:hover{color:var(--chrome-text)}
 .st-card.wide{padding:var(--space-16);gap:var(--space-12)}.st-card.wide h2{font-size:24px;font-weight:580;margin-bottom:var(--space-3)}
@@ -328,7 +329,7 @@ body.noapp .tb-what{display:inline}
 .tbb{height:var(--control-md);padding:0 11px;font-size:var(--text-base);border-radius:var(--radius-lg)}
 .btn{padding:5px 10px;border-radius:var(--radius-lg)}
 .start .btn{height:34px;padding:0 14px;border-radius:var(--radius-lg)}
-.st-row input,.st-f input{height:34px}
+.st-in,.st-f input{height:34px}
 /* the app button: white, like the selected icon tab */
 .appbtn{height:36px;background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised),0 0 0 1px rgba(0,0,0,.04);border-radius:var(--radius-lg)}
 .appbtn:hover,.appbtn[aria-expanded="true"]{background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised),0 0 0 1px rgba(0,0,0,.1)}
@@ -432,16 +433,15 @@ main.dk .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,25
 /* ---------- start screen, in the editor's look: white ground, floating cards, 30px controls ---------- */
 body.noapp{display:block;background:var(--chrome-surface)}
 body.noapp>.topbar{position:fixed;top:12px;left:12px;right:12px;z-index:30;display:flex;justify-content:flex-end;align-items:center;padding:0;background:none;border:0;pointer-events:none}
-body.noapp .tb-r{pointer-events:auto;display:flex;align-items:center;height:42px;border-radius:var(--radius-2xl);background:var(--chrome-background);box-shadow:var(--float)}
-body.noapp .tb-r{padding:var(--space-3)}
+body.noapp .tb-r{pointer-events:auto;display:flex;align-items:center}
 body.noapp .tb-l{display:none}
 .st-sym{display:flex;justify-content:center;color:var(--chrome-gray-10);margin-bottom:var(--space-8)}.st-sym svg{width:32px;height:32px;fill:currentColor}
-body.noapp .tb-what{display:inline-flex;align-items:center;height:var(--control-md);padding:0 11px;border:1px solid var(--chrome-gray-5);border-radius:var(--radius-lg);background:var(--chrome-surface);font:480 var(--text-base) var(--chrome-sans);color:var(--chrome-text)}
+body.noapp .tb-what{display:inline-flex;align-items:center;height:var(--control-md);padding:0 var(--space-6);border:1px solid var(--chrome-gray-5);border-radius:var(--radius-lg);background:var(--chrome-surface);font:480 var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);color:var(--chrome-text)}
 body.noapp .tb-what:hover{background:var(--chrome-background);color:var(--chrome-text)}
 body.noapp>.start{height:100%;padding:84px var(--space-12) 48px}
 .st-card{background:var(--chrome-background);border:0;border-radius:var(--radius-2xl);box-shadow:var(--float)}
 .start .btn{height:var(--control-md);padding:0 var(--space-6);font-size:var(--text-base);border-radius:var(--radius-lg)}
-.st-row input,.st-f input{height:var(--control-md);border-radius:var(--radius-lg);border-color:var(--chrome-gray-5);background:var(--chrome-surface);font-size:var(--text-base)}
+.st-in,.st-f input{height:var(--control-md);border-radius:var(--radius-lg);border-color:var(--chrome-gray-5);background:var(--chrome-surface);font-size:var(--text-base)}
 .st-f input{font:13px var(--chrome-sans)}
 .st-dest button{border-color:var(--chrome-gray-5);border-radius:var(--radius-lg)}
 .st-drop{border-color:var(--chrome-gray-5);border-radius:var(--radius-menu)}

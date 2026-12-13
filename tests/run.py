@@ -905,6 +905,30 @@ async def main():
               {**he, "errors": errors[:2]})
         await pg.close()
 
+        # 11c. Stylist's own interface follows the light/dark switch (13 Dec): the page's data-theme flips, so the
+        # --chrome-* tokens read the theme's dark values; switching back restores light.
+        ctx = await browser.new_context(viewport={"width": 1300, "height": 850})
+        pg = await ctx.new_page()
+        errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        await pg.route(re.compile(r"https://fonts\..*"), lambda r: r.abort())
+        await pg.goto(PAGE)
+        await pg.wait_for_timeout(300)
+        await pg.evaluate("localStorage.clear();sessionStorage.clear();startNew('Website','css',0)")
+        await pg.wait_for_timeout(200)
+        chrome = "[document.documentElement.dataset.theme,getComputedStyle(document.body).backgroundColor,getComputedStyle($('mode')).color]"
+        light = await pg.evaluate(chrome)
+        await pg.click("#mode")
+        await pg.wait_for_timeout(200)
+        dark = await pg.evaluate(chrome)
+        await pg.click("#mode")
+        await pg.wait_for_timeout(200)
+        back = await pg.evaluate(chrome)
+        check("Stylist's interface follows the light/dark switch",
+              light[0] == "light" and dark[0] == "dark" and dark[1] != light[1] and dark[2] != light[2] and back == light and not errors,
+              {"light": light, "dark": dark, "back": back, "errors": errors[:2]})
+        await ctx.close()
+
         await browser.close()
 
     # 11b. Nothing unused or unreachable (CLAUDE.md, "Before building anything"): every function in src/js is called somewhere,

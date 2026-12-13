@@ -54,6 +54,8 @@ function deriveRaw(m){
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
 function apply(){
+  // Stylist's own interface follows the light/dark switch too: its --chrome-* tokens read the theme's dark values
+  document.documentElement.dataset.theme=mode;
   const c=derive(mode),r=radiusScale(),d=densOf(),hp=effHpx(),fo=effFocus();
   const bg=BG.mode==='paper'?c.background:BG.mode==='custom'?BG.color:(mode==='dark'?c.surface:'#ffffff');
   const mn=document.querySelector('main');mn.style.setProperty('--mainbg',bg);
