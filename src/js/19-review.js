@@ -34,7 +34,7 @@ function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.d
   $('rvSegs').innerHTML=shots.map((x,i)=>`<span class="${RV.reviewed[x.id]?'on':''}${i===RV.at?' cur':''}" title="${escH(x.name)}"></span>`).join('');
   $('rvCount').textContent=`${seen} of ${shots.length} screens seen · ${all.length} change${all.length===1?'':'s'} to Stylist’s tokens`;
   $('rvDone').classList.toggle('pri',seen===shots.length);
-  $('rvName').textContent=s.name;$('rvPos').textContent=`${RV.at+1} of ${shots.length}`;
+  $('rvName').textContent=s.name;
   $('rvPrev').disabled=RV.at===0;$('rvNext').disabled=RV.at===shots.length-1;
   // the capture: Now = as it is; Overlay = with the changes over it, right of the divider
   const ov=RV.view==='overlay'&&!!RV.urls[s.after];
@@ -61,7 +61,7 @@ function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.d
       +`<span><small>${escH(RV_CATS[c.category]||c.category||'')}</small><b>${escH(c.label||c.from+' → '+c.to)}</b><small>${escH([c.note,c.places!=null?c.places+' place'+(c.places===1?'':'s'):''].filter(Boolean).join(' · '))}</small></span></div>`
       +(smp?`<div class="rv-smp" style="font-family:'${escH((smp.font||'').replace(/'/g,''))}',sans-serif"><span style="font-size:${escH(smp.from||c.from)}">${escH(smp.text||'Sample text')}</span><i>→</i><span style="font-size:${escH(smp.to||c.to)}">${escH(smp.text||'Sample text')}</span></div>`:'')
       +`</div>`}).join('');
-  const last=RV.at===shots.length-1;$('rvNextCh').textContent=last?'Finish the review':'Next screen'}
+  const last=RV.at===shots.length-1;$('rvNextCh').textContent=last?'Finish review':'Next screen'}
 // "Next screen": this screen is marked seen, and the next one opens (the last one: Done)
 function rvConfirm(){const s=rvShots()[RV.at];RV.reviewed[s.id]=true;
   if(RV.at<rvShots().length-1)rvGo(RV.at+1);else{rvStore();rvRender();rvDone()}}

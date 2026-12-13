@@ -1,5 +1,11 @@
 # Changelog
 
+## 14 Dec 2026 · review screen
+- **Flatter review:** the heading bar and the changes panel sit on the page ground with no shadow, corners or extra spacing; only the screen's container stays white. ← Back is the same link as on the Move screen; Done is now **Finish review**.
+- **Progress under the screens:** the segments and "N of 12 screens seen" moved from the heading bar to below the screen cards. The "3 of 12" next to the screen's name is gone.
+- **Changes panel:** Next screen sits at the top; the changes scroll inside the panel, and each card is tighter.
+- **Screen cards** are plain rounded cards again (they had turned into circles).
+
 ## 14 Dec 2026
 - **Paste the line as a step:** on the Move onto Stylist screen, the line for your coding assistant is no longer a card of its own. It's step 2 of Progress, **Paste this to your agent**, marked **Your turn** (a person mark, no spinner): the line in a box with Copy at its bottom right, and **What to expect** closed until you open it. Once your assistant pushes `stylist-review` the step is done and closes, and the line stays one click away. After your review, **Paste this back to your agent** works the same way, with the review's summary. Progress is the only column now, centred. If nothing happens for 10 minutes on your turn, the step says **Still waiting** and asks whether you've pasted the line yet.
 - **Start screen:** the page is the grey ground instead of white, and the three choices are columns split by thin lines instead of floating cards. Lighter titles, a shorter text for Open app style, and a small drop area that reads into Choose files…. What is Stylist? and the light/dark switch sit further in from the corner.

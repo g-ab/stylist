@@ -386,9 +386,17 @@ async def main():
         check("move: review ready → Open the review", m3["open"] and m3["steps"] == ["done"] * 5 and "Ready when you are." in m3["note"], m3)
         await gh.click("#mvOpen")
         await gh.wait_for_timeout(600)
-        r1 = await gh.evaluate("({rv:document.body.classList.contains('reviewing')&&!$('review').hidden,start:getComputedStyle($('start')).display,name:$('rvName').textContent,pos:$('rvPos').textContent,cards:[...$('rvCards').children].map(c=>c.dataset.id),strip:$('rvStrip').children.length,img:$('rvBefore').src.startsWith('blob:'),boxes:$('rvBoxes').children.length,count:$('rvCount').textContent,next:$('rvNextCh').textContent})")
-        check("review: opens on the first screen with its changes", r1["rv"] and r1["start"] == "none" and r1["name"] == "Start" and r1["pos"] == "1 of 2" and r1["cards"] == ["corners-9", "accent"] and r1["strip"] == 2 and r1["img"], r1)
+        r1 = await gh.evaluate("({rv:document.body.classList.contains('reviewing')&&!$('review').hidden,start:getComputedStyle($('start')).display,name:$('rvName').textContent,pos:!!document.getElementById('rvPos'),cards:[...$('rvCards').children].map(c=>c.dataset.id),strip:$('rvStrip').children.length,img:$('rvBefore').src.startsWith('blob:'),boxes:$('rvBoxes').children.length,count:$('rvCount').textContent,next:$('rvNextCh').textContent})")
+        check("review: opens on the first screen with its changes", r1["rv"] and r1["start"] == "none" and r1["name"] == "Start" and not r1["pos"] and r1["cards"] == ["corners-9", "accent"] and r1["strip"] == 2 and r1["img"], r1)
         check("review: Show changes outlines the selected change", r1["boxes"] == 1 and r1["count"] == "0 of 2 screens seen · 3 changes to Stylist’s tokens" and r1["next"] == "Next screen", r1)
+        lay = await gh.evaluate("""(()=>{const cs=e=>getComputedStyle(e),bar=document.querySelector('.rv-bar'),panel=document.querySelector('.rv-panel'),card=document.querySelector('#rvStrip button');
+          return {bar:[cs(bar).boxShadow,cs(bar).borderTopLeftRadius],panel:[cs(panel).boxShadow,cs(panel).borderTopLeftRadius,cs(panel).backgroundColor===cs($('review')).backgroundColor],
+            scroll:cs($('rvCards')).overflowY,nextFirst:!!($('rvNextCh').compareDocumentPosition($('rvCards'))&Node.DOCUMENT_POSITION_FOLLOWING),
+            progUnder:!!$('rvSegs').closest('.rv-main')&&!!($('rvStrip').compareDocumentPosition($('rvSegs'))&Node.DOCUMENT_POSITION_FOLLOWING),
+            cardRadius:parseFloat(cs(card).borderTopLeftRadius),done:$('rvDone').textContent,back:$('rvBack').textContent}})()""")
+        check("review layout: flat bar and panel on the page ground, changes scroll in the panel under Next screen, progress under the screens, screen cards not pills",
+              lay["bar"] == ["none", "0px"] and lay["panel"][:2] == ["none", "0px"] and lay["panel"][2] and lay["scroll"] == "auto" and lay["nextFirst"]
+              and lay["progUnder"] and lay["cardRadius"] < 20 and lay["done"] == "Finish review" and lay["back"] == "← Back", lay)
         await gh.click("#rvView button[data-v='overlay']")
         r2 = await gh.evaluate("({after:!$('rvAfter').hidden,clip:$('rvAfter').style.clipPath,div:!$('rvDiv').hidden,count:$('rvCount').textContent,choices:document.querySelectorAll('#rvCards [data-k], #rvCards .rv-dec').length})")
         check("review: awareness only (nothing to choose per change), and the Overlay with its divider", r2["after"] and r2["clip"] == "inset(0px 0px 0px 50%)" and r2["div"] and r2["choices"] == 0, r2)
@@ -397,7 +405,7 @@ async def main():
         check("review: Show changes off hides the outlines", r2b == 0, r2b)
         await gh.click("#rvNextCh")
         r3 = await gh.evaluate("({name:$('rvName').textContent,cards:[...$('rvCards').children].map(c=>c.dataset.id),segs:[...$('rvSegs').children].map(s=>s.className),next:$('rvNextCh').textContent,sample:!!document.querySelector('#rvCards .rv-smp')})")
-        check("review: Next screen → the next screen and its changes", r3["name"] == "Start · phone" and r3["cards"] == ["corners-9", "type-10"] and r3["segs"] == ["on", " cur"] and r3["next"] == "Finish the review" and r3["sample"], r3)
+        check("review: Next screen → the next screen and its changes", r3["name"] == "Start · phone" and r3["cards"] == ["corners-9", "type-10"] and r3["segs"] == ["on", " cur"] and r3["next"] == "Finish review" and r3["sample"], r3)
         await gh.click("#rvNextCh")
         await gh.wait_for_timeout(300)
         steps = "[...$('mvSteps').children].map(li=>({done:'done',running:'now',turn:'you',waiting:'todo',failed:'failed'})[li.dataset.st])"

@@ -356,12 +356,12 @@
   </div>
 </div>
 <section class="rv" id="review" hidden aria-labelledby="rvApp">
-  <div class="rv-bar"><button class="rv-back" id="rvBack" type="button" aria-label="Back to progress">←</button><b id="rvApp"></b><span class="rv-pill">Review</span><span class="rv-sp"></span>
-    <div class="rv-prog"><div class="rv-segs" id="rvSegs"></div><span id="rvCount"></span></div><button class="btn" id="rvDone" type="button">Done</button></div>
+  <div class="rv-bar"><button class="st-back" id="rvBack" type="button" aria-label="Back to progress">← Back</button><b id="rvApp"></b><span class="rv-pill">Review</span><span class="rv-sp"></span>
+    <button class="btn" id="rvDone" type="button">Finish review</button></div>
   <p class="rv-loading" id="rvLoading" role="status"></p>
   <div class="rv-body" id="rvBody" hidden>
     <div class="rv-main">
-      <div class="rv-tools"><button class="rv-nav" id="rvPrev" type="button" aria-label="Previous screen">‹</button><b id="rvName"></b><span class="rv-pos" id="rvPos"></span><button class="rv-nav" id="rvNext" type="button" aria-label="Next screen">›</button><span class="rv-sp"></span>
+      <div class="rv-tools"><button class="rv-nav" id="rvPrev" type="button" aria-label="Previous screen">‹</button><b id="rvName"></b><button class="rv-nav" id="rvNext" type="button" aria-label="Next screen">›</button><span class="rv-sp"></span>
         <label class="rv-show"><input type="checkbox" id="rvShow" checked> Show changes</label>
         <div class="seg" role="group" aria-label="View" id="rvView"><button type="button" data-v="now" aria-pressed="true">Now</button><button type="button" data-v="overlay" aria-pressed="false">Overlay</button></div></div>
       <div class="rv-stage"><div class="rv-shot" id="rvShot"><img id="rvBefore" alt=""><img id="rvAfter" alt="" hidden><span class="rv-div" id="rvDiv" hidden><i>↔</i></span>
@@ -369,9 +369,10 @@
       <label class="rv-split" id="rvSplitL" hidden>Today<input type="range" id="rvSplit" min="0" max="100" value="50" aria-label="Divider between today and with changes">With changes</label>
       <p class="rv-cap" id="rvCap"></p>
       <div class="rv-strip" id="rvStrip" aria-label="Screens"></div>
+      <div class="rv-prog"><div class="rv-segs" id="rvSegs"></div><span id="rvCount"></span></div>
     </div>
     <div class="rv-panel"><h2 id="rvPanelT"></h2><p class="rv-hint">Each change applies everywhere it appears. One already decided on another screen shows here as decided.</p>
-      <div class="rv-cards" id="rvCards"></div><span class="rv-sp"></span><button class="btn pri" id="rvNextCh" type="button">Next screen</button></div>
+      <button class="btn pri" id="rvNextCh" type="button">Next screen</button><div class="rv-cards" id="rvCards"></div></div>
   </div>
 </section>
 <div class="xmod" id="ghmod" hidden role="dialog" aria-modal="true" aria-labelledby="ghTokTitle">

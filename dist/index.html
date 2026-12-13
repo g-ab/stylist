@@ -1454,23 +1454,25 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 /* Review mode covers the page */
 body.reviewing{display:block;background:var(--chrome-background)}
 body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
-.rv{position:fixed;inset:0;display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-6);box-sizing:border-box;overflow:auto;font:13px var(--chrome-sans);color:var(--chrome-text);background:var(--chrome-background)}
+.rv{position:fixed;inset:0;display:flex;flex-direction:column;gap:0;padding:0;box-sizing:border-box;overflow:hidden;font:13px var(--chrome-sans);color:var(--chrome-text);background:var(--chrome-background)}
 .rv[hidden]{display:none}.rv [hidden]{display:none!important}
 .rv-sp{flex:1}
-.rv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-6);background:var(--chrome-gray-1);border-radius:var(--radius-2xl);padding:var(--space-3) var(--space-3) var(--space-3) var(--space-4);box-shadow:var(--float)}
+/* review (13 Dec, gab): the bar and the panel sit on the page ground like the start screen and the Move steps, flat;
+   only the capture's container is white */
+.rv-bar{flex:none;display:flex;align-items:center;gap:var(--space-4);height:56px;padding:0 var(--space-6);background:var(--chrome-background)}
+.rv-bar .st-back{align-self:center}
 .rv-bar b{font-weight:580;font-size:14px}
-.rv-back{width:30px;height:30px;border:0;border-radius:var(--radius-lg);background:none;cursor:pointer;font-size:15px;color:var(--chrome-text-subdued)}.rv-back:hover{background:var(--ghost-hover)}
 .rv-pill{height:22px;padding:0 var(--space-4);border-radius:999px;background:var(--chrome-hover);display:flex;align-items:center;font-size:12px;color:var(--chrome-text-subdued)}
-.rv-prog{display:flex;flex-direction:column;gap:var(--space-2);min-width:220px}
+.rv-prog{display:flex;flex-direction:column;gap:var(--space-2)}
 .rv-segs{display:flex;gap:3px}.rv-segs span{flex:1;height:6px;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
 .rv-segs span.on{background:var(--chrome-accent)}.rv-segs span.cur{box-shadow:0 0 0 1.5px var(--chrome-accent-border)}
 .rv-prog>span{font-size:12px;color:var(--chrome-text-subdued)}
 .rv .btn{flex:none;height:var(--control-md);padding:0 var(--space-6);font-size:var(--text-base);border-radius:var(--radius-lg)}
 .rv-loading{margin:auto;color:var(--chrome-text-subdued)}
-.rv-body{display:flex;flex-wrap:wrap;gap:var(--space-6);flex:1;align-items:stretch;min-height:0}
-.rv-main{flex:999 1 560px;min-width:0;background:var(--chrome-surface);border-radius:var(--radius-2xl);padding:var(--space-6);display:flex;flex-direction:column;gap:10px;box-shadow:var(--float)}
+.rv-body{display:flex;gap:var(--space-6);flex:1;align-items:stretch;min-height:0;padding:0 var(--space-6) var(--space-6)}
+.rv-main{flex:999 1 560px;min-width:0;min-height:0;overflow:auto;background:var(--chrome-surface);border-radius:var(--radius-2xl);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-3);box-shadow:var(--float)}
 .rv-tools{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:center}
-.rv-tools b{font-weight:580;font-size:14px}.rv-pos{color:var(--chrome-text-subdued)}
+.rv-tools b{font-weight:580;font-size:14px}
 .rv-nav{width:28px;height:28px;border:1px solid var(--chrome-gray-5);border-radius:var(--radius-lg);background:var(--chrome-surface);cursor:pointer;font-size:15px;line-height:1;color:var(--chrome-text)}
 .rv-nav:disabled{color:var(--chrome-gray-7);cursor:default}
 .rv-show{display:flex;align-items:center;gap:var(--space-3);font-size:12px;font-weight:480;cursor:pointer}
@@ -1491,29 +1493,34 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 .rv-split{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--chrome-text-subdued);align-self:center;width:min(520px,100%)}
 .rv-split input{flex:1;accent-color:var(--chrome-accent-border)}
 .rv-cap{margin:0;font-size:12px;color:var(--chrome-text-subdued)}
-.rv-strip{display:flex;gap:var(--space-4);overflow-x:auto;padding:var(--space-4) var(--space-1) var(--space-1);border-top:1px solid var(--chrome-gray-3)}
-.rv-strip button{flex:none;width:132px;border:1px solid var(--chrome-gray-4);border-radius:var(--radius-segmented);background:var(--chrome-surface);padding:5px;display:flex;flex-direction:column;gap:5px;cursor:pointer;text-align:left;font:12px var(--chrome-sans);color:var(--chrome-text)}
-.rv-strip button.cur{border:2px solid var(--chrome-accent-border);padding:var(--space-2)}
-.rv-strip .th{height:70px;border-radius:var(--radius-md);overflow:hidden;background:var(--chrome-background);display:flex;justify-content:center}
+.rv-strip{flex:none;display:flex;gap:var(--space-3);overflow-x:auto;padding:var(--space-3) var(--space-1) var(--space-1);border-top:1px solid var(--chrome-gray-3)}
+/* screen cards: plain rounded cards (they were on --radius-segmented, a pill in Soft) */
+.rv-strip button{flex:none;width:132px;border:1px solid var(--chrome-gray-4);border-radius:var(--radius-lg);background:var(--chrome-surface);padding:5px;display:flex;flex-direction:column;gap:5px;cursor:pointer;text-align:left;font:12px var(--chrome-sans);color:var(--chrome-text)}
+.rv-strip button.cur{border:2px solid var(--chrome-accent-border);padding:4px}
+.rv-strip .th{height:70px;border-radius:var(--radius-sm);overflow:hidden;background:var(--chrome-background);display:flex;justify-content:center}
 .rv-strip .th img{height:100%;width:auto;display:block}
 .rv-strip .nm{display:flex;align-items:center;gap:5px;font-weight:480;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rv-strip .dot{flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--chrome-gray-7);box-sizing:border-box;font-size:9px;color:var(--chrome-on-accent);display:flex;align-items:center;justify-content:center}
 .rv-strip .dot.on{background:var(--chrome-accent);border:0}
 .rv-strip small{color:var(--chrome-text-subdued);font-size:11.5px}
-.rv-panel{flex:1 1 320px;min-width:0;max-width:420px;background:var(--chrome-gray-1);border-radius:var(--radius-2xl);padding:14px;display:flex;flex-direction:column;gap:var(--space-6);box-shadow:var(--float)}
+.rv-panel{flex:1 1 320px;min-width:0;max-width:420px;min-height:0;background:var(--chrome-background);display:flex;flex-direction:column;gap:var(--space-3)}
 .rv-panel h2{margin:0;font-size:15px;font-weight:580}
 .rv-hint{margin:0;font-size:12px;color:var(--chrome-text-subdued);line-height:1.45}
-.rv-cards{display:flex;flex-direction:column;gap:var(--space-4)}
-.rv-card{border:1px solid var(--chrome-gray-4);border-radius:var(--radius-menu);padding:10px var(--space-6);display:flex;flex-direction:column;gap:var(--space-4);cursor:pointer;background:var(--chrome-surface)}
-.rv-card.sel{border:2px solid var(--chrome-accent-border);padding:9px 11px}
+/* the changes scroll inside the panel; 2px of room keeps a selected card's border and focus ring unclipped */
+.rv-cards{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:var(--space-2);padding:2px;margin:-2px}
+.rv-card{flex:none;border:1px solid var(--chrome-gray-4);border-radius:var(--radius-lg);padding:var(--space-2) var(--space-3);display:flex;flex-direction:column;gap:var(--space-2);cursor:pointer;background:var(--chrome-surface)}
+.rv-card.sel{border:2px solid var(--chrome-accent-border);padding:7px 11px}
 .rv-card:focus-visible{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:2px}
-.rv-ch{display:flex;align-items:center;gap:10px}
+.rv-ch{display:flex;align-items:center;gap:var(--space-3)}
 .rv-ch>span:last-child{display:flex;flex-direction:column;gap:1px;min-width:0}
 .rv-ch small{font-size:11.5px;color:var(--chrome-text-subdued)}.rv-ch b{font-weight:580}
 .rv-sw{flex:none;width:30px;height:30px;border-radius:var(--radius-lg);background:var(--chrome-surface);border:1px solid var(--chrome-border);box-sizing:border-box}
-.rv-smp{display:flex;gap:var(--space-6);align-items:baseline;background:var(--chrome-background);border-radius:var(--radius-lg);padding:var(--space-4) 10px;color:var(--chrome-text-subdued);overflow:hidden}
+.rv-smp{display:flex;gap:var(--space-3);align-items:baseline;background:var(--chrome-background);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);color:var(--chrome-text-subdued);overflow:hidden}
 .rv-smp i{font-style:normal;color:var(--chrome-gray-9)}
-.rv-panel>.btn.pri{height:34px;border-radius:var(--radius-lg)}
+.rv-panel>.btn.pri{flex:none;border-radius:var(--radius-lg)}
+
+/* narrow windows: the panel goes under the capture and the whole review scrolls */
+@media (max-width:860px){.rv{overflow:auto}.rv-body{flex-wrap:wrap;flex:none}.rv-main{overflow:visible}.rv-panel{max-width:none}.rv-cards{overflow:visible}}
 /* Task rows (15-task-rows.js): steps an agent works through over time. Capsules: one raised row per step, fully
    rounded while closed, smaller corners when open. Colours through --chrome-* app tokens, motion through the core
    motion tokens (movement drops out with reduced motion; spinners stop). */
@@ -1931,12 +1938,12 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
   </div>
 </div>
 <section class="rv" id="review" hidden aria-labelledby="rvApp">
-  <div class="rv-bar"><button class="rv-back" id="rvBack" type="button" aria-label="Back to progress">←</button><b id="rvApp"></b><span class="rv-pill">Review</span><span class="rv-sp"></span>
-    <div class="rv-prog"><div class="rv-segs" id="rvSegs"></div><span id="rvCount"></span></div><button class="btn" id="rvDone" type="button">Done</button></div>
+  <div class="rv-bar"><button class="st-back" id="rvBack" type="button" aria-label="Back to progress">← Back</button><b id="rvApp"></b><span class="rv-pill">Review</span><span class="rv-sp"></span>
+    <button class="btn" id="rvDone" type="button">Finish review</button></div>
   <p class="rv-loading" id="rvLoading" role="status"></p>
   <div class="rv-body" id="rvBody" hidden>
     <div class="rv-main">
-      <div class="rv-tools"><button class="rv-nav" id="rvPrev" type="button" aria-label="Previous screen">‹</button><b id="rvName"></b><span class="rv-pos" id="rvPos"></span><button class="rv-nav" id="rvNext" type="button" aria-label="Next screen">›</button><span class="rv-sp"></span>
+      <div class="rv-tools"><button class="rv-nav" id="rvPrev" type="button" aria-label="Previous screen">‹</button><b id="rvName"></b><button class="rv-nav" id="rvNext" type="button" aria-label="Next screen">›</button><span class="rv-sp"></span>
         <label class="rv-show"><input type="checkbox" id="rvShow" checked> Show changes</label>
         <div class="seg" role="group" aria-label="View" id="rvView"><button type="button" data-v="now" aria-pressed="true">Now</button><button type="button" data-v="overlay" aria-pressed="false">Overlay</button></div></div>
       <div class="rv-stage"><div class="rv-shot" id="rvShot"><img id="rvBefore" alt=""><img id="rvAfter" alt="" hidden><span class="rv-div" id="rvDiv" hidden><i>↔</i></span>
@@ -1944,9 +1951,10 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <label class="rv-split" id="rvSplitL" hidden>Today<input type="range" id="rvSplit" min="0" max="100" value="50" aria-label="Divider between today and with changes">With changes</label>
       <p class="rv-cap" id="rvCap"></p>
       <div class="rv-strip" id="rvStrip" aria-label="Screens"></div>
+      <div class="rv-prog"><div class="rv-segs" id="rvSegs"></div><span id="rvCount"></span></div>
     </div>
     <div class="rv-panel"><h2 id="rvPanelT"></h2><p class="rv-hint">Each change applies everywhere it appears. One already decided on another screen shows here as decided.</p>
-      <div class="rv-cards" id="rvCards"></div><span class="rv-sp"></span><button class="btn pri" id="rvNextCh" type="button">Next screen</button></div>
+      <button class="btn pri" id="rvNextCh" type="button">Next screen</button><div class="rv-cards" id="rvCards"></div></div>
   </div>
 </section>
 <div class="xmod" id="ghmod" hidden role="dialog" aria-modal="true" aria-labelledby="ghTokTitle">
@@ -3764,7 +3772,7 @@ function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.d
   $('rvSegs').innerHTML=shots.map((x,i)=>`<span class="${RV.reviewed[x.id]?'on':''}${i===RV.at?' cur':''}" title="${escH(x.name)}"></span>`).join('');
   $('rvCount').textContent=`${seen} of ${shots.length} screens seen · ${all.length} change${all.length===1?'':'s'} to Stylist’s tokens`;
   $('rvDone').classList.toggle('pri',seen===shots.length);
-  $('rvName').textContent=s.name;$('rvPos').textContent=`${RV.at+1} of ${shots.length}`;
+  $('rvName').textContent=s.name;
   $('rvPrev').disabled=RV.at===0;$('rvNext').disabled=RV.at===shots.length-1;
   // the capture: Now = as it is; Overlay = with the changes over it, right of the divider
   const ov=RV.view==='overlay'&&!!RV.urls[s.after];
@@ -3791,7 +3799,7 @@ function rvRender(){const shots=rvShots(),s=shots[RV.at],here=rvHere(s),all=RV.d
       +`<span><small>${escH(RV_CATS[c.category]||c.category||'')}</small><b>${escH(c.label||c.from+' → '+c.to)}</b><small>${escH([c.note,c.places!=null?c.places+' place'+(c.places===1?'':'s'):''].filter(Boolean).join(' · '))}</small></span></div>`
       +(smp?`<div class="rv-smp" style="font-family:'${escH((smp.font||'').replace(/'/g,''))}',sans-serif"><span style="font-size:${escH(smp.from||c.from)}">${escH(smp.text||'Sample text')}</span><i>→</i><span style="font-size:${escH(smp.to||c.to)}">${escH(smp.text||'Sample text')}</span></div>`:'')
       +`</div>`}).join('');
-  const last=RV.at===shots.length-1;$('rvNextCh').textContent=last?'Finish the review':'Next screen'}
+  const last=RV.at===shots.length-1;$('rvNextCh').textContent=last?'Finish review':'Next screen'}
 // "Next screen": this screen is marked seen, and the next one opens (the last one: Done)
 function rvConfirm(){const s=rvShots()[RV.at];RV.reviewed[s.id]=true;
   if(RV.at<rvShots().length-1)rvGo(RV.at+1);else{rvStore();rvRender();rvDone()}}
