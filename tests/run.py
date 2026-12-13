@@ -943,6 +943,10 @@ async def main():
         await pg.click("#mode")
         await pg.wait_for_timeout(200)
         editor_back = await pg.evaluate(th + ".concat(localStorage.getItem('stylist.mode.v1'))")
+        # Stylist's symbol (heading bar, start screen) is its brand file, built in by build.py
+        mark_d = re.search(r'<path d="([^"]+)"', (root / "brand" / "mark.svg").read_text()).group(1)
+        marks = await pg.evaluate("[...document.querySelectorAll('.tb-l .logo .brandmark, .st-sym .brandmark')].map(s=>s.querySelector('path').getAttribute('d'))")
+        check("Stylist's symbol is its brand file, in the heading bar and on the start screen", len(marks) == 2 and all(m == mark_d for m in marks), marks)
         check("Stylist's interface follows the light/dark switch, from the start screen too, and remembers it",
               light[0] == "light" and dark[0] == "dark" and dark[1] != light[1] and dark[2] != light[2] and back == light
               and home_btn and home_dark == ["dark", True, True] and kept == ["dark", True, True]
