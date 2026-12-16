@@ -16,6 +16,8 @@ Stylist is gab's styling tool. It sits above any design system, and it is three 
 
 Stylist never edits component code. It owns the core tokens and edits only where app tokens point and their fixed values.
 
+**Only samples take the user's style (16 Dec 2026):** the user's tokens are written as one rule, `.pv{…}` (`#pvVars`, worked out in `apply()` on a detached element), and only samples carry `.pv`: what the app will get (components, demos, swatches). The views around them (titles, captions, cards, charts, fields, buttons) are Stylist's own chrome, on `--chrome-*` and core tokens, and never change with the user's settings. Done for Motion (each demo sits in a `.pv m-play`; the view is flat, no cards, shadows or corners; demos use the user's spacing unit `--u`; Replay and the checkboxes are Stylist's `.btn` and native checkboxes; the reduced-motion preview overrides sit on the samples); Custom, Tokens, Brand and Components still put `.pv` on the whole view (next). Check: "Motion: Stylist's own parts ignore the user's style".
+
 **Tailwind on its own is not a target (removed 22 Nov 2026):** it's a CSS framework with no components, Stylist exports styles, and the shadcn export already carries the Tailwind parts shadcn needs (`--spacing`, corner sizes). A Tailwind-only app can read the Plain CSS variables (`bg-(--surface)`, `h-(--control-md)`). Files exported for Tailwind open as Plain CSS. **Chakra UI v3** was considered: it would map well (50–950 palettes plus semantic tokens), but its theme is a TypeScript `createSystem` config, not CSS, so it means a new export format. Parked until an app uses Chakra.
 
 ## The library lens (not coupling)

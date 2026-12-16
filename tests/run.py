@@ -782,11 +782,29 @@ async def main():
         r = await pg.evaluate("""async()=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();const pk=buildPackage('css');
             await openFiles(pk.files.filter(f=>!f.name.endsWith('components.json')).map(f=>new File([f.text],f.name.split('/').pop())));
             const pv=document.querySelector('.pv'),noAxis=!getComputedStyle(pv).getPropertyValue('--axis').trim();showView('mot');await new Promise(r=>setTimeout(r,100));
-            const out={noAxis,motion:getComputedStyle($('mSlow')).borderTopWidth};showView('comp');await new Promise(r=>setTimeout(r,100));
+            $('mSw').checked=false;const out={noAxis,motion:getComputedStyle($('mSw')).backgroundColor};showView('comp');await new Promise(r=>setTimeout(r,100));
             const g=s=>{const e=document.querySelector('.gal '+s+':not(:checked)');return e?getComputedStyle(e):null},ck=g('.k-check'),rd=g('.k-radio'),sw=g('.k-switch');
             Object.assign(out,{check:ck&&ck.borderTopWidth,radio:rd&&rd.borderTopWidth,switchOff:sw&&sw.backgroundColor});return out}""")
-        check("controls show for an app without --axis", r["noAxis"] and r["motion"] != "0px" and r["check"] not in (None, "0px") and r["radio"] not in (None, "0px")
+        check("controls show for an app without --axis", r["noAxis"] and r["motion"] not in (None, "rgba(0, 0, 0, 0)") and r["check"] not in (None, "0px") and r["radio"] not in (None, "0px")
               and r["switchOff"] not in (None, "rgba(0, 0, 0, 0)"), {**r, "errors": errors[:2]})
+        await pg.close()
+
+        # Stylist's own parts of a view never take the user's style (16 Dec): only samples (.pv) do. Motion: the view's
+        # titles, captions, charts, Replay and checkboxes stay as they are under extreme settings; the demos change.
+        pg, errors = await open_page(browser, 1440, 900)
+        await pg.evaluate("localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();startNew('Demo','css',0)")
+        await pg.evaluate("showView('mot')")
+        await pg.wait_for_timeout(200)
+        own = "#motBody h3, #motBody .m-cv b, #motBody .m-cv small, #motBody .m-cv code, #motBody .m-demo>b, #motBody .m-demo>small, #mReplay, #motBody .chk, #motBody .m-card, #motBody .m-cv .en"
+        demo = "#mTabs, #mDdBtn, #mList .it, #mDd"
+        look = """s=>[...document.querySelectorAll(s)].map(e=>{const c=getComputedStyle(e);return [c.color,c.fontFamily,c.fontSize,c.borderTopLeftRadius,c.boxShadow,c.backgroundColor,c.paddingTop,e.id==='mReplay'||!e.closest('#motBody')?c.height:'',c.stroke].join('|')})"""
+        own0, demo0 = await pg.evaluate(f"({look})(`{own}`)"), await pg.evaluate(f"({look})(`{demo}`)")
+        await pg.evaluate("S={...S,accent:'hue',fam:'red',radius:0,pill:false,ui:'Georgia',sh:{...S.sh,op:0},h:{xs:8,sm:10,md:12,lg:14},unit:6};apply();renderMotion()")
+        await pg.wait_for_timeout(200)
+        own1, demo1 = await pg.evaluate(f"({look})(`{own}`)"), await pg.evaluate(f"({look})(`{demo}`)")
+        moved = [i for i, (a, b) in enumerate(zip(own0, own1)) if a != b]
+        check("Motion: Stylist's own parts ignore the user's style, the demos follow it", len(own0) >= 12 and not moved and len(demo0) == len(demo1) and all(a != b for a, b in zip(demo0, demo1)) and not errors,
+              {"own_changed": [own0[i] + " → " + own1[i] for i in moved][:3], "demo_same": [a for a, b in zip(demo0, demo1) if a == b][:3], "errors": errors[:2]})
         await pg.close()
 
         # 6d. Undo: ⌘Z / Ctrl+Z takes back style edits one step at a time (a slider drag is one step, a Style switch is one

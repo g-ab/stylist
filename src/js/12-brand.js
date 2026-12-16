@@ -178,14 +178,14 @@ function curveSVG(k){const t=motionTokens()[k],d=t.duration,W=200,H=80,top=14,x=
   return `<svg viewBox="-4 0 ${W+8} ${H+top+12}" aria-hidden="true"><path class="ax" d="M0 ${top+H}H${W}M0 ${top}V${top+H}"/><path class="tg" d="M0 ${top}H${W}"/><path class="ex" d="${ex}"/><path class="en" d="${en}"/></svg>`}
 function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;const mt=motionTokens();
   if(!motBuilt){motBuilt=true;
-    el.innerHTML=`<div class="m-bar"><button class="k-btn" id="mReplay">Replay</button><label class="k-chk"><input type="checkbox" class="k-check" id="mSlow"> Slow motion ×5</label><label class="k-chk"><input type="checkbox" class="k-check" id="mRedPrev"> Preview reduced motion</label><span class="sp"></span></div>
+    el.innerHTML=`<div class="m-bar"><button class="btn" id="mReplay" type="button">Replay</button><label class="chk"><input type="checkbox" id="mSlow"> Slow motion ×5</label><label class="chk"><input type="checkbox" id="mRedPrev"> Preview reduced motion</label><span class="sp"></span></div>
     <h3>Springs</h3><div class="m-card"><div class="m-curves">${MK.map(k=>`<div class="m-cv" data-k="${k}"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>${MJOB[k]}</small><div class="cv"></div><code></code></div>`).join('')}</div></div>
     <h3>In use</h3><div class="m-demos">
-      <div class="m-card m-demo"><b>Hover highlight</b><small>Fast · one highlight glides to the nearest row</small><div class="m-list" id="mList"><span class="m-hl" id="mHl"></span>${['Spring campaign','Onboarding','Pricing page','Q3 report','Brand refresh'].map(n=>`<div class="it">${n}</div>`).join('')}</div></div>
-      <div class="m-card m-demo"><b>Tabs and switch</b><small>Moderate · indicators and toggles</small><div class="m-tabs" id="mTabs"><span class="m-ind" id="mInd"></span><button aria-selected="true">Front</button><button>Side</button><button>Top</button></div>
-        <div class="m-sw" style="margin-top:16px"><input type="checkbox" class="k-switch" id="mSw" checked> Number the pieces</div></div>
-      <div class="m-card m-demo"><b>Dropdown</b><small>Moderate in · quicker exit out</small><div class="m-ddw"><button class="k-btn" id="mDdBtn">Actions</button><div class="m-dd" id="mDd"><div>Duplicate</div><div>Rename</div><div>Export…</div></div></div><div style="height:118px"></div></div>
-      <div class="m-card m-demo"><b>Dialog</b><small>Slow in · quicker exit out</small><div class="m-stage" id="mStage"><button class="k-btn" id="mDlgBtn">Open dialog</button><div class="m-scrim" id="mScrim"></div><div class="m-dlg"><b>Delete this piece?</b><p>It moves to the bin for 30 days.</p><button class="k-btn" id="mDlgClose">Close</button></div></div></div>
+      <div class="m-card m-demo"><b>Hover highlight</b><small>Fast · one highlight glides to the nearest row</small><div class="pv m-play"><div class="m-list" id="mList"><span class="m-hl" id="mHl"></span>${['Spring campaign','Onboarding','Pricing page','Q3 report','Brand refresh'].map(n=>`<div class="it">${n}</div>`).join('')}</div></div></div>
+      <div class="m-card m-demo"><b>Tabs and switch</b><small>Moderate · indicators and toggles</small><div class="pv m-play"><div class="m-tabs" id="mTabs"><span class="m-ind" id="mInd"></span><button aria-selected="true">Front</button><button>Side</button><button>Top</button></div>
+        <div class="m-sw" style="margin-top:16px"><input type="checkbox" class="k-switch" id="mSw" checked> Number the pieces</div></div></div>
+      <div class="m-card m-demo"><b>Dropdown</b><small>Moderate in · quicker exit out</small><div class="pv m-play"><div class="m-ddw"><button class="k-btn" id="mDdBtn">Actions</button><div class="m-dd" id="mDd"><div>Duplicate</div><div>Rename</div><div>Export…</div></div></div><div style="height:118px"></div></div></div>
+      <div class="m-card m-demo"><b>Dialog</b><small>Slow in · quicker exit out</small><div class="pv m-play"><div class="m-stage" id="mStage"><button class="k-btn" id="mDlgBtn">Open dialog</button><div class="m-scrim" id="mScrim"></div><div class="m-dlg"><b>Delete this piece?</b><p>It moves to the bin for 30 days.</p><button class="k-btn" id="mDlgClose">Close</button></div></div></div></div>
     </div>`;
     // fluid hover: the row whose centre is nearest the pointer wins
     const list=$('mList'),hl=$('mHl'),items=[...list.querySelectorAll('.it')];let cur=-1;
@@ -207,7 +207,8 @@ function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;co
         $('mStage').classList.add('on');await w(1000);$('mStage').classList.remove('on')})()}}
   // reduced-motion preview: movement off, and with "No animation" durations too
   const red=$('mRedPrev').checked,m=motionOf();el.style.setProperty('--motion-move',red?0:1);
-  for(const k of MK){if(red&&m.reduced==='none'){el.style.setProperty('--motion-'+k,'0ms');el.style.setProperty('--motion-'+k+'-exit','0ms')}if(red)el.style.setProperty('--ease-'+k,'ease-out')}
+  for(const d of el.querySelectorAll('.pv'))for(const k of MK){for(const p of ['--motion-'+k,'--motion-'+k+'-exit','--ease-'+k])d.style.removeProperty(p);
+    if(red&&m.reduced==='none'){d.style.setProperty('--motion-'+k,'0ms');d.style.setProperty('--motion-'+k+'-exit','0ms')}if(red)d.style.setProperty('--ease-'+k,'ease-out')}
   el.querySelectorAll('.m-cv').forEach(c=>{const k=c.dataset.k,t=mt[k];c.querySelector('.cv').innerHTML=curveSVG(k);c.querySelector('code').textContent=`${t.duration}ms · ${t.bounce}% bounce · exit ${t.exit}ms`})}
 // =================== Reset dots: a control that differs from its baseline shows a dot; clicking it puts that control back ===================
 // Two baselines, no others: colour controls (accent, support, neutrals, containers) compare with Stylist's colour defaults,

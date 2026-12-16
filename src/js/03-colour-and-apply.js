@@ -53,6 +53,7 @@ function deriveRaw(m){
 }
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
+const PV_VARS=document.createElement('div'),PV_RULE=document.head.appendChild(document.createElement('style'));PV_RULE.id='pvVars';
 function apply(){
   // Stylist's own interface follows the light/dark switch too: its --chrome-* tokens read the theme's dark values
   document.documentElement.dataset.theme=mode;
@@ -65,7 +66,9 @@ function apply(){
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
   const pv={...c};
   const appNames=Object.keys(APP.tokens);
-  document.querySelectorAll('.pv').forEach(el=>{
+  // the user's style: worked out on one detached element, then written as a single `.pv{…}` rule, so every sample
+  // (.pv) gets it, including ones a view builds later; Stylist's own parts never carry .pv
+  [PV_VARS].forEach(el=>{
     for(const k in pv)el.style.setProperty('--'+k,pv[k]);
     (el._app||[]).forEach(n=>{if(!APP.tokens[n])el.style.removeProperty('--'+n)});el._app=appNames;
     for(const n of appNames)el.style.setProperty('--'+n,appExpr(APP.tokens[n],mode,'preview'));
@@ -75,6 +78,7 @@ function apply(){
     el.style.setProperty('--bar-height',effBar()+'px');el.style.setProperty('--ctl',hp.md+'px');for(const k of HK)el.style.setProperty('--ctl-'+k,hp[k]+'px');el.style.setProperty('--icon-stroke',iconOf().stroke);{const tr=trackOf();el.style.setProperty('--tracking',tr.base+'em');for(const k of TK)el.style.setProperty('--tracking-'+k,tr[k]+'em')}el.style.setProperty('--focus-width',fo.w+'px');el.style.setProperty('--focus-offset',fo.off+'px');el.style.setProperty('--focus-ring',fo.shape==='ring'?'0 0 0 var(--focus-offset) var(--surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000');el.style.setProperty('--focus-outline',fo.shape==='outline'?'var(--focus-width) solid var(--focus)':'none');
     el.style.setProperty('--inset',d.inset+'px');el.style.setProperty('--gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
   });
+  PV_RULE.textContent='.pv{'+PV_VARS.style.cssText+'}';
   $('sat').value=S.sat;$('warm').value=S.warm;
   document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(isBlack()?'black':S.fam)));
   renderBlackCtl();

@@ -1238,28 +1238,32 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .toks [data-copy]:hover,.toks [data-copy]:focus-visible{outline:none;transform:translateY(-1px);box-shadow:inset 0 0 0 1px rgba(127,127,127,.25),0 0 0 2px var(--surface),0 0 0 3px var(--text)}
 .toks .t-st{height:34px;border-radius:var(--r-sm);box-shadow:inset 0 0 0 1px rgba(127,127,127,.18)}
 /* ---- Motion view ---- */
-.mot{--slowmo:1;--motion-move:1;display:grid;gap:22px;padding:var(--space-4) var(--space-4) 28px;color:var(--text);font-family:var(--font-ui)}
-.mot h3{margin:0 0 -8px;font:600 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-subdued)}
+/* the Motion view is Stylist's own (chrome tokens); only the demos (.m-play, a .pv sample) take the user's style */
+.mot{--slowmo:1;--motion-move:1;display:grid;gap:22px;padding:var(--space-4) var(--space-4) 28px;color:var(--chrome-text);font-family:var(--chrome-sans)}
+.mot .m-play{color:var(--text);font-family:var(--font-ui);background:none;padding:0;border:0;box-shadow:none;outline:0;border-radius:0;min-height:0;overflow:visible}
+.mot .m-bar .btn{flex:none;padding:0 var(--space-4);height:var(--control-sm)}
+.mot h3{margin:0 0 -8px;font:600 11px var(--chrome-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--chrome-text-subdued)}
 .mot .m-bar{display:flex;gap:var(--space-4);align-items:center;flex-wrap:wrap}
 .mot .m-bar .sp{flex:1}
-.mot .m-card{background:var(--surface);border-radius:var(--r-xl);box-shadow:0 0 0 1px var(--border),var(--shadow-raised);padding:var(--pad,20px)}
+/* flat (16 Dec, gab): no card, shadow or corners around sections or demos */
+.mot .m-card{background:none;border-radius:0;box-shadow:none;padding:0}
 .mot .m-curves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8)}
-.mot .m-cv b{display:block;font:600 13px var(--font-ui)}.mot .m-cv small{display:block;color:var(--text-subdued);font-size:12px;margin-bottom:var(--space-4)}
+.mot .m-cv b{display:block;font:580 13px var(--chrome-sans)}.mot .m-cv small{display:block;color:var(--chrome-text-subdued);font-size:12px;margin-bottom:var(--space-4)}
 .mot .m-cv svg{width:100%;height:110px;display:block;overflow:visible}
-.mot .m-cv .ax{stroke:var(--border);stroke-width:1;fill:none}.mot .m-cv .tg{stroke:var(--border);stroke-dasharray:3 3;fill:none}
-.mot .m-cv .en{stroke:var(--accent);stroke-width:2;fill:none}.mot .m-cv .ex{stroke:var(--text-subdued);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
-.mot .m-cv .dot{fill:var(--accent)}
-.mot .m-cv code{font:11px var(--font-mono);color:var(--text-subdued)}
+.mot .m-cv .ax{stroke:var(--chrome-border);stroke-width:1;fill:none}.mot .m-cv .tg{stroke:var(--chrome-border);stroke-dasharray:3 3;fill:none}
+.mot .m-cv .en{stroke:var(--chrome-accent);stroke-width:2;fill:none}.mot .m-cv .ex{stroke:var(--chrome-text-subdued);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+.mot .m-cv .dot{fill:var(--chrome-accent)}
+.mot .m-cv code{font:11px var(--chrome-mono);color:var(--chrome-text-subdued)}
 .mot .m-demos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--space-8);align-items:start}
-.mot .m-demo>b{display:block;font:600 13px var(--font-ui)}.mot .m-demo>small{display:block;color:var(--text-subdued);font-size:12px;margin-bottom:14px}
+.mot .m-demo>b{display:block;font:580 13px var(--chrome-sans)}.mot .m-demo>small{display:block;color:var(--chrome-text-subdued);font-size:12px;margin-bottom:14px}
 /* fluid hover list */
-.mot .m-list{position:relative;display:grid;gap:var(--space-1);margin:0 -8px}
-.mot .m-list .it{position:relative;z-index:1;padding:var(--space-4) 10px;border-radius:var(--r-md);font-size:calc(var(--fs) - 1px);cursor:default}
+.mot .m-list{position:relative;display:grid;gap:calc(1 * var(--u));margin:0 -8px}
+.mot .m-list .it{position:relative;z-index:1;padding:calc(4 * var(--u)) 10px;border-radius:var(--r-md);font-size:calc(var(--fs) - 1px);cursor:default}
 .mot .m-hl{position:absolute;left:0;right:0;top:0;border-radius:var(--r-md);background:var(--hover);opacity:0;pointer-events:none;
   transition:transform calc(var(--motion-fast) * var(--slowmo)) var(--ease-fast),height calc(var(--motion-fast) * var(--slowmo)) var(--ease-fast),opacity calc(var(--motion-fast-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-hl.on{opacity:1;transition:transform calc(var(--motion-fast) * var(--slowmo)) var(--ease-fast),height calc(var(--motion-fast) * var(--slowmo)) var(--ease-fast),opacity calc(var(--motion-fast) * var(--slowmo)) var(--ease-fast)}
 /* tabs with sliding indicator */
-.mot .m-tabs{position:relative;display:inline-flex;gap:var(--space-1);padding:var(--space-1);background:var(--background);border:1px solid var(--border);border-radius:max(calc(var(--r-md) + 3px),var(--r-round))}
+.mot .m-tabs{position:relative;display:inline-flex;gap:calc(1 * var(--u));padding:calc(1 * var(--u));background:var(--background);border:1px solid var(--border);border-radius:max(calc(var(--r-md) + 3px),var(--r-round))}
 .mot .m-tabs button{position:relative;z-index:1;height:calc(var(--ctl) - 6px);padding:0 14px;border:0;background:none;font:calc(var(--fs) - 1px) var(--font-ui);color:var(--text-subdued);cursor:pointer}
 .mot .m-tabs button[aria-selected="true"]{color:var(--text)}
 .mot .m-ind{position:absolute;top:2px;left:0;height:calc(var(--ctl) - 6px);border-radius:max(var(--r-md),var(--r-round));background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-raised);
@@ -1269,20 +1273,20 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .mot .m-sw .k-switch,.mot .m-sw .k-switch::after{transition-duration:calc(var(--motion-moderate) * var(--slowmo))}
 /* dropdown + dialog: enter with the spring, leave with the exit tween */
 .mot .m-ddw{position:relative;display:inline-block}
-.mot .m-dd{position:absolute;left:0;top:calc(100% + 6px);z-index:3;width:200px;background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--r-md) + 5px);box-shadow:var(--shadow-floating);padding:var(--space-2);
+.mot .m-dd{position:absolute;left:0;top:calc(100% + 6px);z-index:3;width:200px;background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--r-md) + 5px);box-shadow:var(--shadow-floating);padding:calc(2 * var(--u));
   transform-origin:top left;opacity:0;transform:translateY(calc(-4px * var(--motion-move))) scale(calc(1 - .04 * var(--motion-move)));pointer-events:none;
   transition:opacity calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit),transform calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-dd.on{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
-.mot .m-dd div{padding:7px var(--space-4);border-radius:var(--r-md);font-size:calc(var(--fs) - 1px)}.mot .m-dd div:hover{background:var(--hover)}
+.mot .m-dd div{padding:7px calc(4 * var(--u));border-radius:var(--r-md);font-size:calc(var(--fs) - 1px)}.mot .m-dd div:hover{background:var(--hover)}
 .mot .m-stage{position:relative;height:190px;border-radius:var(--r-lg);background:var(--background);overflow:hidden;display:grid;place-items:center}
 .mot .m-scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit)}
-.mot .m-dlg{position:absolute;left:50%;top:50%;width:220px;margin:-50px 0 0 -110px;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow-overlay);padding:var(--space-8);font-size:calc(var(--fs) - 1px);
+.mot .m-dlg{position:absolute;left:50%;top:50%;width:220px;margin:-50px 0 0 -110px;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow-overlay);padding:calc(8 * var(--u));font-size:calc(var(--fs) - 1px);
   opacity:0;transform:translateY(calc(12px * var(--motion-move))) scale(calc(1 - .05 * var(--motion-move)));pointer-events:none;
   transition:opacity calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit),transform calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-stage.on .m-scrim{opacity:1;pointer-events:auto;transition:opacity calc(var(--motion-slow) * var(--slowmo)) var(--ease-slow)}
 .mot .m-stage.on .m-dlg{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(var(--motion-slow) * var(--slowmo)) var(--ease-slow),transform calc(var(--motion-slow) * var(--slowmo)) var(--ease-slow)}
-.mot .m-dlg b{display:block;margin-bottom:var(--space-2)}.mot .m-dlg p{margin:0 0 var(--space-6);color:var(--text-subdued)}
-.mot .k-chk{display:inline-flex;align-items:center;gap:var(--space-3);font-size:12.5px;color:var(--text-subdued);cursor:pointer}
+.mot .m-dlg b{display:block;margin-bottom:calc(2 * var(--u))}.mot .m-dlg p{margin:0 0 calc(6 * var(--u));color:var(--text-subdued)}
+.mot .chk{display:inline-flex;align-items:center;gap:var(--space-2);font-size:13px;color:var(--chrome-text-subdued);cursor:pointer}.mot .chk input{margin:0;accent-color:var(--chrome-accent)}
 @media (max-width:1100px){.mot .m-curves{grid-template-columns:1fr}}
 .toks .t-crow{display:grid;grid-template-columns:64px 1fr;gap:var(--space-2);align-items:start;padding-top:10px}
 .toks .t-crow .t-sn{padding-top:9px}
@@ -1907,7 +1911,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
   </div></div>
   </div>
   <div class="view-pane" id="vCus" hidden><div class="frames"><div class="frame wide"><div class="pv cus" id="cusBody"></div></div></div><input type="file" id="appFiles" multiple accept=".json,.css,.svg" hidden></div>
-  <div class="view-pane" id="vMot" hidden><div class="frames"><div class="frame wide"><div class="pv mot" id="motBody"></div></div></div></div>
+  <div class="view-pane" id="vMot" hidden><div class="frames"><div class="frame wide"><div class="mot" id="motBody"></div></div></div></div>
   <div class="view-pane" id="vBrand" hidden><div class="frames"><div class="frame wide"><div class="pv brv" id="brBody"></div></div></div></div>
   <div class="view-pane" id="vTok" hidden><div class="frames"><div class="frame wide"><div class="pv toks" id="tokBody"></div></div></div></div>
 </main>
@@ -2307,6 +2311,7 @@ function deriveRaw(m){
 }
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
+const PV_VARS=document.createElement('div'),PV_RULE=document.head.appendChild(document.createElement('style'));PV_RULE.id='pvVars';
 function apply(){
   // Stylist's own interface follows the light/dark switch too: its --chrome-* tokens read the theme's dark values
   document.documentElement.dataset.theme=mode;
@@ -2319,7 +2324,9 @@ function apply(){
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
   const pv={...c};
   const appNames=Object.keys(APP.tokens);
-  document.querySelectorAll('.pv').forEach(el=>{
+  // the user's style: worked out on one detached element, then written as a single `.pv{…}` rule, so every sample
+  // (.pv) gets it, including ones a view builds later; Stylist's own parts never carry .pv
+  [PV_VARS].forEach(el=>{
     for(const k in pv)el.style.setProperty('--'+k,pv[k]);
     (el._app||[]).forEach(n=>{if(!APP.tokens[n])el.style.removeProperty('--'+n)});el._app=appNames;
     for(const n of appNames)el.style.setProperty('--'+n,appExpr(APP.tokens[n],mode,'preview'));
@@ -2329,6 +2336,7 @@ function apply(){
     el.style.setProperty('--bar-height',effBar()+'px');el.style.setProperty('--ctl',hp.md+'px');for(const k of HK)el.style.setProperty('--ctl-'+k,hp[k]+'px');el.style.setProperty('--icon-stroke',iconOf().stroke);{const tr=trackOf();el.style.setProperty('--tracking',tr.base+'em');for(const k of TK)el.style.setProperty('--tracking-'+k,tr[k]+'em')}el.style.setProperty('--focus-width',fo.w+'px');el.style.setProperty('--focus-offset',fo.off+'px');el.style.setProperty('--focus-ring',fo.shape==='ring'?'0 0 0 var(--focus-offset) var(--surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000');el.style.setProperty('--focus-outline',fo.shape==='outline'?'var(--focus-width) solid var(--focus)':'none');
     el.style.setProperty('--inset',d.inset+'px');el.style.setProperty('--gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
   });
+  PV_RULE.textContent='.pv{'+PV_VARS.style.cssText+'}';
   $('sat').value=S.sat;$('warm').value=S.warm;
   document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(isBlack()?'black':S.fam)));
   renderBlackCtl();
@@ -3250,14 +3258,14 @@ function curveSVG(k){const t=motionTokens()[k],d=t.duration,W=200,H=80,top=14,x=
   return `<svg viewBox="-4 0 ${W+8} ${H+top+12}" aria-hidden="true"><path class="ax" d="M0 ${top+H}H${W}M0 ${top}V${top+H}"/><path class="tg" d="M0 ${top}H${W}"/><path class="ex" d="${ex}"/><path class="en" d="${en}"/></svg>`}
 function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;const mt=motionTokens();
   if(!motBuilt){motBuilt=true;
-    el.innerHTML=`<div class="m-bar"><button class="k-btn" id="mReplay">Replay</button><label class="k-chk"><input type="checkbox" class="k-check" id="mSlow"> Slow motion ×5</label><label class="k-chk"><input type="checkbox" class="k-check" id="mRedPrev"> Preview reduced motion</label><span class="sp"></span></div>
+    el.innerHTML=`<div class="m-bar"><button class="btn" id="mReplay" type="button">Replay</button><label class="chk"><input type="checkbox" id="mSlow"> Slow motion ×5</label><label class="chk"><input type="checkbox" id="mRedPrev"> Preview reduced motion</label><span class="sp"></span></div>
     <h3>Springs</h3><div class="m-card"><div class="m-curves">${MK.map(k=>`<div class="m-cv" data-k="${k}"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>${MJOB[k]}</small><div class="cv"></div><code></code></div>`).join('')}</div></div>
     <h3>In use</h3><div class="m-demos">
-      <div class="m-card m-demo"><b>Hover highlight</b><small>Fast · one highlight glides to the nearest row</small><div class="m-list" id="mList"><span class="m-hl" id="mHl"></span>${['Spring campaign','Onboarding','Pricing page','Q3 report','Brand refresh'].map(n=>`<div class="it">${n}</div>`).join('')}</div></div>
-      <div class="m-card m-demo"><b>Tabs and switch</b><small>Moderate · indicators and toggles</small><div class="m-tabs" id="mTabs"><span class="m-ind" id="mInd"></span><button aria-selected="true">Front</button><button>Side</button><button>Top</button></div>
-        <div class="m-sw" style="margin-top:16px"><input type="checkbox" class="k-switch" id="mSw" checked> Number the pieces</div></div>
-      <div class="m-card m-demo"><b>Dropdown</b><small>Moderate in · quicker exit out</small><div class="m-ddw"><button class="k-btn" id="mDdBtn">Actions</button><div class="m-dd" id="mDd"><div>Duplicate</div><div>Rename</div><div>Export…</div></div></div><div style="height:118px"></div></div>
-      <div class="m-card m-demo"><b>Dialog</b><small>Slow in · quicker exit out</small><div class="m-stage" id="mStage"><button class="k-btn" id="mDlgBtn">Open dialog</button><div class="m-scrim" id="mScrim"></div><div class="m-dlg"><b>Delete this piece?</b><p>It moves to the bin for 30 days.</p><button class="k-btn" id="mDlgClose">Close</button></div></div></div>
+      <div class="m-card m-demo"><b>Hover highlight</b><small>Fast · one highlight glides to the nearest row</small><div class="pv m-play"><div class="m-list" id="mList"><span class="m-hl" id="mHl"></span>${['Spring campaign','Onboarding','Pricing page','Q3 report','Brand refresh'].map(n=>`<div class="it">${n}</div>`).join('')}</div></div></div>
+      <div class="m-card m-demo"><b>Tabs and switch</b><small>Moderate · indicators and toggles</small><div class="pv m-play"><div class="m-tabs" id="mTabs"><span class="m-ind" id="mInd"></span><button aria-selected="true">Front</button><button>Side</button><button>Top</button></div>
+        <div class="m-sw" style="margin-top:16px"><input type="checkbox" class="k-switch" id="mSw" checked> Number the pieces</div></div></div>
+      <div class="m-card m-demo"><b>Dropdown</b><small>Moderate in · quicker exit out</small><div class="pv m-play"><div class="m-ddw"><button class="k-btn" id="mDdBtn">Actions</button><div class="m-dd" id="mDd"><div>Duplicate</div><div>Rename</div><div>Export…</div></div></div><div style="height:118px"></div></div></div>
+      <div class="m-card m-demo"><b>Dialog</b><small>Slow in · quicker exit out</small><div class="pv m-play"><div class="m-stage" id="mStage"><button class="k-btn" id="mDlgBtn">Open dialog</button><div class="m-scrim" id="mScrim"></div><div class="m-dlg"><b>Delete this piece?</b><p>It moves to the bin for 30 days.</p><button class="k-btn" id="mDlgClose">Close</button></div></div></div></div>
     </div>`;
     // fluid hover: the row whose centre is nearest the pointer wins
     const list=$('mList'),hl=$('mHl'),items=[...list.querySelectorAll('.it')];let cur=-1;
@@ -3279,7 +3287,8 @@ function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;co
         $('mStage').classList.add('on');await w(1000);$('mStage').classList.remove('on')})()}}
   // reduced-motion preview: movement off, and with "No animation" durations too
   const red=$('mRedPrev').checked,m=motionOf();el.style.setProperty('--motion-move',red?0:1);
-  for(const k of MK){if(red&&m.reduced==='none'){el.style.setProperty('--motion-'+k,'0ms');el.style.setProperty('--motion-'+k+'-exit','0ms')}if(red)el.style.setProperty('--ease-'+k,'ease-out')}
+  for(const d of el.querySelectorAll('.pv'))for(const k of MK){for(const p of ['--motion-'+k,'--motion-'+k+'-exit','--ease-'+k])d.style.removeProperty(p);
+    if(red&&m.reduced==='none'){d.style.setProperty('--motion-'+k,'0ms');d.style.setProperty('--motion-'+k+'-exit','0ms')}if(red)d.style.setProperty('--ease-'+k,'ease-out')}
   el.querySelectorAll('.m-cv').forEach(c=>{const k=c.dataset.k,t=mt[k];c.querySelector('.cv').innerHTML=curveSVG(k);c.querySelector('code').textContent=`${t.duration}ms · ${t.bounce}% bounce · exit ${t.exit}ms`})}
 // =================== Reset dots: a control that differs from its baseline shows a dot; clicking it puts that control back ===================
 // Two baselines, no others: colour controls (accent, support, neutrals, containers) compare with Stylist's colour defaults,
