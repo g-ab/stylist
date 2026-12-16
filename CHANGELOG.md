@@ -1,5 +1,8 @@
 # Changelog
 
+## 16 Dec 2026 · every token in every export
+- **shadcn and Radix exports now carry every Stylist token**, used by your app or not: the library's own names where it has them, and `--stylist-<name>` for the rest (status colours, scrim, control heights, spacing, insets, text size, focus details, the colour scales shadcn has no name for…), in `stylist-theme.css`. Before, those were only written when your app's own tokens used them. No existing value changes.
+
 ## 16 Dec 2026 · Stylist's own parts stay Stylist's
 - **Motion:** your settings now change only the demos (hover list, tabs and switch, dropdown, dialog). The view's titles, captions, curve charts, Replay and the checkboxes stay in Stylist's own look, whatever you set. The view is flat: no cards, shadows or corners around sections and demos. The demos now follow your spacing too.
 - **Motion's tabs demo:** the white indicator sits exactly on the selected tab again, at any spacing (it was 2px off since the restyle, and stayed put when the spacing changed).

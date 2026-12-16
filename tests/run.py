@@ -1079,6 +1079,25 @@ async def main():
               {"light": light, "dark": dark, "back": back, "home": [home_btn, home_dark, kept], "editor": [editor, editor_back], "errors": errors[:2]})
         await ctx.close()
 
+        # every Stylist token reaches every export (16 Dec): in shadcn and Radix, the library's own name or --stylist-<name>,
+        # used by the app or not; nothing in the file points at a token it doesn't define
+        pg, errors = await open_page(browser, 1440, 900)
+        await pg.evaluate("localStorage.clear();APP=appDefault();S={...DEFAULTS,accent:'hue',fam:'blue',support:'hue'};apply();startNew('Demo','css',0);S={...S,accent:'hue',fam:'blue',support:'hue'};apply()")
+        theme = lambda lib: pg.evaluate(f"(()=>{{APP.target='{lib}';return buildPackage('{lib}').files.find(f=>f.name.endsWith('stylist-theme.css')).text}})()")
+        names = lambda css: set(re.findall(r'--([\w-]+)\s*:', css))
+        core = names(await theme("css"))
+        mapped = {"shadcn": {"focus", "font-ui", "hover", "on-accent", "surface", "text", "text-subdued"},
+                  "radix": {"background", "focus", "font-mono", "font-ui", "on-accent", "radius-round", "surface", "tracking"}}
+        res = {}
+        for lib in ("shadcn", "radix"):
+            css = await theme(lib); have = names(css)
+            miss = {k for k in core if k not in have and "stylist-" + k not in have and not re.fullmatch(r"(accent|support)-\d+", k)} - mapped[lib]
+            undef = {r for r in re.findall(r"var\(--([\w-]+)\)", css) if r not in have and not re.fullmatch(r"(gray|accent|[a-z]+)-a?\d+|[a-z]+-(contrast|surface|indicator|track)|radius-\d|spacing", r)}
+            res[lib] = [sorted(miss), sorted(undef)]
+        check("every Stylist token is in the shadcn and Radix exports (own name or --stylist-*), with no reference to an undefined token",
+              all(not m and not u for m, u in res.values()) and not errors, {**res, "errors": errors[:2]})
+        await pg.close()
+
         await browser.close()
 
     # 11b. Nothing unused or unreachable (CLAUDE.md, "Before building anything"): every function in src/js is called somewhere,

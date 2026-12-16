@@ -14,11 +14,15 @@ const fontNote=()=>{const g=[S.ui,S.mono].filter((n,i,a)=>!custom[n]&&a.indexOf(
 function shadcnShadows(c,M){const D=M==='dark',g=grayScale(D),at=e=>shadowAt(e,D,g);
   return {'shadow-2xs':at(.08),'shadow-xs':at(.15),'shadow-sm':c['shadow-raised'],shadow:at(.32),'shadow-md':at(.45),'shadow-lg':c['shadow-floating'],'shadow-xl':at(.8),'shadow-2xl':c['shadow-overlay'],'inset-shadow-sm':c['shadow-inset']}}
 const block=(sel,o)=>`${sel} {\n${Object.entries(o).map(([k,v])=>`  --${k}: ${v};`).join('\n')}\n}`;
-const appRefs=()=>[...new Set(Object.values(APP.tokens).map(d=>d.ref).filter(Boolean))];
 function base(t){return {...Object.fromEntries(Object.entries(t.light)),'font-ui':t.font.ui,'font-mono':t.font.mono,
   ...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),'radius-round':t.round,...nestVars(t),
   ...Object.fromEntries(Object.entries(t.size).map(([k,v])=>[k==='text'?'text-base':k,v+'px'])),'radius-pill':'999px',
   ...Object.fromEntries(Object.entries(t.space).map(([k,v])=>['space-'+k,v+'px'])),...ctlFocus(t)}}
+// Every Stylist token reaches every export (16 Dec 2026), used by the app or not: a library export writes the library's own
+// name where it has one, and every other Stylist token as --stylist-<name> in the same theme file (never in app-tokens.css).
+// `out` gives the name a Stylist token has in that export, so values that point at other tokens (the focus ring) follow.
+function extras(t,dark,skip,out){const o={};
+  for(const [k,v] of Object.entries(dark?t.dark:base(t))){if(skip(k))continue;o['stylist-'+k]=String(v).replace(/var\(--([\w-]+)\)/g,(m,n)=>`var(--${out(n)})`)}return o}
 // control heights + focus, written the same way for CSS variables and Tailwind
 const trackVars=t=>({tracking:emS(t.track.base),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))});
 function ctlFocus(t){const f=t.focus;return {...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),...trackVars(t),...Object.fromEntries(HK.map(k=>['control-'+k,t.controls[k]+'px'])),'focus-width':f.w+'px','focus-offset':f.off+'px',
@@ -41,8 +45,9 @@ function radixCSS(t){const {a,s:sp}=radixNames();
   // Radix's 6 shadows: 1 inset · 2–3 panels (raised) · 4–5 small overlays (floating) · 6 dialogs (overlay), each with Radix's hairline ring
   const sh=(c,M)=>{const D=M==='dark',g=grayScale(D),at=e=>shadowAt(e,D,g),ring=D?'var(--gray-a6)':'var(--gray-a3)',w=x=>x==='none'?`0 0 0 1px ${ring}`:`0 0 0 1px ${ring}, ${x}`;
     return {'shadow-1':c['shadow-inset']==='none'?'inset 0 0 0 1px var(--gray-a5)':`inset 0 0 0 1px var(--gray-a5), ${c['shadow-inset']}`,'shadow-2':w(at(.12)),'shadow-3':w(c['shadow-raised']),'shadow-4':w(at(.45)),'shadow-5':w(c['shadow-floating']),'shadow-6':w(c['shadow-overlay'])}};
-  const ex=c=>Object.fromEntries(appRefs().filter(r=>rxOut(r).startsWith('stylist-')&&c[r]!=null).map(r=>['stylist-'+r,c[r]]));
-  const thm=(c,M)=>({'focus-8':c.focus,'color-background':c.background,'color-panel-solid':c.surface,'color-surface':c.surface,...sh(c,M),...ex(c)});
+  const RX_NAME={'font-ui':'default-font-family','font-mono':'code-font-family',focus:'focus-8',tracking:'default-letter-spacing','radius-round':'radius-full','icon-stroke':'icon-stroke'};
+  const rxName=n=>RX_NAME[n]||rxOut(n),ex=(t,dark)=>extras(t,dark,k=>!rxName(k).startsWith('stylist-'),rxName);
+  const thm=(c,M)=>({'focus-8':c.focus,'color-background':c.background,'color-panel-solid':c.surface,'color-surface':c.surface,...sh(c,M),...ex(t,M==='dark')});
   const fixed={'default-font-family':t.font.ui,'heading-font-family':t.font.ui,'code-font-family':t.font.mono,
     ...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),'radius-factor':+(t.radius.lg/8).toFixed(3),...Object.fromEntries(RX_SPACE.map((n,i)=>['space-'+(i+1),pxs(n*t.unit)])),'default-letter-spacing':emS(t.track.base),...Object.fromEntries(RX_LS.map((v,i)=>['letter-spacing-'+(i+1),emS(v+t.track.base)])),'radius-full':t.round,'radius-thumb':S.radius>=6||S.pill?'9999px':'0.5px'};
   const black=blk?'\n\n/* Black accent: <Theme accentColor="gray">. Its solid steps are Stylist\'s black (near-white in dark mode); a component with color="gray" stays gray. */\n'+block(RX_BLACK,rxScale(t.light,'accent','accent','light',t.light['on-accent']))+'\n\n'+block(RX_BLACK_DARK,rxScale(t.dark,'accent','accent','dark',t.dark['on-accent']),'dark'):'';
@@ -55,8 +60,11 @@ const FMT={
       // support from neutrals: secondary buttons and badges on the subtle shade with its text; hovered menu items on soft
       ...(fromNeutrals()?{secondary:c['support-5'],'secondary-foreground':c['support-text'],accent:c['support-soft'],'accent-foreground':c.text}:{}),destructive:c.destructive,border:c.border,input:c.border,ring:c.focus,'chart-1':c['accent-9'],'chart-2':c['support-9'],'chart-3':c['accent-7'],'chart-4':c['support-7'],'chart-5':c['gray-9'],...shadcnShadows(c,M)});
       // Stylist-only tokens that app tokens point to ride along with a stylist- prefix, so app-tokens.css can reference them
-      const ex=c=>Object.fromEntries(appRefs().filter(r=>!SHAD[r]&&c[r]!=null).map(r=>['stylist-'+r,c[r]]));
-      return fontNote()+block(':root',{radius:t.radius.lg+'px',...m(t.light,'light'),'font-sans':t.font.ui,'font-mono':t.font.mono,...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),tracking:emS(t.track.base),...ex(t.light)})+'\n\n'+block('.dark',{...m(t.dark,'dark'),...ex(t.dark)},'dark')+'\n\n'+block('@theme inline',{...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),...nestVars(t),spacing:rem(t.unit),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))})}},
+      // shadcn's own names, and the Stylist names it writes as they are (corners, nested corners, letter spacing, icons)
+      const same=k=>/^(radius-(xs|sm|md|lg|xl|2xl|bar|segmented|menu)|tracking(-\w+)?|icon-stroke)$/.test(k);
+      const shName=n=>SHAD[n]||{focus:'ring','font-ui':'font-sans','font-mono':'font-mono'}[n]||(same(n)?n:'stylist-'+n);
+      const ex=(t,dark)=>extras(t,dark,k=>!shName(k).startsWith('stylist-'),shName);
+      return fontNote()+block(':root',{radius:t.radius.lg+'px',...m(t.light,'light'),'font-sans':t.font.ui,'font-mono':t.font.mono,...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),tracking:emS(t.track.base),...ex(t,false)})+'\n\n'+block('.dark',{...m(t.dark,'dark'),...ex(t,true)},'dark')+'\n\n'+block('@theme inline',{...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),...nestVars(t),spacing:rem(t.unit),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))})}},
   radix:{get note(){const {a,s:p}=radixNames();return `Radix Themes. Load after @radix-ui/themes/styles.css and use <Theme accentColor="${a}" grayColor="gray">.${isBlack()?' Black is Radix’s gray accent: Stylist writes its black steps onto that Theme’s accent scale, and components with color="gray" stay gray.':''} ${fromNeutrals()?` Support from neutrals: the ${p} scale holds stronger shades of the greys (use color="${p}" for it).`:''} Stylist rewrites the ${isBlack()?'':a+', '}${p} and gray scales (with alpha steps), backgrounds, fonts, shadows 1–6, space 1–9, letter spacing (the default and each text size’s step, shifted by Stylist’s Tracking) and the radius factor, so the Theme's radius prop no longer matters. Dark mode: Radix's .dark / .dark-theme classes. Nested corners: Radix works them out itself from the radius factor, so Stylist’s nested radii aren’t written here.`},
     out:t=>radixCSS(t)},
   json:{note:'JSON with light and dark values side by side, for Figma variables or any other tool. App tokens are listed under "app".',
