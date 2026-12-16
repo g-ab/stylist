@@ -1267,7 +1267,8 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .mot .m-tabs{position:relative;display:inline-flex;gap:calc(1 * var(--u));padding:calc(1 * var(--u));background:var(--background);border:1px solid var(--border);border-radius:max(calc(var(--r-md) + 3px),var(--r-round))}
 .mot .m-tabs button{position:relative;z-index:1;height:calc(var(--ctl) - 6px);padding:0 14px;border:0;background:none;font:calc(var(--fs) - 1px) var(--font-ui);color:var(--text-subdued);cursor:pointer}
 .mot .m-tabs button[aria-selected="true"]{color:var(--text)}
-.mot .m-ind{position:absolute;top:2px;left:0;height:calc(var(--ctl) - 6px);border-radius:max(var(--r-md),var(--r-round));background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-raised);
+/* the indicator sits on the selected tab: same inset as the track's padding (it was a fixed 2px, which only matched a 2px unit) */
+.mot .m-ind{position:absolute;top:calc(1 * var(--u));left:0;height:calc(var(--ctl) - 6px);border-radius:max(var(--r-md),var(--r-round));background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-raised);
   transition:transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),width calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
 /* switch */
 .mot .m-sw{display:flex;align-items:center;gap:10px;font-size:calc(var(--fs) - 1px)}
@@ -3277,6 +3278,8 @@ function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;co
     const tabs=$('mTabs'),ind=$('mInd'),place=()=>{const b=tabs.querySelector('[aria-selected="true"]');ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`};
     tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));place()};
     requestAnimationFrame(()=>{ind.style.transition='none';place();ind.offsetWidth;ind.style.transition=''});
+    // the tabs change size with the user's spacing, text size and control heights: the indicator follows at once
+    new ResizeObserver(()=>{ind.style.transition='none';place();ind.offsetWidth;ind.style.transition=''}).observe(tabs);
     $('mDdBtn').onclick=()=>$('mDd').classList.toggle('on');
     $('mDlgBtn').onclick=()=>$('mStage').classList.add('on');$('mDlgClose').onclick=()=>$('mStage').classList.remove('on');$('mScrim').onclick=()=>$('mStage').classList.remove('on');
     $('mSlow').onchange=e=>el.style.setProperty('--slowmo',e.target.checked?5:1);

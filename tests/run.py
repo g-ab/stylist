@@ -807,6 +807,8 @@ async def main():
         await pg.wait_for_timeout(600)
         fit = await pg.evaluate("(()=>{const s=$('mStage').getBoundingClientRect(),d=document.querySelector('#mStage .m-dlg').getBoundingClientRect();return [d.top>=s.top,d.bottom<=s.bottom,d.left>=s.left,d.right<=s.right,$('mStage').closest('.m-demo').classList.contains('wide')]})()")
         check("Motion: the open dialog fits inside its stage, on its own row (extreme settings)", all(fit), fit)
+        ali = await pg.evaluate("(()=>{const i=$('mInd').getBoundingClientRect(),b=$('mTabs').querySelector('[aria-selected=true]').getBoundingClientRect();return [i.x-b.x,i.y-b.y,i.height-b.height].map(v=>Math.round(v))})()")
+        check("Motion: the tabs' indicator sits exactly on the selected tab (extreme settings)", ali == [0, 0, 0], ali)
         check("Motion: Stylist's own parts ignore the user's style, the demos follow it", len(own0) >= 12 and not moved and len(demo0) == len(demo1) and all(a != b for a, b in zip(demo0, demo1)) and not errors,
               {"own_changed": [own0[i] + " → " + own1[i] for i in moved][:3], "demo_same": [a for a, b in zip(demo0, demo1) if a == b][:3], "errors": errors[:2]})
         await pg.close()

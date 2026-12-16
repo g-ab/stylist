@@ -195,6 +195,8 @@ function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;co
     const tabs=$('mTabs'),ind=$('mInd'),place=()=>{const b=tabs.querySelector('[aria-selected="true"]');ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`};
     tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));place()};
     requestAnimationFrame(()=>{ind.style.transition='none';place();ind.offsetWidth;ind.style.transition=''});
+    // the tabs change size with the user's spacing, text size and control heights: the indicator follows at once
+    new ResizeObserver(()=>{ind.style.transition='none';place();ind.offsetWidth;ind.style.transition=''}).observe(tabs);
     $('mDdBtn').onclick=()=>$('mDd').classList.toggle('on');
     $('mDlgBtn').onclick=()=>$('mStage').classList.add('on');$('mDlgClose').onclick=()=>$('mStage').classList.remove('on');$('mScrim').onclick=()=>$('mStage').classList.remove('on');
     $('mSlow').onchange=e=>el.style.setProperty('--slowmo',e.target.checked?5:1);

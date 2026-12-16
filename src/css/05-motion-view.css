@@ -28,7 +28,8 @@
 .mot .m-tabs{position:relative;display:inline-flex;gap:calc(1 * var(--u));padding:calc(1 * var(--u));background:var(--background);border:1px solid var(--border);border-radius:max(calc(var(--r-md) + 3px),var(--r-round))}
 .mot .m-tabs button{position:relative;z-index:1;height:calc(var(--ctl) - 6px);padding:0 14px;border:0;background:none;font:calc(var(--fs) - 1px) var(--font-ui);color:var(--text-subdued);cursor:pointer}
 .mot .m-tabs button[aria-selected="true"]{color:var(--text)}
-.mot .m-ind{position:absolute;top:2px;left:0;height:calc(var(--ctl) - 6px);border-radius:max(var(--r-md),var(--r-round));background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-raised);
+/* the indicator sits on the selected tab: same inset as the track's padding (it was a fixed 2px, which only matched a 2px unit) */
+.mot .m-ind{position:absolute;top:calc(1 * var(--u));left:0;height:calc(var(--ctl) - 6px);border-radius:max(var(--r-md),var(--r-round));background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-raised);
   transition:transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),width calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
 /* switch */
 .mot .m-sw{display:flex;align-items:center;gap:10px;font-size:calc(var(--fs) - 1px)}
