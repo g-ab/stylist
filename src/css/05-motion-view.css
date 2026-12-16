@@ -15,6 +15,7 @@
 .mot .m-cv .en{stroke:var(--chrome-accent);stroke-width:2;fill:none}.mot .m-cv .ex{stroke:var(--chrome-text-subdued);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
 .mot .m-cv .dot{fill:var(--chrome-accent)}
 .mot .m-cv code{font:11px var(--chrome-mono);color:var(--chrome-text-subdued)}
+.mot .m-demo.wide{grid-column:1/-1}
 .mot .m-demos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--space-8);align-items:start}
 .mot .m-demo>b{display:block;font:580 13px var(--chrome-sans)}.mot .m-demo>small{display:block;color:var(--chrome-text-subdued);font-size:12px;margin-bottom:14px}
 /* fluid hover list */
@@ -39,9 +40,10 @@
   transition:opacity calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit),transform calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-dd.on{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
 .mot .m-dd div{padding:7px calc(4 * var(--u));border-radius:var(--r-md);font-size:calc(var(--fs) - 1px)}.mot .m-dd div:hover{background:var(--hover)}
-.mot .m-stage{position:relative;height:190px;border-radius:var(--r-lg);background:var(--background);overflow:hidden;display:grid;place-items:center}
+.mot .m-stage{position:relative;height:360px;border-radius:var(--r-lg);background:var(--background);overflow:hidden;display:grid;place-items:center}
 .mot .m-scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit)}
-.mot .m-dlg{position:absolute;left:50%;top:50%;width:220px;margin:-50px 0 0 -110px;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow-overlay);padding:calc(8 * var(--u));font-size:calc(var(--fs) - 1px);
+/* centred whatever its height (its padding follows the user's spacing) */
+.mot .m-dlg{position:absolute;left:50%;top:50%;width:260px;max-width:calc(100% - 32px);translate:-50% -50%;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow-overlay);padding:calc(8 * var(--u));font-size:calc(var(--fs) - 1px);
   opacity:0;transform:translateY(calc(12px * var(--motion-move))) scale(calc(1 - .05 * var(--motion-move)));pointer-events:none;
   transition:opacity calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit),transform calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-stage.on .m-scrim{opacity:1;pointer-events:auto;transition:opacity calc(var(--motion-slow) * var(--slowmo)) var(--ease-slow)}

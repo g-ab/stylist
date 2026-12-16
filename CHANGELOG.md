@@ -2,6 +2,7 @@
 
 ## 16 Dec 2026 · Stylist's own parts stay Stylist's
 - **Motion:** your settings now change only the demos (hover list, tabs and switch, dropdown, dialog). The view's titles, captions, curve charts, Replay and the checkboxes stay in Stylist's own look, whatever you set. The view is flat: no cards, shadows or corners around sections and demos. The demos now follow your spacing too.
+- **Motion's Dialog demo** has its own full-width row with a taller stage, and the dialog is centred whatever its size (it used to be cut off at the bottom).
 
 ## 14 Dec 2026 · review screen
 - **Show changes outlines land on the picture:** `migrate.py capture` now waits for the page to settle (smooth scrolling, fonts, animations) before measuring and taking the screenshot, back to back. Before, a screen reached by a link that smooth-scrolls (like "Home: buy") was measured after the picture, so every outline sat 15–20px off. Text changes are outlined on the text itself, not the whole element. Reviews captured before this need capturing again (MIGRATE.md steps 5–8).

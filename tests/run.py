@@ -803,6 +803,10 @@ async def main():
         await pg.wait_for_timeout(200)
         own1, demo1 = await pg.evaluate(f"({look})(`{own}`)"), await pg.evaluate(f"({look})(`{demo}`)")
         moved = [i for i, (a, b) in enumerate(zip(own0, own1)) if a != b]
+        await pg.evaluate("$('mStage').classList.add('on')")
+        await pg.wait_for_timeout(600)
+        fit = await pg.evaluate("(()=>{const s=$('mStage').getBoundingClientRect(),d=document.querySelector('#mStage .m-dlg').getBoundingClientRect();return [d.top>=s.top,d.bottom<=s.bottom,d.left>=s.left,d.right<=s.right,$('mStage').closest('.m-demo').classList.contains('wide')]})()")
+        check("Motion: the open dialog fits inside its stage, on its own row (extreme settings)", all(fit), fit)
         check("Motion: Stylist's own parts ignore the user's style, the demos follow it", len(own0) >= 12 and not moved and len(demo0) == len(demo1) and all(a != b for a, b in zip(demo0, demo1)) and not errors,
               {"own_changed": [own0[i] + " → " + own1[i] for i in moved][:3], "demo_same": [a for a, b in zip(demo0, demo1) if a == b][:3], "errors": errors[:2]})
         await pg.close()
