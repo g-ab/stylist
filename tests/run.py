@@ -1129,6 +1129,21 @@ async def main():
               {**ui, "errors": errors[:2]})
         await pg.close()
 
+        # 3.0 component tokens (30 Dec): every reference exists; white labels read at 4.5:1 on every solid button state of every
+        # Tailwind family (at full and low intensity) and on destructive; scrim is black 70% and disabled is 45%
+        pg, errors = await open_page(browser, 1440, 900)
+        cmp = await pg.evaluate("""(()=>{const lum=h=>{const x=toRGB(h).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*x[0]+.7152*x[1]+.0722*x[2]},cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+          const out={bad:[],low:[],n:0};const st=['enabled','hovered','selected','selected-hover'];
+          for(const f of Object.keys(TW))for(const sat of [100,40])for(const m of ['light','dark']){S={...DEFAULTS,accent:'hue',fam:f,sat};const c=derive(m);
+            for(const r of ['main-action','destructive'])for(const s of st){const x=cr(c[`button-area-${r}-${s}`],'#ffffff');if(x<4.5)out.low.push(`${f}@${sat} ${m} ${r} ${s} ${x.toFixed(2)}`)}}
+          S={...DEFAULTS,accent:'hue',fam:'blue'};const c=derive('light'),ks=Object.keys(c).filter(k=>/^(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim)-/.test(k));out.n=ks.length;
+          for(const k of ks){const r=String(c[k]).match(/^var\\(--([\\w-]+)\\)$/);if(r&&!(r[1] in c))out.bad.push(k)}
+          out.scrim=c['scrim-area-neutral-enabled'];out.op=c['opacity-disabled'];S={...DEFAULTS};out.black=derive('dark')['button-area-main-action-enabled'];return out})()""")
+        check("3.0 component tokens: references exist, white labels read on every solid button state of every family, scrim 70%, disabled 45%",
+              cmp["n"] == 45 and not cmp["bad"] and not cmp["low"] and cmp["scrim"] == "oklch(0 0 0 / 0.7)" and cmp["op"] == "0.45" and cmp["black"] == "var(--accent-9)" and not errors,
+              {**cmp, "errors": errors[:2]})
+        await pg.close()
+
         await browser.close()
 
     # 11b. Nothing unused or unreachable (CLAUDE.md, "Before building anything"): every function in src/js is called somewhere,

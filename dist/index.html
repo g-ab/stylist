@@ -1233,7 +1233,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .toks .t-scls{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .toks .t-scl{display:grid;gap:6px}
 .toks .t-strip{display:grid;grid-template-columns:64px repeat(12,1fr);gap:4px;align-items:center}
-.toks .t-strip.t-ui{grid-template-columns:104px repeat(7,1fr)}.toks .t-ui+.t-ui.t-uh{margin-top:10px}
+.toks .t-strip.t-ui{grid-template-columns:104px repeat(7,1fr)}.toks .t-strip.t-cmp{grid-template-columns:104px repeat(4,1fr)}.toks .t-ui+.t-ui.t-uh{margin-top:10px}
 .toks .t-sn{font-size:12px;font-weight:500}
 .toks [data-copy]{cursor:copy;transition:transform .12s,box-shadow .12s}
 .toks [data-copy]:hover,.toks [data-copy]:focus-visible{outline:none;transform:translateY(-1px);box-shadow:inset 0 0 0 1px rgba(127,127,127,.25),0 0 0 2px var(--surface),0 0 0 3px var(--text)}
@@ -2282,7 +2282,7 @@ function derive(m){
   const c=deriveRaw(m);for(const k of RESERVED)delete c[k];
   const D=m==='dark',g=grayScale(D);
   if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (neutral in dark); 100 = twice today's tint
-  Object.assign(c,alphaSteps(c),uiTokens(c));
+  Object.assign(c,alphaSteps(c),uiTokens(c));Object.assign(c,compTokens(c,D,g));
   Object.assign(c,shadowSet(D,g));
   {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-border'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
   return c;
@@ -2340,6 +2340,29 @@ function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':onScale(c,c.backgro
     for(const el of ['copy','icon'])if(UI_TEXT[el].includes(r)){
       if(r==='neutral')Object.assign(o,{[el+'-neutral-subdued']:v('gray-11'),[el+'-neutral-awake']:v('gray-12'),[el+'-neutral-contrasted']:v('gray-1')});
       else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:v(UI_ON[r])})}}
+  return o}
+// Component tokens (3.0, 30 Dec 2026): component-element-role-state, pointing straight at primitives so each component can
+// be tuned on its own. Solid buttons (main-action, destructive) use the family's Tailwind shades in both modes with white
+// labels: enabled 700, hovered halfway to 800, selected 800, selected-hover 900 (main-action follows Muted–Vivid; the black
+// accent keeps its own black steps). Neutral buttons are white (gray-2 in dark) with a gray-8 border; ghost, outlined and menu
+// items take the see-through gray-a2 / a3 / a5. Disabled is the whole component at --opacity-disabled.
+const twShade=(fam,i,sat=100)=>{const [l,c,h]=TW[fam][i];return ok(l,c*sat/100,h)};
+const twMid=(fam,i,sat=100)=>{const a=TW[fam][i],b=TW[fam][i+1];return ok((a[0]+b[0])/2,(a[1]+b[1])/2*sat/100,Math.round((a[2]+b[2])/2*10)/10)};
+function solidButton(o,role,fam,sat){Object.assign(o,{[`button-area-${role}-enabled`]:twShade(fam,7,sat),[`button-area-${role}-hovered`]:twMid(fam,7,sat),
+  [`button-area-${role}-selected`]:twShade(fam,8,sat),[`button-area-${role}-selected-hover`]:twShade(fam,9,sat),[`button-copy-${role}-enabled`]:'var(--white)',[`button-icon-${role}-enabled`]:'var(--white)'})}
+function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('white');
+  if(isBlack())Object.assign(o,{'button-area-main-action-enabled':v('accent-9'),'button-area-main-action-hovered':v('accent-10'),'button-area-main-action-selected':v('accent-10'),'button-area-main-action-selected-hover':v('accent-11'),'button-copy-main-action-enabled':v('on-accent'),'button-icon-main-action-enabled':v('on-accent')});
+  else solidButton(o,'main-action',S.fam,S.sat??100);
+  solidButton(o,'destructive','red');
+  Object.assign(o,{'button-area-neutral-enabled':card,'button-area-neutral-hovered':v('gray-3'),'button-area-neutral-selected':v('gray-4'),'button-area-neutral-selected-hover':v('gray-5'),
+    'button-border-neutral-enabled':v('gray-8'),'button-copy-neutral-enabled':v('gray-12'),'button-icon-neutral-enabled':v('gray-12')});
+  for(const k of ['ghost','outlined','menu-item'])Object.assign(o,{[`${k}-area-neutral-hovered`]:v('gray-a2'),[`${k}-area-neutral-selected`]:v('gray-a3'),[`${k}-area-neutral-selected-hover`]:v('gray-a5'),[`${k}-copy-neutral-enabled`]:v('gray-12')});
+  o['outlined-border-neutral-enabled']=v('gray-8');
+  Object.assign(o,{'field-area-neutral-enabled':onScale(c,c.background),'field-border-neutral-enabled':v('gray-8'),'field-border-neutral-hovered':v('gray-11'),'field-copy-neutral-enabled':v('gray-12'),
+    'field-border-destructive-enabled':v('red-11'),'field-copy-destructive-enabled':v('red-11'),
+    'overlay-area-neutral-enabled':card,'overlay-border-neutral-enabled':v('gray-6'),
+    'snackbar-area-neutral-enabled':v('gray-12'),'snackbar-copy-neutral-enabled':v('gray-1'),'snackbar-copy-main-action-enabled':accScale(!D,grayScale(!D)).css[10],
+    'snackbar-area-main-action-hovered':D?'oklch(0 0 0 / 0.08)':'oklch(1 0 0 / 0.12)','scrim-area-neutral-enabled':'oklch(0 0 0 / 0.7)','opacity-disabled':'0.45'});
   return o}
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
@@ -2576,12 +2599,22 @@ function renderTokens(){
   const uiEls=[['copy','Copy',['subdued','awake','contrasted']],['icon','Icon',['subdued','awake','contrasted']],['area','Area',UI_AREA],['border','Border',UI_BORDER]];
   const uiGrid=m=>uiEls.map(([el,lab,rels])=>`<div class="t-strip t-nums t-ui t-uh"><span class="t-sn">${lab}</span>${Object.keys(UI_ROLES).map(r=>`<span>${UI_ABBR[r]}</span>`).join('')}</div>`+rels.map(k=>`<div class="t-strip t-ui"><span class="t-sn">${k}</span>${Object.keys(UI_ROLES).map(r=>{const n=`${el}-${r}-${k}`,v=t[m][n];if(!v)return '<span></span>';const x=rv(m,v);
     return `<span class="t-st" data-copy="${x}" data-name="--${n}" data-label="${n}" data-src="${/^var/.test(v)?v.slice(6,-1).replace(/-(a?\d+)$/,' $1'):'see-through, 4.6:1'}" tabindex="0" role="button" title="--${n} · ${escH(v)} · click to copy" style="${el==='copy'||el==='icon'?`background:${k==='contrasted'?rv(m,'var(--'+(r==='neutral'?'gray-12':UI_ON[r].slice(3)==='accent'?'accent':UI_ON[r].slice(3))+')'):t[m].background};color:${x};display:grid;place-items:center;font:600 13px var(--font-ui)`:`background:linear-gradient(${x},${x}),${t[m].background}`}">${el==='copy'||el==='icon'?'Aa':''}</span>`}).join('')}</div>`).join('')).join('');
+  // component tokens (3.0): one row per component and role, states across; each sample uses that state's area, border and copy
+  const CMP=[['button','main-action','Main action'],['button','destructive','Destructive'],['button','neutral','Neutral'],['ghost','neutral','Ghost'],['outlined','neutral','Outlined'],['menu-item','neutral','Menu item'],['field','neutral','Field'],['field','destructive','Field error'],['overlay','neutral','Overlay'],['snackbar','neutral','Snackbar'],['scrim','neutral','Scrim']];
+  const CST=['enabled','hovered','selected','selected-hover'];
+  const cmpGrid=m=>`<div class="t-strip t-nums t-cmp"><span class="t-sn"></span>${CST.map(s=>`<span>${s}</span>`).join('')}</div>`+CMP.map(([cp,r,lab])=>`<div class="t-strip t-cmp"><span class="t-sn">${lab}</span>${CST.map(s=>{
+    const get=el=>{for(const st of [s,'enabled']){const n=`${cp}-${el}-${r}-${st}`;if(t[m][n])return [n,rv(m,t[m][n])]}return [null,null]};
+    const [an,a]=get('area'),[,b]=get('border'),[,tx]=get('copy');if(s!=='enabled'&&!t[m][`${cp}-area-${r}-${s}`]&&!t[m][`${cp}-border-${r}-${s}`])return '<span></span>';
+    const n=an||`${cp}-border-${r}-${s}`,bg=t[m].background;
+    return `<span class="t-st" data-name="--${n}" data-label="${lab} · ${s}" data-src="${escH(t[m][n]||'')}" tabindex="0" title="--${n}" style="background:linear-gradient(${a||'transparent'},${a||'transparent'}),${bg};box-shadow:${b?`inset 0 0 0 1px ${b}`:'none'};color:${tx||t[m].text};display:grid;place-items:center;font:600 12px var(--font-ui)">${cp==='scrim'||cp==='overlay'?'':'Aa'}</span>`}).join('')}</div>`).join('');
+  const cmpCard=`<div class="k-card t-card"><div class="blk-h"><div><h4>Component tokens</h4><p>component-element-role-state, pointing straight at a step · disabled: the whole component at ${t.light['opacity-disabled']*100}%</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${cmpGrid(m)}</div>`).join('')}</div>${USE_FOOT('token')}</div>`;
   const uiCard=`<div class="k-card t-card"><div class="blk-h"><div><h4>UI element tokens</h4><p>element-role-relevance, each pointing at a step · page and surface: area-page, area-surface</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${uiGrid(m)}</div>`).join('')}</div>${USE_FOOT('token')}</div>`;
   const nums=`<div class="t-strip t-nums"><span class="t-sn"></span>${Array.from({length:12},(_,i)=>`<span>${i+1}</span>`).join('')}</div>`;
   const jobs=`<div class="t-strip t-jobs"><span class="t-sn"></span><span style="grid-column:span 2">Backgrounds</span><span style="grid-column:span 3">Elements</span><span style="grid-column:span 3">Borders</span><span style="grid-column:span 2">Solid</span><span style="grid-column:span 2">Text</span></div>`;
   const scl=['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${nums}${strip(m,'accent','Accent')}${strip(m,'support','Support')}${strip(m,'gray','Gray')}${astrip(m,'gray','Gray alpha')}${strip(m,'red','Red')}${strip(m,'amber','Amber')}${strip(m,'green','Green')}${strip(m,'sky','Sky')}${jobs}</div>`).join('');
   el.innerHTML=`<div class="k-card t-card"><div class="blk-h"><div><h4>Scales</h4></div><span class="k-badge">${isBlack()?'Black from neutrals + '+(fromNeutrals()?'neutrals':'Tailwind '+supFam()):`Tailwind ${S.fam} + ${fromNeutrals()?'neutrals':supFam()}`}</span></div><div class="t-scls">${scl}</div>${USE_FOOT('step')}</div>
   ${uiCard}
+  ${cmpCard}
   ${modes}
    <div class="k-card t-card"><div class="blk-h"><div><h4>Typography</h4></div></div>
      <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>

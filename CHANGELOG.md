@@ -7,6 +7,7 @@
 - **Bigger corners:** `--radius-3xl` and `--radius-4xl` (24 and 32px at the default), with Tailwind's names.
 - Nothing points at these yet, and no existing value changes: they're the building blocks for the 3.0 semantic tokens.
 - **UI element tokens:** the new semantic names, `--copy-…`, `--icon-…`, `--area-…` and `--border-…` by role and relevance (e.g. `--copy-main-action-awake`), each pointing at a step. The Tokens view has a new **UI element tokens** card with one grid per element. Your current tokens keep working as before.
+- **Component tokens:** buttons (main-action, destructive, neutral, ghost, outlined), field, menu item, overlay, snackbar and scrim, by state (e.g. `--button-area-main-action-hovered`), plus `--opacity-disabled`. Solid buttons use your colour's Tailwind 700–900 with white labels in light and dark. The Tokens view has a new **Component tokens** card. Nothing you use today changes yet.
 
 ## 16 Dec 2026 · every token in every export
 - **shadcn and Radix exports now carry every Stylist token**, used by your app or not: the library's own names where it has them, and `--stylist-<name>` for the rest (status colours, scrim, control heights, spacing, insets, text size, focus details, the colour scales shadcn has no name for…), in `stylist-theme.css`. Before, those were only written when your app's own tokens used them. No existing value changes.
