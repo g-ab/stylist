@@ -2181,26 +2181,35 @@ const DEFAULTS={accent:'black',support:'neutrals',sup:'analogous',supFam:null,fa
 let S={...DEFAULTS},mode='light';
 // ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and fixed values, never component code ----
 const SCHEMA=2;     // stylist.json format version. 2 (Stylist 2.0): plain setting names (SETTING_NAMES)
-const FRAMEWORK=8;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. 8 (Stylist 2.0): + status colours, scrim; plainer token and setting names. Bump when a property is added (e.g. shadows) and fill its default in migrate().
+const FRAMEWORK=9;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. 8 (Stylist 2.0): + status colours, scrim; plainer token and setting name. 9 (Stylist 3.0): + semantic and component tokens on the primitives, info, alpha stepss. Bump when a property is added (e.g. shadows) and fill its default in migrate().
 // Stylist's version: <major>.<minor>, 2.0 being the first release (framework 8). Bump the minor with FRAMEWORK, and also
 // when a token is renamed; the major only for a change that breaks apps (CLAUDE.md, "Rules that keep upgrades safe").
 // Shown in the header and written into every app's files (stylist.json, the theme's header), so an upgrade knows where it starts.
-const VERSION='2.0';
+const VERSION='3.0';
 // what each framework added: an upgrade lists what's new since the app's version
-const FRAMEWORK_NOTES={8:'Stylist 2.0, the first release: status colours (destructive, warning, success), a scrim, and plainer token and setting names. Files from before 2.0 aren’t translated: re-send your setup from Stylist'}; // framework → what it added
+const FRAMEWORK_NOTES={8:'Stylist 2.0, the first release: status colours (destructive, warning, success), a scrim, and plainer token and setting names. Files from before 2.0 aren’t translated: re-send your setup from Stylist',
+  9:'Stylist 3.0: semantic tokens (copy, icon, area, border by role and relevance) and component tokens (buttons, field, menu item, overlay, snackbar, scrim) on the primitives, an info colour, status scales and alpha steps. Older role names (--text, --accent…) point at the new ones; a few values change on purpose (CHANGELOG, Upgrading)'}; // framework → what it added
 // Tokens renamed over time, e.g. {since:'2.1',from:'surface',to:'card'} (Stylist's own names, no --).
 // Exports keep each old name pointing to the new one, so app code written for an older version keeps working;
 // export.py lists where the app's code still uses an old name. Remove an entry only in a new major version.
-const TOKEN_RENAMES=[];
+// 3.0 renames: each older role name now points at the semantic or component token with the same value. Plain CSS keeps the
+// older names as aliases (aliasCSS); shadcn and Radix never had them (they got library names or --stylist-*).
+const TOKEN_RENAMES=Object.entries({background:'area-page',surface:'area-surface',text:'copy-neutral-awake','text-subdued':'copy-neutral-subdued',
+  border:'border-neutral-soft',hover:'area-neutral-subdued',accent:'button-area-main-action-enabled','accent-hover':'button-area-main-action-hovered',
+  'on-accent':'button-copy-main-action-enabled','accent-soft':'area-main-action-soft','accent-text':'copy-main-action-awake','support-soft':'area-secondary-action-soft',
+  destructive:'button-area-destructive-enabled','destructive-hover':'button-area-destructive-hovered','on-destructive':'button-copy-destructive-enabled',
+  'destructive-soft':'area-destructive-soft','destructive-text':'copy-destructive-awake','warning-soft':'area-warning-soft','success-soft':'area-success-soft',
+  'info-soft':'area-info-soft',scrim:'scrim-area-neutral-enabled'}).map(([from,to])=>({since:'3.0',from,to}));
+const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // Values that change on purpose when an app's files move to a version (CHANGELOG, "Upgrading"); every other value must
 // upgrade unchanged. 3.0: hover on step 4, scrim 70%, dark cards on gray-2, focus on main-action 11, solid main-action and
 // destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
-const CHANGED_IN={'3.0':['hover','scrim','surface','focus','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
+const CHANGED_IN={'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
 const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
   radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
 function onPurpose(tg,from){const vt=s=>String(s||'0').split('.').map(Number),older=(a,b)=>{const x=vt(a),y=vt(b);return x[0]<y[0]||(x[0]===y[0]&&(x[1]||0)<(y[1]||0))},o=new Set();
   for(const [v,ns] of Object.entries(CHANGED_IN))if(!from||older(from,v))for(const n of ns){o.add(outName(tg,n));o.add('stylist-'+n);(LIB_OF[tg]?.[n]||[]).forEach(x=>o.add(x))}
-  if(o.size&&tg==='radix'&&!isBlack()){const a=radixNames().a;for(const s of ['9','10','a9','a10','contrast'])o.add(`${a}-${s}`)}
+  if(o.size&&tg==='radix'&&!isBlack()){const a=radixNames().a;for(const s of ['9','10','a9','a10','contrast','indicator','track'])o.add(`${a}-${s}`)}
   o.label=Object.keys(CHANGED_IN).filter(v=>!from||older(from,v)).join(', ');return o}
 // Settings in files and setups (stylist.json, Send to agent, migrate.py colours) use plain names; the code keeps its short
 // ones. settingsToFile() on the way out, settingsFromFile() on the way in (sanitizeS), so both forms are read.
@@ -2244,7 +2253,7 @@ const saveApp=()=>{try{localStorage.setItem('stylist.app.v1',JSON.stringify(APP)
 // names in each target: shadcn renames some core tokens; Stylist-only tokens get a stylist- prefix there
 const SHAD={background:'background',text:'foreground',surface:'card','text-subdued':'muted-foreground',border:'border',destructive:'destructive',accent:'primary','on-accent':'primary-foreground',hover:'accent'};
 const SHAD_BACK={...Object.fromEntries(Object.entries(SHAD).map(([k,v])=>[v,k])),radius:'radius-lg','font-sans':'font-ui','font-mono':'font-mono',tracking:'tracking',...Object.fromEntries(['tighter','tight','normal','wide','wider','widest'].map(k=>['tracking-'+k,'tracking-'+k]))};
-const outName=(tg,n)=>tg==='shadcn'?(SHAD[n]||'stylist-'+n):tg==='radix'?rxOut(n):n;
+const outName=(tg,n)=>tg==='shadcn'?(SHAD[n]||n):tg==='radix'?rxOut(n):n;
 // Radix Themes: Stylist's accent and support take over the nearest Radix colour names; grays override --gray-*
 const RX={red:'red',orange:'orange',amber:'amber',yellow:'yellow',lime:'lime',green:'green',emerald:'jade',teal:'teal',cyan:'cyan',sky:'sky',blue:'blue',indigo:'indigo',violet:'violet',purple:'purple',fuchsia:'plum',pink:'pink',rose:'ruby'};
 // black: Radix's own no-hue accent, gray (radixCSS writes the black steps onto that Theme's --accent-*, never onto --gray-*)
@@ -2255,8 +2264,12 @@ const RX_LIGHT=':root, .light, .light-theme',RX_DARK='.dark, .dark-theme',RT='.r
 const RX_BLACK='.radix-themes[data-accent-color="gray"]',RX_BLACK_DARK='.dark .radix-themes[data-accent-color="gray"], .dark-theme .radix-themes[data-accent-color="gray"], .radix-themes.dark[data-accent-color="gray"], .radix-themes.dark-theme[data-accent-color="gray"]';
 const RX_BACK={'color-background':'background','color-panel-solid':'surface','accent-contrast':'on-accent','default-font-family':'font-ui','code-font-family':'font-mono','radius-factor':'radius-factor','radius-full':'radius-round','default-letter-spacing':'tracking'};
 function rxOut(n){if(/^(gray|accent)-a?\d+$/.test(n))return n;const m=n.match(/^support-(a?\d+)$/);if(m)return radixNames().s+'-'+m[1];
-  return {background:'color-background',surface:'color-panel-solid','on-accent':'accent-contrast'}[n]||'stylist-'+n}
-const inName=(tg,v)=>tg==='shadcn'||tg==='radix'?(v.startsWith('stylist-')?v.slice(8):(tg==='shadcn'?SHAD_BACK:RX_BACK)[v]||null):v;
+  return {background:'color-background',surface:'color-panel-solid','on-accent':'accent-contrast'}[n]||(RX_TAKEN(n)?'stylist-'+n:n)}
+// names Radix uses for its own scales: Stylist's tokens of the same name keep the stylist- prefix there, so Radix's spacing and
+// status colours stay its own
+const RX_TAKEN=n=>/^(space-\d+|(red|amber|green|sky)-a?\d+)$/.test(n);
+let KNOWN=null;const known=v=>(KNOWN||(KNOWN=new Set(Object.keys(derive('light'))))).has(v);
+const inName=(tg,v)=>tg==='shadcn'||tg==='radix'?(v.startsWith('stylist-')?v.slice(8):(tg==='shadcn'?SHAD_BACK:RX_BACK)[v]||(known(v)?v:null)):v;
 let BG={mode:'white',color:'#f3efe8'};try{const b=JSON.parse(localStorage.getItem('stylist.bg.v1')||'null');if(b)BG={...BG,...b}}catch(e){}
 const saveBG=()=>{try{localStorage.setItem('stylist.bg.v1',JSON.stringify(BG))}catch(e){}};
 function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)<.18}
@@ -2352,7 +2365,7 @@ function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':onScale(c,c.backgro
     UI_BORDER.forEach((k,i)=>o[`border-${r}-${k}`]=v(f+'-'+(i+5)));
     for(const el of ['copy','icon'])if(UI_TEXT[el].includes(r)){
       if(r==='neutral')Object.assign(o,{[el+'-neutral-subdued']:v('gray-11'),[el+'-neutral-awake']:v('gray-12'),[el+'-neutral-contrasted']:v('gray-1')});
-      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:v(UI_ON[r])})}}
+      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:c[UI_ON[r]]})}}
   return o}
 // Component tokens (3.0, 30 Dec 2026): component-element-role-state, pointing straight at primitives so each component can
 // be tuned on its own. Solid buttons (main-action, destructive) use the family's Tailwind shades in both modes with white
@@ -2364,7 +2377,7 @@ const twMid=(fam,i,sat=100)=>{const a=TW[fam][i],b=TW[fam][i+1];return ok((a[0]+
 function solidButton(o,role,fam,sat){Object.assign(o,{[`button-area-${role}-enabled`]:twShade(fam,7,sat),[`button-area-${role}-hovered`]:twMid(fam,7,sat),
   [`button-area-${role}-selected`]:twShade(fam,8,sat),[`button-area-${role}-selected-hover`]:twShade(fam,9,sat),[`button-copy-${role}-enabled`]:'var(--white)',[`button-icon-${role}-enabled`]:'var(--white)'})}
 function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('white');
-  if(isBlack())Object.assign(o,{'button-area-main-action-enabled':v('accent-9'),'button-area-main-action-hovered':v('accent-10'),'button-area-main-action-selected':v('accent-10'),'button-area-main-action-selected-hover':v('accent-11'),'button-copy-main-action-enabled':v('on-accent'),'button-icon-main-action-enabled':v('on-accent')});
+  if(isBlack())Object.assign(o,{'button-area-main-action-enabled':v('accent-9'),'button-area-main-action-hovered':v('accent-10'),'button-area-main-action-selected':v('accent-10'),'button-area-main-action-selected-hover':v('accent-11'),'button-copy-main-action-enabled':c['on-accent'],'button-icon-main-action-enabled':c['on-accent']});
   else solidButton(o,'main-action',S.fam,S.sat??100);
   solidButton(o,'destructive','red');
   Object.assign(o,{'button-area-neutral-enabled':card,'button-area-neutral-hovered':v('gray-3'),'button-area-neutral-selected':v('gray-4'),'button-area-neutral-selected-hover':v('gray-5'),
@@ -2658,7 +2671,8 @@ const fontNote=()=>{const g=[S.ui,S.mono].filter((n,i,a)=>!custom[n]&&a.indexOf(
 function shadcnShadows(c,M){const D=M==='dark',g=grayScale(D),at=e=>shadowAt(e,D,g);
   return {'shadow-2xs':at(.08),'shadow-xs':at(.15),'shadow-sm':c['shadow-raised'],shadow:at(.32),'shadow-md':at(.45),'shadow-lg':c['shadow-floating'],'shadow-xl':at(.8),'shadow-2xl':c['shadow-overlay'],'inset-shadow-sm':c['shadow-inset']}}
 const block=(sel,o)=>`${sel} {\n${Object.entries(o).map(([k,v])=>`  --${k}: ${v};`).join('\n')}\n}`;
-function base(t){return {...Object.fromEntries(Object.entries(t.light)),'font-ui':t.font.ui,'font-mono':t.font.mono,
+const keepNew=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!renamedOld(k)));  // 3.0: older names leave the token blocks (aliases at the end)
+function base(t){return {...keepNew(t.light),'font-ui':t.font.ui,'font-mono':t.font.mono,
   ...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),'radius-round':t.round,...nestVars(t),
   ...Object.fromEntries(Object.entries(t.size).map(([k,v])=>[k==='text'?'text-base':k,v+'px'])),'radius-pill':'999px',
   ...Object.fromEntries(Object.entries(t.space).map(([k,v])=>['space-'+k,v+'px'])),...ctlFocus(t)}}
@@ -2666,7 +2680,7 @@ function base(t){return {...Object.fromEntries(Object.entries(t.light)),'font-ui
 // name where it has one, and every other Stylist token as --stylist-<name> in the same theme file (never in app-tokens.css).
 // `out` gives the name a Stylist token has in that export, so values that point at other tokens (the focus ring) follow.
 function extras(t,dark,skip,out){const o={};
-  for(const [k,v] of Object.entries(dark?t.dark:base(t))){if(skip(k))continue;o['stylist-'+k]=String(v).replace(/var\(--([\w-]+)\)/g,(m,n)=>`var(--${out(n)})`)}return o}
+  for(const [k,v] of Object.entries(dark?keepNew(t.dark):base(t))){if(skip(k))continue;o[out(k)]=String(v).replace(/var\(--([\w-]+)\)/g,(m,n)=>`var(--${out(n)})`)}return o}
 // control heights + focus, written the same way for CSS variables and Tailwind
 const trackVars=t=>({tracking:emS(t.track.base),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))});
 function ctlFocus(t){const f=t.focus;return {...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),...trackVars(t),...Object.fromEntries(HK.map(k=>['control-'+k,t.controls[k]+'px'])),'focus-width':f.w+'px','focus-offset':f.off+'px',
@@ -2692,24 +2706,25 @@ function radixCSS(t){const {a,s:sp}=radixNames();
   const sh=(c,M)=>{const D=M==='dark',g=grayScale(D),at=e=>shadowAt(e,D,g),ring=D?'var(--gray-a6)':'var(--gray-a3)',w=x=>x==='none'?`0 0 0 1px ${ring}`:`0 0 0 1px ${ring}, ${x}`;
     return {'shadow-1':c['shadow-inset']==='none'?'inset 0 0 0 1px var(--gray-a5)':`inset 0 0 0 1px var(--gray-a5), ${c['shadow-inset']}`,'shadow-2':w(at(.12)),'shadow-3':w(c['shadow-raised']),'shadow-4':w(at(.45)),'shadow-5':w(c['shadow-floating']),'shadow-6':w(c['shadow-overlay'])}};
   const RX_NAME={'font-ui':'default-font-family','font-mono':'code-font-family',focus:'focus-8',tracking:'default-letter-spacing','radius-round':'radius-full','icon-stroke':'icon-stroke'};
-  const rxName=n=>RX_NAME[n]||rxOut(n),ex=(t,dark)=>extras(t,dark,k=>!rxName(k).startsWith('stylist-'),rxName);
-  const thm=(c,M)=>({'focus-8':c.focus,'color-background':c.background,'color-panel-solid':c.surface,'color-surface':c.surface,...sh(c,M),...ex(t,M==='dark')});
+  const rxName=n=>RX_NAME[n]||rxOut(n),ex=(t,dark)=>extras(t,dark,k=>(rxName(k)!==k&&!RX_TAKEN(k))||/^(gray|accent)-a?\d+$/.test(k),rxName);
+  const thm=(c,M)=>({'focus-8':c.focus,'color-background':'var(--area-page)','color-panel-solid':'var(--area-surface)','color-surface':'var(--area-surface)',...sh(c,M),...ex(t,M==='dark')});
   const fixed={'default-font-family':t.font.ui,'heading-font-family':t.font.ui,'code-font-family':t.font.mono,
     ...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),'radius-factor':+(t.radius.lg/8).toFixed(3),...Object.fromEntries(RX_SPACE.map((n,i)=>['space-'+(i+1),pxs(n*t.unit)])),'default-letter-spacing':emS(t.track.base),...Object.fromEntries(RX_LS.map((v,i)=>['letter-spacing-'+(i+1),emS(v+t.track.base)])),'radius-full':t.round,'radius-thumb':S.radius>=6||S.pill?'9999px':'0.5px'};
   const black=blk?'\n\n/* Black accent: <Theme accentColor="gray">. Its solid steps are Stylist\'s black (near-white in dark mode); a component with color="gray" stays gray. */\n'+block(RX_BLACK,rxScale(t.light,'accent','accent','light',t.light['on-accent']))+'\n\n'+block(RX_BLACK_DARK,rxScale(t.dark,'accent','accent','dark',t.dark['on-accent']),'dark'):'';
   return fontNote()+block(RX_LIGHT,sc(t.light,'light'))+'\n\n'+block(RX_DARK,sc(t.dark,'dark'),'dark')+'\n\n'+block(RT,{...fixed,...thm(t.light,'light')})+'\n\n'+block(RT_DARK,thm(t.dark,'dark'),'dark')+black}
 const FMT={
   css:{note:'Plain CSS. Works anywhere: link the file and use var(--accent) and so on. Dark mode follows the system, or set data-theme="dark" on <html>. Letter spacing: put letter-spacing: var(--tracking) on body; --tracking-tight and the rest are for headings and labels. Nested corners: use --radius-bar, --radius-segmented and --radius-menu on a container whose items sit a few px inside it, so its corners run parallel to theirs.',
-    out:t=>fontNote()+block(':root',base(t))+'\n\n'+`@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"])',t.dark,'dark').replace(/^/gm,'  ')}\n}\n\n`+block(':root[data-theme="dark"]',t.dark,'dark')},
+    out:t=>fontNote()+block(':root',base(t))+'\n\n'+`@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"])',keepNew(t.dark),'dark').replace(/^/gm,'  ')}\n}\n\n`+block(':root[data-theme="dark"]',keepNew(t.dark),'dark')},
   shadcn:{note:'shadcn/ui theme (Tailwind v4). Replace the :root and .dark blocks in globals.css. Your colours and shadows are mapped to shadcn’s names (shadow-2xs to shadow-2xl, inset-shadow-sm), so its components pick them up. The @theme inline block at the end writes Stylist’s exact radius sizes: keep it after shadcn’s own. Its --spacing is Stylist’s unit, so shadcn’s heights (h-9) and widths scale with it too. shadcn buttons stay rounded-md with Full: add rounded-full to them for pill controls. Letter spacing: the tracking-tighter…widest classes use Stylist’s scale; for the default, add tracking-(--tracking) to body in @layer base. Nested corners: shadcn writes these radii into its components, so swap rounded-md for rounded-(--radius-menu) on DropdownMenuContent and similar popovers, and for rounded-(--radius-segmented) on TabsList.',
-    out:t=>{const m=(c,M)=>({background:c.background,foreground:c.text,card:c.surface,'card-foreground':c.text,popover:c.surface,'popover-foreground':c.text,primary:c.accent,'primary-foreground':c['on-accent'],secondary:c.background,'secondary-foreground':c.text,muted:c.background,'muted-foreground':c['text-subdued'],accent:c.hover,'accent-foreground':c.text,
+    out:t=>{const v=n=>`var(--${n})`,m=(c,M)=>({background:v('area-page'),foreground:v('copy-neutral-awake'),card:v('area-surface'),'card-foreground':v('copy-neutral-awake'),popover:v('area-surface'),'popover-foreground':v('copy-neutral-awake'),
+      primary:v('button-area-main-action-enabled'),'primary-foreground':v('button-copy-main-action-enabled'),secondary:v('area-page'),'secondary-foreground':v('copy-neutral-awake'),muted:v('area-page'),'muted-foreground':v('copy-neutral-subdued'),accent:v('area-neutral-subdued'),'accent-foreground':v('copy-neutral-awake'),
       // support from neutrals: secondary buttons and badges on the subtle shade with its text; hovered menu items on soft
-      ...(fromNeutrals()?{secondary:c['support-5'],'secondary-foreground':c['support-text'],accent:c['support-soft'],'accent-foreground':c.text}:{}),destructive:c.destructive,border:c.border,input:c.border,ring:c.focus,'chart-1':c['accent-9'],'chart-2':c['support-9'],'chart-3':c['accent-7'],'chart-4':c['support-7'],'chart-5':c['gray-9'],...shadcnShadows(c,M)});
-      // Stylist-only tokens that app tokens point to ride along with a stylist- prefix, so app-tokens.css can reference them
-      // shadcn's own names, and the Stylist names it writes as they are (corners, nested corners, letter spacing, icons)
+      ...(fromNeutrals()?{secondary:v('support-5'),'secondary-foreground':v('support-text'),accent:v('area-secondary-action-soft'),'accent-foreground':v('copy-neutral-awake')}:{}),destructive:v('button-area-destructive-enabled'),border:v('border-neutral-soft'),input:v('border-neutral-soft'),ring:c.focus,'chart-1':v('accent-9'),'chart-2':v('support-9'),'chart-3':v('accent-7'),'chart-4':v('support-7'),'chart-5':v('gray-9'),...shadcnShadows(c,M)});
+      // 3.0: shadcn's names point at Stylist's tokens, which are written under their own names (no --stylist- prefix);
+      // the ones shadcn already has a name for (and corners, letter spacing, icons, written as they are) aren't repeated
       const same=k=>/^(radius-(xs|sm|md|lg|xl|2xl|3xl|4xl|bar|segmented|menu)|tracking(-\w+)?|icon-stroke)$/.test(k);
-      const shName=n=>SHAD[n]||{focus:'ring','font-ui':'font-sans','font-mono':'font-mono'}[n]||(same(n)?n:'stylist-'+n);
-      const ex=(t,dark)=>extras(t,dark,k=>!shName(k).startsWith('stylist-'),shName);
+      const shName=n=>SHAD[n]||{focus:'ring','font-ui':'font-sans','font-mono':'font-mono'}[n]||n;
+      const ex=(t,dark)=>extras(t,dark,k=>shName(k)!==k||same(k),shName);
       return fontNote()+block(':root',{radius:t.radius.lg+'px',...m(t.light,'light'),'font-sans':t.font.ui,'font-mono':t.font.mono,...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),tracking:emS(t.track.base),...ex(t,false)})+'\n\n'+block('.dark',{...m(t.dark,'dark'),...ex(t,true)},'dark')+'\n\n'+block('@theme inline',{...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),...nestVars(t),spacing:rem(t.unit),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))})}},
   radix:{get note(){const {a,s:p}=radixNames();return `Radix Themes. Load after @radix-ui/themes/styles.css and use <Theme accentColor="${a}" grayColor="gray">.${isBlack()?' Black is Radix’s gray accent: Stylist writes its black steps onto that Theme’s accent scale, and components with color="gray" stay gray.':''} ${fromNeutrals()?` Support from neutrals: the ${p} scale holds stronger shades of the greys (use color="${p}" for it).`:''} Stylist rewrites the ${isBlack()?'':a+', '}${p} and gray scales (with alpha steps), backgrounds, fonts, shadows 1–6, space 1–9, letter spacing (the default and each text size’s step, shifted by Stylist’s Tracking) and the radius factor, so the Theme's radius prop no longer matters. Dark mode: Radix's .dark / .dark-theme classes. Nested corners: Radix works them out itself from the radius factor, so Stylist’s nested radii aren’t written here.`},
     out:t=>radixCSS(t)},
@@ -2747,7 +2762,7 @@ function appExpr(d,m,tg){if(d.ref){const v=`var(--${outName(tg,d.ref)})`;return 
 function resolveApp(d,m,c){if(d.ref){const v=c[d.ref];if(v==null)return 'transparent';return (d.pct??100)<100?`color-mix(in oklab, ${v} ${d.pct}%, transparent)`:v}return d[m]??d.light}
 const coreNames=()=>Object.keys(derive('light'));
 // ---- writing ----
-function aliasCSS(tg){if(tg==='json'||!TOKEN_RENAMES.length)return '';
+function aliasCSS(tg){if(tg!=='css'||!TOKEN_RENAMES.length)return '';  // shadcn and Radix never had the older Stylist names
   return `\n\n/* Older names, kept so app code written for an older Stylist keeps working. Switch to the new names when convenient. */\n${tg==='radix'?RT:':root'} {\n${TOKEN_RENAMES.map(r=>`  --${outName(tg,r.from)}: var(--${outName(tg,r.to)});`).join('\n')}\n}\n`}
 function coreCSS(tg){return `/* Generated by Stylist ${VERSION} · ${APP.name} · ${TGT[tg]}. Don't edit by hand: change it in Stylist. Custom tokens go in app-tokens.css. */\n`+(t=>FMT[tg].out(t)+(tg==='json'?'':motionCSS(t,tg)))(tokens())+aliasCSS(tg)}
 function appCSS(tg){
@@ -2759,6 +2774,10 @@ function appCSS(tg){
   return s;
 }
 // ---- reading ----
+// a snapshot with every var(--x) worked out, for comparing values across versions (3.0 points library names at tokens)
+function resolveSnap(s){const o={light:{},dark:{}},get=(m,k,d=0)=>{const x=(s[m]||{})[k]??s.light[k];if(x==null||d>8)return x;
+    const y=x.replace(/var\(--([\w-]+)\)/g,(w,n)=>{const r=get(m,n,d+1);return r??w});return /^(oklch\([^/()]*\)|#[0-9a-f]{6})$/i.test(y)?hx(toRGB(y)):y};  // one colour: compared as hex
+  for(const m of ['light','dark'])for(const k of new Set([...Object.keys(s.light||{}),...Object.keys(s[m]||{})]))o[m][k]=get(m,k);return o}
 function parseCSS(s){const o={light:{},dark:{}};s=s.replace(/\/\*[\s\S]*?\*\//g,'');
   for(const m of s.matchAll(/([^{}]+)\{([^{}]*)\}/g)){const sel=m[1].split(';').pop().trim();
     const role=[':root',RX_LIGHT,RT,RX_BLACK,'@theme','@theme inline'].includes(sel)?'light':[':root[data-theme="dark"]','.dark',RX_DARK,RT_DARK,RX_BLACK_DARK].includes(sel)?'dark':null;if(!role)continue;

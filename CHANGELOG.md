@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0 (in progress) · Upgrading
+## 3.0 · Upgrading
 When an app's files move to 3.0, these values change on purpose; export.py lists them under **Changed on purpose in 3.0**, apart from anything else (`CHANGED_IN` in `02-app-layer.js`):
 - **Hover** is step 4 in light mode too (was 3), as in dark and Radix's step jobs.
 - **Solid buttons:** `--accent` and `--destructive` use the Tailwind 700 shade (hover halfway to 800) with white labels, in light and dark. In dark mode they used to be a lighter shade with a dark label. shadcn's `--primary` and Radix's accent steps 9 and 10 follow. The black accent doesn't change.
@@ -8,6 +8,9 @@ When an app's files move to 3.0, these values change on purpose; export.py lists
 - **Scrim:** black at 70% in light and dark (was 40% and 60%).
 - **Dark-mode cards** at the default Containers tint sit on gray-2, with your neutrals' warmth (they were the same lightness with no warmth).
 - **Smallest corner (`xs`)** is 2px at the default (was 3px), Tailwind's size.
+- **New names, older ones kept:** `--text`, `--accent`, `--surface`, `--hover`, `--scrim` and the other role names now point at the new semantic and component tokens (`--copy-neutral-awake`, `--button-area-main-action-enabled`, `--area-surface`…). In Plain CSS they keep working as aliases at the end of the theme file; export.py lists where your code still uses them, so you can switch when convenient.
+- **shadcn and Radix:** their names now point at Stylist's tokens (`--primary: var(--button-area-main-action-enabled)`), and every Stylist token is written under its own name: the `--stylist-` prefix is gone. If your code uses a `--stylist-…` name, export.py lists it with its new name. In Radix, Stylist tokens named like Radix's own scales (`--space-1…9`, red, amber, green, sky) keep the prefix, so Radix's own spacing and status colours don't change.
+- **Version:** Stylist 3.0, framework 9. Packages from 2.0 open and upgrade with only the changes above.
 
 ## 30 Dec 2026 · new primitives for 3.0
 - **Info colour:** `--info`, from Tailwind's sky, with `-hover`, `on-info`, `-soft`, `-text` and `-border`, like the other status colours.

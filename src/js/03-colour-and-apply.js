@@ -79,7 +79,7 @@ function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':onScale(c,c.backgro
     UI_BORDER.forEach((k,i)=>o[`border-${r}-${k}`]=v(f+'-'+(i+5)));
     for(const el of ['copy','icon'])if(UI_TEXT[el].includes(r)){
       if(r==='neutral')Object.assign(o,{[el+'-neutral-subdued']:v('gray-11'),[el+'-neutral-awake']:v('gray-12'),[el+'-neutral-contrasted']:v('gray-1')});
-      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:v(UI_ON[r])})}}
+      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:c[UI_ON[r]]})}}
   return o}
 // Component tokens (3.0, 30 Dec 2026): component-element-role-state, pointing straight at primitives so each component can
 // be tuned on its own. Solid buttons (main-action, destructive) use the family's Tailwind shades in both modes with white
@@ -91,7 +91,7 @@ const twMid=(fam,i,sat=100)=>{const a=TW[fam][i],b=TW[fam][i+1];return ok((a[0]+
 function solidButton(o,role,fam,sat){Object.assign(o,{[`button-area-${role}-enabled`]:twShade(fam,7,sat),[`button-area-${role}-hovered`]:twMid(fam,7,sat),
   [`button-area-${role}-selected`]:twShade(fam,8,sat),[`button-area-${role}-selected-hover`]:twShade(fam,9,sat),[`button-copy-${role}-enabled`]:'var(--white)',[`button-icon-${role}-enabled`]:'var(--white)'})}
 function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('white');
-  if(isBlack())Object.assign(o,{'button-area-main-action-enabled':v('accent-9'),'button-area-main-action-hovered':v('accent-10'),'button-area-main-action-selected':v('accent-10'),'button-area-main-action-selected-hover':v('accent-11'),'button-copy-main-action-enabled':v('on-accent'),'button-icon-main-action-enabled':v('on-accent')});
+  if(isBlack())Object.assign(o,{'button-area-main-action-enabled':v('accent-9'),'button-area-main-action-hovered':v('accent-10'),'button-area-main-action-selected':v('accent-10'),'button-area-main-action-selected-hover':v('accent-11'),'button-copy-main-action-enabled':c['on-accent'],'button-icon-main-action-enabled':c['on-accent']});
   else solidButton(o,'main-action',S.fam,S.sat??100);
   solidButton(o,'destructive','red');
   Object.assign(o,{'button-area-neutral-enabled':card,'button-area-neutral-hovered':v('gray-3'),'button-area-neutral-selected':v('gray-4'),'button-area-neutral-selected-hover':v('gray-5'),
