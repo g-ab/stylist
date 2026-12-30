@@ -13,6 +13,7 @@ Stylist is a UI styling tool.
 - `export.py`: styles, restyles or upgrades an app's folder from a pasted setup, using `dist/index.html` headless (so build first). It also keeps the app's AI instructions current from `templates/agents-block.md`: change that file when the requests or steps change.
 - `tests/run.py`: the checks; `tests/sample-app/`: a real package from the current version, the app the tests open, upgrade and send.
 - `docs/interface.md`: what Stylist does, its tokens, the package format and the Cast hand-off.
+- `docs/colour-system.md`: the 3.0 colour system (primitives, semantic and component tokens, library names, older names); `docs/cast-3.0.md`: moving Cast onto 3.0.
 
 ## Before building anything
 1. **Find where gab meets it.** Name the path from the change to something a person sees or an app receives: a control
@@ -51,7 +52,7 @@ the current one, and must never change a value the app already has. To keep that
   a default in `migrate()` **that reproduces how they looked**, and add the key to `RECIPE_KEYS`.
 - **Renaming a token:** never just rename it. Add `{since, from, to}` to `TOKEN_RENAMES`: exports keep the old name
   pointing to the new one, and export.py lists app code still using it. Remove an entry only in a new major version
-  (`VERSION` 2.x), with a note in `CHANGELOG.md` under "Upgrading".
+  (e.g. 4.0), with a note in `CHANGELOG.md` under "Upgrading".
 - **Removing a token:** same as renaming (point it somewhere sensible), or a major version.
 - **Every version's packages must keep opening and upgrade unchanged:** before bumping `FRAMEWORK`, save real
   packages of the current version to `tests/fixtures/v<framework>-<library>` and add checks that upgrade every

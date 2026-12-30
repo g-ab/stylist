@@ -12,8 +12,13 @@ To run Stylist: clone https://github.com/g-ab/stylist, run `python3 build.py` in
   `python3 <stylist>/export.py <this repo> <that file>`. Logos changed in Stylist are inside it.
   If it says "on its <branch> branch (not merged yet)", check that branch out first: export.py stops on another one.
 - **"upgrade Stylist"**: run `python3 <stylist>/export.py <this repo>` (no setup), then follow its report
-  (APPLY.md, "Other requests"). The look must not change: if it lists changed tokens, show them before committing.
+  (APPLY.md, "Other requests"). The look must not change, except for the values listed under "Changed on purpose
+  in X" (a major version: show them and check light and dark mode); if it lists other changed tokens, show them
+  before committing. Switch any "--stylist-" names it lists to their new names in the same commit.
   If it lists new tokens, offer to connect them afterwards, in separate commits.
+- **New styles** use Stylist's semantic tokens (`--copy-…`, `--icon-…`, `--area-…`, `--border-…`) and component
+  tokens (`--button-…`, `--field-…`, `--menu-item-…`), not the scales or older names like `--text` or `--accent`
+  (https://github.com/g-ab/stylist/blob/main/docs/colour-system.md).
 - **components.json** lists the app's own components for Stylist's Custom tab (APPLY.md, First time, step 5):
   when a component is added or changes a lot, update its entry in the same commit.
 - **New brand files as a .zip** (Stylist's "Download brand files", for logos too big for the setup):

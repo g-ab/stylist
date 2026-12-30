@@ -40,7 +40,7 @@ changed in Stylist after it. Applying it means writing the app's Stylist files f
    components that make the app recognisable and aren't plain controls (a canvas, a card, a toolbar, a title bar…),
    up to about 8. Each entry is `{"name", "html", "css"}`:
    - `html`: a small, static snapshot of the component as the app renders it, with realistic content.
-   - `css`: the styles it needs, self-contained, using the tokens (`var(--radius-lg)`, `var(--accent)`…) wherever
+   - `css`: the styles it needs, self-contained, using the tokens (`var(--radius-lg)`, `var(--button-area-main-action-enabled)`, `var(--copy-neutral-awake)`…) wherever
      the app does. No build step, no external images or fonts (inline SVG is fine).
    - `tokens` is optional: Stylist works out which tokens each one uses.
    Keep `"app"` at the top as the app's name. Commit it on its own.
@@ -53,9 +53,17 @@ changed in Stylist after it. Applying it means writing the app's Stylist files f
     them to the user before committing. **New** tokens are fine: they're additions the app doesn't use yet.
     After committing the upgrade, **offer to connect them**: say what each new token styles and where the app
     would use it, and on a yes wire them in, one area per commit, without changing anything else.
+  - "Changed on purpose in X" (a major version, e.g. 3.0): values the new version changes deliberately, listed in
+    Stylist's CHANGELOG under "Upgrading". Show the list, check the app in light and dark mode, and commit them with
+    the upgrade. Anything under "Changed tokens" after it is unexpected: show it and ask before committing.
   - "Older token names in the app's code": names Stylist renamed. They keep working (the theme keeps the old
     name pointing to the new one); offer to switch them, in a separate commit.
+  - "--stylist- names in the app's code" (shadcn and Radix, since 3.0): these are no longer written; each token
+    goes by its own name now. Switch each to the name shown, in the same commit as the upgrade, or it stops working.
   Commit as "Upgrade Stylist to Y" with what's new.
+- **Writing new styles:** use the semantic tokens (`--copy-…`, `--icon-…`, `--area-…`, `--border-…`, by role and
+  relevance) and, for buttons, fields, menus, overlays and snackbars, the component tokens (`--button-area-main-action-hovered`…);
+  not the scales (`--gray-7`) or the older role names (`--text`, `--accent`). Stylist's `docs/colour-system.md` lists them.
 - **A brand .zip** (Stylist's "Download brand files"): replace the files in the app's `brand/` with it.
 - **The app gets a new component, or one changes a lot:** update its entry in `components.json` in the same
   commit (First time, step 5), so Stylist's Custom tab stays true to the app.
