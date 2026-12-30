@@ -2279,9 +2279,10 @@ function grayScale(D){
 }
 // core tokens only: app tokens are stripped (they live in the app layer)
 function derive(m){
-  const c=deriveRaw(m);for(const k of RESERVED)delete c[k];Object.assign(c,alphaSteps(c),uiTokens(c));
+  const c=deriveRaw(m);for(const k of RESERVED)delete c[k];
   const D=m==='dark',g=grayScale(D);
   if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (neutral in dark); 100 = twice today's tint
+  Object.assign(c,alphaSteps(c),uiTokens(c));
   Object.assign(c,shadowSet(D,g));
   {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-border'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
   return c;
@@ -2329,7 +2330,10 @@ const UI_AREA=['light','soft','subdued','awake','heavy'],UI_BORDER=['light','sof
 function seeThrough(v,page){const t=toRGB(v),b=toRGB(page),lin=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4,Y=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]);
   const yb=Y(b);for(let a=30;a<=100;a++){const m=t.map((x,i)=>x*a/100+b[i]*(1-a/100)),y=Y(m),r=(Math.max(y,yb)+.05)/(Math.min(y,yb)+.05);
     if(r>=4.6)return a>=100?v:hx(t)+Math.round(a/100*255).toString(16).padStart(2,'0')}return v}
-function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':v('background'),'area-surface':v('surface')};
+// page and cards point at the core step their colour is (gray-2 page in light, gray-1 in dark; white or a gray step for cards);
+// a card colour the Containers tint makes between steps stays that colour
+const onScale=(c,x)=>{const h=hx(toRGB(x));if(h===hx(toRGB(c.white)))return 'var(--white)';for(let i=1;i<=12;i++)if(hx(toRGB(c['gray-'+i]))===h)return `var(--gray-${i})`;return x};
+function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':onScale(c,c.background),'area-surface':onScale(c,c.surface)};
   for(const [r,f] of Object.entries(UI_ROLES)){
     UI_AREA.forEach((k,i)=>o[`area-${r}-${k}`]=v(f+'-'+(i+2)));
     UI_BORDER.forEach((k,i)=>o[`border-${r}-${k}`]=v(f+'-'+(i+5)));

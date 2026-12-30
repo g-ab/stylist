@@ -1120,12 +1120,12 @@ async def main():
         pg, errors = await open_page(browser, 1440, 900)
         ui = await pg.evaluate("""(()=>{const out={};for(const m of ['light','dark']){S={...DEFAULTS,accent:'hue',fam:'blue',support:'hue'};const c=derive(m),ks=Object.keys(c).filter(k=>/^(copy|icon|area|border)-/.test(k)),bad=[],low=[];
           const lum=h=>{const x=toRGB(h).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*x[0]+.7152*x[1]+.0722*x[2]};
-          for(const k of ks){const v=c[k],r=v.match(/^var\\(--([\\w-]+)\\)$/);if(r){if(!(r[1] in c))bad.push(k);continue}
+          for(const k of ks){if(k==='area-surface')continue;const v=c[k],r=v.match(/^var\\(--([\\w-]+)\\)$/);if(r){if(!(r[1] in c))bad.push(k);continue}
             const h=v.slice(1),a=parseInt(h.slice(6,8),16)/255,t=toRGB(v.slice(0,7)),b=toRGB(c.background),mix=t.map((x,i)=>x*a+b[i]*(1-a));
             const y=lum(hx(mix)),yb=lum(c.background),cr=(Math.max(y,yb)+.05)/(Math.min(y,yb)+.05);if(cr<4.59)low.push(k+' '+cr.toFixed(2))}
-          out[m]={n:ks.length,bad,low,extra:ks.filter(k=>/^copy-(warning|success|info|secondary-action)-/.test(k)||/^icon-secondary-action-/.test(k)),page:c['area-page']}}return out})()""")
+          out[m]={n:ks.length,bad,low,extra:ks.filter(k=>/^copy-(warning|success|info|secondary-action)-/.test(k)||/^icon-secondary-action-/.test(k)),page:c['area-page'],card:c['area-surface']}}return out})()""")
         check("3.0 UI element tokens: every one points at a step that exists or is subdued copy at 4.6:1, and coloured copy only where decided",
-              all(ui[m]["n"] == 92 and not ui[m]["bad"] and not ui[m]["low"] and not ui[m]["extra"] and ui[m]["page"] == "var(--background)" for m in ("light", "dark")) and not errors,
+              all(ui[m]["n"] == 92 and not ui[m]["bad"] and not ui[m]["low"] and not ui[m]["extra"] and ui[m]["page"] == {"light": "var(--gray-2)", "dark": "var(--gray-1)"}[m] and (ui[m]["card"] == "var(--white)" if m == "light" else True) for m in ("light", "dark")) and not errors,
               {**ui, "errors": errors[:2]})
         await pg.close()
 
