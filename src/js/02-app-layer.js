@@ -11,6 +11,16 @@ const FRAMEWORK_NOTES={8:'Stylist 2.0, the first release: status colours (destru
 // Exports keep each old name pointing to the new one, so app code written for an older version keeps working;
 // export.py lists where the app's code still uses an old name. Remove an entry only in a new major version.
 const TOKEN_RENAMES=[];
+// Values that change on purpose when an app's files move to a version (CHANGELOG, "Upgrading"); every other value must
+// upgrade unchanged. 3.0: hover on step 4, scrim 70%, dark cards on gray-2, focus on main-action 11, solid main-action and
+// destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
+const CHANGED_IN={'3.0':['hover','scrim','surface','focus','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
+const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
+  radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
+function onPurpose(tg,from){const vt=s=>String(s||'0').split('.').map(Number),older=(a,b)=>{const x=vt(a),y=vt(b);return x[0]<y[0]||(x[0]===y[0]&&(x[1]||0)<(y[1]||0))},o=new Set();
+  for(const [v,ns] of Object.entries(CHANGED_IN))if(!from||older(from,v))for(const n of ns){o.add(outName(tg,n));o.add('stylist-'+n);(LIB_OF[tg]?.[n]||[]).forEach(x=>o.add(x))}
+  if(o.size&&tg==='radix'&&!isBlack()){const a=radixNames().a;for(const s of ['9','10','a9','a10','contrast'])o.add(`${a}-${s}`)}
+  o.label=Object.keys(CHANGED_IN).filter(v=>!from||older(from,v)).join(', ');return o}
 // Settings in files and setups (stylist.json, Send to agent, migrate.py colours) use plain names; the code keeps its short
 // ones. settingsToFile() on the way out, settingsFromFile() on the way in (sanitizeS), so both forms are read.
 // The app's own Style (appStyle) and its colour get the same names.

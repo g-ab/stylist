@@ -252,18 +252,19 @@ async def run(app_dir, setup, brand_files=(), removed=()):
         await page.goto(PAGE)
         await page.wait_for_timeout(300)
         out = await page.evaluate(
-            """async([files,setup,first,extra])=>{TOKEN_RENAMES.push(...extra);localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();
+            """async([files,setup,first,extra,wasV])=>{TOKEN_RENAMES.push(...extra);localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();
             if(!first)await openFiles(files.map(([n,t])=>new File([t],n)));
             if(APP.review.length)return {review:APP.review.map(r=>`${r.kind} --${r.v}: ${r.from??'(none)'} → ${r.to??'(none)'}`)};
             const before=first?{light:{},dark:{}}:(APP.snapshot||parseCSS(coreCSS(APP.target)));
             if(setup){const cj=migrate({stylist:1,framework:FRAMEWORK,...setup});S=settingsIn(S,cj.settings,cj.app);
               if(cj.target&&TGT[cj.target])APP.target=cj.target;if(cj.app)APP.name=cj.app;apply()}
             const pk=buildPackage(APP.target),after=pk.snap,changed=[];
+            const op=onPurpose(APP.target,wasV),purpose=[];
             for(const m of ['light','dark'])for(const k of new Set([...Object.keys(before[m]||{}),...Object.keys(after[m]||{})])){
-              const a=(before[m]||{})[k],b=(after[m]||{})[k];if(a!==b)changed.push(`${m} --${k}: ${a??'(none)'} → ${b??'(none)'}`)}
-            return {target:APP.target,files:pk.files.map(f=>[f.name,f.text]),changed,version:VERSION,framework:FRAMEWORK,notes:FRAMEWORK_NOTES,
+              const a=(before[m]||{})[k],b=(after[m]||{})[k];if(a!==b)(a!=null&&b!=null&&op.has(k)?purpose:changed).push(`${m} --${k}: ${a??'(none)'} → ${b??'(none)'}`)}
+            return {target:APP.target,files:pk.files.map(f=>[f.name,f.text]),changed,purpose,purposeIn:op.label,version:VERSION,framework:FRAMEWORK,notes:FRAMEWORK_NOTES,
               renames:TOKEN_RENAMES.map(r=>({since:r.since,old:outName(APP.target,r.from),new:outName(APP.target,r.to)}))}}""",
-            [files, {k: v for k, v in setup.items() if k != "_files"} if setup else None, first, extra],
+            [files, {k: v for k, v in setup.items() if k != "_files"} if setup else None, first, extra, was_version],
         )
         await browser.close()
     if errors:
@@ -324,7 +325,11 @@ async def run(app_dir, setup, brand_files=(), removed=()):
     changed = [c for c in out["changed"] if "(none)" not in c]
     added = [c for c in out["changed"] if c.split(": ", 1)[1].startswith("(none)")]
     removed = [c for c in out["changed"] if c.endswith("→ (none)")]
-    print("Changed tokens:" if changed else "No token values changed.")
+    if out.get("purpose"):
+        print(f"Changed on purpose in {out['purposeIn']} (CHANGELOG, Upgrading):")
+        for line in out["purpose"]:
+            print("  " + line)
+    print("Changed tokens:" if changed else ("No other token values changed." if out.get("purpose") else "No token values changed."))
     for line in changed:
         print("  " + line)
     if added:

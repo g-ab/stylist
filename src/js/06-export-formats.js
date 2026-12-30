@@ -37,7 +37,9 @@ function alphaHex(t,b){let a=0;for(let i=0;i<3;i++){const d=t[i]-b[i];if(Math.ab
   a=Math.min(1,Math.ceil(a*255)/255);if(a<=0)return hx(b)+'00';return hx(t.map((v,i)=>b[i]+(v-b[i])/a))+Math.round(a*255).toString(16).padStart(2,'0')}
 function rxScale(c,name,src,M,contrast){const bg=toRGB(c['gray-1']),o={};
   for(let i=1;i<=12;i++)o[`${name}-${i}`]=hx(toRGB(c[src+'-'+i]));
-  for(let i=1;i<=12;i++)o[`${name}-a${i}`]=alphaHex(toRGB(c[src+'-'+i]),bg);
+  const step=i=>src==='accent'&&!isBlack()&&(i===9||i===10)?c[i===9?'accent':'accent-hover']:c[src+'-'+i];  // 3.0: Radix's solid steps are the button shades
+  for(let i=9;i<=10;i++)o[`${name}-${i}`]=hx(toRGB(step(i)));
+  for(let i=1;i<=12;i++)o[`${name}-a${i}`]=alphaHex(toRGB(step(i)),bg);
   o[name+'-contrast']=contrast;o[name+'-surface']=hx(toRGB(c[src+'-'+(M==='dark'?3:2)]))+(M==='dark'?'80':'cc');
   o[name+'-indicator']=`var(--${name}-9)`;o[name+'-track']=`var(--${name}-9)`;return o}
 function radixCSS(t){const {a,s:sp}=radixNames();

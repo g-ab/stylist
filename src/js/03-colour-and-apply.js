@@ -18,10 +18,13 @@ function grayScale(D){
 function derive(m){
   const c=deriveRaw(m);for(const k of RESERVED)delete c[k];
   const D=m==='dark',g=grayScale(D);
-  if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (neutral in dark); 100 = twice today's tint
+  if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (gray-2 in dark); 100 = twice today's tint
+  if(D&&!(S.tint??0))c.surface=c['gray-2'];   // 3.0: dark cards at the default tint keep the neutrals' warmth
   Object.assign(c,alphaSteps(c),uiTokens(c));Object.assign(c,compTokens(c,D,g));
+  // 3.0: --accent and --destructive are the solid button shades (Tailwind 700 → 800, white label) in both modes
+  for(const [r,n] of [['main-action','accent'],['destructive','destructive']])if(r!=='main-action'||!isBlack())Object.assign(c,{[n]:c[`button-area-${r}-enabled`],[n+'-hover']:c[`button-area-${r}-hovered`],['on-'+n]:'#ffffff'});
   Object.assign(c,shadowSet(D,g));
-  {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-border'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
+  {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-11'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
   return c;
 }
 // containers (cards, panels, menus): their own tint, in the direction the Neutrals slider sets. The page background keeps following Neutrals.
@@ -47,10 +50,10 @@ function deriveRaw(m){
   const scales={};for(let i=1;i<=12;i++){scales['gray-'+i]=G(i);scales['accent-'+i]=A(i);scales['support-'+i]=P(i)}
   const support={support:P(9),'support-hover':P(10),'on-support':sp.on,'support-soft':P(3),'support-text':P(11),'support-border':sp.line};SRC.accent=a.src;SRC.support=sp.src;
   const ink=g.css[11];
-  const roles=D?{background:G(1),surface:G(2),hover:G(4)}:{background:G(2),surface:G(1),hover:G(3)};
+  const roles=D?{background:G(1),surface:G(2),hover:G(4)}:{background:G(2),surface:G(1),hover:G(4)};
   return {...roles,text:ink,'text-subdued':G(11),border:G(6),grid:G(3),'grid-major':G(5),axis:G(8),pencil:G(10),
     accent:A(9),'accent-hover':A(10),'on-accent':a.on,'accent-soft':A(3),'accent-text':A(11),'accent-border':a.line,...support,
-    fill:ok(g.L[11],g.C*1.6,Math.round(g.h),.05),...statusSet(D,g),scrim:D?'oklch(0 0 0 / 0.6)':'oklch(0 0 0 / 0.4)',...scales,white:'#ffffff'};  // scrim: the dim behind dialogs and side panels
+    fill:ok(g.L[11],g.C*1.6,Math.round(g.h),.05),...statusSet(D,g),scrim:'oklch(0 0 0 / 0.7)',...scales,white:'#ffffff'};  // scrim: the dim behind dialogs and side panels
 }
 // Alpha steps (gray-a1 … sky-a12): each solid step as the most see-through colour that looks the same over gray-1,
 // as Radix makes them, so a fill blends over whatever surface it sits on.

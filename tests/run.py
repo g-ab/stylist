@@ -147,8 +147,8 @@ async def main():
         fb = await pg.evaluate("""()=>{const keep={...S},o={};S.accent='black';for(const m of ['light','dark']){const D=m==='dark',g=grayScale(D),c=derive(m),
               [,l,C,h]=c.focus.match(/oklch\\(([\\d.]+) ([\\d.]+) (\\d+)/),y=Y(+l,+C,+h),[,la]=c.accent.match(/oklch\\(([\\d.]+)/);
               o[m]={paler:D?+l<+la:+l>+la,page:cr(y,g.Y[0])>=3,card:cr(y,g.Y[1])>=3}}
-            S.accent='hue';const c=derive('light');o.hue=c.focus===c['accent-border'];Object.assign(S,keep);apply();return o}""")
-        check("focus with black: paler than black, 3:1 on page and cards; a hue keeps the accent line",
+            S.accent='hue';const c=derive('light');o.hue=c.focus===c['accent-11'];Object.assign(S,keep);apply();return o}""")
+        check("focus with black: paler than black, 3:1 on page and cards; a hue uses main-action step 11 (3.0)",
               all(all(fb[m].values()) for m in ("light", "dark")) and fb["hue"], fb)
 
         # 5f. Status colours: destructive, warning and success each have the full set, readable in light and dark, whatever the accent
@@ -162,7 +162,7 @@ async def main():
         check("status colours: destructive, warning, success, each a full set, readable in light and dark", not sc, sc)
 
         sm = await pg.evaluate("()=>[derive('light').scrim,derive('dark').scrim,getComputedStyle(document.querySelector('.pv .scrim')||document.body).backgroundColor]")
-        check("scrim: black at 40% in light, 60% in dark, used by the preview's dialog", sm[0] == "oklch(0 0 0 / 0.4)" and sm[1] == "oklch(0 0 0 / 0.6)", sm)
+        check("scrim: black at 70% in light and dark (3.0), used by the preview's dialog", sm[0] == sm[1] == "oklch(0 0 0 / 0.7)", sm)
 
         # 6. Every swatch in the Tokens view copies as a hex code
         hx = await pg.evaluate("""()=>{showView('tok');const bad=[...document.querySelectorAll('#tokBody [data-copy]')].map(e=>colorHex(e.dataset.copy)).filter(h=>!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h));
@@ -726,7 +726,7 @@ async def main():
             app = Path(tmp) / "sample-app"
             shutil.copytree(root / "tests" / "sample-app", app)
             r = subprocess.run([sys.executable, str(root / "export.py"), str(app)], capture_output=True, text=True)
-            check("upgrade keeps every value (sample app)", r.returncode == 0 and "No token values changed" in r.stdout, r.stdout[-300:] + r.stderr[-200:])
+            check("upgrade keeps every value but the ones 3.0 changes on purpose (sample app)", r.returncode == 0 and ("No token values changed." in r.stdout or "No other token values changed." in r.stdout), r.stdout[-300:] + r.stderr[-200:])
             # a renamed token: the old name keeps working (alias) and the app's code that uses it is listed
             ren = [{"since": "9.9", "from": "old-surface", "to": "surface"}]
             al = await vp.evaluate("""async(ren)=>{TOKEN_RENAMES.push(...ren);S={...DEFAULTS};apply();const css=coreCSS('css'),pk=buildPackage('css');
@@ -1172,12 +1172,14 @@ async def main():
             shutil.copytree(fx, app)
             r = subprocess.run([sys.executable, str(root / "export.py"), str(app)], capture_output=True, text=True)
             before, after = tokens_of((fx / "stylist-theme.css").read_text()), tokens_of((app / "stylist-theme.css").read_text())
-            changed = sorted(k for k in before if after.get(k) != before[k])
+            sec = re.split(r"\n(?:No other|Changed tokens:)", r.stdout.split("(CHANGELOG, Upgrading):", 1)[1], maxsplit=1)[0] if "(CHANGELOG, Upgrading):" in r.stdout else ""
+            purpose = set(re.findall(r"^  (?:light|dark) (--[\w-]+):", sec, re.M))
+            changed = sorted(k for k in before if after.get(k) != before[k] and k not in purpose)
             sj0, sj1 = json.loads((fx / "stylist.json").read_text()), json.loads((app / "stylist.json").read_text())
             set_changed = sorted(k for k in sj0["settings"] if sj1["settings"].get(k) != sj0["settings"][k])
             # values, not text: headers name the version and may be reworded
             same_app = tokens_of((fx / "app-tokens.css").read_text()) == tokens_of((app / "app-tokens.css").read_text())
-            check(f"fixture {fx.name}: opens and upgrades with no value changed", r.returncode == 0 and len(before) > 50 and len(sj0["settings"]) > 10 and not changed and not set_changed and same_app,
+            check(f"fixture {fx.name}: opens and upgrades with no value changed but the ones 3.0 changes on purpose", r.returncode == 0 and len(before) > 50 and len(sj0["settings"]) > 10 and not changed and not set_changed and same_app,
                   {"exit": r.returncode, "tokens": changed[:5], "settings": set_changed, "app tokens same": same_app, "out": r.stdout[-200:] if r.returncode else ""})
 
     failed = [n for n, ok, _ in RESULTS if not ok]

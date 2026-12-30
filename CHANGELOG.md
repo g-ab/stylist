@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0 (in progress) · Upgrading
+When an app's files move to 3.0, these values change on purpose; export.py lists them under **Changed on purpose in 3.0**, apart from anything else (`CHANGED_IN` in `02-app-layer.js`):
+- **Hover** is step 4 in light mode too (was 3), as in dark and Radix's step jobs.
+- **Solid buttons:** `--accent` and `--destructive` use the Tailwind 700 shade (hover halfway to 800) with white labels, in light and dark. In dark mode they used to be a lighter shade with a dark label. shadcn's `--primary` and Radix's accent steps 9 and 10 follow. The black accent doesn't change.
+- **Focus ring:** main-action step 11 (blue-700 in light, blue-300 in dark for blue). Black keeps its palest 3:1 grey.
+- **Scrim:** black at 70% in light and dark (was 40% and 60%).
+- **Dark-mode cards** at the default Containers tint sit on gray-2, with your neutrals' warmth (they were the same lightness with no warmth).
+- **Smallest corner (`xs`)** is 2px at the default (was 3px), Tailwind's size.
+
 ## 30 Dec 2026 · new primitives for 3.0
 - **Info colour:** `--info`, from Tailwind's sky, with `-hover`, `on-info`, `-soft`, `-text` and `-border`, like the other status colours.
 - **Status scales:** red, amber, green and sky now export all 12 steps (`--red-1` … `--sky-12`), and the Tokens view shows them under Scales.
