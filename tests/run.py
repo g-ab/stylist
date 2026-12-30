@@ -1091,11 +1091,28 @@ async def main():
         res = {}
         for lib in ("shadcn", "radix"):
             css = await theme(lib); have = names(css)
-            miss = {k for k in core if k not in have and "stylist-" + k not in have and not re.fullmatch(r"(accent|support)-\d+", k)} - mapped[lib]
+            miss = {k for k in core if k not in have and "stylist-" + k not in have and not re.fullmatch(r"(accent|support)-a?\d+", k)} - mapped[lib]
             undef = {r for r in re.findall(r"var\(--([\w-]+)\)", css) if r not in have and not re.fullmatch(r"(gray|accent|[a-z]+)-a?\d+|[a-z]+-(contrast|surface|indicator|track)|radius-\d|spacing", r)}
             res[lib] = [sorted(miss), sorted(undef)]
         check("every Stylist token is in the shadcn and Radix exports (own name or --stylist-*), with no reference to an undefined token",
               all(not m and not u for m, u in res.values()) and not errors, {**res, "errors": errors[:2]})
+        await pg.close()
+
+        # 3.0 primitives (30 Dec): every status family has 12 steps, info comes from sky, white is there, every scale has 12
+        # alpha steps that look like their solid step over gray-1, and the corners go up to 4xl (24px and 32px at lg 8)
+        pg, errors = await open_page(browser, 1440, 900)
+        prim = await pg.evaluate("""(()=>{S={...DEFAULTS,radius:8};const out={};for(const m of ['light','dark']){const c=derive(m),miss=[],off=[];
+          for(const f of ['red','amber','green','sky'])for(let i=1;i<=12;i++)if(!c[f+'-'+i])miss.push(f+'-'+i);
+          for(const k of ['info','info-hover','on-info','info-soft','info-text','info-border','white'])if(!c[k])miss.push(k);
+          const bg=toRGB(c['gray-1']);
+          for(const f of ALPHA_FAMS)for(let i=1;i<=12;i++){const a=c[f+'-a'+i];if(!a){miss.push(f+'-a'+i);continue}
+            const h=a.slice(1),al=parseInt(h.slice(6,8),16)/255,rgb=[0,2,4].map(j=>parseInt(h.slice(j,j+2),16)/255),seen=rgb.map((v,j)=>v*al+bg[j]*(1-al)),want=toRGB(c[f+'-'+i]);
+            if(seen.some((v,j)=>Math.abs(v-want[j])>2.5/255))off.push(f+'-a'+i)}
+          out[m]={miss,off,info:c.info===c['sky-9']}}
+          const r=radiusScale();out.radius=[r['3xl'],r['4xl']];return out})()""")
+        check("3.0 primitives: red, amber, green and sky scales, info, white, alpha steps that match their solid steps, and 3xl/4xl corners",
+              all(not prim[m]["miss"] and not prim[m]["off"] and prim[m]["info"] for m in ("light", "dark")) and prim["radius"] == [24, 32] and not errors,
+              {**prim, "errors": errors[:2]})
         await pg.close()
 
         await browser.close()

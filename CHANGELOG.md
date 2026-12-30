@@ -1,5 +1,12 @@
 # Changelog
 
+## 30 Dec 2026 · new primitives for 3.0
+- **Info colour:** `--info`, from Tailwind's sky, with `-hover`, `on-info`, `-soft`, `-text` and `-border`, like the other status colours.
+- **Status scales:** red, amber, green and sky now export all 12 steps (`--red-1` … `--sky-12`), and the Tokens view shows them under Scales.
+- **White and see-through steps:** `--white`, and 12 alpha steps for every scale (`--gray-a1` … `--sky-a12`) that look like their solid step over the page. The Tokens view shows Gray alpha.
+- **Bigger corners:** `--radius-3xl` and `--radius-4xl` (24 and 32px at the default), with Tailwind's names.
+- Nothing points at these yet, and no existing value changes: they're the building blocks for the 3.0 semantic tokens.
+
 ## 16 Dec 2026 · every token in every export
 - **shadcn and Radix exports now carry every Stylist token**, used by your app or not: the library's own names where it has them, and `--stylist-<name>` for the rest (status colours, scrim, control heights, spacing, insets, text size, focus details, the colour scales shadcn has no name for…), in `stylist-theme.css`. Before, those were only written when your app's own tokens used them. No existing value changes.
 

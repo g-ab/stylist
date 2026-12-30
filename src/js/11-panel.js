@@ -13,7 +13,7 @@ function lensText(key){const L=APP.target,r=radiusScale(),u=unitOf(),h=hOf(),k=k
   return ({
     containers:{css:'--surface',tw:'bg-surface',shadcn:'--card · --popover',radix:'--color-panel-solid'},
     type:{css:'--font-ui · --font-mono',tw:'font-ui · font-mono',shadcn:'--font-sans · --font-mono',radix:'--default-font-family · --code-font-family'},
-    corners:{css:`--radius-xs…2xl · lg ${r.lg}px`,tw:`rounded-xs…2xl · lg ${r.lg}px`,shadcn:`--radius ${r.lg}px${S.pill?' · pill controls: add rounded-full to buttons and inputs':''}`,radix:`--radius-factor ${+(r.lg/8).toFixed(3)}${S.pill?' · full':''}`},
+    corners:{css:`--radius-xs…4xl · lg ${r.lg}px`,tw:`rounded-xs…4xl · lg ${r.lg}px`,shadcn:`--radius ${r.lg}px${S.pill?' · pill controls: add rounded-full to buttons and inputs':''}`,radix:`--radius-factor ${+(r.lg/8).toFixed(3)}${S.pill?' · full':''}`},
     shadows:{css:'--shadow-inset · raised · floating · overlay',tw:'shadow-(--shadow-raised) and so on',shadcn:'inset-shadow-sm · shadow-sm · shadow-lg · shadow-2xl',radix:'--shadow-1 … 6'},
     focus:{css:'--focus · --focus-width · --focus-offset · --focus-ring',tw:'ring-focus · --focus-ring',shadcn:'--ring (colour and strength)',radix:'--focus-8 (colour and strength)'},
     icons:{css:iconStroked()?'stylist-icons.css · --icon-stroke':'stylist-icons.tsx · weight for every icon',shadcn:iconOf().set==='lucide'?'lucide-react, shadcn’s default · stylist-icons.css':`${ICON_SETS[iconOf().set].pkg} · swap lucide-react imports · ${iconStroked()?'stylist-icons.css':'stylist-icons.tsx'}`,radix:'your own UI · Radix keeps its built-in icons in its controls'},

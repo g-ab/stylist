@@ -16,7 +16,7 @@ function grayScale(D){
 }
 // core tokens only: app tokens are stripped (they live in the app layer)
 function derive(m){
-  const c=deriveRaw(m);for(const k of RESERVED)delete c[k];
+  const c=deriveRaw(m);for(const k of RESERVED)delete c[k];Object.assign(c,alphaSteps(c));
   const D=m==='dark',g=grayScale(D);
   if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (neutral in dark); 100 = twice today's tint
   Object.assign(c,shadowSet(D,g));
@@ -49,8 +49,12 @@ function deriveRaw(m){
   const roles=D?{background:G(1),surface:G(2),hover:G(4)}:{background:G(2),surface:G(1),hover:G(3)};
   return {...roles,text:ink,'text-subdued':G(11),border:G(6),grid:G(3),'grid-major':G(5),axis:G(8),pencil:G(10),
     accent:A(9),'accent-hover':A(10),'on-accent':a.on,'accent-soft':A(3),'accent-text':A(11),'accent-border':a.line,...support,
-    fill:ok(g.L[11],g.C*1.6,Math.round(g.h),.05),...statusSet(D,g),scrim:D?'oklch(0 0 0 / 0.6)':'oklch(0 0 0 / 0.4)',...scales};  // scrim: the dim behind dialogs and side panels
+    fill:ok(g.L[11],g.C*1.6,Math.round(g.h),.05),...statusSet(D,g),scrim:D?'oklch(0 0 0 / 0.6)':'oklch(0 0 0 / 0.4)',...scales,white:'#ffffff'};  // scrim: the dim behind dialogs and side panels
 }
+// Alpha steps (gray-a1 … sky-a12): each solid step as the most see-through colour that looks the same over gray-1,
+// as Radix makes them, so a fill blends over whatever surface it sits on.
+const ALPHA_FAMS=['gray','accent','support',...Object.values(STATUS)];
+function alphaSteps(c){const bg=toRGB(c['gray-1']),o={};for(const f of ALPHA_FAMS)for(let i=1;i<=12;i++)o[f+'-a'+i]=alphaHex(toRGB(c[f+'-'+i]),bg);return o}
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
 const PV_VARS=document.createElement('div'),PV_RULE=document.head.appendChild(document.createElement('style'));PV_RULE.id='pvVars';

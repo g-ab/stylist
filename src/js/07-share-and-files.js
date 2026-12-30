@@ -10,7 +10,7 @@ $('bgColor').value=BG.color;
 $('bgColor').oninput=e=>{BG.mode='custom';BG.color=e.target.value;saveBG();apply()};
 $('bgColor').onclick=()=>{if(BG.mode!=='custom'){BG.mode='custom';saveBG();apply()}};
 // =================== app layer: files, round trip, Custom view ===================
-const PREVIEW_ALIAS={'radius-xs':'r-xs','radius-2xl':'r-2xl','radius-round':'r-round','radius-sm':'r-sm','radius-md':'r-md','radius-lg':'r-lg','radius-xl':'r-xl','text-base':'fs',control:'ctl'};
+const PREVIEW_ALIAS={'radius-xs':'r-xs','radius-2xl':'r-2xl','radius-round':'r-round','radius-sm':'r-sm','radius-md':'r-md','radius-lg':'r-lg','radius-xl':'r-xl','radius-3xl':'r-3xl','radius-4xl':'r-4xl','text-base':'fs',control:'ctl'};
 const PREVIEW_BACK=Object.fromEntries(Object.entries(PREVIEW_ALIAS).map(([k,v])=>[v,k]));
 const TGT={css:'Plain CSS',shadcn:'shadcn',radix:'Radix Themes'}; // Tailwind on its own was dropped: Stylist exports styles, and shadcn already carries the Tailwind parts
 const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

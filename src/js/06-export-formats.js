@@ -61,7 +61,7 @@ const FMT={
       ...(fromNeutrals()?{secondary:c['support-5'],'secondary-foreground':c['support-text'],accent:c['support-soft'],'accent-foreground':c.text}:{}),destructive:c.destructive,border:c.border,input:c.border,ring:c.focus,'chart-1':c['accent-9'],'chart-2':c['support-9'],'chart-3':c['accent-7'],'chart-4':c['support-7'],'chart-5':c['gray-9'],...shadcnShadows(c,M)});
       // Stylist-only tokens that app tokens point to ride along with a stylist- prefix, so app-tokens.css can reference them
       // shadcn's own names, and the Stylist names it writes as they are (corners, nested corners, letter spacing, icons)
-      const same=k=>/^(radius-(xs|sm|md|lg|xl|2xl|bar|segmented|menu)|tracking(-\w+)?|icon-stroke)$/.test(k);
+      const same=k=>/^(radius-(xs|sm|md|lg|xl|2xl|3xl|4xl|bar|segmented|menu)|tracking(-\w+)?|icon-stroke)$/.test(k);
       const shName=n=>SHAD[n]||{focus:'ring','font-ui':'font-sans','font-mono':'font-mono'}[n]||(same(n)?n:'stylist-'+n);
       const ex=(t,dark)=>extras(t,dark,k=>!shName(k).startsWith('stylist-'),shName);
       return fontNote()+block(':root',{radius:t.radius.lg+'px',...m(t.light,'light'),'font-sans':t.font.ui,'font-mono':t.font.mono,...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),tracking:emS(t.track.base),...ex(t,false)})+'\n\n'+block('.dark',{...m(t.dark,'dark'),...ex(t,true)},'dark')+'\n\n'+block('@theme inline',{...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),...nestVars(t),spacing:rem(t.unit),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))})}},
