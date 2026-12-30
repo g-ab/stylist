@@ -18,9 +18,13 @@ function grayScale(D){
 function derive(m){
   const c=deriveRaw(m);for(const k of RESERVED)delete c[k];
   const D=m==='dark',g=grayScale(D);
-  if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (neutral in dark); 100 = twice today's tint
+  if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (gray-2 in dark); 100 = twice today's tint
+  if(D&&!(S.tint??0))c.surface=c['gray-2'];   // 3.0: dark cards at the default tint keep the neutrals' warmth
+  Object.assign(c,alphaSteps(c),uiTokens(c));Object.assign(c,compTokens(c,D,g));
+  // 3.0: --accent and --destructive are the solid button shades (Tailwind 700 → 800, white label) in both modes
+  for(const [r,n] of [['main-action','accent'],['destructive','destructive']])if(r!=='main-action'||!isBlack())Object.assign(c,{[n]:c[`button-area-${r}-enabled`],[n+'-hover']:c[`button-area-${r}-hovered`],['on-'+n]:'#ffffff'});
   Object.assign(c,shadowSet(D,g));
-  {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-border'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
+  {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-11'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
   return c;
 }
 // containers (cards, panels, menus): their own tint, in the direction the Neutrals slider sets. The page background keeps following Neutrals.
@@ -46,11 +50,60 @@ function deriveRaw(m){
   const scales={};for(let i=1;i<=12;i++){scales['gray-'+i]=G(i);scales['accent-'+i]=A(i);scales['support-'+i]=P(i)}
   const support={support:P(9),'support-hover':P(10),'on-support':sp.on,'support-soft':P(3),'support-text':P(11),'support-border':sp.line};SRC.accent=a.src;SRC.support=sp.src;
   const ink=g.css[11];
-  const roles=D?{background:G(1),surface:G(2),hover:G(4)}:{background:G(2),surface:G(1),hover:G(3)};
+  const roles=D?{background:G(1),surface:G(2),hover:G(4)}:{background:G(2),surface:G(1),hover:G(4)};
   return {...roles,text:ink,'text-subdued':G(11),border:G(6),grid:G(3),'grid-major':G(5),axis:G(8),pencil:G(10),
     accent:A(9),'accent-hover':A(10),'on-accent':a.on,'accent-soft':A(3),'accent-text':A(11),'accent-border':a.line,...support,
-    fill:ok(g.L[11],g.C*1.6,Math.round(g.h),.05),...statusSet(D,g),scrim:D?'oklch(0 0 0 / 0.6)':'oklch(0 0 0 / 0.4)',...scales};  // scrim: the dim behind dialogs and side panels
+    fill:ok(g.L[11],g.C*1.6,Math.round(g.h),.05),...statusSet(D,g),scrim:'oklch(0 0 0 / 0.7)',...scales,white:'#ffffff'};  // scrim: the dim behind dialogs and side panels
 }
+// Alpha steps (gray-a1 … sky-a12): each solid step as the most see-through colour that looks the same over gray-1,
+// as Radix makes them, so a fill blends over whatever surface it sits on.
+const ALPHA_FAMS=['gray','accent','support',...Object.values(STATUS)];
+function alphaSteps(c){const bg=toRGB(c['gray-1']),o={};for(const f of ALPHA_FAMS)for(let i=1;i<=12;i++)o[f+'-a'+i]=alphaHex(toRGB(c[f+'-'+i]),bg);return o}
+// UI element tokens (3.0, 30 Dec 2026): element-role-relevance, each pointing at a primitive step. Elements: copy (text), icon,
+// area (any filled region), border. Area is pale fills only (light 2 … heavy 6); borders are for decoration (light 5 … awake 8).
+// Coloured copy only for neutral, main-action and destructive; coloured icons for every status too. Subdued colour copy is
+// step 11 at the most see-through strength that still reads at 4.6:1 on the page. Contrasted: copy and icons on a solid fill.
+const UI_ROLES={neutral:'gray','main-action':'accent','secondary-action':'support',destructive:'red',warning:'amber',success:'green',info:'sky'};
+const UI_ON={'main-action':'on-accent',destructive:'on-destructive',warning:'on-warning',success:'on-success',info:'on-info'};
+const UI_TEXT={copy:['neutral','main-action','destructive'],icon:['neutral','main-action','destructive','warning','success','info']};
+const UI_AREA=['light','soft','subdued','awake','heavy'],UI_BORDER=['light','soft','subdued','awake'];
+function seeThrough(v,page){const t=toRGB(v),b=toRGB(page),lin=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4,Y=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]);
+  const yb=Y(b);for(let a=30;a<=100;a++){const m=t.map((x,i)=>x*a/100+b[i]*(1-a/100)),y=Y(m),r=(Math.max(y,yb)+.05)/(Math.min(y,yb)+.05);
+    if(r>=4.6)return a>=100?v:hx(t)+Math.round(a/100*255).toString(16).padStart(2,'0')}return v}
+// page and cards point at the core step their colour is (gray-2 page in light, gray-1 in dark; white or a gray step for cards);
+// a card colour the Containers tint makes between steps stays that colour
+const onScale=(c,x)=>{const h=hx(toRGB(x));if(h===hx(toRGB(c.white)))return 'var(--white)';for(let i=1;i<=12;i++)if(hx(toRGB(c['gray-'+i]))===h)return `var(--gray-${i})`;return x};
+function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':onScale(c,c.background),'area-surface':onScale(c,c.surface)};
+  for(const [r,f] of Object.entries(UI_ROLES)){
+    UI_AREA.forEach((k,i)=>o[`area-${r}-${k}`]=v(f+'-'+(i+2)));
+    UI_BORDER.forEach((k,i)=>o[`border-${r}-${k}`]=v(f+'-'+(i+5)));
+    for(const el of ['copy','icon'])if(UI_TEXT[el].includes(r)){
+      if(r==='neutral')Object.assign(o,{[el+'-neutral-subdued']:v('gray-11'),[el+'-neutral-awake']:v('gray-12'),[el+'-neutral-contrasted']:v('gray-1')});
+      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:c[UI_ON[r]]})}}
+  return o}
+// Component tokens (3.0, 30 Dec 2026): component-element-role-state, pointing straight at primitives so each component can
+// be tuned on its own. Solid buttons (main-action, destructive) use the family's Tailwind shades in both modes with white
+// labels: enabled 700, hovered halfway to 800, selected 800, selected-hover 900 (main-action follows Muted–Vivid; the black
+// accent keeps its own black steps). Neutral buttons are white (gray-2 in dark) with a gray-8 border; ghost, outlined and menu
+// items take the see-through gray-a2 / a3 / a5. Disabled is the whole component at --opacity-disabled.
+const twShade=(fam,i,sat=100)=>{const [l,c,h]=TW[fam][i];return ok(l,c*sat/100,h)};
+const twMid=(fam,i,sat=100)=>{const a=TW[fam][i],b=TW[fam][i+1];return ok((a[0]+b[0])/2,(a[1]+b[1])/2*sat/100,Math.round((a[2]+b[2])/2*10)/10)};
+function solidButton(o,role,fam,sat){Object.assign(o,{[`button-area-${role}-enabled`]:twShade(fam,7,sat),[`button-area-${role}-hovered`]:twMid(fam,7,sat),
+  [`button-area-${role}-selected`]:twShade(fam,8,sat),[`button-area-${role}-selected-hover`]:twShade(fam,9,sat),[`button-copy-${role}-enabled`]:'var(--white)',[`button-icon-${role}-enabled`]:'var(--white)'})}
+function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('white');
+  if(isBlack())Object.assign(o,{'button-area-main-action-enabled':v('accent-9'),'button-area-main-action-hovered':v('accent-10'),'button-area-main-action-selected':v('accent-10'),'button-area-main-action-selected-hover':v('accent-11'),'button-copy-main-action-enabled':c['on-accent'],'button-icon-main-action-enabled':c['on-accent']});
+  else solidButton(o,'main-action',S.fam,S.sat??100);
+  solidButton(o,'destructive','red');
+  Object.assign(o,{'button-area-neutral-enabled':card,'button-area-neutral-hovered':v('gray-3'),'button-area-neutral-selected':v('gray-4'),'button-area-neutral-selected-hover':v('gray-5'),
+    'button-border-neutral-enabled':v('gray-8'),'button-copy-neutral-enabled':v('gray-12'),'button-icon-neutral-enabled':v('gray-12')});
+  for(const k of ['ghost','outlined','menu-item'])Object.assign(o,{[`${k}-area-neutral-hovered`]:v('gray-a2'),[`${k}-area-neutral-selected`]:v('gray-a3'),[`${k}-area-neutral-selected-hover`]:v('gray-a5'),[`${k}-copy-neutral-enabled`]:v('gray-12')});
+  o['outlined-border-neutral-enabled']=v('gray-8');
+  Object.assign(o,{'field-area-neutral-enabled':onScale(c,c.background),'field-border-neutral-enabled':v('gray-8'),'field-border-neutral-hovered':v('gray-11'),'field-copy-neutral-enabled':v('gray-12'),
+    'field-border-destructive-enabled':v('red-11'),'field-copy-destructive-enabled':v('red-11'),
+    'overlay-area-neutral-enabled':card,'overlay-border-neutral-enabled':v('gray-6'),
+    'snackbar-area-neutral-enabled':v('gray-12'),'snackbar-copy-neutral-enabled':v('gray-1'),'snackbar-copy-main-action-enabled':accScale(!D,grayScale(!D)).css[10],
+    'snackbar-area-main-action-hovered':D?'oklch(0 0 0 / 0.08)':'oklch(1 0 0 / 0.12)','scrim-area-neutral-enabled':'oklch(0 0 0 / 0.7)','opacity-disabled':'0.45'});
+  return o}
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
 const PV_VARS=document.createElement('div'),PV_RULE=document.head.appendChild(document.createElement('style'));PV_RULE.id='pvVars';

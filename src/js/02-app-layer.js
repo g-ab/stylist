@@ -1,16 +1,35 @@
 // ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and fixed values, never component code ----
 const SCHEMA=2;     // stylist.json format version. 2 (Stylist 2.0): plain setting names (SETTING_NAMES)
-const FRAMEWORK=8;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. 8 (Stylist 2.0): + status colours, scrim; plainer token and setting names. Bump when a property is added (e.g. shadows) and fill its default in migrate().
+const FRAMEWORK=9;  // what Stylist can style. 1: colour, typeface, corners, density. 2: + container tint, shadows. 3: + control heights, focus. 4: + icon set. 5: + letter spacing. 6: + black accent. 7: + support from neutrals. 8 (Stylist 2.0): + status colours, scrim; plainer token and setting name. 9 (Stylist 3.0): + semantic and component tokens on the primitives, info, alpha stepss. Bump when a property is added (e.g. shadows) and fill its default in migrate().
 // Stylist's version: <major>.<minor>, 2.0 being the first release (framework 8). Bump the minor with FRAMEWORK, and also
 // when a token is renamed; the major only for a change that breaks apps (CLAUDE.md, "Rules that keep upgrades safe").
 // Shown in the header and written into every app's files (stylist.json, the theme's header), so an upgrade knows where it starts.
-const VERSION='2.0';
+const VERSION='3.0';
 // what each framework added: an upgrade lists what's new since the app's version
-const FRAMEWORK_NOTES={8:'Stylist 2.0, the first release: status colours (destructive, warning, success), a scrim, and plainer token and setting names. Files from before 2.0 aren’t translated: re-send your setup from Stylist'}; // framework → what it added
+const FRAMEWORK_NOTES={8:'Stylist 2.0, the first release: status colours (destructive, warning, success), a scrim, and plainer token and setting names. Files from before 2.0 aren’t translated: re-send your setup from Stylist',
+  9:'Stylist 3.0: semantic tokens (copy, icon, area, border by role and relevance) and component tokens (buttons, field, menu item, overlay, snackbar, scrim) on the primitives, an info colour, status scales and alpha steps. Older role names (--text, --accent…) point at the new ones; a few values change on purpose (CHANGELOG, Upgrading)'}; // framework → what it added
 // Tokens renamed over time, e.g. {since:'2.1',from:'surface',to:'card'} (Stylist's own names, no --).
 // Exports keep each old name pointing to the new one, so app code written for an older version keeps working;
 // export.py lists where the app's code still uses an old name. Remove an entry only in a new major version.
-const TOKEN_RENAMES=[];
+// 3.0 renames: each older role name now points at the semantic or component token with the same value. Plain CSS keeps the
+// older names as aliases (aliasCSS); shadcn and Radix never had them (they got library names or --stylist-*).
+const TOKEN_RENAMES=Object.entries({background:'area-page',surface:'area-surface',text:'copy-neutral-awake','text-subdued':'copy-neutral-subdued',
+  border:'border-neutral-soft',hover:'area-neutral-subdued',accent:'button-area-main-action-enabled','accent-hover':'button-area-main-action-hovered',
+  'on-accent':'button-copy-main-action-enabled','accent-soft':'area-main-action-soft','accent-text':'copy-main-action-awake','support-soft':'area-secondary-action-soft',
+  destructive:'button-area-destructive-enabled','destructive-hover':'button-area-destructive-hovered','on-destructive':'button-copy-destructive-enabled',
+  'destructive-soft':'area-destructive-soft','destructive-text':'copy-destructive-awake','warning-soft':'area-warning-soft','success-soft':'area-success-soft',
+  'info-soft':'area-info-soft',scrim:'scrim-area-neutral-enabled'}).map(([from,to])=>({since:'3.0',from,to}));
+const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
+// Values that change on purpose when an app's files move to a version (CHANGELOG, "Upgrading"); every other value must
+// upgrade unchanged. 3.0: hover on step 4, scrim 70%, dark cards on gray-2, focus on main-action 11, solid main-action and
+// destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
+const CHANGED_IN={'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
+const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
+  radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
+function onPurpose(tg,from){const vt=s=>String(s||'0').split('.').map(Number),older=(a,b)=>{const x=vt(a),y=vt(b);return x[0]<y[0]||(x[0]===y[0]&&(x[1]||0)<(y[1]||0))},o=new Set();
+  for(const [v,ns] of Object.entries(CHANGED_IN))if(!from||older(from,v))for(const n of ns){o.add(outName(tg,n));o.add('stylist-'+n);(LIB_OF[tg]?.[n]||[]).forEach(x=>o.add(x))}
+  if(o.size&&tg==='radix'&&!isBlack()){const a=radixNames().a;for(const s of ['9','10','a9','a10','contrast','indicator','track'])o.add(`${a}-${s}`)}
+  o.label=Object.keys(CHANGED_IN).filter(v=>!from||older(from,v)).join(', ');return o}
 // Settings in files and setups (stylist.json, Send to agent, migrate.py colours) use plain names; the code keeps its short
 // ones. settingsToFile() on the way out, settingsFromFile() on the way in (sanitizeS), so both forms are read.
 // The app's own Style (appStyle) and its colour get the same names.
@@ -53,7 +72,7 @@ const saveApp=()=>{try{localStorage.setItem('stylist.app.v1',JSON.stringify(APP)
 // names in each target: shadcn renames some core tokens; Stylist-only tokens get a stylist- prefix there
 const SHAD={background:'background',text:'foreground',surface:'card','text-subdued':'muted-foreground',border:'border',destructive:'destructive',accent:'primary','on-accent':'primary-foreground',hover:'accent'};
 const SHAD_BACK={...Object.fromEntries(Object.entries(SHAD).map(([k,v])=>[v,k])),radius:'radius-lg','font-sans':'font-ui','font-mono':'font-mono',tracking:'tracking',...Object.fromEntries(['tighter','tight','normal','wide','wider','widest'].map(k=>['tracking-'+k,'tracking-'+k]))};
-const outName=(tg,n)=>tg==='shadcn'?(SHAD[n]||'stylist-'+n):tg==='radix'?rxOut(n):n;
+const outName=(tg,n)=>tg==='shadcn'?(SHAD[n]||n):tg==='radix'?rxOut(n):n;
 // Radix Themes: Stylist's accent and support take over the nearest Radix colour names; grays override --gray-*
 const RX={red:'red',orange:'orange',amber:'amber',yellow:'yellow',lime:'lime',green:'green',emerald:'jade',teal:'teal',cyan:'cyan',sky:'sky',blue:'blue',indigo:'indigo',violet:'violet',purple:'purple',fuchsia:'plum',pink:'pink',rose:'ruby'};
 // black: Radix's own no-hue accent, gray (radixCSS writes the black steps onto that Theme's --accent-*, never onto --gray-*)
@@ -63,9 +82,13 @@ const RX_LIGHT=':root, .light, .light-theme',RX_DARK='.dark, .dark-theme',RT='.r
 // [data-accent-color='gray'] → --gray-*). A component with color="gray" inside sets the attribute itself and stays plain gray.
 const RX_BLACK='.radix-themes[data-accent-color="gray"]',RX_BLACK_DARK='.dark .radix-themes[data-accent-color="gray"], .dark-theme .radix-themes[data-accent-color="gray"], .radix-themes.dark[data-accent-color="gray"], .radix-themes.dark-theme[data-accent-color="gray"]';
 const RX_BACK={'color-background':'background','color-panel-solid':'surface','accent-contrast':'on-accent','default-font-family':'font-ui','code-font-family':'font-mono','radius-factor':'radius-factor','radius-full':'radius-round','default-letter-spacing':'tracking'};
-function rxOut(n){if(/^(gray|accent)-\d+$/.test(n))return n;const m=n.match(/^support-(\d+)$/);if(m)return radixNames().s+'-'+m[1];
-  return {background:'color-background',surface:'color-panel-solid','on-accent':'accent-contrast'}[n]||'stylist-'+n}
-const inName=(tg,v)=>tg==='shadcn'||tg==='radix'?(v.startsWith('stylist-')?v.slice(8):(tg==='shadcn'?SHAD_BACK:RX_BACK)[v]||null):v;
+function rxOut(n){if(/^(gray|accent)-a?\d+$/.test(n))return n;const m=n.match(/^support-(a?\d+)$/);if(m)return radixNames().s+'-'+m[1];
+  return {background:'color-background',surface:'color-panel-solid','on-accent':'accent-contrast'}[n]||(RX_TAKEN(n)?'stylist-'+n:n)}
+// names Radix uses for its own scales: Stylist's tokens of the same name keep the stylist- prefix there, so Radix's spacing and
+// status colours stay its own
+const RX_TAKEN=n=>/^(space-\d+|(red|amber|green|sky)-a?\d+)$/.test(n);
+let KNOWN=null;const known=v=>(KNOWN||(KNOWN=new Set(Object.keys(derive('light'))))).has(v);
+const inName=(tg,v)=>tg==='shadcn'||tg==='radix'?(v.startsWith('stylist-')?v.slice(8):(tg==='shadcn'?SHAD_BACK:RX_BACK)[v]||(known(v)?v:null)):v;
 let BG={mode:'white',color:'#f3efe8'};try{const b=JSON.parse(localStorage.getItem('stylist.bg.v1')||'null');if(b)BG={...BG,...b}}catch(e){}
 const saveBG=()=>{try{localStorage.setItem('stylist.bg.v1',JSON.stringify(BG))}catch(e){}};
 function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)<.18}

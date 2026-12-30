@@ -87,8 +87,10 @@ async def main():
         bx = await pg.evaluate("""async()=>{S={...DEFAULTS,accent:'black',sat:60,warm:70,radius:12,track:{base:0.01}};apply();const l=derive('light'),d=derive('dark'),o={};
             const v=(css,sel,n)=>{const m=css.split(sel+' {')[1];return m&&(m.split('}')[0].match(new RegExp('--'+n+': ([^;]+);'))||[])[1]};
             const css=coreCSS('css'),sh=coreCSS('shadcn'),rx=coreCSS('radix');
-            o.css=v(css,':root','accent')===l.accent&&v(css,':root','on-accent')==='#ffffff'&&v(css,':root[data-theme="dark"]','accent')===d.accent;
-            o.shadcn=v(sh,':root','primary')===l.accent&&v(sh,':root','primary-foreground')==='#ffffff'&&v(sh,'.dark','primary')===d.accent&&v(sh,'.dark','primary-foreground')===d['on-accent'];
+            // 3.0: names point at tokens with var(), so compare the worked-out colours
+            const H=x=>hx(toRGB(x)),rc=resolveSnap(parseCSS(css)),rs=resolveSnap(parseCSS(sh));
+            o.css=rc.light.accent===H(l.accent)&&rc.light['on-accent']==='#ffffff'&&rc.dark.accent===H(d.accent);
+            o.shadcn=rs.light.primary===H(l.accent)&&rs.light['primary-foreground']==='#ffffff'&&rs.dark.primary===H(d.accent)&&rs.dark['primary-foreground']===H(d['on-accent']);
             const g9=hx(toRGB(l['gray-9']));
             o.radix=/accentColor="gray"/.test(FMT.radix.note)&&v(rx,RX_BLACK,'accent-9')===hx(toRGB(l.accent))&&v(rx,RX_BLACK,'accent-contrast')==='#ffffff'
               &&v(rx,RX_BLACK_DARK,'accent-9')===hx(toRGB(d.accent))&&v(rx,RX_BLACK_DARK,'accent-contrast')===d['on-accent']&&v(rx,RX_LIGHT,'gray-9')===g9&&!/--gray-9: [^;]+;[^]*--gray-9:/.test(rx.split(RT)[0].split(RX_DARK)[0]);
@@ -117,8 +119,8 @@ async def main():
             const v=(css,sel,n)=>{const m=css.split(sel+' {')[1];return m&&(m.split('}')[0].match(new RegExp('--'+n+': ([^;]+);'))||[])[1]};
             const css=coreCSS('css'),sh=coreCSS('shadcn'),rx=coreCSS('radix'),{s:rn}=radixNames();
             o.css=v(css,':root','support')===l.support&&v(css,':root','support-text')===l['support-text']&&v(css,':root','on-support')==='#ffffff'&&v(css,':root[data-theme="dark"]','support')===d.support;
-            o.shadcn=v(sh,':root','secondary')===l['support-5']&&v(sh,':root','secondary-foreground')===l['support-text']&&v(sh,':root','accent')===l['support-soft']
-              &&v(sh,'.dark','secondary')===d['support-5']&&v(sh,'.dark','accent')===d['support-soft'];
+            o.shadcn=v(sh,':root','secondary')==='var(--support-5)'&&v(sh,':root','secondary-foreground')==='var(--support-text)'&&v(sh,':root','accent')==='var(--area-secondary-action-soft)'
+              &&(r=>r.dark.secondary===hx(toRGB(d['support-5']))&&r.dark.accent===hx(toRGB(d['support-soft'])))(resolveSnap(parseCSS(sh)));
             o.radix=v(rx,RX_LIGHT,rn+'-9')===hx(toRGB(l.support))&&v(rx,RX_DARK,rn+'-9')===hx(toRGB(d.support))&&v(rx,RX_LIGHT,rn+'-contrast')==='#ffffff'&&/Support from neutrals/.test(FMT.radix.note);
             for(const tg of ['css','shadcn','radix']){const pk=buildPackage(tg);S={...DEFAULTS};apply();
               await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));o['rt_'+tg]=APP.review.length===0&&S.support==='neutrals'&&S.sup==='analogous';S={...set};apply()}
@@ -126,7 +128,7 @@ async def main():
             const hm={};for(const sup of Object.keys(SUP)){S={...DEFAULTS,id:'kiln',support:'harmony',fam:'blue',sat:70,warm:40,sup,supFam:sup==='custom'?'lime':null};apply();
               const a=JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')]),c0=derive('light');
               $('supFrom').querySelector('[data-v=neutrals]').click();const n=derive('light').support;$('supFrom').querySelector('[data-v=harmony]').click();
-              hm[sup]=a===JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')])&&n!==c0.support&&v(coreCSS('shadcn'),':root','secondary')===c0.background&&v(coreCSS('shadcn'),':root','accent')===c0.hover&&S.sup===sup}
+              hm[sup]=a===JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')])&&n!==c0.support&&v(coreCSS('shadcn'),':root','secondary')==='var(--area-page)'&&v(coreCSS('shadcn'),':root','accent')==='var(--area-neutral-subdued)'&&S.sup===sup}
             o.harmony=hm;o.ui=(()=>{S={...DEFAULTS,support:'neutrals'};apply();const a=!$('supN').hidden&&$('supHarm').hidden&&$('supN').querySelectorAll('i').length===4&&fromNeutrals();
               S={...S,support:'harmony'};apply();return a&&$('supN').hidden&&!$('supHarm').hidden})();
             return o}""")
@@ -147,8 +149,8 @@ async def main():
         fb = await pg.evaluate("""()=>{const keep={...S},o={};S.accent='black';for(const m of ['light','dark']){const D=m==='dark',g=grayScale(D),c=derive(m),
               [,l,C,h]=c.focus.match(/oklch\\(([\\d.]+) ([\\d.]+) (\\d+)/),y=Y(+l,+C,+h),[,la]=c.accent.match(/oklch\\(([\\d.]+)/);
               o[m]={paler:D?+l<+la:+l>+la,page:cr(y,g.Y[0])>=3,card:cr(y,g.Y[1])>=3}}
-            S.accent='hue';const c=derive('light');o.hue=c.focus===c['accent-border'];Object.assign(S,keep);apply();return o}""")
-        check("focus with black: paler than black, 3:1 on page and cards; a hue keeps the accent line",
+            S.accent='hue';const c=derive('light');o.hue=c.focus===c['accent-11'];Object.assign(S,keep);apply();return o}""")
+        check("focus with black: paler than black, 3:1 on page and cards; a hue uses main-action step 11 (3.0)",
               all(all(fb[m].values()) for m in ("light", "dark")) and fb["hue"], fb)
 
         # 5f. Status colours: destructive, warning and success each have the full set, readable in light and dark, whatever the accent
@@ -162,7 +164,7 @@ async def main():
         check("status colours: destructive, warning, success, each a full set, readable in light and dark", not sc, sc)
 
         sm = await pg.evaluate("()=>[derive('light').scrim,derive('dark').scrim,getComputedStyle(document.querySelector('.pv .scrim')||document.body).backgroundColor]")
-        check("scrim: black at 40% in light, 60% in dark, used by the preview's dialog", sm[0] == "oklch(0 0 0 / 0.4)" and sm[1] == "oklch(0 0 0 / 0.6)", sm)
+        check("scrim: black at 70% in light and dark (3.0), used by the preview's dialog", sm[0] == sm[1] == "oklch(0 0 0 / 0.7)", sm)
 
         # 6. Every swatch in the Tokens view copies as a hex code
         hx = await pg.evaluate("""()=>{showView('tok');const bad=[...document.querySelectorAll('#tokBody [data-copy]')].map(e=>colorHex(e.dataset.copy)).filter(h=>!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h));
@@ -726,7 +728,7 @@ async def main():
             app = Path(tmp) / "sample-app"
             shutil.copytree(root / "tests" / "sample-app", app)
             r = subprocess.run([sys.executable, str(root / "export.py"), str(app)], capture_output=True, text=True)
-            check("upgrade keeps every value (sample app)", r.returncode == 0 and "No token values changed" in r.stdout, r.stdout[-300:] + r.stderr[-200:])
+            check("upgrade keeps every value but the ones 3.0 changes on purpose (sample app)", r.returncode == 0 and ("No token values changed." in r.stdout or "No other token values changed." in r.stdout), r.stdout[-300:] + r.stderr[-200:])
             # a renamed token: the old name keeps working (alias) and the app's code that uses it is listed
             ren = [{"since": "9.9", "from": "old-surface", "to": "surface"}]
             al = await vp.evaluate("""async(ren)=>{TOKEN_RENAMES.push(...ren);S={...DEFAULTS};apply();const css=coreCSS('css'),pk=buildPackage('css');
@@ -1079,23 +1081,72 @@ async def main():
               {"light": light, "dark": dark, "back": back, "home": [home_btn, home_dark, kept], "editor": [editor, editor_back], "errors": errors[:2]})
         await ctx.close()
 
-        # every Stylist token reaches every export (16 Dec): in shadcn and Radix, the library's own name or --stylist-<name>,
+        # every Stylist token reaches every export (16 Dec; 3.0: under its own name, no --stylist- prefix): in shadcn and Radix, the library's own name or Stylist's,
         # used by the app or not; nothing in the file points at a token it doesn't define
         pg, errors = await open_page(browser, 1440, 900)
         await pg.evaluate("localStorage.clear();APP=appDefault();S={...DEFAULTS,accent:'hue',fam:'blue',support:'hue'};apply();startNew('Demo','css',0);S={...S,accent:'hue',fam:'blue',support:'hue'};apply()")
         theme = lambda lib: pg.evaluate(f"(()=>{{APP.target='{lib}';return buildPackage('{lib}').files.find(f=>f.name.endsWith('stylist-theme.css')).text}})()")
         names = lambda css: set(re.findall(r'--([\w-]+)\s*:', css))
-        core = names(await theme("css"))
+        olds = set(await pg.evaluate("TOKEN_RENAMES.map(r=>r.from)"))
+        core = names(await theme("css")) - olds
         mapped = {"shadcn": {"focus", "font-ui", "hover", "on-accent", "surface", "text", "text-subdued"},
                   "radix": {"background", "focus", "font-mono", "font-ui", "on-accent", "radius-round", "surface", "tracking"}}
         res = {}
         for lib in ("shadcn", "radix"):
             css = await theme(lib); have = names(css)
-            miss = {k for k in core if k not in have and "stylist-" + k not in have and not re.fullmatch(r"(accent|support)-\d+", k)} - mapped[lib]
+            taken = (lambda k: lib == "radix" and re.fullmatch(r"space-\d+|(red|amber|green|sky)-a?\d+", k))  # Radix's own scale names keep stylist- there
+            miss = {k for k in core if k not in have and not (taken(k) and "stylist-" + k in have) and not re.fullmatch(r"(accent|support)-a?\d+", k)} - mapped[lib]
+            miss |= {"--" + k for k in have if k.startswith("stylist-") and not taken(k[8:])} | {"old:" + k for k in olds & have - {"background", "accent", "border", "destructive"}}
             undef = {r for r in re.findall(r"var\(--([\w-]+)\)", css) if r not in have and not re.fullmatch(r"(gray|accent|[a-z]+)-a?\d+|[a-z]+-(contrast|surface|indicator|track)|radius-\d|spacing", r)}
             res[lib] = [sorted(miss), sorted(undef)]
-        check("every Stylist token is in the shadcn and Radix exports (own name or --stylist-*), with no reference to an undefined token",
+        check("every Stylist token is in the shadcn and Radix exports under its own or the library's name (no --stylist-*, no older names), with no reference to an undefined token",
               all(not m and not u for m, u in res.values()) and not errors, {**res, "errors": errors[:2]})
+        await pg.close()
+
+        # 3.0 primitives (30 Dec): every status family has 12 steps, info comes from sky, white is there, every scale has 12
+        # alpha steps that look like their solid step over gray-1, and the corners go up to 4xl (24px and 32px at lg 8)
+        pg, errors = await open_page(browser, 1440, 900)
+        prim = await pg.evaluate("""(()=>{S={...DEFAULTS,radius:8};const out={};for(const m of ['light','dark']){const c=derive(m),miss=[],off=[];
+          for(const f of ['red','amber','green','sky'])for(let i=1;i<=12;i++)if(!c[f+'-'+i])miss.push(f+'-'+i);
+          for(const k of ['info','info-hover','on-info','info-soft','info-text','info-border','white'])if(!c[k])miss.push(k);
+          const bg=toRGB(c['gray-1']);
+          for(const f of ALPHA_FAMS)for(let i=1;i<=12;i++){const a=c[f+'-a'+i];if(!a){miss.push(f+'-a'+i);continue}
+            const h=a.slice(1),al=parseInt(h.slice(6,8),16)/255,rgb=[0,2,4].map(j=>parseInt(h.slice(j,j+2),16)/255),seen=rgb.map((v,j)=>v*al+bg[j]*(1-al)),want=toRGB(c[f+'-'+i]);
+            if(seen.some((v,j)=>Math.abs(v-want[j])>2.5/255))off.push(f+'-a'+i)}
+          out[m]={miss,off,info:c.info===c['sky-9']}}
+          const r=radiusScale();out.radius=[r['3xl'],r['4xl']];return out})()""")
+        check("3.0 primitives: red, amber, green and sky scales, info, white, alpha steps that match their solid steps, and 3xl/4xl corners",
+              all(not prim[m]["miss"] and not prim[m]["off"] and prim[m]["info"] for m in ("light", "dark")) and prim["radius"] == [24, 32] and not errors,
+              {**prim, "errors": errors[:2]})
+        await pg.close()
+
+        # 3.0 UI element tokens (30 Dec): element-role-relevance; each points at a step that exists, or is subdued colour copy
+        # (step 11 see-through) that still reads at 4.6:1 on the page; coloured copy only for neutral, main-action and destructive
+        pg, errors = await open_page(browser, 1440, 900)
+        ui = await pg.evaluate("""(()=>{const out={};for(const m of ['light','dark']){S={...DEFAULTS,accent:'hue',fam:'blue',support:'hue'};const c=derive(m),ks=Object.keys(c).filter(k=>/^(copy|icon|area|border)-/.test(k)),bad=[],low=[];
+          const lum=h=>{const x=toRGB(h).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*x[0]+.7152*x[1]+.0722*x[2]};
+          for(const k of ks){if(k==='area-surface'||k.endsWith('-contrasted'))continue;const v=c[k],r=v.match(/^var\\(--([\\w-]+)\\)$/);if(r){if(!(r[1] in c))bad.push(k);continue}
+            const h=v.slice(1),a=parseInt(h.slice(6,8),16)/255,t=toRGB(v.slice(0,7)),b=toRGB(c.background),mix=t.map((x,i)=>x*a+b[i]*(1-a));
+            const y=lum(hx(mix)),yb=lum(c.background),cr=(Math.max(y,yb)+.05)/(Math.min(y,yb)+.05);if(cr<4.59)low.push(k+' '+cr.toFixed(2))}
+          out[m]={n:ks.length,bad,low,extra:ks.filter(k=>/^copy-(warning|success|info|secondary-action)-/.test(k)||/^icon-secondary-action-/.test(k)),page:c['area-page'],card:c['area-surface']}}return out})()""")
+        check("3.0 UI element tokens: every one points at a step that exists or is subdued copy at 4.6:1, and coloured copy only where decided",
+              all(ui[m]["n"] == 92 and not ui[m]["bad"] and not ui[m]["low"] and not ui[m]["extra"] and ui[m]["page"] == {"light": "var(--gray-2)", "dark": "var(--gray-1)"}[m] and (ui[m]["card"] == "var(--white)" if m == "light" else True) for m in ("light", "dark")) and not errors,
+              {**ui, "errors": errors[:2]})
+        await pg.close()
+
+        # 3.0 component tokens (30 Dec): every reference exists; white labels read at 4.5:1 on every solid button state of every
+        # Tailwind family (at full and low intensity) and on destructive; scrim is black 70% and disabled is 45%
+        pg, errors = await open_page(browser, 1440, 900)
+        cmp = await pg.evaluate("""(()=>{const lum=h=>{const x=toRGB(h).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*x[0]+.7152*x[1]+.0722*x[2]},cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+          const out={bad:[],low:[],n:0};const st=['enabled','hovered','selected','selected-hover'];
+          for(const f of Object.keys(TW))for(const sat of [100,40])for(const m of ['light','dark']){S={...DEFAULTS,accent:'hue',fam:f,sat};const c=derive(m);
+            for(const r of ['main-action','destructive'])for(const s of st){const x=cr(c[`button-area-${r}-${s}`],'#ffffff');if(x<4.5)out.low.push(`${f}@${sat} ${m} ${r} ${s} ${x.toFixed(2)}`)}}
+          S={...DEFAULTS,accent:'hue',fam:'blue'};const c=derive('light'),ks=Object.keys(c).filter(k=>/^(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim)-/.test(k));out.n=ks.length;
+          for(const k of ks){const r=String(c[k]).match(/^var\\(--([\\w-]+)\\)$/);if(r&&!(r[1] in c))out.bad.push(k)}
+          out.scrim=c['scrim-area-neutral-enabled'];out.op=c['opacity-disabled'];S={...DEFAULTS};out.black=derive('dark')['button-area-main-action-enabled'];return out})()""")
+        check("3.0 component tokens: references exist, white labels read on every solid button state of every family, scrim 70%, disabled 45%",
+              cmp["n"] == 45 and not cmp["bad"] and not cmp["low"] and cmp["scrim"] == "oklch(0 0 0 / 0.7)" and cmp["op"] == "0.45" and cmp["black"] == "var(--accent-9)" and not errors,
+              {**cmp, "errors": errors[:2]})
         await pg.close()
 
         await browser.close()
@@ -1118,21 +1169,61 @@ async def main():
     import shutil, subprocess, tempfile
     def tokens_of(css):
         return dict(re.findall(r"^\s*(--[\w-]+):\s*(.+?);\s*$", css, re.M))
+    def hexof(v):
+        """one colour as #rrggbb (oklch or hex), so the same colour written two ways compares equal"""
+        import math
+        mo = re.fullmatch(r"oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)", v.strip())
+        if re.fullmatch(r"#[0-9a-fA-F]{6}", v.strip()):
+            return v.strip().lower()
+        if not mo:
+            return v
+        L, C, H = map(float, mo.groups()); a, b = C * math.cos(math.radians(H)), C * math.sin(math.radians(H))
+        l, m_, s_ = (L + .3963377774 * a + .2158037573 * b) ** 3, (L - .1055613458 * a - .0638541728 * b) ** 3, (L - .0894841775 * a - 1.291485548 * b) ** 3
+        g = lambda x: 0 if x <= 0 else 1 if x >= 1 else (12.92 * x if x <= .0031308 else 1.055 * x ** (1 / 2.4) - .055)
+        rgb = [g(4.0767416621 * l - 3.3077115913 * m_ + .2309699292 * s_), g(-1.2684380046 * l + 2.6097574011 * m_ - .3413193965 * s_), g(-.0041960863 * l - .7034186147 * m_ + 1.707614701 * s_)]
+        return "#" + "".join(f"{round(x * 255):02x}" for x in rgb)
+    def values_of(css):
+        """--name → value per mode, every var(--x) worked out (dark falls back to light), merged as 'light'/'dark' keys."""
+        css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+        mode = {"light": {}, "dark": {}}
+        for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+            m = "dark" if ("dark" in sel or 'not([data-theme="light"])' in sel) else "light"
+            for k, v in re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", body):
+                mode[m][k] = v.strip()
+        def get(m, k, d=0):
+            x = mode[m].get(k, mode["light"].get(k))
+            if x is None or d > 8:
+                return x
+            y = re.sub(r"var\((--[\w-]+)\)", lambda w: get(m, w.group(1), d + 1) or w.group(0), x)
+            return hexof(y)
+        return {f"{m} {k}": get(m, k) for m in ("light", "dark") for k in set(mode["light"]) | set(mode[m])}
     fixtures = sorted((root / "tests" / "fixtures").glob("v*-*"))
-    check("fixtures: saved packages for Plain CSS, shadcn and Radix from 2.0 on", {f.name.split("-", 1)[1] for f in fixtures if f.name.startswith("v8-")} == {"css", "shadcn", "radix"}, [f.name for f in fixtures])
+    check("fixtures: saved packages for Plain CSS, shadcn and Radix from 2.0 (v8) and 3.0 (v9)", all({f.name.split("-", 1)[1] for f in fixtures if f.name.startswith(v + "-")} == {"css", "shadcn", "radix"} for v in ("v8", "v9")), [f.name for f in fixtures])
     for fx in fixtures:
         with tempfile.TemporaryDirectory() as tmp:
             app = Path(tmp) / fx.name
             shutil.copytree(fx, app)
             r = subprocess.run([sys.executable, str(root / "export.py"), str(app)], capture_output=True, text=True)
-            before, after = tokens_of((fx / "stylist-theme.css").read_text()), tokens_of((app / "stylist-theme.css").read_text())
-            changed = sorted(k for k in before if after.get(k) != before[k])
+            before, after = values_of((fx / "stylist-theme.css").read_text()), values_of((app / "stylist-theme.css").read_text())
+            sec = re.split(r"\n(?:No other|Changed tokens:)", r.stdout.split("(CHANGELOG, Upgrading):", 1)[1], maxsplit=1)[0] if "(CHANGELOG, Upgrading):" in r.stdout else ""
+            purpose = set(re.findall(r"^  ((?:light|dark) --[\w-]+):", sec, re.M))
+            changed = sorted(k for k in before if after.get(k) != before[k] and k not in purpose)
             sj0, sj1 = json.loads((fx / "stylist.json").read_text()), json.loads((app / "stylist.json").read_text())
             set_changed = sorted(k for k in sj0["settings"] if sj1["settings"].get(k) != sj0["settings"][k])
             # values, not text: headers name the version and may be reworded
             same_app = tokens_of((fx / "app-tokens.css").read_text()) == tokens_of((app / "app-tokens.css").read_text())
-            check(f"fixture {fx.name}: opens and upgrades with no value changed", r.returncode == 0 and len(before) > 50 and len(sj0["settings"]) > 10 and not changed and not set_changed and same_app,
+            check(f"fixture {fx.name}: opens and upgrades with no value changed but the ones 3.0 changes on purpose", r.returncode == 0 and len(before) > 50 and len(sj0["settings"]) > 10 and not changed and not set_changed and same_app,
                   {"exit": r.returncode, "tokens": changed[:5], "settings": set_changed, "app tokens same": same_app, "out": r.stdout[-200:] if r.returncode else ""})
+
+    # 3.0 dropped the --stylist- prefix in shadcn and Radix: export.py points at app code still using it, with the new name
+    with tempfile.TemporaryDirectory() as tmp:
+        app = Path(tmp) / "old-names"
+        shutil.copytree(root / "tests" / "fixtures" / "v8-shadcn", app)
+        (app / "src").mkdir()
+        (app / "src" / "app.css").write_text(".dim{background:var(--stylist-scrim)}\n.ok{color:var(--copy-neutral-awake)}\n")
+        r = subprocess.run([sys.executable, str(root / "export.py"), str(app)], capture_output=True, text=True)
+        hits = [l.strip() for l in r.stdout.splitlines() if "src/app.css" in l]
+        check("export.py lists --stylist- names left in a shadcn app's code, with their 3.0 name", r.returncode == 0 and hits == ["--stylist-scrim → --scrim-area-neutral-enabled (renamed in Stylist 3.0): src/app.css:1"], hits or r.stdout[-300:])
 
     failed = [n for n, ok, _ in RESULTS if not ok]
     print(f"\n{len(RESULTS) - len(failed)}/{len(RESULTS)} passed")

@@ -1,5 +1,27 @@
 # Changelog
 
+## 3.0 · Upgrading
+When an app's files move to 3.0, these values change on purpose; export.py lists them under **Changed on purpose in 3.0**, apart from anything else (`CHANGED_IN` in `02-app-layer.js`):
+- **Hover** is step 4 in light mode too (was 3), as in dark and Radix's step jobs.
+- **Solid buttons:** `--accent` and `--destructive` use the Tailwind 700 shade (hover halfway to 800) with white labels, in light and dark. In dark mode they used to be a lighter shade with a dark label. shadcn's `--primary` and Radix's accent steps 9 and 10 follow. The black accent doesn't change.
+- **Focus ring:** main-action step 11 (blue-700 in light, blue-300 in dark for blue). Black keeps its palest 3:1 grey.
+- **Scrim:** black at 70% in light and dark (was 40% and 60%).
+- **Dark-mode cards** at the default Containers tint sit on gray-2, with your neutrals' warmth (they were the same lightness with no warmth).
+- **Smallest corner (`xs`)** is 2px at the default (was 3px), Tailwind's size.
+- **New names, older ones kept:** `--text`, `--accent`, `--surface`, `--hover`, `--scrim` and the other role names now point at the new semantic and component tokens (`--copy-neutral-awake`, `--button-area-main-action-enabled`, `--area-surface`…). In Plain CSS they keep working as aliases at the end of the theme file; export.py lists where your code still uses them, so you can switch when convenient.
+- **shadcn and Radix:** their names now point at Stylist's tokens (`--primary: var(--button-area-main-action-enabled)`), and every Stylist token is written under its own name: the `--stylist-` prefix is gone. If your code uses a `--stylist-…` name, export.py lists it with its new name. In Radix, Stylist tokens named like Radix's own scales (`--space-1…9`, red, amber, green, sky) keep the prefix, so Radix's own spacing and status colours don't change.
+- **Docs:** [docs/colour-system.md](docs/colour-system.md) describes the whole colour system; [docs/cast-3.0.md](docs/cast-3.0.md) is how Cast moves onto 3.0. APPLY.md and the app's AI instructions now point new styles at the semantic and component tokens.
+- **Version:** Stylist 3.0, framework 9. Packages from 2.0 open and upgrade with only the changes above.
+
+## 30 Dec 2026 · new primitives for 3.0
+- **Info colour:** `--info`, from Tailwind's sky, with `-hover`, `on-info`, `-soft`, `-text` and `-border`, like the other status colours.
+- **Status scales:** red, amber, green and sky now export all 12 steps (`--red-1` … `--sky-12`), and the Tokens view shows them under Scales.
+- **White and see-through steps:** `--white`, and 12 alpha steps for every scale (`--gray-a1` … `--sky-a12`) that look like their solid step over the page. The Tokens view shows Gray alpha.
+- **Bigger corners:** `--radius-3xl` and `--radius-4xl` (24 and 32px at the default), with Tailwind's names.
+- Nothing points at these yet, and no existing value changes: they're the building blocks for the 3.0 semantic tokens.
+- **UI element tokens:** the new semantic names, `--copy-…`, `--icon-…`, `--area-…` and `--border-…` by role and relevance (e.g. `--copy-main-action-awake`), each pointing at a step. The Tokens view has a new **UI element tokens** card with one grid per element. Your current tokens keep working as before.
+- **Component tokens:** buttons (main-action, destructive, neutral, ghost, outlined), field, menu item, overlay, snackbar and scrim, by state (e.g. `--button-area-main-action-hovered`), plus `--opacity-disabled`. Solid buttons use your colour's Tailwind 700–900 with white labels in light and dark. The Tokens view has a new **Component tokens** card. Nothing you use today changes yet.
+
 ## 16 Dec 2026 · every token in every export
 - **shadcn and Radix exports now carry every Stylist token**, used by your app or not: the library's own names where it has them, and `--stylist-<name>` for the rest (status colours, scrim, control heights, spacing, insets, text size, focus details, the colour scales shadcn has no name for…), in `stylist-theme.css`. Before, those were only written when your app's own tokens used them. No existing value changes.
 

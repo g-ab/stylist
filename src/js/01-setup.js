@@ -29,7 +29,7 @@ const fam=n=>`"${n}"`;
 // Corners: one choice (the lg size) sets the whole scale. The steps keep Radix's proportions (3·4·6·8·12·16 px at factor 1),
 // so Radix gets an exact radius factor, and shadcn/Tailwind get the same sizes written out. Full = XL plus pill-shaped controls.
 const CORNERS=[{name:'None',r:0},{name:'XS',r:2},{name:'S',r:4},{name:'M',r:6},{name:'L',r:8},{name:'XL',r:12},{name:'2XL',r:16},{name:'Full',r:12,pill:true}];
-const RSTEP={xs:.375,sm:.5,md:.75,lg:1,xl:1.5,'2xl':2};
+const RSTEP={xs:.25,sm:.5,md:.75,lg:1,xl:1.5,'2xl':2,'3xl':3,'4xl':4};
 // Nested radius: something sitting close inside a container (inset ≤ 8px) gets corners parallel to its own: outer = inner + inset + border.
 // Pill inside → pill outside. Cards and dialogs (big padding) keep their scale step: the rule would make them bloated.
 const NEST={bar:{inner:'lg',inset:()=>densOf().inset,border:0,pill:true,label:'bar · lg + inset'},segmented:{inner:'md',inset:()=>2,border:1,pill:true,label:'segmented · md + 2 + 1px border'},menu:{inner:'md',inset:()=>4,border:1,pill:false,label:'menu · md + 4 + 1px border'}};
@@ -167,14 +167,15 @@ function neutralSupport(D,g){const h=Math.round(g.h),G=i=>g.css[i-1],out=D?.005:
 const fromNeutrals=()=>S.support==='neutrals';
 const supScale=(D,g)=>fromNeutrals()?neutralSupport(D,g):hueScale(supFam(),D,g);
 const isBlack=()=>S.accent==='black';
-// Status colours: destructive (red), warning (amber), success (green), each from its Tailwind family at full strength, built like
+// Status colours: destructive (red), warning (amber), success (green), info (sky), each from its Tailwind family at full strength, built like
 // a hue accent (the same steps, text on top, readable text and border) so they sit with the neutrals in light and dark.
 // They don't follow the accent's Muted–Vivid.
-const STATUS={destructive:'red',warning:'amber',success:'green'},STATUS_SRC={light:{},dark:{}}; // value → palette step, for the Tokens view
+const STATUS={destructive:'red',warning:'amber',success:'green',info:'sky'},STATUS_SRC={light:{},dark:{}}; // value → palette step, for the Tokens view
 function statusSet(D,g){const o={},sv=S;S={...S,sat:100};
   try{for(const [n,f] of Object.entries(STATUS)){const r=hueScale(f,D,g);
     const src=STATUS_SRC[D?'dark':'light'];[8,9,2,10].forEach(i=>src[r.css[i]]=r.src[i].replace('-',' '));
-    Object.assign(o,{[n]:r.css[8],[n+'-hover']:r.css[9],['on-'+n]:r.on,[n+'-soft']:r.css[2],[n+'-text']:r.css[10],[n+'-border']:r.line})}}finally{S=sv}
+    Object.assign(o,{[n]:r.css[8],[n+'-hover']:r.css[9],['on-'+n]:r.on,[n+'-soft']:r.css[2],[n+'-text']:r.css[10],[n+'-border']:r.line});
+    r.css.forEach((v,i)=>o[f+'-'+(i+1)]=v)}}finally{S=sv}  // and the family's 12 steps (red-1 … sky-12), primitives for semantic tokens
   return o}
 const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 // Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.

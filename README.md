@@ -36,7 +36,7 @@ Stylist remembers the app, and the repo you typed. The app menu's **Copy link to
 ### Upgrade an app
 1. In the app's AI chat, say **"upgrade Stylist"**.
 
-The AI runs `export.py` with no new settings. For apps made with Stylist 2.0 or later (an older app: load it in Stylist and send it again instead), it reads which Stylist version made the app's files (Stylist's own version shows next to its name, top left), rewrites them for the latest one, and tells you what's new. Nothing the app already has changes: new settings start at values that keep the look, and renamed tokens keep their old names working, with a list of where the app's code still uses them. If the upgrade brings new tokens, the AI offers to connect them, separately.
+The AI runs `export.py` with no new settings. For apps made with Stylist 2.0 or later (an older app: load it in Stylist and send it again instead), it reads which Stylist version made the app's files (Stylist's own version shows next to its name, top left), rewrites them for the latest one, and tells you what's new. Nothing the app already has changes, except what a major version changes on purpose (3.0: see [CHANGELOG](CHANGELOG.md), "Upgrading"), which the report lists apart: new settings start at values that keep the look, and renamed tokens keep their old names working, with a list of where the app's code still uses them. If the upgrade brings new tokens, the AI offers to connect them, separately.
 
 ### Without an AI
 Run the same thing yourself from a copy of this repo:

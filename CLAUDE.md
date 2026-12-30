@@ -13,6 +13,7 @@ Stylist is a UI styling tool.
 - `export.py`: styles, restyles or upgrades an app's folder from a pasted setup, using `dist/index.html` headless (so build first). It also keeps the app's AI instructions current from `templates/agents-block.md`: change that file when the requests or steps change.
 - `tests/run.py`: the checks; `tests/sample-app/`: a real package from the current version, the app the tests open, upgrade and send.
 - `docs/interface.md`: what Stylist does, its tokens, the package format and the Cast hand-off.
+- `docs/colour-system.md`: the 3.0 colour system (primitives, semantic and component tokens, library names, older names); `docs/cast-3.0.md`: moving Cast onto 3.0.
 
 ## Before building anything
 1. **Find where gab meets it.** Name the path from the change to something a person sees or an app receives: a control
@@ -45,18 +46,21 @@ from now on. Files from before 2.0 aren't translated (no app was styled before i
 
 An app upgrades with `export.py <app>` (no setup). It reads which version made the app's files, translates them to
 the current one, and must never change a value the app already has. To keep that true:
-- **Versions:** `VERSION` (`<major>.<minor>`, now 2.0, in `02-app-layer.js`) is shown in the header and written into
+- **Versions:** `VERSION` (`<major>.<minor>`, now 3.0, in `02-app-layer.js`) is shown in the header and written into
   `stylist.json` and the theme's header. Bump it with `FRAMEWORK`, and when a token is renamed.
 - **Adding a styleable property:** bump `FRAMEWORK` and `VERSION`, add a line to `FRAMEWORK_NOTES`, give older files
   a default in `migrate()` **that reproduces how they looked**, and add the key to `RECIPE_KEYS`.
 - **Renaming a token:** never just rename it. Add `{since, from, to}` to `TOKEN_RENAMES`: exports keep the old name
   pointing to the new one, and export.py lists app code still using it. Remove an entry only in a new major version
-  (`VERSION` 2.x), with a note in `CHANGELOG.md` under "Upgrading".
+  (e.g. 4.0), with a note in `CHANGELOG.md` under "Upgrading".
 - **Removing a token:** same as renaming (point it somewhere sensible), or a major version.
 - **Every version's packages must keep opening and upgrade unchanged:** before bumping `FRAMEWORK`, save real
   packages of the current version to `tests/fixtures/v<framework>-<library>` and add checks that upgrade every
-  fixture and fail if any existing value changes. 2.0's are in `tests/fixtures/v8-css`, `v8-shadcn`, `v8-radix` (check 12 in
-  `tests/run.py`); never edit a saved fixture.
+  fixture and fail if any existing value changes. 2.0's are in `tests/fixtures/v8-css`, `v8-shadcn`, `v8-radix`, 3.0's in
+  `v9-*` (check 12 in `tests/run.py`); never edit a saved fixture.
+- **A major version may change values on purpose:** list each token in `CHANGED_IN` (`02-app-layer.js`) under the version
+  and in CHANGELOG "Upgrading". export.py reports them apart ("Changed on purpose in 3.0"), and the fixture checks allow
+  those and nothing else, comparing worked-out values (`var()` resolved, colours as hex).
 - Stylist knows no app: no app tokens, components or sample content of any app are built in. The Custom tab shows only the components of the app that is loaded (the App preview tab was removed 13 Dec 2026).
 - Settings are stored in Stylist's own terms; a library (shadcn, Radix) only changes captions, greyed controls and the export.
 
