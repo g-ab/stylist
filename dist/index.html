@@ -1233,6 +1233,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .toks .t-scls{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .toks .t-scl{display:grid;gap:6px}
 .toks .t-strip{display:grid;grid-template-columns:64px repeat(12,1fr);gap:4px;align-items:center}
+.toks .t-strip.t-ui{grid-template-columns:104px repeat(7,1fr)}.toks .t-ui+.t-ui.t-uh{margin-top:10px}
 .toks .t-sn{font-size:12px;font-weight:500}
 .toks [data-copy]{cursor:copy;transition:transform .12s,box-shadow .12s}
 .toks [data-copy]:hover,.toks [data-copy]:focus-visible{outline:none;transform:translateY(-1px);box-shadow:inset 0 0 0 1px rgba(127,127,127,.25),0 0 0 2px var(--surface),0 0 0 3px var(--text)}
@@ -2278,7 +2279,7 @@ function grayScale(D){
 }
 // core tokens only: app tokens are stripped (they live in the app layer)
 function derive(m){
-  const c=deriveRaw(m);for(const k of RESERVED)delete c[k];Object.assign(c,alphaSteps(c));
+  const c=deriveRaw(m);for(const k of RESERVED)delete c[k];Object.assign(c,alphaSteps(c),uiTokens(c));
   const D=m==='dark',g=grayScale(D);
   if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (neutral in dark); 100 = twice today's tint
   Object.assign(c,shadowSet(D,g));
@@ -2317,6 +2318,25 @@ function deriveRaw(m){
 // as Radix makes them, so a fill blends over whatever surface it sits on.
 const ALPHA_FAMS=['gray','accent','support',...Object.values(STATUS)];
 function alphaSteps(c){const bg=toRGB(c['gray-1']),o={};for(const f of ALPHA_FAMS)for(let i=1;i<=12;i++)o[f+'-a'+i]=alphaHex(toRGB(c[f+'-'+i]),bg);return o}
+// UI element tokens (3.0, 30 Dec 2026): element-role-relevance, each pointing at a primitive step. Elements: copy (text), icon,
+// area (any filled region), border. Area is pale fills only (light 2 … heavy 6); borders are for decoration (light 5 … awake 8).
+// Coloured copy only for neutral, main-action and destructive; coloured icons for every status too. Subdued colour copy is
+// step 11 at the most see-through strength that still reads at 4.6:1 on the page. Contrasted: copy and icons on a solid fill.
+const UI_ROLES={neutral:'gray','main-action':'accent','secondary-action':'support',destructive:'red',warning:'amber',success:'green',info:'sky'};
+const UI_ON={'main-action':'on-accent',destructive:'on-destructive',warning:'on-warning',success:'on-success',info:'on-info'};
+const UI_TEXT={copy:['neutral','main-action','destructive'],icon:['neutral','main-action','destructive','warning','success','info']};
+const UI_AREA=['light','soft','subdued','awake','heavy'],UI_BORDER=['light','soft','subdued','awake'];
+function seeThrough(v,page){const t=toRGB(v),b=toRGB(page),lin=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4,Y=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]);
+  const yb=Y(b);for(let a=30;a<=100;a++){const m=t.map((x,i)=>x*a/100+b[i]*(1-a/100)),y=Y(m),r=(Math.max(y,yb)+.05)/(Math.min(y,yb)+.05);
+    if(r>=4.6)return a>=100?v:hx(t)+Math.round(a/100*255).toString(16).padStart(2,'0')}return v}
+function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':v('background'),'area-surface':v('surface')};
+  for(const [r,f] of Object.entries(UI_ROLES)){
+    UI_AREA.forEach((k,i)=>o[`area-${r}-${k}`]=v(f+'-'+(i+2)));
+    UI_BORDER.forEach((k,i)=>o[`border-${r}-${k}`]=v(f+'-'+(i+5)));
+    for(const el of ['copy','icon'])if(UI_TEXT[el].includes(r)){
+      if(r==='neutral')Object.assign(o,{[el+'-neutral-subdued']:v('gray-11'),[el+'-neutral-awake']:v('gray-12'),[el+'-neutral-contrasted']:v('gray-1')});
+      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:v(UI_ON[r])})}}
+  return o}
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
 const PV_VARS=document.createElement('div'),PV_RULE=document.head.appendChild(document.createElement('style'));PV_RULE.id='pvVars';
@@ -2546,10 +2566,18 @@ function renderTokens(){
   const sz=[['bar-height','Bar height',t.size['bar-height']],['control','Control height',t.size.control],['inset','Inset inside a bar',t.size.inset],['gap','Gap between bars',t.size.gap]].map(([k,l,v])=>`<div class="t-sz">${vis[k](v)}<code>${k}</code><small>${l} · ${v}px</small></div>`).join('');
   const strip=(m,name,label)=>`<div class="t-strip"><span class="t-sn">${label}</span>${Array.from({length:12},(_,i)=>`<span class="t-st" data-copy="${t[m][name+'-'+(i+1)]}" data-name="--${name}-${i+1}" data-label="${label} ${i+1}" data-src="${STEP_JOB[i]}" tabindex="0" role="button" title="--${name}-${i+1} · ${STEP_JOB[i]}${SRC[name]&&m===mode?' · '+SRC[name][i]:''} · click to copy the hex" style="background:${t[m][name+'-'+(i+1)]}"></span>`).join('')}</div>`;
   const astrip=(m,name,label)=>`<div class="t-strip"><span class="t-sn">${label}</span>${Array.from({length:12},(_,i)=>`<span class="t-st" data-copy="${t[m][name+'-a'+(i+1)]}" data-name="--${name}-a${i+1}" data-label="${label} ${i+1}" data-src="${STEP_JOB[i]} · see-through" tabindex="0" role="button" title="--${name}-a${i+1} · see-through, shown over gray 1 · click to copy the hex" style="background:linear-gradient(${t[m][name+'-a'+(i+1)]},${t[m][name+'-a'+(i+1)]}),${t[m]['gray-1']}"></span>`).join('')}</div>`;
+  // UI element tokens (3.0): one grid per element, roles across, relevance down; empty where the token isn't made
+  const rv=(m,x)=>{for(let n=0;n<4&&/^var\(--/.test(x);n++)x=t[m][x.slice(6,-1)];return x};
+  const UI_ABBR={neutral:'neutral','main-action':'main','secondary-action':'second','destructive':'destr.',warning:'warn',success:'success',info:'info'};
+  const uiEls=[['copy','Copy',['subdued','awake','contrasted']],['icon','Icon',['subdued','awake','contrasted']],['area','Area',UI_AREA],['border','Border',UI_BORDER]];
+  const uiGrid=m=>uiEls.map(([el,lab,rels])=>`<div class="t-strip t-nums t-ui t-uh"><span class="t-sn">${lab}</span>${Object.keys(UI_ROLES).map(r=>`<span>${UI_ABBR[r]}</span>`).join('')}</div>`+rels.map(k=>`<div class="t-strip t-ui"><span class="t-sn">${k}</span>${Object.keys(UI_ROLES).map(r=>{const n=`${el}-${r}-${k}`,v=t[m][n];if(!v)return '<span></span>';const x=rv(m,v);
+    return `<span class="t-st" data-copy="${x}" data-name="--${n}" data-label="${n}" data-src="${/^var/.test(v)?v.slice(6,-1).replace(/-(a?\d+)$/,' $1'):'see-through, 4.6:1'}" tabindex="0" role="button" title="--${n} · ${escH(v)} · click to copy" style="${el==='copy'||el==='icon'?`background:${k==='contrasted'?rv(m,'var(--'+(r==='neutral'?'gray-12':UI_ON[r].slice(3)==='accent'?'accent':UI_ON[r].slice(3))+')'):t[m].background};color:${x};display:grid;place-items:center;font:600 13px var(--font-ui)`:`background:linear-gradient(${x},${x}),${t[m].background}`}">${el==='copy'||el==='icon'?'Aa':''}</span>`}).join('')}</div>`).join('')).join('');
+  const uiCard=`<div class="k-card t-card"><div class="blk-h"><div><h4>UI element tokens</h4><p>element-role-relevance, each pointing at a step · page and surface: area-page, area-surface</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${uiGrid(m)}</div>`).join('')}</div>${USE_FOOT('token')}</div>`;
   const nums=`<div class="t-strip t-nums"><span class="t-sn"></span>${Array.from({length:12},(_,i)=>`<span>${i+1}</span>`).join('')}</div>`;
   const jobs=`<div class="t-strip t-jobs"><span class="t-sn"></span><span style="grid-column:span 2">Backgrounds</span><span style="grid-column:span 3">Elements</span><span style="grid-column:span 3">Borders</span><span style="grid-column:span 2">Solid</span><span style="grid-column:span 2">Text</span></div>`;
   const scl=['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${nums}${strip(m,'accent','Accent')}${strip(m,'support','Support')}${strip(m,'gray','Gray')}${astrip(m,'gray','Gray alpha')}${strip(m,'red','Red')}${strip(m,'amber','Amber')}${strip(m,'green','Green')}${strip(m,'sky','Sky')}${jobs}</div>`).join('');
   el.innerHTML=`<div class="k-card t-card"><div class="blk-h"><div><h4>Scales</h4></div><span class="k-badge">${isBlack()?'Black from neutrals + '+(fromNeutrals()?'neutrals':'Tailwind '+supFam()):`Tailwind ${S.fam} + ${fromNeutrals()?'neutrals':supFam()}`}</span></div><div class="t-scls">${scl}</div>${USE_FOOT('step')}</div>
+  ${uiCard}
   ${modes}
    <div class="k-card t-card"><div class="blk-h"><div><h4>Typography</h4></div></div>
      <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>

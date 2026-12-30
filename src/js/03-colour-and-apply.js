@@ -16,7 +16,7 @@ function grayScale(D){
 }
 // core tokens only: app tokens are stripped (they live in the app layer)
 function derive(m){
-  const c=deriveRaw(m);for(const k of RESERVED)delete c[k];Object.assign(c,alphaSteps(c));
+  const c=deriveRaw(m);for(const k of RESERVED)delete c[k];Object.assign(c,alphaSteps(c),uiTokens(c));
   const D=m==='dark',g=grayScale(D);
   if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (neutral in dark); 100 = twice today's tint
   Object.assign(c,shadowSet(D,g));
@@ -55,6 +55,25 @@ function deriveRaw(m){
 // as Radix makes them, so a fill blends over whatever surface it sits on.
 const ALPHA_FAMS=['gray','accent','support',...Object.values(STATUS)];
 function alphaSteps(c){const bg=toRGB(c['gray-1']),o={};for(const f of ALPHA_FAMS)for(let i=1;i<=12;i++)o[f+'-a'+i]=alphaHex(toRGB(c[f+'-'+i]),bg);return o}
+// UI element tokens (3.0, 30 Dec 2026): element-role-relevance, each pointing at a primitive step. Elements: copy (text), icon,
+// area (any filled region), border. Area is pale fills only (light 2 … heavy 6); borders are for decoration (light 5 … awake 8).
+// Coloured copy only for neutral, main-action and destructive; coloured icons for every status too. Subdued colour copy is
+// step 11 at the most see-through strength that still reads at 4.6:1 on the page. Contrasted: copy and icons on a solid fill.
+const UI_ROLES={neutral:'gray','main-action':'accent','secondary-action':'support',destructive:'red',warning:'amber',success:'green',info:'sky'};
+const UI_ON={'main-action':'on-accent',destructive:'on-destructive',warning:'on-warning',success:'on-success',info:'on-info'};
+const UI_TEXT={copy:['neutral','main-action','destructive'],icon:['neutral','main-action','destructive','warning','success','info']};
+const UI_AREA=['light','soft','subdued','awake','heavy'],UI_BORDER=['light','soft','subdued','awake'];
+function seeThrough(v,page){const t=toRGB(v),b=toRGB(page),lin=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4,Y=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]);
+  const yb=Y(b);for(let a=30;a<=100;a++){const m=t.map((x,i)=>x*a/100+b[i]*(1-a/100)),y=Y(m),r=(Math.max(y,yb)+.05)/(Math.min(y,yb)+.05);
+    if(r>=4.6)return a>=100?v:hx(t)+Math.round(a/100*255).toString(16).padStart(2,'0')}return v}
+function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':v('background'),'area-surface':v('surface')};
+  for(const [r,f] of Object.entries(UI_ROLES)){
+    UI_AREA.forEach((k,i)=>o[`area-${r}-${k}`]=v(f+'-'+(i+2)));
+    UI_BORDER.forEach((k,i)=>o[`border-${r}-${k}`]=v(f+'-'+(i+5)));
+    for(const el of ['copy','icon'])if(UI_TEXT[el].includes(r)){
+      if(r==='neutral')Object.assign(o,{[el+'-neutral-subdued']:v('gray-11'),[el+'-neutral-awake']:v('gray-12'),[el+'-neutral-contrasted']:v('gray-1')});
+      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:v(UI_ON[r])})}}
+  return o}
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
 const PV_VARS=document.createElement('div'),PV_RULE=document.head.appendChild(document.createElement('style'));PV_RULE.id='pvVars';
