@@ -173,10 +173,10 @@ async def main():
 
         # 6a. "Used by" names only real components (no gallery helpers like hrow/hlab), and the Custom view has no Usage card
         ub = await pg.evaluate("""()=>{showView('tok');const names=new Set(Object.values(KNAME)),cu=coreUsage(),odd=[...new Set(Object.values(cu).flatMap(s=>[...s]))].filter(n=>!names.has(n));
-            const el=document.querySelector('#tokBody [data-name="--accent-hover"]');showUse(el);const foot=el.closest('.t-card').querySelector('.t-use').innerText;
+            const el=document.querySelector('#tokBody [data-name="--button-area-main-action-hovered"]');showUse(el);const foot=el.closest('.t-card').querySelector('.t-use').innerText;
             showView('cus');const usage=[...document.querySelectorAll('#cusBody h4')].some(h=>h.textContent==='Usage');showView('comp');
-            return {odd,foot,usage,accent:[...(cu.accent||[])]}}""")
-        check("used by: real components only, shown in Tokens", not ub["odd"] and "Accent hover" in ub["foot"] and "--accent-hover" in ub["foot"] and "Button" in ub["accent"] and not ub["usage"], ub)
+            return {odd,foot,usage,accent:[...(cu['button-area-main-action-enabled']||[])]}}""")
+        check("used by: real components only, shown in Tokens", not ub["odd"] and "Button" in ub["foot"] and "--button-area-main-action-hovered" in ub["foot"] and "Button" in ub["accent"] and not ub["usage"], ub)
 
         # 6b. "Copy setup for Claude" carries the full recipe, and export.py turns it into the files
         import shutil, subprocess, tempfile

@@ -125,7 +125,7 @@ function apply(){
   const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background=mode==='dark'?c.surface:'#ffffff';bp.querySelector('[data-b=paper]').style.background=c.background;
   bp.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===BG.mode));
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
-  const pv={...c};
+  const pv=Object.fromEntries(Object.entries(c).filter(([k])=>!renamedOld(k)));  // 3.2: the preview gets the same names as the exports, none of the older ones
   const appNames=Object.keys(APP.tokens);
   // the user's style: worked out on one detached element, then written as a single `.pv{…}` rule, so every sample
   // (.pv) gets it, including ones a view builds later; Stylist's own parts never carry .pv

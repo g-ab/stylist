@@ -32,7 +32,7 @@ function renderTokens(){
   const bySoft=(list,m)=>list.map(x=>[x,lumOn(x.v,t[m].surface)]).sort((p,q)=>m==='light'?q[1]-p[1]:p[1]-q[1]).map(p=>p[0]);
   const crow=(g,cells)=>`<div class="t-crow"><span class="t-sn">${g}</span><div class="t-cells">${cells}</div></div>`;
   const cols=['light','dark'].map(m=>{
-    const core=CGROUPS.map(([g,ns])=>crow(g,bySoft(ns.map(n=>({n,v:t[m][n]})),m).map(({n,v})=>cell(n,LABEL[n]||n,v,srcOf(v,m)||'custom',t[m].surface)).join(''))).join('');
+    const core=CGROUPS.map(([g,ns])=>crow(g,bySoft(ns.map(o=>({o,n:curName(o),v:t[m][o]})),m).map(({o,n,v})=>cell(n,LABEL[o]||n,v,srcOf(v,m)||'custom',t[m].surface)).join(''))).join('');
     const app=bySoft(Object.entries(APP.tokens).map(([n,d])=>({n,d,v:resolveApp(d,m,t[m])})),m).map(({n,d,v})=>cell(n,LABEL[n]||n,v,d.ref?d.ref.replace(/-(\d+)$/,' $1')+((d.pct??100)<100?' · '+d.pct+'%':''):'fixed',t[m].surface)).join('');
     return `<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${core}${app?crow('Your app',app):''}</div>`}).join('');
   const modes=`<div class="k-card t-card"><div class="blk-h"><div><h4>Colours in use</h4></div></div><div class="t-scls">${cols}</div>${USE_FOOT('colour')}</div>`;
@@ -71,7 +71,7 @@ function renderTokens(){
      <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>
      <div class="t-tys">${type}</div>
      <div class="t-sub" style="margin-top:14px">Letter spacing · Tracking ${t.track.base}em on all text · the steps follow it</div>
-     ${USE_FOOT('font')}<div class="t-trs">${TK.map(k=>`<div class="t-tr"><span class="t-tn"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>--tracking-${k} · ${t.track[k]}em</small></span><span style="letter-spacing:var(--tracking-${k});font:600 ${densOf().fs+5}px/1.3 var(--font-ui)">Spring campaign</span><span style="letter-spacing:var(--tracking-${k});font:600 11px var(--font-mono);text-transform:uppercase;color:var(--text-subdued)">Front W × H</span></div>`).join('')}</div></div>
+     ${USE_FOOT('font')}<div class="t-trs">${TK.map(k=>`<div class="t-tr"><span class="t-tn"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>--tracking-${k} · ${t.track[k]}em</small></span><span style="letter-spacing:var(--tracking-${k});font:600 ${densOf().fs+5}px/1.3 var(--font-ui)">Spring campaign</span><span style="letter-spacing:var(--tracking-${k});font:600 11px var(--font-mono);text-transform:uppercase;color:var(--copy-neutral-subdued)">Front W × H</span></div>`).join('')}</div></div>
    <div class="k-card t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
      <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
    <div class="t-cols three">
