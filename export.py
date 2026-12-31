@@ -261,9 +261,9 @@ async def run(app_dir, setup, brand_files=(), removed=()):
             const pk=buildPackage(APP.target),after=resolveSnap(pk.snap),changed=[];
             const op=onPurpose(APP.target,wasV),purpose=[];
             for(const m of ['light','dark'])for(const k of new Set([...Object.keys(before[m]||{}),...Object.keys(after[m]||{})])){
-              const a=(before[m]||{})[k],b=(after[m]||{})[k];if(a!==b)(a!=null&&b!=null&&op.has(k)?purpose:changed).push(`${m} --${k}: ${a??'(none)'} → ${b??'(none)'}`)}
+              const a=(before[m]||{})[k],b=(after[m]||{})[k];if(a!==b)(a!=null&&op.has(k)?purpose:changed).push(`${m} --${k}: ${a??'(none)'} → ${b??'(none)'}`)}
             return {target:APP.target,files:pk.files.map(f=>[f.name,f.text]),changed,purpose,purposeIn:op.label,version:VERSION,framework:FRAMEWORK,notes:FRAMEWORK_NOTES,
-              renames:(APP.target==='css'?TOKEN_RENAMES:[]).map(r=>({since:r.since,old:outName(APP.target,r.from),new:outName(APP.target,r.to)})),
+              renames:(APP.target==='css'?TOKEN_RENAMES:[]).map(r=>({since:r.since,removedIn:r.removedIn||null,old:r.from,new:outName(APP.target,r.to)})),
               unprefixed:APP.target==='css'?[]:Object.keys(derive('light')).map(n=>{const r=TOKEN_RENAMES.find(x=>x.from===n),to=outName(APP.target,r?r.to:n);return {since:'3.0',old:'stylist-'+n,new:to}}).filter(r=>r.new!==r.old)}}""",
             [files, {k: v for k, v in setup.items() if k != "_files"} if setup else None, first, extra, was_version],
         )
@@ -339,8 +339,14 @@ async def run(app_dir, setup, brand_files=(), removed=()):
         print("Removed tokens (check the app doesn't use them):")
         for line in removed:
             print("  " + line)
-    olds = [r for r in out["renames"] if not was_version or vtuple(r["since"]) > vtuple(was_version)] if was_version else out["renames"]
-    hits = old_names_in_code(app_dir, olds)
+    newer = lambda v: not was_version or (v and vtuple(v) > vtuple(was_version))
+    olds = [r for r in out["renames"] if newer(r["since"]) or newer(r.get("removedIn"))]
+    gone_old = old_names_in_code(app_dir, [r for r in olds if r.get("removedIn")])
+    if gone_old:
+        print("Older token names in the app's code, no longer written since " + ", ".join(sorted({r["removedIn"] for r in olds if r.get("removedIn")})) + " (switch each to its new name, or those styles break):")
+        for h in gone_old:
+            print("  " + h)
+    hits = old_names_in_code(app_dir, [r for r in olds if not r.get("removedIn")])
     if hits:
         print("Older token names in the app's code (they still work, through aliases; switch them when convenient):")
         for h in hits:

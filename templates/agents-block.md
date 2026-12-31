@@ -14,7 +14,7 @@ To run Stylist: clone https://github.com/g-ab/stylist, run `python3 build.py` in
 - **"upgrade Stylist"**: run `python3 <stylist>/export.py <this repo>` (no setup), then follow its report
   (APPLY.md, "Other requests"). The look must not change, except for the values listed under "Changed on purpose
   in X" (a major version: show them and check light and dark mode); if it lists other changed tokens, show them
-  before committing. Switch any "--stylist-" names it lists to their new names in the same commit.
+  before committing. Switch any "--stylist-" names, and any older names it says are no longer written, to their new names in the same commit.
   If it lists new tokens, offer to connect them afterwards, in separate commits.
 - **New styles** use Stylist's semantic tokens (`--copy-…`, `--icon-…`, `--area-…`, `--border-…`) and component
   tokens (`--button-…`, `--field-…`, `--menu-item-…`), not the scales or older names like `--text` or `--accent`

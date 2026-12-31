@@ -1,4 +1,4 @@
-# Moving Cast onto Stylist 3.0
+# Moving Cast onto Stylist 3.x
 
 For Cast's assistant. Cast adopted Stylist on 25 Nov 2026, before the first release (2.0), and never moved onto 2.0.
 Files from before 2.0 aren't translated by an upgrade, so Cast goes straight to 3.0 by **loading its style in Stylist
@@ -21,8 +21,9 @@ and sending it again**. Its app tokens and components stay Cast's own.
   `components.json`. `grid`, `grid-major`, `axis`, `pencil` and `fill` are reserved for Cast: Stylist never makes core
   tokens with those names.
 - Cast's code: it uses the older names (`--background`, `--surface`, `--text`, `--text-subdued`, `--border`,
-  `--hover`, `--accent`, `--accent-hover`, `--on-accent`, `--accent-soft`, `--destructive`). They keep working:
-  Cast is a Plain CSS app, and the theme file ends with each older name pointing at its new one.
+  `--hover`, `--accent`, `--accent-hover`, `--on-accent`, `--accent-soft`, `--destructive`). **Since 3.2 these are
+  no longer written**, so Cast's code has to switch to the new names in the same version as the move (table below).
+  export.py lists every place they're still used.
 
 ## Steps
 
@@ -34,18 +35,21 @@ and sending it again**. Its app tokens and components stay Cast's own.
    dark mode in the Components and Custom tabs: this is Cast's look on 3.0, the changes above included. Change
    nothing else.
 4. **Send to agent** in Stylist, and save the setup it gives you to a file, as it is.
-5. **Apply it:** `python3 <stylist>/export.py <cast folder> <setup file>`. It writes Cast's files for 3.0 and lists
+5. **Apply it:** `python3 <stylist>/export.py <cast folder> <setup file>`. It writes Cast's files for 3.x and lists
    the values that changed. Expect the ones above; ask gab about anything else before going on.
-6. **Put the files back** into the Cast artifact, replacing the old ones. The load order stays the same:
+6. **Switch Cast's code to the new names** using the table below, for every place export.py lists under "Older token
+   names in the app's code". Search the code too (`--background`, `--surface`, `--text`…): every one must go, or those
+   styles lose their colour.
+7. **Put the files back** into the Cast artifact, replacing the old ones. The load order stays the same:
    `stylist-theme.css` → `app-tokens.css` → `stylist-icons.css` → `brand/brand.css`, before Cast's own styles.
-7. **Check Cast** in light and dark mode: hover in lists and tool buttons, the primary button and dialogs (scrim),
+8. **Check Cast** in light and dark mode: hover in lists and tool buttons, the primary button and dialogs (scrim),
    focus with the keyboard, the canvas (grid, axis, pencil: unchanged). Save as one version, "Move to Stylist 3.0".
-8. **Later, separately:** from now on, `python3 <stylist>/export.py <cast folder>` upgrades Cast (no setup). It also
-   lists where Cast's code still uses older names.
+9. **Later:** from now on, `python3 <stylist>/export.py <cast folder>` upgrades Cast (no setup). It also
+   lists any older names that crept back into Cast's code.
 
-## Switching to the new names (optional, a separate version)
+## The new names (step 6)
 
-The older names work, but new code should use the 3.0 names. Each older name and its new one:
+Each older name and its new one:
 
 | Older name | 3.0 name |
 |---|---|
