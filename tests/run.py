@@ -177,6 +177,8 @@ async def main():
             showView('cus');const usage=[...document.querySelectorAll('#cusBody h4')].some(h=>h.textContent==='Usage');showView('comp');
             return {odd,foot,usage,accent:[...(cu['button-area-main-action-enabled']||[])]}}""")
         check("used by: real components only, shown in Tokens", not ub["odd"] and "Button" in ub["foot"] and "--button-area-main-action-hovered" in ub["foot"] and "Button" in ub["accent"] and not ub["usage"], ub)
+        cv = await pg.evaluate("""()=>{const t=tokens(),o=refOptions('area-page');return {sel:/value="area-page" selected/.test(o),cmp:o.includes('value="button-area-main-action-enabled"'),old:/value="(surface|text|accent)"/.test(o),dark:resolveApp({ref:'area-page'},'dark',t.dark),light:resolveApp({ref:'button-area-main-action-enabled'},'light',t.light)}}""")
+        check("custom tokens can point at 3.x names: listed, selected, and their swatches follow to each mode's value", cv["sel"] and cv["cmp"] and not cv["old"] and not cv["dark"].startswith("var(") and not cv["light"].startswith("var("), cv)
 
         # 6b. "Copy setup for Claude" carries the full recipe, and export.py turns it into the files
         import shutil, subprocess, tempfile

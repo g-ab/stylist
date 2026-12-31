@@ -16,7 +16,8 @@ const TGT={css:'Plain CSS',shadcn:'shadcn',radix:'Radix Themes'}; // Tailwind on
 const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isColor=v=>/^\s*(#|rgb|hsl|oklch|oklab|color-mix|color\()/i.test(v||'');
 function appExpr(d,m,tg){if(d.ref){const v=`var(--${outName(tg,curName(d.ref))})`;return (d.pct??100)<100?`color-mix(in oklab, ${v} ${d.pct}%, transparent)`:v}return d[m]??d.light}
-function resolveApp(d,m,c){if(d.ref){const v=c[d.ref];if(v==null)return 'transparent';return (d.pct??100)<100?`color-mix(in oklab, ${v} ${d.pct}%, transparent)`:v}return d[m]??d.light}
+function resolveApp(d,m,c){if(d.ref){let v=c[d.ref];for(let i=0;i<4&&typeof v==='string'&&/^var\(--[\w-]+\)$/.test(v);i++)v=c[v.slice(6,-1)];  // 3.x tokens point at steps: follow to the mode's value
+    if(v==null)return 'transparent';return (d.pct??100)<100?`color-mix(in oklab, ${v} ${d.pct}%, transparent)`:v}return d[m]??d.light}
 const coreNames=()=>Object.keys(derive('light'));
 // ---- writing ----
 function aliasCSS(tg){const kept=TOKEN_RENAMES.filter(r=>!r.removedIn);if(tg!=='css'||!kept.length)return '';  // shadcn and Radix never had the older Stylist names
