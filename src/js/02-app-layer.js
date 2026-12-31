@@ -4,7 +4,7 @@ const FRAMEWORK=9;  // what Stylist can style. 1: colour, typeface, corners, den
 // Stylist's version: <major>.<minor>, 2.0 being the first release (framework 8). Bump the minor with FRAMEWORK, and also
 // when a token is renamed; the major only for a change that breaks apps (CLAUDE.md, "Rules that keep upgrades safe").
 // Shown in the header and written into every app's files (stylist.json, the theme's header), so an upgrade knows where it starts.
-const VERSION='3.2';
+const VERSION='4.0';
 // what each framework added: an upgrade lists what's new since the app's version
 const FRAMEWORK_NOTES={8:'Stylist 2.0, the first release: status colours (destructive, warning, success), a scrim, and plainer token and setting names. Files from before 2.0 aren’t translated: re-send your setup from Stylist',
   9:'Stylist 3.0: semantic tokens (copy, icon, area, border by role and relevance) and component tokens (buttons, field, menu item, overlay, snackbar, scrim) on the primitives, an info colour, status scales and alpha steps. Older role names (--text, --accent…) point at the new ones; a few values change on purpose (CHANGELOG, Upgrading)'}; // framework → what it added
@@ -19,6 +19,16 @@ const TOKEN_RENAMES=Object.entries({background:'area-page',surface:'area-surface
   destructive:'button-area-destructive-enabled','destructive-hover':'button-area-destructive-hovered','on-destructive':'button-copy-destructive-enabled',
   'destructive-soft':'area-destructive-soft','destructive-text':'copy-destructive-awake','warning-soft':'area-warning-soft','success-soft':'area-success-soft',
   'info-soft':'area-info-soft',scrim:'scrim-area-neutral-enabled'}).map(([from,to])=>({since:'3.0',from,to,removedIn:'3.2'}));
+// 4.0 (31 Dec 2026, gab: no repeated names, no 2.x roles): the solid 2.x roles and status text have no 3.x token, so each
+// points at its step (or the 3.x token with the same value) for apps whose own tokens still use it; only neutral and
+// destructive copy exist. control (= control-md) and tracking (= tracking-normal) were repeats; inset and gap say what
+// they belong to now (bar-inset, bar-gap). None is written any more; export.py lists their uses in the app's code.
+TOKEN_RENAMES.push(...Object.entries({'accent-border':'button-area-main-action-enabled',support:'support-9','support-hover':'support-10',
+  'on-support':'white','support-text':'support-11','support-border':'support-9','destructive-border':'red-9',
+  warning:'amber-9','warning-hover':'amber-10','on-warning':'icon-warning-contrasted','warning-text':'amber-11','warning-border':'amber-11',
+  success:'green-9','success-hover':'green-10','on-success':'icon-success-contrasted','success-text':'green-11','success-border':'green-9',
+  info:'sky-9','info-hover':'sky-10','on-info':'icon-info-contrasted','info-text':'sky-11','info-border':'sky-9',
+  control:'control-md',tracking:'tracking-normal',inset:'bar-inset',gap:'bar-gap'}).map(([from,to])=>({since:'4.0',from,to,removedIn:'4.0'})));
 // 3.2 (31 Dec, gab: no repeated names): the 3.0 older names are no longer written, not even as Plain CSS aliases. export.py lists
 // any left in an app's code with its new name; app tokens that pointed at one point at its new name.
 const curName=n=>{const r=TOKEN_RENAMES.find(x=>x.from===n&&x.removedIn);return r?r.to:n};
@@ -28,7 +38,7 @@ const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
 // 3.1 (31 Dec, the day after 3.0, with no app on 3.0 yet but gab's test): shadcn's --popover takes the overlay colour, as
 // decided, instead of the card colour (they differ when the Containers tint is moved). A 'library:name' entry is that library's own name.
-const CHANGED_IN={'3.2':TOKEN_RENAMES.filter(r=>r.removedIn==='3.2').map(r=>'css:'+r.from),'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
+const CHANGED_IN={'4.0':TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),'3.2':TOKEN_RENAMES.filter(r=>r.removedIn==='3.2').map(r=>'css:'+r.from),'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
 const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
   radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
 function onPurpose(tg,from){const vt=s=>String(s||'0').split('.').map(Number),older=(a,b)=>{const x=vt(a),y=vt(b);return x[0]<y[0]||(x[0]===y[0]&&(x[1]||0)<(y[1]||0))},o=new Set();
@@ -76,7 +86,7 @@ try{const a=JSON.parse(localStorage.getItem('stylist.app.v1')||'null');if(a){APP
 const saveApp=()=>{try{localStorage.setItem('stylist.app.v1',JSON.stringify(APP))}catch(e){toast('Too big to remember after a reload')}};
 // names in each target: shadcn renames some core tokens; Stylist-only tokens get a stylist- prefix there
 const SHAD={background:'background',text:'foreground',surface:'card','text-subdued':'muted-foreground',border:'border',destructive:'destructive',accent:'primary','on-accent':'primary-foreground',hover:'accent'};
-const SHAD_BACK={...Object.fromEntries(Object.entries(SHAD).map(([k,v])=>[v,k])),radius:'radius-lg','font-sans':'font-ui','font-mono':'font-mono',tracking:'tracking',...Object.fromEntries(['tighter','tight','normal','wide','wider','widest'].map(k=>['tracking-'+k,'tracking-'+k]))};
+const SHAD_BACK={...Object.fromEntries(Object.entries(SHAD).map(([k,v])=>[v,k])),radius:'radius-lg','font-sans':'font-ui','font-mono':'font-mono',...Object.fromEntries(['tighter','tight','normal','wide','wider','widest'].map(k=>['tracking-'+k,'tracking-'+k]))};
 const outName=(tg,n)=>tg==='shadcn'?(SHAD[n]||n):tg==='radix'?rxOut(n):n;
 // Radix Themes: Stylist's accent and support take over the nearest Radix colour names; grays override --gray-*
 const RX={red:'red',orange:'orange',amber:'amber',yellow:'yellow',lime:'lime',green:'green',emerald:'jade',teal:'teal',cyan:'cyan',sky:'sky',blue:'blue',indigo:'indigo',violet:'violet',purple:'purple',fuchsia:'plum',pink:'pink',rose:'ruby'};
@@ -86,7 +96,7 @@ const RX_LIGHT=':root, .light, .light-theme',RX_DARK='.dark, .dark-theme',RT='.r
 // black accent in Radix: the Theme root with accentColor="gray" gets the black steps on --accent-* (beating Radix's own
 // [data-accent-color='gray'] → --gray-*). A component with color="gray" inside sets the attribute itself and stays plain gray.
 const RX_BLACK='.radix-themes[data-accent-color="gray"]',RX_BLACK_DARK='.dark .radix-themes[data-accent-color="gray"], .dark-theme .radix-themes[data-accent-color="gray"], .radix-themes.dark[data-accent-color="gray"], .radix-themes.dark-theme[data-accent-color="gray"]';
-const RX_BACK={'color-background':'background','color-panel-solid':'surface','accent-contrast':'on-accent','default-font-family':'font-ui','code-font-family':'font-mono','radius-factor':'radius-factor','radius-full':'radius-round','default-letter-spacing':'tracking'};
+const RX_BACK={'color-background':'background','color-panel-solid':'surface','accent-contrast':'on-accent','default-font-family':'font-ui','code-font-family':'font-mono','radius-factor':'radius-factor','radius-full':'radius-round','default-letter-spacing':'tracking-normal'};
 function rxOut(n){if(/^(gray|accent)-a?\d+$/.test(n))return n;const m=n.match(/^support-(a?\d+)$/);if(m)return radixNames().s+'-'+m[1];
   return {background:'color-background',surface:'color-panel-solid','on-accent':'accent-contrast'}[n]||(RX_TAKEN(n)?'stylist-'+n:n)}
 // names Radix uses for its own scales: Stylist's tokens of the same name keep the stylist- prefix there, so Radix's spacing and

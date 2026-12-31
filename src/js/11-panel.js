@@ -17,7 +17,7 @@ function lensText(key){const L=APP.target,r=radiusScale(),u=unitOf(),h=hOf(),k=k
     shadows:{css:'--shadow-inset · raised · floating · overlay',tw:'shadow-(--shadow-raised) and so on',shadcn:'inset-shadow-sm · shadow-sm · shadow-lg · shadow-2xl',radix:'--shadow-1 … 6'},
     focus:{css:'--focus · --focus-width · --focus-offset · --focus-ring',tw:'ring-focus · --focus-ring',shadcn:'--ring (colour and strength)',radix:'--focus-8 (colour and strength)'},
     icons:{css:iconStroked()?'stylist-icons.css · --icon-stroke':'stylist-icons.tsx · weight for every icon',shadcn:iconOf().set==='lucide'?'lucide-react, shadcn’s default · stylist-icons.css':`${ICON_SETS[iconOf().set].pkg} · swap lucide-react imports · ${iconStroked()?'stylist-icons.css':'stylist-icons.tsx'}`,radix:'your own UI · Radix keeps its built-in icons in its controls'},
-    track:{css:'--tracking · --tracking-tighter…widest follow it',tw:'tracking-tighter…widest follow it',shadcn:'--tracking · tracking-tighter…widest follow it',radix:'--default-letter-spacing · --letter-spacing-1…9 follow it'},
+    track:{css:'--tracking-normal · --tracking-tighter…widest follow it',tw:'tracking-tighter…widest follow it',shadcn:'--tracking-normal · tracking-tighter…widest follow it',radix:'--default-letter-spacing · --letter-spacing-1…9 follow it'},
     space:{css:`--space-1…16 · ${u}px per step`,tw:`--spacing ${rem(u)} · sizes like w-64 scale too`,shadcn:`--spacing ${rem(u)} · h-* and w-* scale too`,radix:'--space-1 … 9'}
   }[key]||{})[L]}
 const LENS_OFF={

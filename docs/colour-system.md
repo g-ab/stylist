@@ -1,4 +1,4 @@
-# Stylist's colour system (3.2)
+# Stylist's colour system (4.0)
 
 How Stylist's colour tokens are built, named and mapped to shadcn and Radix. The values come from `derive()`
 (`src/js/03-colour-and-apply.js`); the Tokens view shows every token live, and "Point at a token" says where it comes
@@ -127,9 +127,25 @@ with the new name to switch to.
 | `--warning-soft`, `--success-soft`, `--info-soft` | `--area-warning-soft`, `--area-success-soft`, `--area-info-soft` |
 | `--scrim` | `--scrim-area-neutral-enabled` |
 
-Names with no exact new equivalent keep their names: `--accent-border`, `--support` and its set, the solid status
-colours (`--warning`, `--success`, `--info` with `-hover`, `on-`, `-text`, `-border`), `--destructive-border`,
-`--focus`. shadcn and Radix apps used `--stylist-<name>` before 3.0; export.py lists any left in their code, with the
+## 2.x roles and repeats, removed in 4.0
+
+No status text: only neutral and destructive copy exist. The solid 2.x roles had no 3.x token; an app token that still
+points at one is moved to its step (export.py lists it under "Changed on purpose in 4.0", and any use in the app's code).
+
+| Removed in 4.0 | Now |
+|---|---|
+| `--support`, `--support-hover`, `--support-text`, `--support-border` | `--support-9`, `--support-10`, `--support-11`, `--support-9` |
+| `--on-support` | `--white` |
+| `--accent-border` | `--button-area-main-action-enabled` |
+| `--destructive-border` | `--red-9` |
+| `--warning`, `--warning-hover`, `--warning-text`, `--warning-border` | `--amber-9`, `--amber-10`, `--amber-11`, `--amber-11` |
+| `--success`, `--success-hover`, `--success-text`, `--success-border` | `--green-9`, `--green-10`, `--green-11`, `--green-9` |
+| `--info`, `--info-hover`, `--info-text`, `--info-border` | `--sky-9`, `--sky-10`, `--sky-11`, `--sky-9` |
+| `--on-warning`, `--on-success`, `--on-info` | `--icon-warning-contrasted`, `--icon-success-contrasted`, `--icon-info-contrasted` |
+| `--control`, `--tracking` (repeats) | `--control-md`, `--tracking-normal` |
+| `--inset`, `--gap` | `--bar-inset`, `--bar-gap` |
+
+`--focus` stays (the focus set is next). shadcn and Radix apps used `--stylist-<name>` before 3.0; export.py lists any left in their code, with the
 new name.
 
 ## Not yet

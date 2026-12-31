@@ -24,6 +24,8 @@ and sending it again**. Its app tokens and components stay Cast's own.
   `--hover`, `--accent`, `--accent-hover`, `--on-accent`, `--accent-soft`, `--destructive`). **Since 3.2 these are
   no longer written**, so Cast's code has to switch to the new names in the same version as the move (table below).
   export.py lists every place they're still used.
+- **Since 4.0** the 2.x roles and repeats are gone too (`--warning`, `--success-text`, `--support`, `--accent-border`,
+  `--control`, `--tracking`, `--inset`, `--gap`…): the same switch, with the table in `docs/colour-system.md`.
 
 ## Steps
 

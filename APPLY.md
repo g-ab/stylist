@@ -31,7 +31,7 @@ changed in Stylist after it. Applying it means writing the app's Stylist files f
    `stylist-icons.css`, then `brand/brand.css` if there is one.
 2. Switch the app's styles to the tokens **one area per commit**, without changing its layout:
    colours, corners (`--radius-*`), shadows (`--shadow-*`), control heights (`--control-*`, `--bar-height`),
-   spacing (`--space-*`, `--gap`), focus (`--focus-ring`), letter spacing (`letter-spacing: var(--tracking)` on body),
+   spacing (`--space-*`, `--bar-gap`), focus (`--focus-ring`), letter spacing (`letter-spacing: var(--tracking-normal)` on body),
    motion (`--motion-*`, `--ease-*`), icons, logos.
 3. Values the app needs that aren't Stylist's (a brand colour for one feature, say) go in `app-tokens.css`.
    Never edit `stylist-theme.css` by hand: it's regenerated.

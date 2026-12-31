@@ -334,7 +334,8 @@ async def run(app_dir, setup, brand_files=(), removed=()):
     for line in changed:
         print("  " + line)
     if added:
-        print(f"New tokens ({len(added)}), added without changing anything the app uses: " + ", ".join(c.split(" ", 1)[1].split(":")[0] for c in added[:12]) + (" …" if len(added) > 12 else ""))
+        names = list(dict.fromkeys(c.split(" ", 1)[1].split(":")[0] for c in added))  # light and dark both report a new token: once each
+        print(f"New tokens ({len(names)}), added without changing anything the app uses: " + ", ".join(names[:12]) + (" …" if len(names) > 12 else ""))
     if removed:
         print("Removed tokens (check the app doesn't use them):")
         for line in removed:

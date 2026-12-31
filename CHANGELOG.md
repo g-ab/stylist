@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0 · 31 Dec 2026 · Upgrading
+- **No repeated names, no 2.x roles.** Removed: `--support` and its set, `--accent-border`, `--destructive-border`, the solid status colours (`--warning`, `--success`, `--info` with `-hover`, `on-`, `-text`, `-border`), and the repeats `--control` (= `--control-md`) and `--tracking` (= `--tracking-normal`). There's no status text: only neutral and destructive copy.
+- **Renamed:** `--inset` → `--bar-inset`, `--gap` → `--bar-gap`.
+- **Upgrading:** an app token that pointed at a removed name now points at its step or the 3.x token with the same value (table in `docs/colour-system.md`). export.py lists them under **Changed on purpose in 4.0**, and lists any use left in the app's code. shadcn's `--secondary-foreground` points at `--support-11` (same value).
+- **Stylist's own interface** is on 4.0 and looks the same, checked view by view in light and dark. export.py lists each new token once.
+
 ## 31 Dec 2026 · Custom tokens on 3.x names
 - **Custom view:** an app token pointing at a 3.x name (`area-page`, `button-area-main-action-enabled`…) showed "Fixed value" in its menu, and its dark swatch took the light colour. The menu now lists UI element and component tokens (older names left out), and swatches follow each reference to the mode's value. Exports were right all along.
 

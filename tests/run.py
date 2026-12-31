@@ -68,7 +68,7 @@ async def main():
 
         # 5. Letter spacing reaches every library's export
         ls = await pg.evaluate("""()=>{S={...DEFAULTS,track:{base:0.02}};apply();
-            return {css:/--tracking: 0.02em/.test(coreCSS('css')),shadcn:/--tracking-wide: 0.045em/.test(coreCSS('shadcn')),radix:/--default-letter-spacing: 0.02em/.test(coreCSS('radix'))}}""")
+            return {css:/--tracking-normal: 0.02em/.test(coreCSS('css'))&&!/--tracking: /.test(coreCSS('css')),shadcn:/--tracking-wide: 0.045em/.test(coreCSS('shadcn')),radix:/--default-letter-spacing: 0.02em/.test(coreCSS('radix'))}}""")
         check("letter spacing exported", all(ls.values()), ls)
 
         # 5b. Black accent (framework 6): Vivid = the neutrals' darkest step, Muted stops at the last grey where the text on it
@@ -118,8 +118,8 @@ async def main():
         sx = await pg.evaluate("""async()=>{const set={...DEFAULTS,support:'neutrals',fam:'teal',sat:80,warm:70,radius:12,track:{base:0.01}};S={...set};apply();const l=derive('light'),d=derive('dark'),o={};
             const v=(css,sel,n)=>{const m=css.split(sel+' {')[1];return m&&(m.split('}')[0].match(new RegExp('--'+n+': ([^;]+);'))||[])[1]};
             const css=coreCSS('css'),sh=coreCSS('shadcn'),rx=coreCSS('radix'),{s:rn}=radixNames();
-            o.css=v(css,':root','support')===l.support&&v(css,':root','support-text')===l['support-text']&&v(css,':root','on-support')==='#ffffff'&&v(css,':root[data-theme="dark"]','support')===d.support;
-            o.shadcn=v(sh,':root','secondary')==='var(--support-5)'&&v(sh,':root','secondary-foreground')==='var(--support-text)'&&v(sh,':root','accent')==='var(--area-secondary-action-soft)'
+            o.css=v(css,':root','support-9')===l.support&&v(css,':root','support-11')===l['support-text']&&v(css,':root','support')===undefined&&v(css,':root[data-theme="dark"]','support-9')===d.support;  // 4.0: the support roles are the steps
+            o.shadcn=v(sh,':root','secondary')==='var(--support-5)'&&v(sh,':root','secondary-foreground')==='var(--support-11)'&&v(sh,':root','accent')==='var(--area-secondary-action-soft)'
               &&(r=>r.dark.secondary===hx(toRGB(d['support-5']))&&r.dark.accent===hx(toRGB(d['support-soft'])))(resolveSnap(parseCSS(sh)));
             o.radix=v(rx,RX_LIGHT,rn+'-9')===hx(toRGB(l.support))&&v(rx,RX_DARK,rn+'-9')===hx(toRGB(d.support))&&v(rx,RX_LIGHT,rn+'-contrast')==='#ffffff'&&/Support from neutrals/.test(FMT.radix.note);
             for(const tg of ['css','shadcn','radix']){const pk=buildPackage(tg);S={...DEFAULTS};apply();
@@ -179,6 +179,12 @@ async def main():
         check("used by: real components only, shown in Tokens", not ub["odd"] and "Button" in ub["foot"] and "--button-area-main-action-hovered" in ub["foot"] and "Button" in ub["accent"] and not ub["usage"], ub)
         cv = await pg.evaluate("""()=>{const t=tokens(),o=refOptions('area-page');return {sel:/value="area-page" selected/.test(o),cmp:o.includes('value="button-area-main-action-enabled"'),old:/value="(surface|text|accent)"/.test(o),dark:resolveApp({ref:'area-page'},'dark',t.dark),light:resolveApp({ref:'button-area-main-action-enabled'},'light',t.light)}}""")
         check("custom tokens can point at 3.x names: listed, selected, and their swatches follow to each mode's value", cv["sel"] and cv["cmp"] and not cv["old"] and not cv["dark"].startswith("var(") and not cv["light"].startswith("var("), cv)
+        v4 = await pg.evaluate("""()=>{S={...DEFAULTS,accent:'hue',fam:'teal',sat:60};apply();const gone=TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),o={};
+            for(const tg of ['css','shadcn','radix']){const css=coreCSS(tg),names=new Set([...css.matchAll(/--([\\w-]+):/g)].map(m=>m[1]));
+              o[tg]={left:gone.filter(n=>names.has(n)||names.has('stylist-'+n)),inset:names.has('bar-inset')&&names.has('bar-gap')&&names.has('control-md')&&names.has('tracking-normal'),
+                undef:[...new Set([...css.matchAll(/var\\(--([\\w-]+)\\)/g)].map(m=>m[1]))].filter(n=>!names.has(n)&&!/^(radix|color|accent|gray|focus|font|letter|space|radius|cursor|shadow|scaling|default)/.test(n))}}
+            S={...DEFAULTS};apply();return o}""")
+        check("4.0: the retired names are in no export (bar-inset, bar-gap, control-md, tracking-normal are), and nothing points at an undefined token", all(not x["left"] and x["inset"] and not x["undef"] for x in v4.values()), v4)
 
         # 6b. "Copy setup for Claude" carries the full recipe, and export.py turns it into the files
         import shutil, subprocess, tempfile
