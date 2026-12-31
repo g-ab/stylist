@@ -56,6 +56,8 @@ changed in Stylist after it. Applying it means writing the app's Stylist files f
   - "Changed on purpose in X" (a major version, e.g. 3.0): values the new version changes deliberately, listed in
     Stylist's CHANGELOG under "Upgrading". Show the list, check the app in light and dark mode, and commit them with
     the upgrade. Anything under "Changed tokens" after it is unexpected: show it and ask before committing.
+  - "Older token names in the app's code, no longer written": names Stylist renamed and then removed. Switch each to
+    the new name shown, in the same commit as the upgrade, or those styles break.
   - "Older token names in the app's code": names Stylist renamed. They keep working (the theme keeps the old
     name pointing to the new one); offer to switch them, in a separate commit.
   - "--stylist- names in the app's code" (shadcn and Radix, since 3.0): these are no longer written; each token

@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.2 · 31 Dec 2026 · Upgrading
+- **Older names removed:** `--background`, `--surface`, `--text`, `--text-subdued`, `--border`, `--hover`, `--accent`, `--accent-hover`, `--on-accent`, `--accent-soft`, `--accent-text`, `--support-soft`, `--destructive`, `--destructive-hover`, `--on-destructive`, `--destructive-soft`, `--destructive-text`, `--warning-soft`, `--success-soft`, `--info-soft` and `--scrim` are no longer written, not even as Plain CSS aliases: every token has one name. export.py lists each place an app's code still uses one, with its new name; switch them in the same commit as the upgrade. App tokens that pointed at one now point at its new name.
+
 ## 3.1 · 31 Dec 2026 · Upgrading
 - **shadcn's `--popover`** now takes the overlay colour (`--overlay-area-neutral-enabled`: white, gray-2 in dark), as decided for 3.0, instead of the card colour. They only differ when the Containers tint is moved. export.py lists it under **Changed on purpose in 3.1**.
 - **Corner tokens per component:** `--radius-button` and `--radius-field` (lg), `--radius-menu-item` (md), `--radius-checkbox` (xs), `--radius-badge` (pill), `--radius-card` (xl), `--radius-dialog` (2xl), each pointing at a step.
@@ -16,7 +19,7 @@ When an app's files move to 3.0, these values change on purpose; export.py lists
 - **Scrim:** black at 70% in light and dark (was 40% and 60%).
 - **Dark-mode cards** at the default Containers tint sit on gray-2, with your neutrals' warmth (they were the same lightness with no warmth).
 - **Smallest corner (`xs`)** is 2px at the default (was 3px), Tailwind's size.
-- **New names, older ones kept:** `--text`, `--accent`, `--surface`, `--hover`, `--scrim` and the other role names now point at the new semantic and component tokens (`--copy-neutral-awake`, `--button-area-main-action-enabled`, `--area-surface`…). In Plain CSS they keep working as aliases at the end of the theme file; export.py lists where your code still uses them, so you can switch when convenient.
+- **New names, older ones kept (until 3.2):** `--text`, `--accent`, `--surface`, `--hover`, `--scrim` and the other role names now point at the new semantic and component tokens (`--copy-neutral-awake`, `--button-area-main-action-enabled`, `--area-surface`…). In Plain CSS they keep working as aliases at the end of the theme file; export.py lists where your code still uses them, so you can switch when convenient.
 - **shadcn and Radix:** their names now point at Stylist's tokens (`--primary: var(--button-area-main-action-enabled)`), and every Stylist token is written under its own name: the `--stylist-` prefix is gone. If your code uses a `--stylist-…` name, export.py lists it with its new name. In Radix, Stylist tokens named like Radix's own scales (`--space-1…9`, red, amber, green, sky) keep the prefix, so Radix's own spacing and status colours don't change.
 - **Docs:** [docs/colour-system.md](docs/colour-system.md) describes the whole colour system; [docs/cast-3.0.md](docs/cast-3.0.md) is how Cast moves onto 3.0. APPLY.md and the app's AI instructions now point new styles at the semantic and component tokens.
 - **Version:** Stylist 3.0, framework 9. Packages from 2.0 open and upgrade with only the changes above.

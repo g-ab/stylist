@@ -89,7 +89,7 @@ async def main():
             const css=coreCSS('css'),sh=coreCSS('shadcn'),rx=coreCSS('radix');
             // 3.0: names point at tokens with var(), so compare the worked-out colours
             const H=x=>hx(toRGB(x)),rc=resolveSnap(parseCSS(css)),rs=resolveSnap(parseCSS(sh));
-            o.css=rc.light.accent===H(l.accent)&&rc.light['on-accent']==='#ffffff'&&rc.dark.accent===H(d.accent);
+            o.css=rc.light['button-area-main-action-enabled']===H(l.accent)&&rc.light['button-copy-main-action-enabled']===H(l['on-accent'])&&rc.dark['button-area-main-action-enabled']===H(d.accent)&&!('accent' in rc.light);
             o.shadcn=rs.light.primary===H(l.accent)&&rs.light['primary-foreground']==='#ffffff'&&rs.dark.primary===H(d.accent)&&rs.dark['primary-foreground']===H(d['on-accent']);
             const g9=hx(toRGB(l['gray-9']));
             o.radix=/accentColor="gray"/.test(FMT.radix.note)&&v(rx,RX_BLACK,'accent-9')===hx(toRGB(l.accent))&&v(rx,RX_BLACK,'accent-contrast')==='#ffffff'
@@ -1149,6 +1149,14 @@ async def main():
               cmp["n"] == 50 and not cmp["bad"] and not cmp["low"] and sorted(k for k, v in cmp["bright"].items() if v) == ["amber", "lime", "yellow"] and cmp["scrim"] == "oklch(0 0 0 / 0.7)" and cmp["op"] == "0.45" and cmp["black"] == "var(--accent-9)" and cmp["icons"] == 5 and cmp["popover"] == "var(--overlay-area-neutral-enabled)"
               and cmp["corners"] == ["var(--radius-lg)", "var(--radius-lg)", "var(--radius-md)", "var(--radius-xs)", "var(--radius-pill)", "var(--radius-xl)", "var(--radius-2xl)"] and not errors,
               {**cmp, "errors": errors[:2]})
+        await pg.close()
+
+        # 3.2: Plain CSS holds none of the older names, and every var() in it points at a name it defines
+        pg, errors = await open_page(browser, 1440, 900)
+        pc = await pg.evaluate("""(()=>{const out={};for(const set of [{accent:'hue',fam:'blue'},{accent:'black'},{accent:'hue',fam:'amber',support:'harmony'}]){S={...DEFAULTS,...set};const css=coreCSS('css'),def=new Set([...css.matchAll(/(--[\\w-]+)\\s*:/g)].map(m=>m[1])),
+          refs=[...new Set([...css.matchAll(/var\\((--[\\w-]+)/g)].map(m=>m[1]))].filter(n=>!def.has(n)),olds=TOKEN_RENAMES.filter(r=>r.removedIn).map(r=>'--'+r.from).filter(n=>def.has(n));out[set.fam||set.accent]={refs,olds}}return out})()""")
+        check("3.2: Plain CSS has none of the older names, and no var() points at a name it doesn't define",
+              all(not v["refs"] and not v["olds"] for v in pc.values()) and not errors, {**pc, "errors": errors[:2]})
         await pg.close()
 
         await browser.close()

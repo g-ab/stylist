@@ -4,7 +4,7 @@ const FRAMEWORK=9;  // what Stylist can style. 1: colour, typeface, corners, den
 // Stylist's version: <major>.<minor>, 2.0 being the first release (framework 8). Bump the minor with FRAMEWORK, and also
 // when a token is renamed; the major only for a change that breaks apps (CLAUDE.md, "Rules that keep upgrades safe").
 // Shown in the header and written into every app's files (stylist.json, the theme's header), so an upgrade knows where it starts.
-const VERSION='3.1';
+const VERSION='3.2';
 // what each framework added: an upgrade lists what's new since the app's version
 const FRAMEWORK_NOTES={8:'Stylist 2.0, the first release: status colours (destructive, warning, success), a scrim, and plainer token and setting names. Files from before 2.0 aren’t translated: re-send your setup from Stylist',
   9:'Stylist 3.0: semantic tokens (copy, icon, area, border by role and relevance) and component tokens (buttons, field, menu item, overlay, snackbar, scrim) on the primitives, an info colour, status scales and alpha steps. Older role names (--text, --accent…) point at the new ones; a few values change on purpose (CHANGELOG, Upgrading)'}; // framework → what it added
@@ -18,14 +18,17 @@ const TOKEN_RENAMES=Object.entries({background:'area-page',surface:'area-surface
   'on-accent':'button-copy-main-action-enabled','accent-soft':'area-main-action-soft','accent-text':'copy-main-action-awake','support-soft':'area-secondary-action-soft',
   destructive:'button-area-destructive-enabled','destructive-hover':'button-area-destructive-hovered','on-destructive':'button-copy-destructive-enabled',
   'destructive-soft':'area-destructive-soft','destructive-text':'copy-destructive-awake','warning-soft':'area-warning-soft','success-soft':'area-success-soft',
-  'info-soft':'area-info-soft',scrim:'scrim-area-neutral-enabled'}).map(([from,to])=>({since:'3.0',from,to}));
+  'info-soft':'area-info-soft',scrim:'scrim-area-neutral-enabled'}).map(([from,to])=>({since:'3.0',from,to,removedIn:'3.2'}));
+// 3.2 (31 Dec, gab: no repeated names): the 3.0 older names are no longer written, not even as Plain CSS aliases. export.py lists
+// any left in an app's code with its new name; app tokens that pointed at one point at its new name.
+const curName=n=>{const r=TOKEN_RENAMES.find(x=>x.from===n&&x.removedIn);return r?r.to:n};
 const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // Values that change on purpose when an app's files move to a version (CHANGELOG, "Upgrading"); every other value must
 // upgrade unchanged. 3.0: hover on step 4, scrim 70%, dark cards on gray-2, focus on main-action 11, solid main-action and
 // destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
 // 3.1 (31 Dec, the day after 3.0, with no app on 3.0 yet but gab's test): shadcn's --popover takes the overlay colour, as
 // decided, instead of the card colour (they differ when the Containers tint is moved). A 'library:name' entry is that library's own name.
-const CHANGED_IN={'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
+const CHANGED_IN={'3.2':TOKEN_RENAMES.filter(r=>r.removedIn==='3.2').map(r=>'css:'+r.from),'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
 const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
   radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
 function onPurpose(tg,from){const vt=s=>String(s||'0').split('.').map(Number),older=(a,b)=>{const x=vt(a),y=vt(b);return x[0]<y[0]||(x[0]===y[0]&&(x[1]||0)<(y[1]||0))},o=new Set();

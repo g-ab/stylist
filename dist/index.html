@@ -2185,7 +2185,7 @@ const FRAMEWORK=9;  // what Stylist can style. 1: colour, typeface, corners, den
 // Stylist's version: <major>.<minor>, 2.0 being the first release (framework 8). Bump the minor with FRAMEWORK, and also
 // when a token is renamed; the major only for a change that breaks apps (CLAUDE.md, "Rules that keep upgrades safe").
 // Shown in the header and written into every app's files (stylist.json, the theme's header), so an upgrade knows where it starts.
-const VERSION='3.1';
+const VERSION='3.2';
 // what each framework added: an upgrade lists what's new since the app's version
 const FRAMEWORK_NOTES={8:'Stylist 2.0, the first release: status colours (destructive, warning, success), a scrim, and plainer token and setting names. Files from before 2.0 aren’t translated: re-send your setup from Stylist',
   9:'Stylist 3.0: semantic tokens (copy, icon, area, border by role and relevance) and component tokens (buttons, field, menu item, overlay, snackbar, scrim) on the primitives, an info colour, status scales and alpha steps. Older role names (--text, --accent…) point at the new ones; a few values change on purpose (CHANGELOG, Upgrading)'}; // framework → what it added
@@ -2199,14 +2199,17 @@ const TOKEN_RENAMES=Object.entries({background:'area-page',surface:'area-surface
   'on-accent':'button-copy-main-action-enabled','accent-soft':'area-main-action-soft','accent-text':'copy-main-action-awake','support-soft':'area-secondary-action-soft',
   destructive:'button-area-destructive-enabled','destructive-hover':'button-area-destructive-hovered','on-destructive':'button-copy-destructive-enabled',
   'destructive-soft':'area-destructive-soft','destructive-text':'copy-destructive-awake','warning-soft':'area-warning-soft','success-soft':'area-success-soft',
-  'info-soft':'area-info-soft',scrim:'scrim-area-neutral-enabled'}).map(([from,to])=>({since:'3.0',from,to}));
+  'info-soft':'area-info-soft',scrim:'scrim-area-neutral-enabled'}).map(([from,to])=>({since:'3.0',from,to,removedIn:'3.2'}));
+// 3.2 (31 Dec, gab: no repeated names): the 3.0 older names are no longer written, not even as Plain CSS aliases. export.py lists
+// any left in an app's code with its new name; app tokens that pointed at one point at its new name.
+const curName=n=>{const r=TOKEN_RENAMES.find(x=>x.from===n&&x.removedIn);return r?r.to:n};
 const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // Values that change on purpose when an app's files move to a version (CHANGELOG, "Upgrading"); every other value must
 // upgrade unchanged. 3.0: hover on step 4, scrim 70%, dark cards on gray-2, focus on main-action 11, solid main-action and
 // destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
 // 3.1 (31 Dec, the day after 3.0, with no app on 3.0 yet but gab's test): shadcn's --popover takes the overlay colour, as
 // decided, instead of the card colour (they differ when the Containers tint is moved). A 'library:name' entry is that library's own name.
-const CHANGED_IN={'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
+const CHANGED_IN={'3.2':TOKEN_RENAMES.filter(r=>r.removedIn==='3.2').map(r=>'css:'+r.from),'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
 const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
   radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
 function onPurpose(tg,from){const vt=s=>String(s||'0').split('.').map(Number),older=(a,b)=>{const x=vt(a),y=vt(b);return x[0]<y[0]||(x[0]===y[0]&&(x[1]||0)<(y[1]||0))},o=new Set();
@@ -2424,7 +2427,7 @@ function apply(){
     el.style.setProperty('--font-ui',fam(S.ui)+',system-ui,sans-serif');
     el.style.setProperty('--font-mono',fam(S.mono)+',ui-monospace,monospace');
     for(const k in r)el.style.setProperty('--r-'+k,r[k]+'px');el.style.setProperty('--r-round',S.pill?'9999px':'0px');
-    el.style.setProperty('--bar-height',effBar()+'px');el.style.setProperty('--ctl',hp.md+'px');for(const k of HK)el.style.setProperty('--ctl-'+k,hp[k]+'px');el.style.setProperty('--icon-stroke',iconOf().stroke);{const tr=trackOf();el.style.setProperty('--tracking',tr.base+'em');for(const k of TK)el.style.setProperty('--tracking-'+k,tr[k]+'em')}el.style.setProperty('--focus-width',fo.w+'px');el.style.setProperty('--focus-offset',fo.off+'px');el.style.setProperty('--focus-ring',fo.shape==='ring'?'0 0 0 var(--focus-offset) var(--surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000');el.style.setProperty('--focus-outline',fo.shape==='outline'?'var(--focus-width) solid var(--focus)':'none');
+    el.style.setProperty('--bar-height',effBar()+'px');el.style.setProperty('--ctl',hp.md+'px');for(const k of HK)el.style.setProperty('--ctl-'+k,hp[k]+'px');el.style.setProperty('--icon-stroke',iconOf().stroke);{const tr=trackOf();el.style.setProperty('--tracking',tr.base+'em');for(const k of TK)el.style.setProperty('--tracking-'+k,tr[k]+'em')}el.style.setProperty('--focus-width',fo.w+'px');el.style.setProperty('--focus-offset',fo.off+'px');el.style.setProperty('--focus-ring',fo.shape==='ring'?'0 0 0 var(--focus-offset) var(--area-surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000');el.style.setProperty('--focus-outline',fo.shape==='outline'?'var(--focus-width) solid var(--focus)':'none');
     el.style.setProperty('--inset',d.inset+'px');el.style.setProperty('--gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
   });
   PV_RULE.textContent='.pv{'+PV_VARS.style.cssText+'}';
@@ -2697,7 +2700,7 @@ function extras(t,dark,skip,out){const o={};
 // control heights + focus, written the same way for CSS variables and Tailwind
 const trackVars=t=>({tracking:emS(t.track.base),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))});
 function ctlFocus(t){const f=t.focus;return {...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),...trackVars(t),...Object.fromEntries(HK.map(k=>['control-'+k,t.controls[k]+'px'])),'focus-width':f.w+'px','focus-offset':f.off+'px',
-  'focus-ring':f.shape==='ring'?'0 0 0 var(--focus-offset) var(--surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000','focus-outline':f.shape==='outline'?'var(--focus-width) solid var(--focus)':'none'}}
+  'focus-ring':f.shape==='ring'?'0 0 0 var(--focus-offset) var(--area-surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000','focus-outline':f.shape==='outline'?'var(--focus-width) solid var(--focus)':'none'}}
 // sRGB helpers for Radix: solid hex steps, and alpha steps that look the same over the background
 function toRGB(v){const o=toOK(v);if(!o)return [0,0,0];const [L,C,H]=o,a=C*Math.cos(H*Math.PI/180),b=C*Math.sin(H*Math.PI/180);
   const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
@@ -2726,7 +2729,7 @@ function radixCSS(t){const {a,s:sp}=radixNames();
   const black=blk?'\n\n/* Black accent: <Theme accentColor="gray">. Its solid steps are Stylist\'s black (near-white in dark mode); a component with color="gray" stays gray. */\n'+block(RX_BLACK,rxScale(t.light,'accent','accent','light',t.light['on-accent']))+'\n\n'+block(RX_BLACK_DARK,rxScale(t.dark,'accent','accent','dark',t.dark['on-accent']),'dark'):'';
   return fontNote()+block(RX_LIGHT,sc(t.light,'light'))+'\n\n'+block(RX_DARK,sc(t.dark,'dark'),'dark')+'\n\n'+block(RT,{...fixed,...thm(t.light,'light')})+'\n\n'+block(RT_DARK,thm(t.dark,'dark'),'dark')+black}
 const FMT={
-  css:{note:'Plain CSS. Works anywhere: link the file and use var(--accent) and so on. Dark mode follows the system, or set data-theme="dark" on <html>. Letter spacing: put letter-spacing: var(--tracking) on body; --tracking-tight and the rest are for headings and labels. Nested corners: use --radius-bar, --radius-segmented and --radius-menu on a container whose items sit a few px inside it, so its corners run parallel to theirs.',
+  css:{note:'Plain CSS. Works anywhere: link the file and use var(--copy-neutral-awake) and so on. Dark mode follows the system, or set data-theme="dark" on <html>. Letter spacing: put letter-spacing: var(--tracking) on body; --tracking-tight and the rest are for headings and labels. Nested corners: use --radius-bar, --radius-segmented and --radius-menu on a container whose items sit a few px inside it, so its corners run parallel to theirs.',
     out:t=>fontNote()+block(':root',base(t))+'\n\n'+`@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"])',keepNew(t.dark),'dark').replace(/^/gm,'  ')}\n}\n\n`+block(':root[data-theme="dark"]',keepNew(t.dark),'dark')},
   shadcn:{note:'shadcn/ui theme (Tailwind v4). Replace the :root and .dark blocks in globals.css. Your colours and shadows are mapped to shadcn’s names (shadow-2xs to shadow-2xl, inset-shadow-sm), so its components pick them up. The @theme inline block at the end writes Stylist’s exact radius sizes: keep it after shadcn’s own. Its --spacing is Stylist’s unit, so shadcn’s heights (h-9) and widths scale with it too. shadcn buttons stay rounded-md with Full: add rounded-full to them for pill controls. Letter spacing: the tracking-tighter…widest classes use Stylist’s scale; for the default, add tracking-(--tracking) to body in @layer base. Nested corners: shadcn writes these radii into its components, so swap rounded-md for rounded-(--radius-menu) on DropdownMenuContent and similar popovers, and for rounded-(--radius-segmented) on TabsList.',
     out:t=>{const v=n=>`var(--${n})`,m=(c,M)=>({background:v('area-page'),foreground:v('copy-neutral-awake'),card:v('area-surface'),'card-foreground':v('copy-neutral-awake'),popover:v('overlay-area-neutral-enabled'),'popover-foreground':v('copy-neutral-awake'),
@@ -2771,12 +2774,12 @@ const PREVIEW_BACK=Object.fromEntries(Object.entries(PREVIEW_ALIAS).map(([k,v])=
 const TGT={css:'Plain CSS',shadcn:'shadcn',radix:'Radix Themes'}; // Tailwind on its own was dropped: Stylist exports styles, and shadcn already carries the Tailwind parts
 const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isColor=v=>/^\s*(#|rgb|hsl|oklch|oklab|color-mix|color\()/i.test(v||'');
-function appExpr(d,m,tg){if(d.ref){const v=`var(--${outName(tg,d.ref)})`;return (d.pct??100)<100?`color-mix(in oklab, ${v} ${d.pct}%, transparent)`:v}return d[m]??d.light}
+function appExpr(d,m,tg){if(d.ref){const v=`var(--${outName(tg,curName(d.ref))})`;return (d.pct??100)<100?`color-mix(in oklab, ${v} ${d.pct}%, transparent)`:v}return d[m]??d.light}
 function resolveApp(d,m,c){if(d.ref){const v=c[d.ref];if(v==null)return 'transparent';return (d.pct??100)<100?`color-mix(in oklab, ${v} ${d.pct}%, transparent)`:v}return d[m]??d.light}
 const coreNames=()=>Object.keys(derive('light'));
 // ---- writing ----
-function aliasCSS(tg){if(tg!=='css'||!TOKEN_RENAMES.length)return '';  // shadcn and Radix never had the older Stylist names
-  return `\n\n/* Older names, kept so app code written for an older Stylist keeps working. Switch to the new names when convenient. */\n${tg==='radix'?RT:':root'} {\n${TOKEN_RENAMES.map(r=>`  --${outName(tg,r.from)}: var(--${outName(tg,r.to)});`).join('\n')}\n}\n`}
+function aliasCSS(tg){const kept=TOKEN_RENAMES.filter(r=>!r.removedIn);if(tg!=='css'||!kept.length)return '';  // shadcn and Radix never had the older Stylist names
+  return `\n\n/* Older names, kept so app code written for an older Stylist keeps working. Switch to the new names when convenient. */\n${tg==='radix'?RT:':root'} {\n${kept.map(r=>`  --${outName(tg,r.from)}: var(--${outName(tg,r.to)});`).join('\n')}\n}\n`}
 function coreCSS(tg){return `/* Generated by Stylist ${VERSION} · ${APP.name} · ${TGT[tg]}. Don't edit by hand: change it in Stylist. Custom tokens go in app-tokens.css. */\n`+(t=>FMT[tg].out(t)+(tg==='json'?'':motionCSS(t,tg)))(tokens())+aliasCSS(tg)}
 function appCSS(tg){
   const T=APP.tokens,L={},D={};

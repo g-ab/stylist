@@ -1,4 +1,4 @@
-# Stylist's colour system (3.1)
+# Stylist's colour system (3.2)
 
 How Stylist's colour tokens are built, named and mapped to shadcn and Radix. The values come from `derive()`
 (`src/js/03-colour-and-apply.js`); the Tokens view shows every token live, and "Point at a token" says where it comes
@@ -95,8 +95,7 @@ One Corners choice sets `lg`; the rest follow: xs ¼ · sm ½ · md ¾ · lg 1 �
 
 ## In each export
 
-- **Plain CSS:** every token under its own name. The older role names (below) come last, each pointing at its new
-  name.
+- **Plain CSS:** every token under its own name, once.
 - **shadcn:** shadcn's names point at Stylist's tokens: `--background: var(--area-page)`,
   `--foreground: var(--copy-neutral-awake)`, `--card: var(--area-surface)`, `--popover: var(--overlay-area-neutral-enabled)` (3.1),
   `--primary: var(--button-area-main-action-enabled)`, `--primary-foreground: var(--button-copy-main-action-enabled)`,
@@ -110,9 +109,10 @@ One Corners choice sets `lg`; the rest follow: xs ¼ · sm ½ · md ¾ · lg 1 �
   own spacing and status colours stay Radix's.
 - In code, use the semantic and component tokens. The scales are there for them to point at.
 
-## Older names (2.x)
+## Older names (2.x), removed in 3.2
 
-They keep working in Plain CSS, as aliases; export.py lists where an app's code still uses them.
+Not written any more, in any export (one name per token). export.py lists where an app's code still uses them,
+with the new name to switch to.
 
 | Older | 3.0 |
 |---|---|
