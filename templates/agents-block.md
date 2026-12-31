@@ -18,7 +18,11 @@ To run Stylist: clone https://github.com/g-ab/stylist, run `python3 build.py` in
   If it lists new tokens, offer to connect them afterwards, in separate commits.
 - **New styles** use Stylist's semantic tokens (`--copy-…`, `--icon-…`, `--area-…`, `--border-…`) and component
   tokens (`--button-…`, `--field-…`, `--menu-item-…`), not the scales or older names like `--text` or `--accent`
-  (https://github.com/g-ab/stylist/blob/main/docs/colour-system.md).
+  (https://github.com/g-ab/stylist/blob/main/docs/colour-system.md). Primitives (`--gray-3`, `--amber-a4`, `--white`)
+  never go straight into the code: when no semantic or component token fits, make an app token in app-tokens.css
+  that points at the primitive, and use that. With Tailwind, write the token as the class: `bg-(--area-neutral-soft)`,
+  `text-(--copy-neutral-awake)`, `border-(--border-neutral-soft)`. Tailwind's own palette (`bg-red-500`…) is off.
+  export.py lists any of these it finds.
 - **components.json** lists the app's own components for Stylist's Custom tab (APPLY.md, First time, step 5):
   when a component is added or changes a lot, update its entry in the same commit.
 - **New brand files as a .zip** (Stylist's "Download brand files", for logos too big for the setup):

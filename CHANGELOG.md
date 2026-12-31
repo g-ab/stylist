@@ -1,5 +1,12 @@
 # Changelog
 
+## 31 Dec 2026 · Tailwind palette off, see-through steps fixed (in 4.0)
+- **shadcn:** the `@theme inline` block switches off Tailwind's own palette (`--color-*: initial`), then declares shadcn's colour names again, with white and black for shadcn's components. `bg-red-500` and the rest draw nothing: apps write Stylist's tokens as classes, `bg-(--area-neutral-soft)`.
+- **shadcn's sidebar** names (`--sidebar`, `--sidebar-primary`…) are written now, pointing at Stylist's tokens. Stylist's `:root` replaced them before, so a sidebar lost its colours.
+- **export.py** lists Tailwind palette classes in a shadcn app's code, and primitives (`--gray-3`, `--amber-a4`, `--white`) used straight in any app's code: those go through an app token in app-tokens.css. It now also lists the names 4.0 removed in shadcn and Radix apps' code.
+- **See-through steps** (`--red-a4`, `--amber-a2`…): bright colours on a warm white came out solid. Each step is now the most see-through colour that lands within 2/255 of its solid step. Changed on purpose in 4.0 (no app was on 4.0 yet).
+- **Hues** are written to 2 decimals (`82.7`, not `82.69999999999999`).
+
 ## 4.0 · 31 Dec 2026 · Upgrading
 - **No repeated names, no 2.x roles.** Removed: `--support` and its set, `--accent-border`, `--destructive-border`, the solid status colours (`--warning`, `--success`, `--info` with `-hover`, `on-`, `-text`, `-border`), and the repeats `--control` (= `--control-md`) and `--tracking` (= `--tracking-normal`). There's no status text: only neutral and destructive copy.
 - **Renamed:** `--inset` → `--bar-inset`, `--gap` → `--bar-gap`.

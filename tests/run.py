@@ -185,6 +185,21 @@ async def main():
                 undef:[...new Set([...css.matchAll(/var\\(--([\\w-]+)\\)/g)].map(m=>m[1]))].filter(n=>!names.has(n)&&!/^(radix|color|accent|gray|focus|font|letter|space|radius|cursor|shadow|scaling|default)/.test(n))}}
             S={...DEFAULTS};apply();return o}""")
         check("4.0: the retired names are in no export (bar-inset, bar-gap, control-md, tracking-normal are), and nothing points at an undefined token", all(not x["left"] and x["inset"] and not x["undef"] for x in v4.values()), v4)
+        al = await pg.evaluate("""()=>{const o={};for(const cs of [{},{accent:'hue',fam:'teal',sat:60}]){S={...DEFAULTS,...cs};apply();for(const m of ['light','dark']){const c=derive(m),bg=toRGB(c['gray-1']);let worst=0;const solid=[];
+              for(const f of ['gray','accent','support','red','amber','green','sky'])for(let i=1;i<=12;i++){const h=c[f+'-a'+i],A=parseInt(h.slice(7,9),16)/255,fg=[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)/255),t=toRGB(c[f+'-'+i]);
+                worst=Math.max(worst,...fg.map((v,k)=>Math.abs(bg[k]+(v-bg[k])*A-t[k])*255));if(i<=6&&A>=0.999)solid.push(f+'-a'+i)}
+              o[(cs.fam||'default')+' '+m]={worst:+worst.toFixed(2),solid}}}S={...DEFAULTS};apply();return o}""")
+        check("see-through steps land within 2/255 of their solid step, and steps 1-6 are never solid", all(x["worst"] <= 2.01 and not x["solid"] for x in al.values()), al)
+        tw = await pg.evaluate("""()=>{const css=coreCSS('shadcn'),th=css.split('@theme inline {')[1].split('}')[0],ln=th.split('\\n').map(x=>x.trim()).filter(Boolean);
+            return {first:ln[0],bg:/--color-background: var\\(--background\\);/.test(th),side:/--color-sidebar: var\\(--sidebar\\);/.test(th)&&/--sidebar: var\\(--area-page\\);/.test(css),white:/--color-white: #ffffff;/.test(th),black:/--color-black: #000000;/.test(th),red:/--color-red-/.test(th)}}""")
+        check("shadcn: Tailwind's palette is off (--color-*: initial first), shadcn's colour names, sidebar, white and black come back", tw["first"] == "--color-*: initial;" and tw["bg"] and tw["side"] and tw["white"] and tw["black"] and not tw["red"], tw)
+        import importlib.util, tempfile
+        spec = importlib.util.spec_from_file_location("stylist_export", Path(__file__).resolve().parent.parent / "export.py"); ex = importlib.util.module_from_spec(spec); spec.loader.exec_module(ex)
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td); (tdp / "src").mkdir(); (tdp / "src" / "Card.tsx").write_text('<div className="bg-red-500 hover:text-sky-700/50 bg-background text-white">\n<p style={{color:"var(--gray-3)"}} className="bg-(--amber-a4) bg-(--area-surface)"/>\n')
+            (tdp / "app-tokens.css").write_text(":root{--fill:var(--gray-3)}")
+            twh, prh = ex.tailwind_palette_in_code(tdp), ex.primitives_in_code(tdp)
+        check("export.py lists Tailwind palette classes and primitives in the app's code, not shadcn's names or app-tokens.css", [h.split(":")[0] for h in twh] == ["bg-red-500", "hover"] and len(twh) == 2 and sorted(h.split(":")[0] for h in prh) == ["--amber-a4", "--gray-3"], (twh, prh))
 
         # 6b. "Copy setup for Claude" carries the full recipe, and export.py turns it into the files
         import shutil, subprocess, tempfile

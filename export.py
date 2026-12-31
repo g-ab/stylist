@@ -91,6 +91,37 @@ def old_names_in_code(app_dir, renames):
     return hits
 
 
+TW_FAMS = "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose"
+TW_CLASS = re.compile(r"(?<![\w-])(?:[a-z0-9-]+:)*(?:bg|text|border(?:-[trblxyse])?|ring(?:-offset)?|outline|divide|fill|stroke|from|via|to|"
+                      r"shadow|accent|caret|decoration|placeholder)-(?:" + TW_FAMS + r")-(?:50|[1-9]00|950)(?:/\d+)?(?![\w-])")
+PRIMITIVE = re.compile(r"--(?:gray|accent|support|red|amber|green|sky)-a?(?:1[0-2]|[1-9])(?![\w-])|--white(?![\w-])")
+
+
+def code_lines(app_dir):
+    """Each line of the app's own code (not Stylist's files, not dependencies)."""
+    for p in sorted(app_dir.rglob("*")):
+        rel = p.relative_to(app_dir)
+        if not p.is_file() or p.suffix.lower() not in CODE_FILES or any(part in SKIP_DIRS for part in rel.parts) or STYLE_FILES.match(p.name):
+            continue
+        try:
+            lines = p.read_text(encoding="utf-8").splitlines()
+        except (UnicodeDecodeError, OSError):
+            continue
+        for i, line in enumerate(lines, 1):
+            yield rel, i, line
+
+
+def tailwind_palette_in_code(app_dir):
+    """Tailwind palette classes (bg-red-500…): the shadcn export switches Tailwind's palette off, so they draw nothing (4.0)."""
+    return [f"{m.group(0)}: {rel}:{i}" for rel, i, line in code_lines(app_dir) for m in TW_CLASS.finditer(line)]
+
+
+def primitives_in_code(app_dir):
+    """Primitives (--gray-3, --amber-a4, --white) used straight in the app's code: they belong in app-tokens.css, the code
+    uses element and component tokens (gab, 31 Dec 2026)."""
+    return [f"{m.group(0)}: {rel}:{i}" for rel, i, line in code_lines(app_dir) for m in PRIMITIVE.finditer(line)]
+
+
 def own_font_links(app_dir):
     """Where the app loads Google fonts itself. Stylist's theme file loads its fonts now, so these lines are left over
     (and after a font change in Stylist they still load the old font)."""
@@ -263,7 +294,7 @@ async def run(app_dir, setup, brand_files=(), removed=()):
             for(const m of ['light','dark'])for(const k of new Set([...Object.keys(before[m]||{}),...Object.keys(after[m]||{})])){
               const a=(before[m]||{})[k],b=(after[m]||{})[k];if(a!==b)(a!=null&&op.has(k)?purpose:changed).push(`${m} --${k}: ${a??'(none)'} → ${b??'(none)'}`)}
             return {target:APP.target,files:pk.files.map(f=>[f.name,f.text]),changed,purpose,purposeIn:op.label,version:VERSION,framework:FRAMEWORK,notes:FRAMEWORK_NOTES,
-              renames:(APP.target==='css'?TOKEN_RENAMES:[]).map(r=>({since:r.since,removedIn:r.removedIn||null,old:r.from,new:outName(APP.target,r.to)})),
+              renames:TOKEN_RENAMES.filter(r=>APP.target==='css'||+r.since>=4).map(r=>({since:r.since,removedIn:r.removedIn||null,old:r.from,new:outName(APP.target,r.to)})),
               unprefixed:APP.target==='css'?[]:Object.keys(derive('light')).map(n=>{const r=TOKEN_RENAMES.find(x=>x.from===n),to=outName(APP.target,r?r.to:n);return {since:'3.0',old:'stylist-'+n,new:to}}).filter(r=>r.new!==r.old)}}""",
             [files, {k: v for k, v in setup.items() if k != "_files"} if setup else None, first, extra, was_version],
         )
@@ -357,6 +388,22 @@ async def run(app_dir, setup, brand_files=(), removed=()):
         print("--stylist- names in the app's code, no longer written since 3.0 (each token now goes by its own name; switch to the new one):")
         for h in gone:
             print("  " + h)
+    tw = tailwind_palette_in_code(app_dir) if out["target"] == "shadcn" else []
+    if tw:
+        print(f"Tailwind colour classes in the app's code ({len(tw)}): Stylist switches Tailwind's palette off, so they draw nothing. "
+              "Use Stylist's tokens instead: bg-(--area-…), text-(--copy-…), border-(--border-…), or the component tokens:")
+        for h in tw[:20]:
+            print("  " + h)
+        if len(tw) > 20:
+            print(f"  … {len(tw) - 20} more")
+    prim = primitives_in_code(app_dir)
+    if prim:
+        print(f"Primitives used straight in the app's code ({len(prim)}): use an element or component token (--copy-…, --area-…, "
+              "--button-…), or make an app token in app-tokens.css that points at the primitive:")
+        for h in prim[:20]:
+            print("  " + h)
+        if len(prim) > 20:
+            print(f"  … {len(prim) - 20} more")
     print("Files updated: " + (", ".join(written) if written else "none"))
     if skipped:
         print("Not written (the app doesn't use them yet): " + ", ".join(skipped))
