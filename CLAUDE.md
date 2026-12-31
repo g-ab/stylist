@@ -46,7 +46,7 @@ from now on. Files from before 2.0 aren't translated (no app was styled before i
 
 An app upgrades with `export.py <app>` (no setup). It reads which version made the app's files, translates them to
 the current one, and must never change a value the app already has. To keep that true:
-- **Versions:** `VERSION` (`<major>.<minor>`, now 3.2, in `02-app-layer.js`) is shown in the header and written into
+- **Versions:** `VERSION` (`<major>.<minor>`, now 4.0, in `02-app-layer.js`) is shown in the header and written into
   `stylist.json` and the theme's header. Bump it with `FRAMEWORK`, and when a token is renamed.
 - **Adding a styleable property:** bump `FRAMEWORK` and `VERSION`, add a line to `FRAMEWORK_NOTES`, give older files
   a default in `migrate()` **that reproduces how they looked**, and add the key to `RECIPE_KEYS`.
@@ -61,7 +61,7 @@ the current one, and must never change a value the app already has. To keep that
 - **A major version may change values on purpose:** list each token in `CHANGED_IN` (`02-app-layer.js`) under the version
   and in CHANGELOG "Upgrading". export.py reports them apart ("Changed on purpose in 3.0"), and the fixture checks allow
   those and nothing else, comparing worked-out values (`var()` resolved, colours as hex). One exception so far: 3.1
-  (31 Dec 2026, the day after 3.0, with no app on 3.0 yet) changes shadcn's `--popover`, and 3.2 removes the 3.0 older names (`removedIn`), both by gab's decision.
+  (31 Dec 2026, the day after 3.0, with no app on 3.0 yet) changes shadcn's `--popover`, 3.2 removes the 3.0 older names (`removedIn`), and 4.0 the 2.x roles and repeats, all by gab's decision.
 - Stylist knows no app: no app tokens, components or sample content of any app are built in. The Custom tab shows only the components of the app that is loaded (the App preview tab was removed 13 Dec 2026).
 - Settings are stored in Stylist's own terms; a library (shadcn, Radix) only changes captions, greyed controls and the export.
 
