@@ -38,12 +38,15 @@ const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
 // 3.1 (31 Dec, the day after 3.0, with no app on 3.0 yet but gab's test): shadcn's --popover takes the overlay colour, as
 // decided, instead of the card colour (they differ when the Containers tint is moved). A 'library:name' entry is that library's own name.
-const CHANGED_IN={'4.0':TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),'3.2':TOKEN_RENAMES.filter(r=>r.removedIn==='3.2').map(r=>'css:'+r.from),'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
+// 4.0 also fixes the see-through steps (alphaHex): bright colours on a warm white no longer come out solid
+const ALPHA_4={fams:['gray','accent','support','red','amber','green','sky'],steps:Array.from({length:12},(_,i)=>'a'+(i+1))};
+const CHANGED_IN={'4.0':[...TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),...ALPHA_4.fams.flatMap(f=>ALPHA_4.steps.map(x=>f+'-'+x))],'3.2':TOKEN_RENAMES.filter(r=>r.removedIn==='3.2').map(r=>'css:'+r.from),'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
 const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
   radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
 function onPurpose(tg,from){const vt=s=>String(s||'0').split('.').map(Number),older=(a,b)=>{const x=vt(a),y=vt(b);return x[0]<y[0]||(x[0]===y[0]&&(x[1]||0)<(y[1]||0))},o=new Set();
   for(const [v,ns] of Object.entries(CHANGED_IN))if(!from||older(from,v))for(const n of ns){if(n.includes(':')){const [lib,x]=n.split(':');if(lib===tg)o.add(x);continue}o.add(outName(tg,n));o.add('stylist-'+n);(LIB_OF[tg]?.[n]||[]).forEach(x=>o.add(x))}
   if(o.size&&tg==='radix'&&!isBlack()){const a=radixNames().a;for(const s of ['9','10','a9','a10','contrast','indicator','track'])o.add(`${a}-${s}`)}
+  if(tg==='radix'&&(!from||older(from,'4.0'))){const {a,s:sp}=radixNames();for(const n of [a,sp,'gray'])for(const x of ALPHA_4.steps)o.add(`${n}-${x}`)}  // Radix's own scale names for the see-through steps
   o.label=Object.keys(CHANGED_IN).filter(v=>!from||older(from,v)).join(', ');return o}
 // Settings in files and setups (stylist.json, Send to agent, migrate.py colours) use plain names; the code keeps its short
 // ones. settingsToFile() on the way out, settingsFromFile() on the way in (sanitizeS), so both forms are read.
@@ -110,7 +113,7 @@ function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04
 try{const s=JSON.parse(localStorage.getItem('stylist.style.v1')||'null');if(s)S={...S,...s};}catch(e){}
 if(!S.ui)S={...DEFAULTS};delete S.id;if(!S.sup)S.sup='analogous';if(S.accent!=='black')S.accent='hue';if(S.support!=='neutrals')S.support='harmony';if(!TW[S.fam])S.fam=DEFAULTS.fam;
 const $=id=>document.getElementById(id);
-const ok=(l,c,h,a)=>`oklch(${l.toFixed(3)} ${c.toFixed(3)} ${h}${a!=null?' / '+a:''})`;
+const ok=(l,c,h,a)=>`oklch(${l.toFixed(3)} ${c.toFixed(3)} ${+(+h).toFixed(2)}${a!=null?' / '+a:''})`;  // hue to 2 decimals: blended hues came out as 82.69999999999999
 // OKLCH -> relative luminance (sRGB, clipped), for the contrast guard
 function Y(L,C,h){const a=C*Math.cos(h*Math.PI/180),b=C*Math.sin(h*Math.PI/180);
   const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;

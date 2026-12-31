@@ -66,6 +66,9 @@ changed in Stylist after it. Applying it means writing the app's Stylist files f
 - **Writing new styles:** use the semantic tokens (`--copy-…`, `--icon-…`, `--area-…`, `--border-…`, by role and
   relevance) and, for buttons, fields, menus, overlays and snackbars, the component tokens (`--button-area-main-action-hovered`…);
   not the scales (`--gray-7`) or the older role names (`--text`, `--accent`). Stylist's `docs/colour-system.md` lists them.
+  A primitive the app needs goes in app-tokens.css as an app token, never straight into the code. With Tailwind (shadcn),
+  Tailwind's palette is off: write Stylist's tokens as classes, `bg-(--area-neutral-soft)`. export.py lists Tailwind
+  palette classes and primitives it finds in the app's code.
 - **A brand .zip** (Stylist's "Download brand files"): replace the files in the app's `brand/` with it.
 - **The app gets a new component, or one changes a lot:** update its entry in `components.json` in the same
   commit (First time, step 5), so Stylist's Custom tab stays true to the app.
