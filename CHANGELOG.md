@@ -1,5 +1,8 @@
 # Changelog
 
+## 31 Dec 2026 · Custom tokens on 3.x names
+- **Custom view:** an app token pointing at a 3.x name (`area-page`, `button-area-main-action-enabled`…) showed "Fixed value" in its menu, and its dark swatch took the light colour. The menu now lists UI element and component tokens (older names left out), and swatches follow each reference to the mode's value. Exports were right all along.
+
 ## 31 Dec 2026 · Stylist's own interface on 3.2
 - **Stylist's own style** (`stylist-theme.css`, `app-tokens.css`) is regenerated with 3.2, and the interface's CSS uses the 3.x names. It looks the same, checked screen by screen in light and dark.
 - **The preview** no longer gets the older names on the side: it gets the same names as the exports.

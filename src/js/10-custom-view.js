@@ -1,6 +1,8 @@
 // ---- the Custom view ----
-function refOptions(sel){const c=derive('light'),role=CORE.filter(n=>n in c),grp=(l,ns)=>`<optgroup label="${l}">${ns.map(n=>`<option value="${n}"${n===sel?' selected':''}>${n}</option>`).join('')}</optgroup>`;
-  const st=p=>Array.from({length:12},(_,i)=>p+'-'+(i+1));return grp('Roles',role)+grp('Gray',st('gray'))+grp('Accent',st('accent'))+grp('Support',st('support'))}
+function refOptions(sel){const c=derive('light'),role=CORE.filter(n=>n in c&&!renamedOld(n)),grp=(l,ns)=>ns.length?`<optgroup label="${l}">${ns.map(n=>`<option value="${n}"${n===sel?' selected':''}>${n}</option>`).join('')}</optgroup>`:'';
+  // 3.x: UI element tokens (element-role-relevance) and component tokens (component-element-role-state), as derive() makes them
+  const ui=Object.keys(c).filter(n=>/^(copy|icon|area|border)-/.test(n)),cmp=Object.keys(c).filter(n=>/^(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim)-/.test(n));
+  const st=p=>Array.from({length:12},(_,i)=>p+'-'+(i+1));return grp('UI elements',ui)+grp('Components',cmp)+grp('Roles',role)+grp('Gray',st('gray'))+grp('Accent',st('accent'))+grp('Support',st('support'))}
 // a component's brand spot (class bp-logo) shows the current logo for the mode, or the app's name; older saves had the name typed in
 function compBrand(h){h=h.replace(/<b>Blueprint<\/b>/g,'<b class="bp-logo"></b>');const a=brandOf('logo',mode);
   const inner=a?`<img src="${svgSrc(a.svg)}" alt="${escH(APP.name)}" style="height:18px;width:auto;display:block">`:escH(APP.name);
