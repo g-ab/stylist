@@ -1,4 +1,4 @@
-# Stylist's colour system (3.0)
+# Stylist's colour system (3.1)
 
 How Stylist's colour tokens are built, named and mapped to shadcn and Radix. The values come from `derive()`
 (`src/js/03-colour-and-apply.js`); the Tokens view shows every token live, and "Point at a token" says where it comes
@@ -79,7 +79,8 @@ optional, for mobile.
   `--overlay-border-neutral-enabled` gray-6, with a shadow.
 - **Snackbar:** the reverse of the page, `--snackbar-area-neutral-enabled` gray-12 and
   `--snackbar-copy-neutral-enabled` gray-1; the action `--snackbar-copy-main-action-enabled` is accent step 11 of the
-  other mode, with a see-through hover. Status shows by the icon colour only.
+  other mode, with a see-through hover. Status shows by the icon colour only: `--snackbar-icon-<status>-enabled`, the
+  status colour's step 11 from the other mode (`--snackbar-icon-neutral-enabled` is gray-1).
 - **Scrim:** `--scrim-area-neutral-enabled`, black at 70% in both modes.
 - **Focus:** `--focus`, a 2px ring with a 2px gap in main-action step 11 (6.7:1 and 10.5:1 on the page for blue); with
   the black accent, the palest black shade at 3:1. Used for focus only.
@@ -88,23 +89,23 @@ optional, for mobile.
 
 One Corners choice sets `lg`; the rest follow: xs ¼ · sm ½ · md ¾ · lg 1 · xl 1½ · 2xl 2 · 3xl 3 · 4xl 4 (2, 4, 6, 8,
 12, 16, 24, 32 px at 8), with Tailwind's names. `3xl` and `4xl` have no Radix step. Nested corners (`--radius-bar`,
-`-segmented`, `-menu`) are worked out from the step inside them. **Decided, not built yet:** component corner tokens
-pointing at a step (`rounded-button` and `rounded-field` lg, `rounded-menu-item` md, `rounded-checkbox` xs,
-`rounded-badge` full, `rounded-card` xl, `rounded-dialog` 2xl).
+`-segmented`, `-menu`) are worked out from the step inside them. Component corners (3.1) point at a step:
+`--radius-button` and `--radius-field` lg, `--radius-menu-item` md, `--radius-checkbox` xs, `--radius-badge` pill,
+`--radius-card` xl, `--radius-dialog` 2xl.
 
 ## In each export
 
 - **Plain CSS:** every token under its own name. The older role names (below) come last, each pointing at its new
   name.
 - **shadcn:** shadcn's names point at Stylist's tokens: `--background: var(--area-page)`,
-  `--foreground: var(--copy-neutral-awake)`, `--card` and `--popover: var(--area-surface)`,
+  `--foreground: var(--copy-neutral-awake)`, `--card: var(--area-surface)`, `--popover: var(--overlay-area-neutral-enabled)` (3.1),
   `--primary: var(--button-area-main-action-enabled)`, `--primary-foreground: var(--button-copy-main-action-enabled)`,
   `--muted-foreground: var(--copy-neutral-subdued)`, `--accent: var(--area-neutral-subdued)`,
   `--destructive: var(--button-area-destructive-enabled)`, `--border` and `--input: var(--border-neutral-soft)`,
   `--ring` the focus colour. Every Stylist token is also written under its own name.
 - **Radix:** Stylist rewrites the accent, support and gray scales (the accent's steps 9 and 10 are the button
   shades); `--color-background: var(--area-page)`, `--color-panel-solid: var(--area-surface)`, `--focus-8` the focus
-  colour. Every Stylist token is also written under its own name, **except** names Radix uses for its own scales
+  colour. Radix uses one panel colour for cards and popovers, so its popovers take the card colour. Every Stylist token is also written under its own name, **except** names Radix uses for its own scales
   (`--space-1…9`, `--red-…`, `--amber-…`, `--green-…`, `--sky-…`): those keep the `--stylist-` prefix there, so Radix's
   own spacing and status colours stay Radix's.
 - In code, use the semantic and component tokens. The scales are there for them to point at.
@@ -133,5 +134,6 @@ new name.
 
 ## Not yet
 
-Motion in this system, a glow focus ring, typography, more dark-mode tuning, and whether Paper can hide or lock the
+The governed Tailwind setup (Stylist's own utility classes such as `text-copy-main-action-awake`, Tailwind's palette
+switched off, a check that flags Tailwind steps in app code). Motion in this system, a glow focus ring, typography, more dark-mode tuning, and whether Paper can hide or lock the
 primitives for a governed setup.

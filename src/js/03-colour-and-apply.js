@@ -95,6 +95,8 @@ function brightButton(o,role,fam,sat){const on=twShade(fam,10);Object.assign(o,{
   [`button-area-${role}-selected`]:twShade(fam,5,sat),[`button-area-${role}-selected-hover`]:twShade(fam,6,sat),[`button-copy-${role}-enabled`]:on,[`button-icon-${role}-enabled`]:on})}
 function solidButton(o,role,fam,sat){if(brightFam(fam))return brightButton(o,role,fam,sat);Object.assign(o,{[`button-area-${role}-enabled`]:twShade(fam,7,sat),[`button-area-${role}-hovered`]:twMid(fam,7,sat),
   [`button-area-${role}-selected`]:twShade(fam,8,sat),[`button-area-${role}-selected-hover`]:twShade(fam,9,sat),[`button-copy-${role}-enabled`]:'var(--white)',[`button-icon-${role}-enabled`]:'var(--white)'})}
+// snackbar status icons (3.1): the family's step 11 from the other mode, since the strip is the reverse of the page
+function snackIcons(D){const sv=S,o={};S={...S,sat:100};try{for(const [r,f] of Object.entries(STATUS))o[`snackbar-icon-${r}-enabled`]=hueScale(f,!D,grayScale(!D)).css[10]}finally{S=sv}return o}
 function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('white');
   if(isBlack())Object.assign(o,{'button-area-main-action-enabled':v('accent-9'),'button-area-main-action-hovered':v('accent-10'),'button-area-main-action-selected':v('accent-10'),'button-area-main-action-selected-hover':v('accent-11'),'button-copy-main-action-enabled':c['on-accent'],'button-icon-main-action-enabled':c['on-accent']});
   else solidButton(o,'main-action',S.fam,S.sat??100);
@@ -107,7 +109,8 @@ function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('w
     'field-border-destructive-enabled':v('red-11'),'field-copy-destructive-enabled':v('red-11'),
     'overlay-area-neutral-enabled':card,'overlay-border-neutral-enabled':v('gray-6'),
     'snackbar-area-neutral-enabled':v('gray-12'),'snackbar-copy-neutral-enabled':v('gray-1'),'snackbar-copy-main-action-enabled':accScale(!D,grayScale(!D)).css[10],
-    'snackbar-area-main-action-hovered':D?'oklch(0 0 0 / 0.08)':'oklch(1 0 0 / 0.12)','scrim-area-neutral-enabled':'oklch(0 0 0 / 0.7)','opacity-disabled':'0.45'});
+    'snackbar-area-main-action-hovered':D?'oklch(0 0 0 / 0.08)':'oklch(1 0 0 / 0.12)','snackbar-icon-neutral-enabled':v('gray-1'),
+    ...snackIcons(D),'scrim-area-neutral-enabled':'oklch(0 0 0 / 0.7)','opacity-disabled':'0.45'});
   return o}
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};

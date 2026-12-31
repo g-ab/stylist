@@ -2185,7 +2185,7 @@ const FRAMEWORK=9;  // what Stylist can style. 1: colour, typeface, corners, den
 // Stylist's version: <major>.<minor>, 2.0 being the first release (framework 8). Bump the minor with FRAMEWORK, and also
 // when a token is renamed; the major only for a change that breaks apps (CLAUDE.md, "Rules that keep upgrades safe").
 // Shown in the header and written into every app's files (stylist.json, the theme's header), so an upgrade knows where it starts.
-const VERSION='3.0';
+const VERSION='3.1';
 // what each framework added: an upgrade lists what's new since the app's version
 const FRAMEWORK_NOTES={8:'Stylist 2.0, the first release: status colours (destructive, warning, success), a scrim, and plainer token and setting names. Files from before 2.0 aren’t translated: re-send your setup from Stylist',
   9:'Stylist 3.0: semantic tokens (copy, icon, area, border by role and relevance) and component tokens (buttons, field, menu item, overlay, snackbar, scrim) on the primitives, an info colour, status scales and alpha steps. Older role names (--text, --accent…) point at the new ones; a few values change on purpose (CHANGELOG, Upgrading)'}; // framework → what it added
@@ -2204,11 +2204,13 @@ const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // Values that change on purpose when an app's files move to a version (CHANGELOG, "Upgrading"); every other value must
 // upgrade unchanged. 3.0: hover on step 4, scrim 70%, dark cards on gray-2, focus on main-action 11, solid main-action and
 // destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
-const CHANGED_IN={'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
+// 3.1 (31 Dec, the day after 3.0, with no app on 3.0 yet but gab's test): shadcn's --popover takes the overlay colour, as
+// decided, instead of the card colour (they differ when the Containers tint is moved). A 'library:name' entry is that library's own name.
+const CHANGED_IN={'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
 const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
   radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
 function onPurpose(tg,from){const vt=s=>String(s||'0').split('.').map(Number),older=(a,b)=>{const x=vt(a),y=vt(b);return x[0]<y[0]||(x[0]===y[0]&&(x[1]||0)<(y[1]||0))},o=new Set();
-  for(const [v,ns] of Object.entries(CHANGED_IN))if(!from||older(from,v))for(const n of ns){o.add(outName(tg,n));o.add('stylist-'+n);(LIB_OF[tg]?.[n]||[]).forEach(x=>o.add(x))}
+  for(const [v,ns] of Object.entries(CHANGED_IN))if(!from||older(from,v))for(const n of ns){if(n.includes(':')){const [lib,x]=n.split(':');if(lib===tg)o.add(x);continue}o.add(outName(tg,n));o.add('stylist-'+n);(LIB_OF[tg]?.[n]||[]).forEach(x=>o.add(x))}
   if(o.size&&tg==='radix'&&!isBlack()){const a=radixNames().a;for(const s of ['9','10','a9','a10','contrast','indicator','track'])o.add(`${a}-${s}`)}
   o.label=Object.keys(CHANGED_IN).filter(v=>!from||older(from,v)).join(', ');return o}
 // Settings in files and setups (stylist.json, Send to agent, migrate.py colours) use plain names; the code keeps its short
@@ -2381,6 +2383,8 @@ function brightButton(o,role,fam,sat){const on=twShade(fam,10);Object.assign(o,{
   [`button-area-${role}-selected`]:twShade(fam,5,sat),[`button-area-${role}-selected-hover`]:twShade(fam,6,sat),[`button-copy-${role}-enabled`]:on,[`button-icon-${role}-enabled`]:on})}
 function solidButton(o,role,fam,sat){if(brightFam(fam))return brightButton(o,role,fam,sat);Object.assign(o,{[`button-area-${role}-enabled`]:twShade(fam,7,sat),[`button-area-${role}-hovered`]:twMid(fam,7,sat),
   [`button-area-${role}-selected`]:twShade(fam,8,sat),[`button-area-${role}-selected-hover`]:twShade(fam,9,sat),[`button-copy-${role}-enabled`]:'var(--white)',[`button-icon-${role}-enabled`]:'var(--white)'})}
+// snackbar status icons (3.1): the family's step 11 from the other mode, since the strip is the reverse of the page
+function snackIcons(D){const sv=S,o={};S={...S,sat:100};try{for(const [r,f] of Object.entries(STATUS))o[`snackbar-icon-${r}-enabled`]=hueScale(f,!D,grayScale(!D)).css[10]}finally{S=sv}return o}
 function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('white');
   if(isBlack())Object.assign(o,{'button-area-main-action-enabled':v('accent-9'),'button-area-main-action-hovered':v('accent-10'),'button-area-main-action-selected':v('accent-10'),'button-area-main-action-selected-hover':v('accent-11'),'button-copy-main-action-enabled':c['on-accent'],'button-icon-main-action-enabled':c['on-accent']});
   else solidButton(o,'main-action',S.fam,S.sat??100);
@@ -2393,7 +2397,8 @@ function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('w
     'field-border-destructive-enabled':v('red-11'),'field-copy-destructive-enabled':v('red-11'),
     'overlay-area-neutral-enabled':card,'overlay-border-neutral-enabled':v('gray-6'),
     'snackbar-area-neutral-enabled':v('gray-12'),'snackbar-copy-neutral-enabled':v('gray-1'),'snackbar-copy-main-action-enabled':accScale(!D,grayScale(!D)).css[10],
-    'snackbar-area-main-action-hovered':D?'oklch(0 0 0 / 0.08)':'oklch(1 0 0 / 0.12)','scrim-area-neutral-enabled':'oklch(0 0 0 / 0.7)','opacity-disabled':'0.45'});
+    'snackbar-area-main-action-hovered':D?'oklch(0 0 0 / 0.08)':'oklch(1 0 0 / 0.12)','snackbar-icon-neutral-enabled':v('gray-1'),
+    ...snackIcons(D),'scrim-area-neutral-enabled':'oklch(0 0 0 / 0.7)','opacity-disabled':'0.45'});
   return o}
 // undo history of the style settings (S); see 20-undo.js
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
@@ -2679,6 +2684,9 @@ const block=(sel,o)=>`${sel} {\n${Object.entries(o).map(([k,v])=>`  --${k}: ${v}
 const keepNew=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!renamedOld(k)));  // 3.0: older names leave the token blocks (aliases at the end)
 function base(t){return {...keepNew(t.light),'font-ui':t.font.ui,'font-mono':t.font.mono,
   ...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),'radius-round':t.round,...nestVars(t),
+  // component corners (3.1): each points at a step, so a component's corner can be tuned on its own
+  'radius-button':'var(--radius-lg)','radius-field':'var(--radius-lg)','radius-menu-item':'var(--radius-md)','radius-checkbox':'var(--radius-xs)',
+  'radius-badge':'var(--radius-pill)','radius-card':'var(--radius-xl)','radius-dialog':'var(--radius-2xl)',
   ...Object.fromEntries(Object.entries(t.size).map(([k,v])=>[k==='text'?'text-base':k,v+'px'])),'radius-pill':'999px',
   ...Object.fromEntries(Object.entries(t.space).map(([k,v])=>['space-'+k,v+'px'])),...ctlFocus(t)}}
 // Every Stylist token reaches every export (16 Dec 2026), used by the app or not: a library export writes the library's own
@@ -2721,7 +2729,7 @@ const FMT={
   css:{note:'Plain CSS. Works anywhere: link the file and use var(--accent) and so on. Dark mode follows the system, or set data-theme="dark" on <html>. Letter spacing: put letter-spacing: var(--tracking) on body; --tracking-tight and the rest are for headings and labels. Nested corners: use --radius-bar, --radius-segmented and --radius-menu on a container whose items sit a few px inside it, so its corners run parallel to theirs.',
     out:t=>fontNote()+block(':root',base(t))+'\n\n'+`@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"])',keepNew(t.dark),'dark').replace(/^/gm,'  ')}\n}\n\n`+block(':root[data-theme="dark"]',keepNew(t.dark),'dark')},
   shadcn:{note:'shadcn/ui theme (Tailwind v4). Replace the :root and .dark blocks in globals.css. Your colours and shadows are mapped to shadcn’s names (shadow-2xs to shadow-2xl, inset-shadow-sm), so its components pick them up. The @theme inline block at the end writes Stylist’s exact radius sizes: keep it after shadcn’s own. Its --spacing is Stylist’s unit, so shadcn’s heights (h-9) and widths scale with it too. shadcn buttons stay rounded-md with Full: add rounded-full to them for pill controls. Letter spacing: the tracking-tighter…widest classes use Stylist’s scale; for the default, add tracking-(--tracking) to body in @layer base. Nested corners: shadcn writes these radii into its components, so swap rounded-md for rounded-(--radius-menu) on DropdownMenuContent and similar popovers, and for rounded-(--radius-segmented) on TabsList.',
-    out:t=>{const v=n=>`var(--${n})`,m=(c,M)=>({background:v('area-page'),foreground:v('copy-neutral-awake'),card:v('area-surface'),'card-foreground':v('copy-neutral-awake'),popover:v('area-surface'),'popover-foreground':v('copy-neutral-awake'),
+    out:t=>{const v=n=>`var(--${n})`,m=(c,M)=>({background:v('area-page'),foreground:v('copy-neutral-awake'),card:v('area-surface'),'card-foreground':v('copy-neutral-awake'),popover:v('overlay-area-neutral-enabled'),'popover-foreground':v('copy-neutral-awake'),
       primary:v('button-area-main-action-enabled'),'primary-foreground':v('button-copy-main-action-enabled'),secondary:v('area-page'),'secondary-foreground':v('copy-neutral-awake'),muted:v('area-page'),'muted-foreground':v('copy-neutral-subdued'),accent:v('area-neutral-subdued'),'accent-foreground':v('copy-neutral-awake'),
       // support from neutrals: secondary buttons and badges on the subtle shade with its text; hovered menu items on soft
       ...(fromNeutrals()?{secondary:v('support-5'),'secondary-foreground':v('support-text'),accent:v('area-secondary-action-soft'),'accent-foreground':v('copy-neutral-awake')}:{}),destructive:v('button-area-destructive-enabled'),border:v('border-neutral-soft'),input:v('border-neutral-soft'),ring:c.focus,'chart-1':v('accent-9'),'chart-2':v('support-9'),'chart-3':v('accent-7'),'chart-4':v('support-7'),'chart-5':v('gray-9'),...shadcnShadows(c,M)});
