@@ -1,9 +1,12 @@
 # Changelog
 
+## 31 Dec 2026 · bright colours keep their bright buttons
+- **Yellow, amber and lime** as the main colour are bright again: buttons use the 400 shade with a dark label, as in 2.0 (hover 300, selected 500, selected-hover 600). 3.0 had moved them to the 700 shade with white labels, which turned amber into a burnt orange. Every other colour keeps 700 with white labels.
+
 ## 3.0 · Upgrading
 When an app's files move to 3.0, these values change on purpose; export.py lists them under **Changed on purpose in 3.0**, apart from anything else (`CHANGED_IN` in `02-app-layer.js`):
 - **Hover** is step 4 in light mode too (was 3), as in dark and Radix's step jobs.
-- **Solid buttons:** `--accent` and `--destructive` use the Tailwind 700 shade (hover halfway to 800) with white labels, in light and dark. In dark mode they used to be a lighter shade with a dark label. shadcn's `--primary` and Radix's accent steps 9 and 10 follow. The black accent doesn't change.
+- **Solid buttons:** `--accent` and `--destructive` use the Tailwind 700 shade (hover halfway to 800) with white labels, in light and dark (yellow, amber and lime keep their bright 400 with a dark label, since 31 Dec). In dark mode they used to be a lighter shade with a dark label. shadcn's `--primary` and Radix's accent steps 9 and 10 follow. The black accent doesn't change.
 - **Focus ring:** main-action step 11 (blue-700 in light, blue-300 in dark for blue). Black keeps its palest 3:1 grey.
 - **Scrim:** black at 70% in light and dark (was 40% and 60%).
 - **Dark-mode cards** at the default Containers tint sit on gray-2, with your neutrals' warmth (they were the same lightness with no warmth).
