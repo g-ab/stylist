@@ -61,11 +61,14 @@ optional, for mobile.
 | Component | enabled | hovered | selected | selected-hover |
 |---|---|---|---|---|
 | `button`, main-action and destructive (area) | Tailwind 700 | halfway 700 → 800 | 800 | 900 |
+| `button`, main-action with a bright family (yellow, amber, lime) | 400 | 300 | 500 | 600 |
 | `button`, neutral (area) | white (gray-2 in dark) | gray-3 | gray-4 | gray-5 |
 | `ghost`, `outlined`, `menu-item` (area) | none | gray-a2 | gray-a3 | gray-a5 |
 
 - **Solid buttons** have white labels (`--button-copy-…-enabled`) in light and dark; white reads at 4.5:1 or more on
-  every Tailwind family's 700–900 (a check). Main-action follows Muted–Vivid. The black accent keeps its own steps
+  every Tailwind family's 700–900 (a check). **Bright families** (yellow, amber, lime: the ones with dark text on 400)
+  keep their bright fill with a dark label (their 950 shade): enabled 400, hovered 300, selected 500, selected-hover
+  600 (3.0.1; 700 turned amber into burnt orange). Not every rule fits every family. Main-action follows Muted–Vivid. The black accent keeps its own steps
   (9, 10, 10, 11) with its own label colour.
 - **Neutral and outlined buttons** have a gray-8 border (`--button-border-neutral-enabled`,
   `--outlined-border-neutral-enabled`), shared with fields.

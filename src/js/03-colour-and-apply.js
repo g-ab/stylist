@@ -22,7 +22,7 @@ function derive(m){
   if(D&&!(S.tint??0))c.surface=c['gray-2'];   // 3.0: dark cards at the default tint keep the neutrals' warmth
   Object.assign(c,alphaSteps(c),uiTokens(c));Object.assign(c,compTokens(c,D,g));
   // 3.0: --accent and --destructive are the solid button shades (Tailwind 700 → 800, white label) in both modes
-  for(const [r,n] of [['main-action','accent'],['destructive','destructive']])if(r!=='main-action'||!isBlack())Object.assign(c,{[n]:c[`button-area-${r}-enabled`],[n+'-hover']:c[`button-area-${r}-hovered`],['on-'+n]:'#ffffff'});
+  for(const [r,n] of [['main-action','accent'],['destructive','destructive']])if(r!=='main-action'||!isBlack())Object.assign(c,{[n]:c[`button-area-${r}-enabled`],[n+'-hover']:c[`button-area-${r}-hovered`],['on-'+n]:c[`button-copy-${r}-enabled`]==='var(--white)'?'#ffffff':c[`button-copy-${r}-enabled`]});
   Object.assign(c,shadowSet(D,g));
   {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-11'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
   return c;
@@ -88,7 +88,12 @@ function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':onScale(c,c.backgro
 // items take the see-through gray-a2 / a3 / a5. Disabled is the whole component at --opacity-disabled.
 const twShade=(fam,i,sat=100)=>{const [l,c,h]=TW[fam][i];return ok(l,c*sat/100,h)};
 const twMid=(fam,i,sat=100)=>{const a=TW[fam][i],b=TW[fam][i+1];return ok((a[0]+b[0])/2,(a[1]+b[1])/2*sat/100,Math.round((a[2]+b[2])/2*10)/10)};
-function solidButton(o,role,fam,sat){Object.assign(o,{[`button-area-${role}-enabled`]:twShade(fam,7,sat),[`button-area-${role}-hovered`]:twMid(fam,7,sat),
+// Bright families (yellow, amber, lime: the ones Stylist gives dark text on 400 in light mode) keep their bright fill with a
+// dark label (3.0.1): 700 would turn amber into burnt orange. Enabled 400, hovered 300, selected 500, selected-hover 600.
+const brightFam=fam=>hueScale(fam,false,grayScale(false)).src[8]===fam+'-400';
+function brightButton(o,role,fam,sat){const on=twShade(fam,10);Object.assign(o,{[`button-area-${role}-enabled`]:twShade(fam,4,sat),[`button-area-${role}-hovered`]:twShade(fam,3,sat),
+  [`button-area-${role}-selected`]:twShade(fam,5,sat),[`button-area-${role}-selected-hover`]:twShade(fam,6,sat),[`button-copy-${role}-enabled`]:on,[`button-icon-${role}-enabled`]:on})}
+function solidButton(o,role,fam,sat){if(brightFam(fam))return brightButton(o,role,fam,sat);Object.assign(o,{[`button-area-${role}-enabled`]:twShade(fam,7,sat),[`button-area-${role}-hovered`]:twMid(fam,7,sat),
   [`button-area-${role}-selected`]:twShade(fam,8,sat),[`button-area-${role}-selected-hover`]:twShade(fam,9,sat),[`button-copy-${role}-enabled`]:'var(--white)',[`button-icon-${role}-enabled`]:'var(--white)'})}
 function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('white');
   if(isBlack())Object.assign(o,{'button-area-main-action-enabled':v('accent-9'),'button-area-main-action-hovered':v('accent-10'),'button-area-main-action-selected':v('accent-10'),'button-area-main-action-selected-hover':v('accent-11'),'button-copy-main-action-enabled':c['on-accent'],'button-icon-main-action-enabled':c['on-accent']});
