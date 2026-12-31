@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1 · 31 Dec 2026 · Upgrading
+- **shadcn's `--popover`** now takes the overlay colour (`--overlay-area-neutral-enabled`: white, gray-2 in dark), as decided for 3.0, instead of the card colour. They only differ when the Containers tint is moved. export.py lists it under **Changed on purpose in 3.1**.
+- **Corner tokens per component:** `--radius-button` and `--radius-field` (lg), `--radius-menu-item` (md), `--radius-checkbox` (xs), `--radius-badge` (pill), `--radius-card` (xl), `--radius-dialog` (2xl), each pointing at a step.
+- **Snackbar icons:** `--snackbar-icon-neutral-enabled` and one per status (`-destructive-`, `-warning-`, `-success-`, `-info-enabled`), the colour's step 11 from the other mode, since the strip is the reverse of the page.
+
 ## 31 Dec 2026 · bright colours keep their bright buttons
 - **Yellow, amber and lime** as the main colour are bright again: buttons use the 400 shade with a dark label, as in 2.0 (hover 300, selected 500, selected-hover 600). 3.0 had moved them to the 700 shade with white labels, which turned amber into a burnt orange. Every other colour keeps 700 with white labels.
 

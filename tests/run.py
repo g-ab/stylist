@@ -1144,9 +1144,10 @@ async def main():
             if(sat===100&&m==='light')(out.bright=out.bright||{})[f]=c['button-copy-main-action-enabled']!=='var(--white)'}
           S={...DEFAULTS,accent:'hue',fam:'blue'};const c=derive('light'),ks=Object.keys(c).filter(k=>/^(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim)-/.test(k));out.n=ks.length;
           for(const k of ks){const r=String(c[k]).match(/^var\\(--([\\w-]+)\\)$/);if(r&&!(r[1] in c))out.bad.push(k)}
-          out.scrim=c['scrim-area-neutral-enabled'];out.op=c['opacity-disabled'];S={...DEFAULTS};out.black=derive('dark')['button-area-main-action-enabled'];return out})()""")
+          out.scrim=c['scrim-area-neutral-enabled'];{const t=tokens('light'),b=base({light:t.light||{},...t});out.corners=['button','field','menu-item','checkbox','badge','card','dialog'].map(k=>b['radius-'+k]);out.icons=Object.keys(c).filter(k=>/^snackbar-icon-/.test(k)).length;out.popover=(coreCSS('shadcn').match(/--popover: ([^;]+)/)||[])[1]}out.op=c['opacity-disabled'];S={...DEFAULTS};out.black=derive('dark')['button-area-main-action-enabled'];return out})()""")
         check("3.0 component tokens: references exist, labels read at 4.5:1 on every solid button state of every family (bright amber, yellow, lime: dark labels on 400–600), scrim 70%, disabled 45%",
-              cmp["n"] == 45 and not cmp["bad"] and not cmp["low"] and sorted(k for k, v in cmp["bright"].items() if v) == ["amber", "lime", "yellow"] and cmp["scrim"] == "oklch(0 0 0 / 0.7)" and cmp["op"] == "0.45" and cmp["black"] == "var(--accent-9)" and not errors,
+              cmp["n"] == 50 and not cmp["bad"] and not cmp["low"] and sorted(k for k, v in cmp["bright"].items() if v) == ["amber", "lime", "yellow"] and cmp["scrim"] == "oklch(0 0 0 / 0.7)" and cmp["op"] == "0.45" and cmp["black"] == "var(--accent-9)" and cmp["icons"] == 5 and cmp["popover"] == "var(--overlay-area-neutral-enabled)"
+              and cmp["corners"] == ["var(--radius-lg)", "var(--radius-lg)", "var(--radius-md)", "var(--radius-xs)", "var(--radius-pill)", "var(--radius-xl)", "var(--radius-2xl)"] and not errors,
               {**cmp, "errors": errors[:2]})
         await pg.close()
 

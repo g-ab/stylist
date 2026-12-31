@@ -4,7 +4,7 @@ const FRAMEWORK=9;  // what Stylist can style. 1: colour, typeface, corners, den
 // Stylist's version: <major>.<minor>, 2.0 being the first release (framework 8). Bump the minor with FRAMEWORK, and also
 // when a token is renamed; the major only for a change that breaks apps (CLAUDE.md, "Rules that keep upgrades safe").
 // Shown in the header and written into every app's files (stylist.json, the theme's header), so an upgrade knows where it starts.
-const VERSION='3.0';
+const VERSION='3.1';
 // what each framework added: an upgrade lists what's new since the app's version
 const FRAMEWORK_NOTES={8:'Stylist 2.0, the first release: status colours (destructive, warning, success), a scrim, and plainer token and setting names. Files from before 2.0 aren’t translated: re-send your setup from Stylist',
   9:'Stylist 3.0: semantic tokens (copy, icon, area, border by role and relevance) and component tokens (buttons, field, menu item, overlay, snackbar, scrim) on the primitives, an info colour, status scales and alpha steps. Older role names (--text, --accent…) point at the new ones; a few values change on purpose (CHANGELOG, Upgrading)'}; // framework → what it added
@@ -23,11 +23,13 @@ const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // Values that change on purpose when an app's files move to a version (CHANGELOG, "Upgrading"); every other value must
 // upgrade unchanged. 3.0: hover on step 4, scrim 70%, dark cards on gray-2, focus on main-action 11, solid main-action and
 // destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
-const CHANGED_IN={'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
+// 3.1 (31 Dec, the day after 3.0, with no app on 3.0 yet but gab's test): shadcn's --popover takes the overlay colour, as
+// decided, instead of the card colour (they differ when the Containers tint is moved). A 'library:name' entry is that library's own name.
+const CHANGED_IN={'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
 const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
   radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
 function onPurpose(tg,from){const vt=s=>String(s||'0').split('.').map(Number),older=(a,b)=>{const x=vt(a),y=vt(b);return x[0]<y[0]||(x[0]===y[0]&&(x[1]||0)<(y[1]||0))},o=new Set();
-  for(const [v,ns] of Object.entries(CHANGED_IN))if(!from||older(from,v))for(const n of ns){o.add(outName(tg,n));o.add('stylist-'+n);(LIB_OF[tg]?.[n]||[]).forEach(x=>o.add(x))}
+  for(const [v,ns] of Object.entries(CHANGED_IN))if(!from||older(from,v))for(const n of ns){if(n.includes(':')){const [lib,x]=n.split(':');if(lib===tg)o.add(x);continue}o.add(outName(tg,n));o.add('stylist-'+n);(LIB_OF[tg]?.[n]||[]).forEach(x=>o.add(x))}
   if(o.size&&tg==='radix'&&!isBlack()){const a=radixNames().a;for(const s of ['9','10','a9','a10','contrast','indicator','track'])o.add(`${a}-${s}`)}
   o.label=Object.keys(CHANGED_IN).filter(v=>!from||older(from,v)).join(', ');return o}
 // Settings in files and setups (stylist.json, Send to agent, migrate.py colours) use plain names; the code keeps its short
