@@ -1,5 +1,11 @@
 # Changelog
 
+## 31 Dec 2026 · Stylist's own interface on 3.2
+- **Stylist's own style** (`stylist-theme.css`, `app-tokens.css`) is regenerated with 3.2, and the interface's CSS uses the 3.x names. It looks the same, checked screen by screen in light and dark.
+- **The preview** no longer gets the older names on the side: it gets the same names as the exports.
+- **Tokens view:** "Colours in use" shows the current names (`--area-page`, `--button-area-main-action-enabled`…), and "Used by" finds their components again.
+- **Panel caption** for containers: `--area-surface`, and `bg-(--area-surface)` in Tailwind.
+
 ## 3.2 · 31 Dec 2026 · Upgrading
 - **Older names removed:** `--background`, `--surface`, `--text`, `--text-subdued`, `--border`, `--hover`, `--accent`, `--accent-hover`, `--on-accent`, `--accent-soft`, `--accent-text`, `--support-soft`, `--destructive`, `--destructive-hover`, `--on-destructive`, `--destructive-soft`, `--destructive-text`, `--warning-soft`, `--success-soft`, `--info-soft` and `--scrim` are no longer written, not even as Plain CSS aliases: every token has one name. export.py lists each place an app's code still uses one, with its new name; switch them in the same commit as the upgrade. App tokens that pointed at one now point at its new name.
 
