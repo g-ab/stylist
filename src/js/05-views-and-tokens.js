@@ -14,7 +14,7 @@ function goPart(v){const m=document.querySelector('main'),p=V_PART[v]&&v!=='comp
   m.scrollTo({top:p?p.offsetTop:0})}
 $('sect').onclick=e=>{const b=e.target.closest('button');if(b)showView(b.dataset.s)};
 // the motion controls sit in the Style panel: using one brings its examples into view
-document.querySelector('.ctl').addEventListener('focusin',e=>{const g=e.target.closest('[data-go]');if(!g)return;
+document.querySelector('.ctl').addEventListener('focusin',e=>{const g=e.target.closest('[data-go]');if(!g||e.target.closest('.hlp'))return;
   const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200)goPart(g.dataset.go)});
 // gallery: tabs and segmented controls respond to clicks
 function slideInd(c,instant){const ind=c.querySelector(':scope>.seg-ind,:scope>.tab-ind'),b=c.querySelector(':scope>[aria-pressed="true"],:scope>[aria-selected="true"]');if(!ind)return;

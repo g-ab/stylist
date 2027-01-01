@@ -133,7 +133,7 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .wtiles button:hover{color:var(--chrome-text)}
 .wtiles button[aria-pressed="true"]{color:var(--chrome-text)}
 .wtiles svg{width:var(--chrome-icon-lg);height:var(--chrome-icon-lg)}
-.bgrp{padding-top:var(--space-12)}.grp .bgrp h2{margin-bottom:var(--space-1)}
+.bgrp{padding-top:var(--space-12)}.bgrp:first-child{padding-top:var(--space-4)}.grp .bgrp h2{margin-bottom:var(--space-1)}
 .rdot{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:var(--space-8);height:var(--space-8);flex:none;border-radius:50%;background:var(--chrome-gray-3);cursor:pointer;margin-left:var(--space-3)}
 .rdot::after{content:"";width:var(--space-3);height:var(--space-3);border-radius:50%;background:var(--chrome-accent)}
 .rdot:hover{background:var(--chrome-gray-4)}.rdot:focus-visible{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:var(--chrome-focus-offset)}
@@ -143,6 +143,9 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .rdot{margin-block:calc(var(--space-2) * -1);vertical-align:middle}.mrow>span>b,.hf>:first-child{white-space:nowrap}
 .grp h2 .rdot{margin:calc(var(--space-2) * -1) auto calc(var(--space-2) * -1) var(--space-3)}
 .bbtn .rdot{margin:0 var(--space-2) 0 0}
+/* a question mark beside a title: its explanation shows in the tip, on hover and on keyboard focus */
+.hlp{display:grid;place-items:center;flex:none;width:var(--control-xs);height:var(--control-xs);margin:calc(var(--space-2) * -1) 0 calc(var(--space-2) * -1) var(--space-1);padding:0;border:0;border-radius:var(--radius-md);background:none;color:var(--chrome-text-subdued);cursor:help}.hlp:hover{background:var(--ghost-area-neutral-hovered);color:var(--chrome-text)}
+.hlp svg{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm)}.grp h2:has(.hlp){justify-content:flex-start}
 #rtip{position:fixed;z-index:1000;pointer-events:none;color:var(--chrome-text);padding:var(--space-3) var(--space-4);font:var(--text-base)/1.35 var(--chrome-sans);max-width:260px}
 #rtip[hidden]{display:none}.bbtn .th .emp{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:none;stroke:var(--chrome-gray-8);stroke-width:1.3}
 .bgrp>small{display:block;color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption);margin:1px 0 var(--space-4)}

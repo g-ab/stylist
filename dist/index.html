@@ -1996,7 +1996,7 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .wtiles button:hover{color:var(--chrome-text)}
 .wtiles button[aria-pressed="true"]{color:var(--chrome-text)}
 .wtiles svg{width:var(--chrome-icon-lg);height:var(--chrome-icon-lg)}
-.bgrp{padding-top:var(--space-12)}.grp .bgrp h2{margin-bottom:var(--space-1)}
+.bgrp{padding-top:var(--space-12)}.bgrp:first-child{padding-top:var(--space-4)}.grp .bgrp h2{margin-bottom:var(--space-1)}
 .rdot{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:var(--space-8);height:var(--space-8);flex:none;border-radius:50%;background:var(--chrome-gray-3);cursor:pointer;margin-left:var(--space-3)}
 .rdot::after{content:"";width:var(--space-3);height:var(--space-3);border-radius:50%;background:var(--chrome-accent)}
 .rdot:hover{background:var(--chrome-gray-4)}.rdot:focus-visible{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:var(--chrome-focus-offset)}
@@ -2006,6 +2006,9 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .rdot{margin-block:calc(var(--space-2) * -1);vertical-align:middle}.mrow>span>b,.hf>:first-child{white-space:nowrap}
 .grp h2 .rdot{margin:calc(var(--space-2) * -1) auto calc(var(--space-2) * -1) var(--space-3)}
 .bbtn .rdot{margin:0 var(--space-2) 0 0}
+/* a question mark beside a title: its explanation shows in the tip, on hover and on keyboard focus */
+.hlp{display:grid;place-items:center;flex:none;width:var(--control-xs);height:var(--control-xs);margin:calc(var(--space-2) * -1) 0 calc(var(--space-2) * -1) var(--space-1);padding:0;border:0;border-radius:var(--radius-md);background:none;color:var(--chrome-text-subdued);cursor:help}.hlp:hover{background:var(--ghost-area-neutral-hovered);color:var(--chrome-text)}
+.hlp svg{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm)}.grp h2:has(.hlp){justify-content:flex-start}
 #rtip{position:fixed;z-index:1000;pointer-events:none;color:var(--chrome-text);padding:var(--space-3) var(--space-4);font:var(--text-base)/1.35 var(--chrome-sans);max-width:260px}
 #rtip[hidden]{display:none}.bbtn .th .emp{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:none;stroke:var(--chrome-gray-8);stroke-width:1.3}
 .bgrp>small{display:block;color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption);margin:1px 0 var(--space-4)}
@@ -3073,26 +3076,22 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <div class="sub" style="margin-top:var(--space-2)"><span>Thin</span><span>Heavy</span></div></div>
     <div class="grp" data-tab="ico" data-ic="weight"><h2>Weight</h2><div class="wtiles" id="icWeight"></div></div>
     <div class="grp" data-tab="ico"><h2>Preview</h2><div class="icstrip" id="icStrip"></div></div>
-    <div class="grp" data-tab="brand"><h2 id="brH">Brand</h2>
-      <p class="hint">The symbol fills every spot. Drop a Logo or Favicon only when that spot needs its own file. An empty dark slot uses the light one.</p>
+    <div class="grp" data-tab="brand"><h2 id="brH">Brand<button class="hlp" type="button" aria-label="The symbol fills every spot. Drop a Logo or Favicon only when that spot needs its own file. An empty dark slot uses the light one." data-tip="The symbol fills every spot. Drop a Logo or Favicon only when that spot needs its own file. An empty dark slot uses the light one."><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg></button></h2>
       <div id="brSlots"></div>
       <button class="btn brdl" id="brDl" type="button">Download brand files</button>
       <p class="hint">The fitted SVGs, the light/dark switch and how to use them, as a .zip. Give it to your app’s AI to replace its brand/ folder.</p>
       <input type="file" id="brFile" accept=".svg,image/svg+xml" hidden></div>
-    <div class="grp" data-tab="style"><h2 id="densH">Style</h2><div class="amenu libdd styledd"><button class="libbtn" id="densBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="densNm"></span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><div class="amlist liblist" id="dens" role="listbox" aria-label="Style" hidden></div></div><p class="hint">Controls global elements such as text size, spacing, card padding, borders and typeface.</p><div class="dspec" id="dspec" aria-live="polite"></div></div>
-    <div class="grp" data-tab="style" data-go="mot"><h2 id="mH">Motion speeds</h2>
+    <div class="grp" data-tab="style"><h2 id="densH">Style</h2><div class="amenu libdd styledd"><button class="libbtn" id="densBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="densNm"></span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><div class="amlist liblist" id="dens" role="listbox" aria-label="Style" hidden></div></div><div class="dspec" id="dspec" aria-live="polite"></div></div>
+    <div class="grp" data-tab="style" data-go="mot"><h2 id="mH">Motion speeds<button class="hlp" type="button" aria-label="Bigger things move slower. Components use these three, never their own timing." data-tip="Bigger things move slower. Components use these three, never their own timing."><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg></button></h2>
       <div class="mhd"><span></span><span>Duration</span><span>Bounce</span></div>
       <div class="mrow" data-k="fast"><span><b>Fast</b><small>Hover, focus, tooltips</small></span><label class="unitf"><input type="number" data-m="fast" data-f="d" min="0" max="1000" step="10" aria-label="Fast duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="fast" data-f="b" min="0" max="60" step="1" aria-label="Fast bounce in percent"><span>%</span></label></div>
       <div class="mrow" data-k="moderate"><span><b>Moderate</b><small>Tabs, switches, dropdowns</small></span><label class="unitf"><input type="number" data-m="moderate" data-f="d" min="0" max="1000" step="10" aria-label="Moderate duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="moderate" data-f="b" min="0" max="60" step="1" aria-label="Moderate bounce in percent"><span>%</span></label></div>
-      <div class="mrow" data-k="slow"><span><b>Slow</b><small>Dialogs, side panels</small></span><label class="unitf"><input type="number" data-m="slow" data-f="d" min="0" max="1000" step="10" aria-label="Slow duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="slow" data-f="b" min="0" max="60" step="1" aria-label="Slow bounce in percent"><span>%</span></label></div>
-      <p class="hint">Bigger things move slower. Components use these three, never their own timing.</p></div>
+      <div class="mrow" data-k="slow"><span><b>Slow</b><small>Dialogs, side panels</small></span><label class="unitf"><input type="number" data-m="slow" data-f="d" min="0" max="1000" step="10" aria-label="Slow duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="slow" data-f="b" min="0" max="60" step="1" aria-label="Slow bounce in percent"><span>%</span></label></div></div>
     <div class="grp" data-tab="style" data-go="mot"><h2 id="mExH">Motion exit</h2>
       <input type="range" id="mExit" min="40" max="100" step="5" aria-label="Exit speed, as a share of the enter time">
-      <div class="sub" style="margin-top:var(--space-2)"><span>Quicker</span><span>Same as enter</span></div>
-      <p class="hint">Closing is a plain ease-in without bounce, a bit quicker than opening.</p></div>
+      <div class="sub" style="margin-top:var(--space-2)"><span>Quicker</span><span>Same as enter</span></div></div>
     <div class="grp" data-tab="style" data-go="mot"><h2>Reduced motion</h2>
-      <div class="segs" id="mRed"><button data-v="fade">Fades only</button><button data-v="none">No animation</button></div>
-      <p class="hint">When someone asks their device for less motion.</p></div>
+      <div class="segs" id="mRed"><button data-v="fade">Fades only</button><button data-v="none">No animation</button></div></div>
     <div class="grp" data-tab="dens"><h2 id="hH">Control heights</h2>
       <div class="hfields" id="hfields" data-lens-ctl="h"></div><small class="why hwhy"></small>
       <p class="hint">Every control at a size uses the same height, so a button and a field next to each other line up. The arrow keys move one spacing unit.</p></div>
@@ -3957,7 +3956,7 @@ function goPart(v){const m=document.querySelector('main'),p=V_PART[v]&&v!=='comp
   m.scrollTo({top:p?p.offsetTop:0})}
 $('sect').onclick=e=>{const b=e.target.closest('button');if(b)showView(b.dataset.s)};
 // the motion controls sit in the Style panel: using one brings its examples into view
-document.querySelector('.ctl').addEventListener('focusin',e=>{const g=e.target.closest('[data-go]');if(!g)return;
+document.querySelector('.ctl').addEventListener('focusin',e=>{const g=e.target.closest('[data-go]');if(!g||e.target.closest('.hlp'))return;
   const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200)goPart(g.dataset.go)});
 // gallery: tabs and segmented controls respond to clicks
 function slideInd(c,instant){const ind=c.querySelector(':scope>.seg-ind,:scope>.tab-ind'),b=c.querySelector(':scope>[aria-pressed="true"],:scope>[aria-selected="true"]');if(!ind)return;
@@ -4877,8 +4876,9 @@ document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.close
 const rtip=document.createElement('div');rtip.id='rtip';rtip.hidden=true;document.body.append(rtip);
 function hideTip(){rtip.hidden=true}
 function showTip(d){rtip.textContent=d.dataset.tip;rtip.hidden=false;const b=d.getBoundingClientRect(),w=rtip.offsetWidth,h=rtip.offsetHeight;
-  let x=b.left+b.width/2-w/2,y=b.top-h-8;x=Math.max(8,Math.min(innerWidth-w-8,x));if(y<8)y=b.bottom+8;rtip.style.left=x+'px';rtip.style.top=y+'px'}
-for(const [ev,on] of [['mouseover',1],['focusin',1],['mouseout',0],['focusout',0]])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.rdot');if(!d)return;on?showTip(d):hideTip()});
+  let x=b.left+b.width/2-w/2,y=b.top-h-8;x=Math.max(8,Math.min(innerWidth-w-8,x));if(y<8)y=b.bottom+8;if(d.classList.contains('hlp')){x=b.right+4;y=b.top-4} // help opens beside its question mark, clear of the controls
+  rtip.style.left=x+'px';rtip.style.top=y+'px'}
+for(const [ev,on] of [['mouseover',1],['focusin',1],['mouseout',0],['focusout',0]])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.rdot,.hlp');if(!d)return;on?showTip(d):hideTip()});
 apply();
 // ---- Connect the app's repo: read its Stylist files from GitHub, no download needed ----
 // Connecting has three outcomes, the same from the start screen, a ?app= link and Reload from GitHub:

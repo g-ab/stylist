@@ -258,6 +258,7 @@ document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.close
 const rtip=document.createElement('div');rtip.id='rtip';rtip.hidden=true;document.body.append(rtip);
 function hideTip(){rtip.hidden=true}
 function showTip(d){rtip.textContent=d.dataset.tip;rtip.hidden=false;const b=d.getBoundingClientRect(),w=rtip.offsetWidth,h=rtip.offsetHeight;
-  let x=b.left+b.width/2-w/2,y=b.top-h-8;x=Math.max(8,Math.min(innerWidth-w-8,x));if(y<8)y=b.bottom+8;rtip.style.left=x+'px';rtip.style.top=y+'px'}
-for(const [ev,on] of [['mouseover',1],['focusin',1],['mouseout',0],['focusout',0]])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.rdot');if(!d)return;on?showTip(d):hideTip()});
+  let x=b.left+b.width/2-w/2,y=b.top-h-8;x=Math.max(8,Math.min(innerWidth-w-8,x));if(y<8)y=b.bottom+8;if(d.classList.contains('hlp')){x=b.right+4;y=b.top-4} // help opens beside its question mark, clear of the controls
+  rtip.style.left=x+'px';rtip.style.top=y+'px'}
+for(const [ev,on] of [['mouseover',1],['focusin',1],['mouseout',0],['focusout',0]])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.rdot,.hlp');if(!d)return;on?showTip(d):hideTip()});
 apply();

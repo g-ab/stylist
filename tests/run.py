@@ -78,6 +78,11 @@ async def main():
         st2 = await pg.evaluate("""()=>{const m=document.querySelector('main'),at=(t,n)=>{const c=getComputedStyle(t),r=t.getBoundingClientRect(),y=r.top+parseFloat(c.paddingTop);return [c.fontSize,c.fontWeight,c.color,Math.round(y),Math.round(r.left+parseFloat(c.paddingLeft)),Math.round(n.getBoundingClientRect().top-r.bottom)].join(' ')};
             showView('mot');showView('brand');const h=document.querySelector('.brv>h2'),b=at(h,h.nextElementSibling);showView('comp');const t=at(document.querySelector('.vh2'),document.querySelector('#vComp .k-card'));return [b,t]}""")
         check("Theme and Brand: section titles have one size, place and space below", st2[0] == st2[1], st2)
+        # 1 Jan 2027: a question mark beside a title shows its explanation, clear of the controls under it, and hides again
+        hp = await pg.evaluate("""()=>[...document.querySelectorAll('aside .hlp')].map(b=>{showView(b.closest('.grp').dataset.tab==='brand'?'brand':'comp');if(!$('vBrand').hidden===false)showTab('style');
+            b.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));const t=$('rtip'),on=!t.hidden&&t.textContent===b.dataset.tip,side=t.getBoundingClientRect().left>=b.getBoundingClientRect().right;
+            b.dispatchEvent(new MouseEvent('mouseout',{bubbles:true}));const off=t.hidden;showView('comp');return on&&side&&off&&b.getAttribute('aria-label')===b.dataset.tip})""")
+        check("help: each question mark shows its text beside it and hides it again", len(hp) == 2 and all(hp), hp)
         # 1 Jan 2027: the interface is built from Stylist's own tokens. No size is typed by hand in its CSS (lines up to 2px, the
         # rings and layout widths are), and its buttons, fields, menus and dialogs take the component tokens every app gets
         typed = []
