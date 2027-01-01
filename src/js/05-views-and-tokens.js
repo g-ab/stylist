@@ -79,7 +79,7 @@ function renderTokens(){
   ${uiCard}
   ${cmpCard}
    <div class="t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
-     <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span class="smp" style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
+     <div class="t-shs">${[['inset','Inset','Inputs, wells'],['control','Control','Selected tabs, switches'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span class="smp" style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
    <div class="t-steps">
      <div>
      <div class="t-card"><div class="blk-h"><div><h4>Spacing</h4></div></div><div class="t-sps">${sp}</div>${USE_FOOT('step')}</div>

@@ -29,7 +29,7 @@
 .mot .m-tabs button{position:relative;z-index:1;height:calc(var(--ctl) - 6px);padding:0 calc(var(--u,4px)*3.5);border:0;background:none;font:calc(var(--fs) - 1px) var(--font-ui);color:var(--copy-neutral-subdued);cursor:pointer}
 .mot .m-tabs button[aria-selected="true"]{color:var(--copy-neutral-awake)}
 /* the indicator sits on the selected tab: same inset as the track's padding (it was a fixed 2px, which only matched a 2px unit) */
-.mot .m-ind{position:absolute;top:calc(1 * var(--u));left:0;height:calc(var(--ctl) - 6px);border-radius:max(var(--r-md),var(--r-round));background:var(--area-surface);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-raised);
+.mot .m-ind{position:absolute;top:calc(1 * var(--u));left:0;height:calc(var(--ctl) - 6px);border-radius:max(var(--r-md),var(--r-round));background:var(--area-surface);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-control);
   transition:transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),width calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
 /* switch */
 .mot .m-sw{display:flex;align-items:center;gap:calc(var(--u,4px)*2.5);font-size:calc(var(--fs) - 1px)}
@@ -73,7 +73,7 @@
 .k-badge.sup{background:var(--area-secondary-action-soft);color:var(--copy-neutral-awake);box-shadow:none}
 .k-glz{width:32px;height:32px;flex:none;border-radius:50%}
 /* the tray keeps a big shadow from falling on the next card */
-.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-12)}
+.toks .t-shs{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--space-12)}
 .toks .t-sh{display:grid;gap:var(--space-1);min-width:0}
 .toks .t-sh span{height:72px;border-radius:var(--radius-lg);background:var(--chrome-surface);margin-bottom:var(--space-4)}
 .toks .t-sh b{font-size:var(--text-base);font-weight:var(--chrome-medium)}

@@ -323,6 +323,7 @@
   --scrim-area-neutral-enabled: oklch(0 0 0 / 0.7);
   --opacity-disabled: 0.45;
   --shadow-inset: inset 0 0.7px 1.3px oklch(0.220 0.010 75 / 0.045);
+  --shadow-control: 0 0.7px 1.3px oklch(0.220 0.010 75 / 0.06), 0 1.3px 4px oklch(0.220 0.010 75 / 0.045);
   --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
   --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
   --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
@@ -694,6 +695,7 @@
     --scrim-area-neutral-enabled: oklch(0 0 0 / 0.7);
     --opacity-disabled: 0.45;
     --shadow-inset: inset 0 0.7px 1.3px oklch(0.080 0.010 75 / 0.117);
+    --shadow-control: 0 0.7px 1.3px oklch(0.080 0.010 75 / 0.156), 0 1.3px 4px oklch(0.080 0.010 75 / 0.117);
     --shadow-raised: 0 1px 2px oklch(0.080 0.010 75 / 0.156), 0 4px 11px oklch(0.080 0.010 75 / 0.195);
     --shadow-floating: 0 1.5px 2.9px oklch(0.080 0.010 75 / 0.156), 0 7.7px 20.8px oklch(0.080 0.010 75 / 0.304);
     --shadow-overlay: 0 2px 4px oklch(0.080 0.010 75 / 0.156), 0 12px 32px oklch(0.080 0.010 75 / 0.429);
@@ -1024,6 +1026,7 @@
     --scrim-area-neutral-enabled: oklch(0 0 0 / 0.7);
     --opacity-disabled: 0.45;
     --shadow-inset: inset 0 0.7px 1.3px oklch(0.220 0.010 75 / 0.045);
+    --shadow-control: 0 0.7px 1.3px oklch(0.220 0.010 75 / 0.06), 0 1.3px 4px oklch(0.220 0.010 75 / 0.045);
     --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
     --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
     --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
@@ -1346,6 +1349,7 @@
   --scrim-area-neutral-enabled: oklch(0 0 0 / 0.7);
   --opacity-disabled: 0.45;
   --shadow-inset: inset 0 0.7px 1.3px oklch(0.220 0.010 75 / 0.045);
+  --shadow-control: 0 0.7px 1.3px oklch(0.220 0.010 75 / 0.06), 0 1.3px 4px oklch(0.220 0.010 75 / 0.045);
   --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
   --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
   --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
@@ -1668,6 +1672,7 @@
   --scrim-area-neutral-enabled: oklch(0 0 0 / 0.7);
   --opacity-disabled: 0.45;
   --shadow-inset: inset 0 0.7px 1.3px oklch(0.080 0.010 75 / 0.117);
+  --shadow-control: 0 0.7px 1.3px oklch(0.080 0.010 75 / 0.156), 0 1.3px 4px oklch(0.080 0.010 75 / 0.117);
   --shadow-raised: 0 1px 2px oklch(0.080 0.010 75 / 0.156), 0 4px 11px oklch(0.080 0.010 75 / 0.195);
   --shadow-floating: 0 1.5px 2.9px oklch(0.080 0.010 75 / 0.156), 0 7.7px 20.8px oklch(0.080 0.010 75 / 0.304);
   --shadow-overlay: 0 2px 4px oklch(0.080 0.010 75 / 0.156), 0 12px 32px oklch(0.080 0.010 75 / 0.429);
@@ -1724,6 +1729,7 @@
   --chrome-on-destructive: var(--button-copy-destructive-enabled);
   --chrome-on-success: var(--icon-success-contrasted);
   --chrome-scrim: color-mix(in oklab, var(--scrim-area-neutral-enabled) 50%, transparent);
+  --chrome-shadow-control: var(--shadow-control);
   --chrome-shadow-floating: var(--shadow-floating);
   --chrome-shadow-overlay: var(--shadow-overlay);
   --chrome-shadow-raised: var(--shadow-raised);
@@ -1782,6 +1788,7 @@
   --chrome-on-destructive: var(--button-copy-destructive-enabled);
   --chrome-on-success: var(--icon-success-contrasted);
   --chrome-scrim: color-mix(in oklab, var(--scrim-area-neutral-enabled) 50%, transparent);
+  --chrome-shadow-control: var(--shadow-control);
   --chrome-shadow-floating: var(--shadow-floating);
   --chrome-shadow-overlay: var(--shadow-overlay);
   --chrome-shadow-raised: var(--shadow-raised);
@@ -1809,7 +1816,7 @@
   /* layout: the few widths the interface is built on */
   --bar-h:56px;--panel-w:300px;--menu-w:230px;--label-w:78px;--value-w:74px;
   /* edges over any colour (swatches, samples of a colour), light and dark */
-  --edge:var(--chrome-edge);--float:0 0 0 1px var(--chrome-hairline),var(--chrome-shadow-floating)}
+  --edge:var(--chrome-edge);--lift-control:var(--chrome-shadow-control),0 0 0 1px var(--edge);--float:0 0 0 1px var(--chrome-hairline),var(--chrome-shadow-floating)}
 
 /* keyboard focus: the same ring on everything; a field shows it while you type in it too */
 :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:var(--focus-outline);outline-offset:var(--focus-offset)}
@@ -1850,7 +1857,7 @@
 .segs,.xfmt,.rv .seg{display:flex;gap:var(--space-1);padding:var(--space-1);border-radius:var(--radius-button);background:var(--chrome-hover)}
 .segs button,.xfmt button,.rv .seg button{flex:1;height:var(--control-sm);padding:0 var(--space-4);border:0;border-radius:var(--radius-menu-item);background:none;color:var(--chrome-text-subdued);font:inherit;white-space:nowrap;cursor:pointer}
 .segs button:hover,.xfmt button:hover,.rv .seg button:hover{color:var(--chrome-text)}
-.segs button[aria-pressed="true"],.xfmt button[aria-pressed="true"],.rv .seg button[aria-pressed="true"]{background:var(--raised);color:var(--chrome-text);box-shadow:var(--chrome-shadow-raised)}
+.segs button[aria-pressed="true"],.xfmt button[aria-pressed="true"],.rv .seg button[aria-pressed="true"]{background:var(--raised);color:var(--chrome-text);box-shadow:var(--lift-control)}
 
 /* menus, and lists that work like one */
 .amlist,.fpop,#rtip{border:1px solid var(--overlay-border-neutral-enabled);border-radius:var(--radius-menu);background:var(--overlay-area-neutral-enabled);box-shadow:var(--chrome-shadow-overlay)}
@@ -2123,7 +2130,7 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 .sect{flex:none;margin:var(--space-4) var(--space-4) 0}
 .ptabs{background:none;padding:0;gap:0;margin:calc(var(--space-6) + var(--space-1)) var(--space-8) 0}.ptabs[hidden]{display:none}
 .ptabs button{flex:0 0 auto;width:var(--control-sm);height:var(--control-sm)}
-.ptabs{justify-content:space-between}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--edge)}
+.ptabs{justify-content:space-between}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--lift-control)}
 .ptabs svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
 /* view tabs: as tall as the buttons */
 /* swatches: smaller */
@@ -2158,8 +2165,8 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 aside input[type=range]{-webkit-appearance:none;appearance:none;height:var(--chrome-icon-lg);background:none;cursor:pointer}
 aside input[type=range]::-webkit-slider-runnable-track{height:var(--space-2);border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
 aside input[type=range]::-moz-range-track{height:var(--space-2);border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
-aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--space-8);height:var(--space-8);margin-top:calc(var(--space-3) * -1);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
-aside input[type=range]::-moz-range-thumb{width:var(--space-8);height:var(--space-8);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
+aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--space-8);height:var(--space-8);margin-top:calc(var(--space-3) * -1);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-control),0 0 0 1px var(--knob-edge)}
+aside input[type=range]::-moz-range-thumb{width:var(--space-8);height:var(--space-8);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-control),0 0 0 1px var(--knob-edge)}
 /* a slider whose track shows its colours: Neutrals from cool to warm; with black chosen, Muted–Vivid from the lightest grey that still carries the text to black */
 #warm{--trk:linear-gradient(90deg,oklch(.84 .06 250),oklch(.84 0 0),oklch(.84 .06 75))}
 aside input[type=range]:is(.trk,.blk)::-webkit-slider-runnable-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
@@ -2396,12 +2403,12 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-tabs button[aria-selected="true"]{color:var(--copy-neutral-awake);border-bottom-color:var(--button-area-main-action-enabled)}
 .k-seg{display:inline-flex;gap:2px;padding:2px;background:var(--area-page);border:1px solid var(--border-neutral-soft);border-radius:max(calc(var(--r-md) + 3px),var(--r-round))}
 .k-seg button{padding:0 calc(var(--u,4px)*3);height:calc(var(--ctl) - 6px);border:0;border-radius:max(var(--r-md),var(--r-round));background:none;font:calc(var(--fs) - 1px) var(--font-ui);color:var(--copy-neutral-awake);cursor:pointer;line-height:1}
-.k-seg button[aria-pressed="true"]{background:var(--area-surface);color:var(--copy-main-action-awake);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.k-seg button[aria-pressed="true"]{background:var(--area-surface);color:var(--copy-main-action-awake);box-shadow:var(--shadow-control)}
 /* sliding selection: one indicator per segmented control / tab row, moving with the Moderate spring */
 .k-seg.has-ind,.k-tabs.has-ind{position:relative}
 .k-seg.has-ind button{position:relative;z-index:1}
 .k-seg.has-ind button[aria-pressed="true"]{background:none;box-shadow:none}
-.k-seg .seg-ind{position:absolute;top:2px;left:0;height:calc(100% - 4px);border-radius:max(var(--r-md),var(--r-round));background:var(--area-surface);box-shadow:0 1px 2px rgba(0,0,0,.08);pointer-events:none}
+.k-seg .seg-ind{position:absolute;top:2px;left:0;height:calc(100% - 4px);border-radius:max(var(--r-md),var(--r-round));background:var(--area-surface);box-shadow:var(--shadow-control);pointer-events:none}
 .k-tabs.has-ind button[aria-selected="true"]{border-bottom-color:transparent}
 .k-tabs .tab-ind{position:absolute;bottom:-1px;left:0;height:2px;background:var(--button-area-main-action-enabled);pointer-events:none}
 .k-seg .seg-ind,.k-tabs .tab-ind{transition:transform var(--motion-moderate,.2s) var(--ease-moderate,ease),width var(--motion-moderate,.2s) var(--ease-moderate,ease)}
@@ -2618,7 +2625,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .mot .m-tabs button{position:relative;z-index:1;height:calc(var(--ctl) - 6px);padding:0 calc(var(--u,4px)*3.5);border:0;background:none;font:calc(var(--fs) - 1px) var(--font-ui);color:var(--copy-neutral-subdued);cursor:pointer}
 .mot .m-tabs button[aria-selected="true"]{color:var(--copy-neutral-awake)}
 /* the indicator sits on the selected tab: same inset as the track's padding (it was a fixed 2px, which only matched a 2px unit) */
-.mot .m-ind{position:absolute;top:calc(1 * var(--u));left:0;height:calc(var(--ctl) - 6px);border-radius:max(var(--r-md),var(--r-round));background:var(--area-surface);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-raised);
+.mot .m-ind{position:absolute;top:calc(1 * var(--u));left:0;height:calc(var(--ctl) - 6px);border-radius:max(var(--r-md),var(--r-round));background:var(--area-surface);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-control);
   transition:transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),width calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
 /* switch */
 .mot .m-sw{display:flex;align-items:center;gap:calc(var(--u,4px)*2.5);font-size:calc(var(--fs) - 1px)}
@@ -2662,7 +2669,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-badge.sup{background:var(--area-secondary-action-soft);color:var(--copy-neutral-awake);box-shadow:none}
 .k-glz{width:32px;height:32px;flex:none;border-radius:50%}
 /* the tray keeps a big shadow from falling on the next card */
-.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-12)}
+.toks .t-shs{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--space-12)}
 .toks .t-sh{display:grid;gap:var(--space-1);min-width:0}
 .toks .t-sh span{height:72px;border-radius:var(--radius-lg);background:var(--chrome-surface);margin-bottom:var(--space-4)}
 .toks .t-sh b{font-size:var(--text-base);font-weight:var(--chrome-medium)}
@@ -3627,7 +3634,7 @@ function derive(m){
 function surface(D,g){const t=(S.tint??50)/50,h=Math.round(g.h);
   return D?ok(GD[1],g.C*GCF[1]*t,h):ok(1-(1-GL[0])*t,g.C*GCF[0]*t,h)}
 // shadows: Radix-style levels with roles, all built from strength + softness. e = elevation 0..1, so other libraries' scales can be filled in between.
-const SH_LEVELS={raised:.25,floating:.6,overlay:1};
+const SH_LEVELS={control:0,raised:.25,floating:.6,overlay:1};
 // the seed: one shadow you set (colour + opacity, blur, spread, offsets). It is the raised level; higher levels add a scaled copy of it.
 const SH_DEFAULT={color:null,op:8,blur:3,spread:0,x:0,y:1.5}; 
 const shOf=()=>({...SH_DEFAULT,...(S.sh||{})});
@@ -4020,7 +4027,7 @@ function renderTokens(){
   ${uiCard}
   ${cmpCard}
    <div class="t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
-     <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span class="smp" style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
+     <div class="t-shs">${[['inset','Inset','Inputs, wells'],['control','Control','Selected tabs, switches'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span class="smp" style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
    <div class="t-steps">
      <div>
      <div class="t-card"><div class="blk-h"><div><h4>Spacing</h4></div></div><div class="t-sps">${sp}</div>${USE_FOOT('step')}</div>

@@ -258,7 +258,7 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 .sect{flex:none;margin:var(--space-4) var(--space-4) 0}
 .ptabs{background:none;padding:0;gap:0;margin:calc(var(--space-6) + var(--space-1)) var(--space-8) 0}.ptabs[hidden]{display:none}
 .ptabs button{flex:0 0 auto;width:var(--control-sm);height:var(--control-sm)}
-.ptabs{justify-content:space-between}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--edge)}
+.ptabs{justify-content:space-between}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--lift-control)}
 .ptabs svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
 /* view tabs: as tall as the buttons */
 /* swatches: smaller */
@@ -293,8 +293,8 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 aside input[type=range]{-webkit-appearance:none;appearance:none;height:var(--chrome-icon-lg);background:none;cursor:pointer}
 aside input[type=range]::-webkit-slider-runnable-track{height:var(--space-2);border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
 aside input[type=range]::-moz-range-track{height:var(--space-2);border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
-aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--space-8);height:var(--space-8);margin-top:calc(var(--space-3) * -1);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
-aside input[type=range]::-moz-range-thumb{width:var(--space-8);height:var(--space-8);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
+aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--space-8);height:var(--space-8);margin-top:calc(var(--space-3) * -1);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-control),0 0 0 1px var(--knob-edge)}
+aside input[type=range]::-moz-range-thumb{width:var(--space-8);height:var(--space-8);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-control),0 0 0 1px var(--knob-edge)}
 /* a slider whose track shows its colours: Neutrals from cool to warm; with black chosen, Muted–Vivid from the lightest grey that still carries the text to black */
 #warm{--trk:linear-gradient(90deg,oklch(.84 .06 250),oklch(.84 0 0),oklch(.84 .06 75))}
 aside input[type=range]:is(.trk,.blk)::-webkit-slider-runnable-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}

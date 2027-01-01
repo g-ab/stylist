@@ -26,6 +26,7 @@
   --chrome-on-destructive: var(--button-copy-destructive-enabled);
   --chrome-on-success: var(--icon-success-contrasted);
   --chrome-scrim: color-mix(in oklab, var(--scrim-area-neutral-enabled) 50%, transparent);
+  --chrome-shadow-control: var(--shadow-control);
   --chrome-shadow-floating: var(--shadow-floating);
   --chrome-shadow-overlay: var(--shadow-overlay);
   --chrome-shadow-raised: var(--shadow-raised);
@@ -84,6 +85,7 @@
   --chrome-on-destructive: var(--button-copy-destructive-enabled);
   --chrome-on-success: var(--icon-success-contrasted);
   --chrome-scrim: color-mix(in oklab, var(--scrim-area-neutral-enabled) 50%, transparent);
+  --chrome-shadow-control: var(--shadow-control);
   --chrome-shadow-floating: var(--shadow-floating);
   --chrome-shadow-overlay: var(--shadow-overlay);
   --chrome-shadow-raised: var(--shadow-raised);
