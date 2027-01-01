@@ -326,7 +326,7 @@
   --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
   --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
   --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
-  --focus: oklch(0.641 0.008 75);
+  --focus: #110a0250;
   --font-ui: "Inter", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --radius-xs: 2px;
@@ -697,7 +697,7 @@
     --shadow-raised: 0 1px 2px oklch(0.080 0.010 75 / 0.156), 0 4px 11px oklch(0.080 0.010 75 / 0.195);
     --shadow-floating: 0 1.5px 2.9px oklch(0.080 0.010 75 / 0.156), 0 7.7px 20.8px oklch(0.080 0.010 75 / 0.304);
     --shadow-overlay: 0 2px 4px oklch(0.080 0.010 75 / 0.156), 0 12px 32px oklch(0.080 0.010 75 / 0.429);
-    --focus: oklch(0.502 0.008 75);
+    --focus: #fdf6ee52;
   }
 }
 
@@ -1027,7 +1027,7 @@
     --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
     --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
     --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
-    --focus: oklch(0.641 0.008 75);
+    --focus: #110a0250;
   }
   :root:not([data-theme="light"]) [data-theme="inverse"] { color-scheme: light; }
 }
@@ -1349,7 +1349,7 @@
   --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
   --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
   --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
-  --focus: oklch(0.641 0.008 75);
+  --focus: #110a0250;
 }
 :root[data-theme="dark"] [data-theme="inverse"] { color-scheme: light; }
 
@@ -1671,7 +1671,7 @@
   --shadow-raised: 0 1px 2px oklch(0.080 0.010 75 / 0.156), 0 4px 11px oklch(0.080 0.010 75 / 0.195);
   --shadow-floating: 0 1.5px 2.9px oklch(0.080 0.010 75 / 0.156), 0 7.7px 20.8px oklch(0.080 0.010 75 / 0.304);
   --shadow-overlay: 0 2px 4px oklch(0.080 0.010 75 / 0.156), 0 12px 32px oklch(0.080 0.010 75 / 0.429);
-  --focus: oklch(0.502 0.008 75);
+  --focus: #fdf6ee52;
 }
 
 /* Motion · springs as CSS easing curves. Enter: transition: transform var(--motion-moderate) var(--ease-moderate). Exit: var(--motion-moderate-exit) var(--ease-exit).
@@ -1906,7 +1906,6 @@ aside{background:var(--chrome-background);display:flex;flex-direction:column;min
 .fup svg{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:none;stroke:currentColor;stroke-width:1.4}
 input[type=range]{width:100%;margin:0;accent-color:var(--chrome-accent-border)}
 .hue{height:var(--chrome-icon-xs);border-radius:var(--radius-md);margin-bottom:var(--space-3);background:linear-gradient(90deg,oklch(.6 .17 0),oklch(.6 .17 60),oklch(.6 .17 120),oklch(.6 .17 180),oklch(.6 .17 240),oklch(.6 .17 300),oklch(.6 .17 360))}
-.warm{height:var(--chrome-icon-xs);border-radius:var(--radius-md);margin-bottom:var(--space-3);background:linear-gradient(90deg,oklch(.9 .03 250),oklch(.9 0 0),oklch(.9 .03 75))}
 .swatches{display:grid;justify-content:space-between;margin-top:var(--space-1)}
 .chips{display:flex;flex-wrap:wrap}
 .swatches button{border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px var(--edge)}
@@ -2140,9 +2139,6 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 #swatches{grid-template-columns:var(--chrome-swatch) 1px repeat(9,var(--chrome-swatch))}
 #swatches .blk{grid-row:1/3;align-self:center}
 #swatches .sep{grid-row:1/3;align-self:stretch;width:1px;background:var(--chrome-gray-4)}
-/* with black chosen, Muted–Vivid's track shows its range: the lightest grey that still carries the text, to black */
-aside input[type=range].blk::-webkit-slider-runnable-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
-aside input[type=range].blk::-moz-range-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
 /* chips → small buttons, like the interface's buttons */
 .chips{gap:var(--space-2)}
 .chips button{height:var(--control-sm);padding:0 var(--space-4);font-size:var(--chrome-size-caption)}
@@ -2163,6 +2159,11 @@ aside input[type=range]::-webkit-slider-runnable-track{height:var(--space-2);bor
 aside input[type=range]::-moz-range-track{height:var(--space-2);border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
 aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--space-8);height:var(--space-8);margin-top:calc(var(--space-3) * -1);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
 aside input[type=range]::-moz-range-thumb{width:var(--space-8);height:var(--space-8);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
+/* a slider whose track shows its colours: Neutrals from cool to warm; with black chosen, Muted–Vivid from the lightest grey that still carries the text to black */
+#warm{--trk:linear-gradient(90deg,oklch(.84 .06 250),oklch(.84 0 0),oklch(.84 .06 75))}
+aside input[type=range]:is(.trk,.blk)::-webkit-slider-runnable-track{height:var(--space-4);border-radius:var(--radius-sm);background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
+aside input[type=range]:is(.trk,.blk)::-moz-range-track{height:var(--space-4);border-radius:var(--radius-sm);background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
+aside input[type=range]:is(.trk,.blk)::-webkit-slider-thumb{margin-top:calc(var(--space-2) * -1)}
 aside input[type=range]:focus-visible{outline:none}
 aside input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 4px var(--chrome-focus)}
 aside input[type=range]:disabled{cursor:not-allowed;opacity:var(--opacity-disabled)}
@@ -2351,7 +2352,7 @@ main .k-heights>h3,main .mot>h3,main .own .blk-h h4{font:var(--chrome-strong) va
 textarea.k-input{border-radius:var(--r-md)}
 .k-input::placeholder{color:var(--copy-neutral-subdued)}
 .k-input:hover{border-color:var(--field-border-neutral-hovered)}
-.k-input:focus,.k-input.is-focus{border-color:var(--button-area-main-action-enabled);outline:var(--focus-outline);outline-offset:var(--focus-offset);box-shadow:var(--focus-ring)}
+.k-input:focus,.k-input.is-focus{outline:var(--focus-outline);outline-offset:var(--focus-offset);box-shadow:var(--focus-ring)}
 .k-input.err{border-color:var(--field-border-destructive-enabled)}
 .k-input:disabled{opacity:var(--opacity-disabled);cursor:not-allowed}
 textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(var(--u,4px)*2.5);resize:vertical;line-height:1.45}
@@ -3033,7 +3034,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
     </div>
     <div class="grp" data-tab="col">
       <h2 id="warmH">Neutrals</h2>
-      <div class="warm"></div><input type="range" id="warm" min="0" max="100" aria-label="Cool to warm greys">
+      <input type="range" id="warm" class="trk" min="0" max="100" aria-label="Cool to warm greys">
       <div class="sub" style="margin-top:var(--space-2)"><span>Cool</span><span>Grey</span><span>Warm</span></div>
     </div>
     <div class="grp" data-tab="col">
@@ -3463,11 +3464,6 @@ function blackScale(D,g){const r=blackRange(D,g),L9=blackL(r,S.sat),L10=+(D?Math
   if(pass(bg)){css[10]=css[8];src[10]=src[8]}else{css[10]=g.css[11];src[10]='gray-12'} // accent text: black itself where it reads, else the ink
   const line=cr(y9,D?g.Y[1]:g.Y[0])>=3&&cr(y9,D?g.Y[0]:g.Y[1])>=3?css[8]:css[10];
   return {css,on:D?g.css[0]:'#ffffff',line,src,range:r}}
-// Focus with black: a paler shade of the black, on the same neutral hue, so focus doesn't look like a pressed black
-// control. It's the palest shade that still reads at 3:1 on the page and on cards (WCAG's minimum for a focus
-// indicator); in dark mode, the darkest light grey that does. Muted–Vivid doesn't move it.
-function blackFocus(D,g){const r=blackRange(D,g),st=D?-.001:.001,ok3=L=>{const y=Y(+L.toFixed(3),r.C,r.h);return cr(y,g.Y[0])>=3&&cr(y,g.Y[1])>=3};
-  let f=r.Lv;while(f+st>0&&f+st<1&&ok3(f+st))f+=st;return r.css(+f.toFixed(3))}
 // Support from neutrals: the greys, one step stronger for each job, never too light to read. Steps 1–2 = gray 1–2;
 // 3–8 = gray 4–9 (soft, subtle and the borders a step heavier than the page's own); 9 (strong) = the muted-text grey,
 // darkened (lightened in dark mode) until its text, white or the darkest neutral, reads at 4.5:1; 10 = its hover, further
@@ -3539,9 +3535,10 @@ const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
 // 3.1 (31 Dec, the day after 3.0, with no app on 3.0 yet but gab's test): shadcn's --popover takes the overlay colour, as
 // decided, instead of the card colour (they differ when the Containers tint is moved). A 'library:name' entry is that library's own name.
+// 4.0: focus is the accent's see-through step 8, for black too.
 // 4.0 also fixes the see-through steps (alphaHex): bright colours on a warm white no longer come out solid
 const ALPHA_4={fams:['gray','accent','support','red','amber','green','sky'],steps:Array.from({length:12},(_,i)=>'a'+(i+1))};
-const CHANGED_IN={'4.0':[...TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),...ALPHA_4.fams.flatMap(f=>ALPHA_4.steps.map(x=>f+'-'+x)),'copy-destructive-contrasted','icon-destructive-contrasted','copy-main-action-contrasted','icon-main-action-contrasted','field-area-neutral-enabled',
+const CHANGED_IN={'4.0':[...TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),...ALPHA_4.fams.flatMap(f=>ALPHA_4.steps.map(x=>f+'-'+x)),'copy-destructive-contrasted','icon-destructive-contrasted','copy-main-action-contrasted','icon-main-action-contrasted','field-area-neutral-enabled','focus','focus-ring','focus-outline',
   'button-border-neutral-enabled','outlined-border-neutral-enabled','field-border-neutral-enabled','field-border-neutral-hovered'],'3.2':TOKEN_RENAMES.filter(r=>r.removedIn==='3.2').map(r=>'css:'+r.from),'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
 const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
   radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
@@ -3660,7 +3657,8 @@ function derive(m){
   // text and icons on the solid accent: the button label's colour (uiTokens ran before --on-accent was settled)
   if(!isBlack())for(const el of ['copy','icon'])c[el+'-main-action-contrasted']=c['button-copy-main-action-enabled'];
   Object.assign(c,shadowSet(D,g));
-  {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-11'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
+  // focus: the accent's see-through step 8 (Strong border / focus), so the ring is always a soft tint of the main colour
+  {const f=focusOf(),base=c['accent-a8'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
   return c;
 }
 // containers (cards, panels, menus): their own tint, in the direction the Neutrals slider sets. The page background keeps following Neutrals.

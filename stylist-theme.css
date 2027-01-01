@@ -319,7 +319,7 @@
   --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
   --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
   --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
-  --focus: oklch(0.641 0.008 75);
+  --focus: #110a0250;
   --font-ui: "Inter", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --radius-xs: 2px;
@@ -690,7 +690,7 @@
     --shadow-raised: 0 1px 2px oklch(0.080 0.010 75 / 0.156), 0 4px 11px oklch(0.080 0.010 75 / 0.195);
     --shadow-floating: 0 1.5px 2.9px oklch(0.080 0.010 75 / 0.156), 0 7.7px 20.8px oklch(0.080 0.010 75 / 0.304);
     --shadow-overlay: 0 2px 4px oklch(0.080 0.010 75 / 0.156), 0 12px 32px oklch(0.080 0.010 75 / 0.429);
-    --focus: oklch(0.502 0.008 75);
+    --focus: #fdf6ee52;
   }
 }
 
@@ -1020,7 +1020,7 @@
     --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
     --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
     --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
-    --focus: oklch(0.641 0.008 75);
+    --focus: #110a0250;
   }
   :root:not([data-theme="light"]) [data-theme="inverse"] { color-scheme: light; }
 }
@@ -1342,7 +1342,7 @@
   --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
   --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
   --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
-  --focus: oklch(0.641 0.008 75);
+  --focus: #110a0250;
 }
 :root[data-theme="dark"] [data-theme="inverse"] { color-scheme: light; }
 
@@ -1664,7 +1664,7 @@
   --shadow-raised: 0 1px 2px oklch(0.080 0.010 75 / 0.156), 0 4px 11px oklch(0.080 0.010 75 / 0.195);
   --shadow-floating: 0 1.5px 2.9px oklch(0.080 0.010 75 / 0.156), 0 7.7px 20.8px oklch(0.080 0.010 75 / 0.304);
   --shadow-overlay: 0 2px 4px oklch(0.080 0.010 75 / 0.156), 0 12px 32px oklch(0.080 0.010 75 / 0.429);
-  --focus: oklch(0.502 0.008 75);
+  --focus: #fdf6ee52;
 }
 
 /* Motion · springs as CSS easing curves. Enter: transition: transform var(--motion-moderate) var(--ease-moderate). Exit: var(--motion-moderate-exit) var(--ease-exit).

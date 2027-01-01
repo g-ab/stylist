@@ -4,7 +4,7 @@
   "framework": 9,
   "app": "Fixture",
   "target": "css",
-  "exported": "2027-01-01T14:47:03.624Z",
+  "exported": "2027-01-01T18:50:29.677Z",
   "settings": {
     "appStyle": null,
     "accent": "black",
@@ -387,7 +387,7 @@
       "shadow-raised": "0 1.5px 3px oklch(0.220 0.000 0 / 0.08), 0 6px 16.5px oklch(0.220 0.000 0 / 0.1)",
       "shadow-floating": "0 2.2px 4.4px oklch(0.220 0.000 0 / 0.08), 0 11.6px 31.2px oklch(0.220 0.000 0 / 0.156)",
       "shadow-overlay": "0 3px 6px oklch(0.220 0.000 0 / 0.08), 0 18px 48px oklch(0.220 0.000 0 / 0.22)",
-      "focus": "oklch(0.641 0.000 0)",
+      "focus": "#0202024d",
       "font-ui": "\"Schibsted Grotesk\", system-ui, sans-serif",
       "font-mono": "\"IBM Plex Mono\", ui-monospace, monospace",
       "radius-xs": "3px",
@@ -768,7 +768,7 @@
       "shadow-raised": "0 1.5px 3px oklch(0.080 0.000 0 / 0.208), 0 6px 16.5px oklch(0.080 0.000 0 / 0.26)",
       "shadow-floating": "0 2.2px 4.4px oklch(0.080 0.000 0 / 0.208), 0 11.6px 31.2px oklch(0.080 0.000 0 / 0.406)",
       "shadow-overlay": "0 3px 6px oklch(0.080 0.000 0 / 0.208), 0 18px 48px oklch(0.080 0.000 0 / 0.572)",
-      "focus": "oklch(0.502 0.000 0)"
+      "focus": "#fdfdfd50"
     }
   }
 }

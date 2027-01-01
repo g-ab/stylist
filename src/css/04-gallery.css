@@ -39,7 +39,7 @@
 textarea.k-input{border-radius:var(--r-md)}
 .k-input::placeholder{color:var(--copy-neutral-subdued)}
 .k-input:hover{border-color:var(--field-border-neutral-hovered)}
-.k-input:focus,.k-input.is-focus{border-color:var(--button-area-main-action-enabled);outline:var(--focus-outline);outline-offset:var(--focus-offset);box-shadow:var(--focus-ring)}
+.k-input:focus,.k-input.is-focus{outline:var(--focus-outline);outline-offset:var(--focus-offset);box-shadow:var(--focus-ring)}
 .k-input.err{border-color:var(--field-border-destructive-enabled)}
 .k-input:disabled{opacity:var(--opacity-disabled);cursor:not-allowed}
 textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(var(--u,4px)*2.5);resize:vertical;line-height:1.45}

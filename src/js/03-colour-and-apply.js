@@ -26,7 +26,8 @@ function derive(m){
   // text and icons on the solid accent: the button label's colour (uiTokens ran before --on-accent was settled)
   if(!isBlack())for(const el of ['copy','icon'])c[el+'-main-action-contrasted']=c['button-copy-main-action-enabled'];
   Object.assign(c,shadowSet(D,g));
-  {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-11'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
+  // focus: the accent's see-through step 8 (Strong border / focus), so the ring is always a soft tint of the main colour
+  {const f=focusOf(),base=c['accent-a8'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
   return c;
 }
 // containers (cards, panels, menus): their own tint, in the direction the Neutrals slider sets. The page background keeps following Neutrals.

@@ -43,7 +43,6 @@ aside{background:var(--chrome-background);display:flex;flex-direction:column;min
 .fup svg{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:none;stroke:currentColor;stroke-width:1.4}
 input[type=range]{width:100%;margin:0;accent-color:var(--chrome-accent-border)}
 .hue{height:var(--chrome-icon-xs);border-radius:var(--radius-md);margin-bottom:var(--space-3);background:linear-gradient(90deg,oklch(.6 .17 0),oklch(.6 .17 60),oklch(.6 .17 120),oklch(.6 .17 180),oklch(.6 .17 240),oklch(.6 .17 300),oklch(.6 .17 360))}
-.warm{height:var(--chrome-icon-xs);border-radius:var(--radius-md);margin-bottom:var(--space-3);background:linear-gradient(90deg,oklch(.9 .03 250),oklch(.9 0 0),oklch(.9 .03 75))}
 .swatches{display:grid;justify-content:space-between;margin-top:var(--space-1)}
 .chips{display:flex;flex-wrap:wrap}
 .swatches button{border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px var(--edge)}
@@ -277,9 +276,6 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 #swatches{grid-template-columns:var(--chrome-swatch) 1px repeat(9,var(--chrome-swatch))}
 #swatches .blk{grid-row:1/3;align-self:center}
 #swatches .sep{grid-row:1/3;align-self:stretch;width:1px;background:var(--chrome-gray-4)}
-/* with black chosen, Muted–Vivid's track shows its range: the lightest grey that still carries the text, to black */
-aside input[type=range].blk::-webkit-slider-runnable-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
-aside input[type=range].blk::-moz-range-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
 /* chips → small buttons, like the interface's buttons */
 .chips{gap:var(--space-2)}
 .chips button{height:var(--control-sm);padding:0 var(--space-4);font-size:var(--chrome-size-caption)}
@@ -300,6 +296,11 @@ aside input[type=range]::-webkit-slider-runnable-track{height:var(--space-2);bor
 aside input[type=range]::-moz-range-track{height:var(--space-2);border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
 aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--space-8);height:var(--space-8);margin-top:calc(var(--space-3) * -1);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
 aside input[type=range]::-moz-range-thumb{width:var(--space-8);height:var(--space-8);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
+/* a slider whose track shows its colours: Neutrals from cool to warm; with black chosen, Muted–Vivid from the lightest grey that still carries the text to black */
+#warm{--trk:linear-gradient(90deg,oklch(.84 .06 250),oklch(.84 0 0),oklch(.84 .06 75))}
+aside input[type=range]:is(.trk,.blk)::-webkit-slider-runnable-track{height:var(--space-4);border-radius:var(--radius-sm);background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
+aside input[type=range]:is(.trk,.blk)::-moz-range-track{height:var(--space-4);border-radius:var(--radius-sm);background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
+aside input[type=range]:is(.trk,.blk)::-webkit-slider-thumb{margin-top:calc(var(--space-2) * -1)}
 aside input[type=range]:focus-visible{outline:none}
 aside input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 4px var(--chrome-focus)}
 aside input[type=range]:disabled{cursor:not-allowed;opacity:var(--opacity-disabled)}

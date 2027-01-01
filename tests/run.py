@@ -243,14 +243,12 @@ async def main():
         check("defaults cover every setting; no colour themes", not dt["missing"] and dt["themes"] == "undefined" and not dt["picker"] and not dt["id"], dt)
         check("colour tab: Accent, Neutrals, Support, Containers", dt["col"] == ["Accent", "Neutrals", "Support", "Containers"], dt["col"])
 
-        # 5e. Focus with black is a paler shade of the black that still reads at 3:1 on the page and cards, in light and dark;
-        # with a hue it stays the accent line
-        fb = await pg.evaluate("""()=>{const keep={...S},o={};S.accent='black';for(const m of ['light','dark']){const D=m==='dark',g=grayScale(D),c=derive(m),
-              [,l,C,h]=c.focus.match(/oklch\\(([\\d.]+) ([\\d.]+) (\\d+)/),y=Y(+l,+C,+h),[,la]=c.accent.match(/oklch\\(([\\d.]+)/);
-              o[m]={paler:D?+l<+la:+l>+la,page:cr(y,g.Y[0])>=3,card:cr(y,g.Y[1])>=3}}
-            S.accent='hue';const c=derive('light');o.hue=c.focus===c['accent-11'];Object.assign(S,keep);apply();return o}""")
-        check("focus with black: paler than black, 3:1 on page and cards; a hue uses main-action step 11 (3.0)",
-              all(all(fb[m].values()) for m in ("light", "dark")) and fb["hue"], fb)
+        # 5e. Focus is a soft ring (1 Jan 2027): the see-through step 8 of the chosen main colour, black included, in light and
+        # dark, and a focused field keeps its own edge (a second dark line filled the gap and made the ring look solid)
+        fb = await pg.evaluate("""()=>{const keep={...S},bad=[];for(const a of ['black','hue'])for(const m of ['light','dark']){S.accent=a;const c=derive(m);if(c.focus!==c['accent-a8'])bad.push(a+' '+m+' '+c.focus)}
+            Object.assign(S,keep);apply();const i=document.querySelector('.k-input.is-focus'),e=getComputedStyle(i).borderTopColor;i.classList.remove('is-focus');const r=getComputedStyle(i).borderTopColor;i.classList.add('is-focus');
+            return {bad,edge:e===r,bar:!!document.querySelector('.warm')}}""")
+        check("focus: the main colour's see-through step 8, and a field keeps its own edge inside the gap", not fb["bad"] and fb["edge"] and not fb["bar"], fb)
 
         # 5f. Status colours: destructive, warning and success each have the full set, readable in light and dark, whatever the accent
         sc = await pg.evaluate("""()=>{const keep={...S},bad=[],yv=v=>{const m=v.match(/oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)/);return m?Y(+m[1],+m[2],+m[3]):(v==='#ffffff'?1:0)};
