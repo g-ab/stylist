@@ -9,6 +9,9 @@ function slideInd(c,instant){const ind=c.querySelector(':scope>.seg-ind,:scope>.
 function placeInds(instant){document.querySelectorAll('#vComp .has-ind').forEach(c=>slideInd(c,instant))}
 document.querySelectorAll('#vComp .k-tabs,#vComp .k-seg').forEach(c=>{const tab=c.classList.contains('k-tabs');c.classList.add('has-ind');const i=document.createElement('span');i.className=tab?'tab-ind':'seg-ind';c.prepend(i)});
 document.querySelectorAll('.k-tabs').forEach(t=>t.onclick=e=>{const b=e.target.closest('button');if(b){t.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));slideInd(t)}});
+// a button with an on state switches when clicked, like the menu's checked item
+document.querySelectorAll('#vComp .k-states .k-btn').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
+document.querySelectorAll('#vComp .k-menu').forEach(m=>m.onclick=e=>{const b=e.target.closest('button:not(.dng)');if(b)m.querySelectorAll('button:not(.dng)').forEach(x=>x.setAttribute('aria-checked',x===b))});
 document.querySelectorAll('.k-seg').forEach(t=>t.onclick=e=>{const b=e.target.closest('button');if(b){t.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));slideInd(t)}});
 // ---- Tokens view: a read-only picture of every token, live ----
 const CORE=['background','surface','text','text-subdued','border','hover','accent','accent-hover','on-accent','accent-soft','accent-text','accent-border','support','support-hover','on-support','support-soft','support-text','support-border','destructive','destructive-hover','on-destructive','destructive-soft','destructive-text','destructive-border','warning','warning-hover','on-warning','warning-soft','warning-text','warning-border','success','success-hover','on-success','success-soft','success-text','success-border','info','info-hover','on-info','info-soft','info-text','info-border','scrim'];

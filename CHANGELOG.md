@@ -1,5 +1,10 @@
 # Changelog
 
+## 1 Jan 2027 · Components show every component token
+- **The samples use the component tokens** (button, outlined, ghost, menu item, field, overlay, snackbar): 40 of the 50 weren't used by any sample, so Components didn't show what an app gets. Fields now have the token's fill and a darker edge, neutral buttons a darker edge.
+- **New samples:** snackbars with each status icon, and a Buttons card with every kind off and on. The menu has a selected item. Click them to switch.
+- No token changes: apps receive the same values.
+
 ## 1 Jan 2027 · Red labels readable in dark, samples on named tokens (in 4.0)
 - **`--copy-destructive-contrasted` and `--icon-destructive-contrasted`** are white in dark mode too, like the red button's label: they were dark red on red (2.5:1). Apps get this value; export.py lists it under **Changed on purpose in 4.0** (no app was on 4.0 yet).
 - **Components:** the samples use named tokens only, as apps are asked to. 16 spots read a colour step directly. What you'll notice: status badges have neutral text with a coloured dot (no status text since 4.0), fields use their own error and hover borders, a switch that's off is lighter with an edge, and support colours in the chart, glazes and tags are softer.
