@@ -4,7 +4,7 @@ const V_PART={comp:'vComp',tok:'vTok',cus:'vCus',mot:'vMot'};
 function showView(v){const brand=v==='brand';
   $('sect').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.s==='brand')===brand));
   Object.values(V_PART).forEach(id=>$(id).hidden=brand);$('vBrand').hidden=!brand;showTab(PTAB);
-  vAll=true;renderTokens();renderCustom();renderMotion();vAll=false;vStale.clear();renderBrand();cvSwitch(brand?'brand':'theme');if(V_PART[v]&&v!=='comp')goPart(v);requestAnimationFrame(()=>placeInds(true))}
+  vAll=true;renderTokens();renderCustom();renderMotion();vAll=false;vStale.clear();renderBrand();cvSwitch(brand?'brand':'theme',v==='theme'||brand);if(V_PART[v])goPart(v);requestAnimationFrame(()=>placeInds(true))}
 // a part out of sight waits: a change redraws only what you see, the rest follows when you scroll near it
 const V_DRAW={vTok:()=>renderTokens(),vCus:()=>renderCustom(),vMot:()=>renderMotion()},vStale=new Set();vLast={};let vAll=false,vT=0;
 function waits(id){const p=$(id);if(p.hidden)return true;if(vAll)return false;

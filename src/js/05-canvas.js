@@ -22,8 +22,8 @@ function cvGo(id,glide){const p=$(id),r=cvRoom(),k=Math.max(.5,Math.min(1,r.w/p.
   if(glide)cvGlide(x,y,k);else{cancelAnimationFrame(CV.a);CV.k=k;CV.x=x;CV.y=y;cvPaint()}}
 function cvFit(){const r=cvRoom(),w=$('world'),k=Math.max(CV_MIN,Math.min(1,r.w/w.offsetWidth,r.h/w.offsetHeight));cvGlide(r.x+(r.w-w.offsetWidth*k)/2,r.y,k)}
 // Theme and Brand each come back where you left them; pressing the one you're in goes to its start
-function cvSwitch(at){const same=CV.at===at,k=CV.kept[at];if(!same)CV.kept[CV.at]={x:CV.x,y:CV.y,k:CV.k};CV.at=at;
-  if(!same&&k){cancelAnimationFrame(CV.a);Object.assign(CV,k);cvPaint()}else cvGo(at==='brand'?'vBrand':'vComp',same&&CV.ready);CV.ready=true}
+function cvSwitch(at,glide){const same=CV.at===at,k=CV.kept[at];if(!same)CV.kept[CV.at]={x:CV.x,y:CV.y,k:CV.k};CV.at=at;
+  if(!same&&k){cancelAnimationFrame(CV.a);Object.assign(CV,k);cvPaint()}else cvGo(at==='brand'?'vBrand':'vComp',same&&CV.ready&&glide);CV.ready=true}
 {const m=cvMain(),body=document.body,typing=e=>{const t=e.composedPath()[0];return t&&t.closest&&t.closest('textarea,[contenteditable],input:not([type=number],[type=range],[type=checkbox],[type=radio],[type=color],[type=file])')};
   const off=()=>body.classList.contains('noapp')||body.classList.contains('reviewing')||!!document.querySelector('.xmod:not([hidden])');
   const grab=()=>{body.classList.toggle('cv-pan',CV.key);body.classList.toggle('cv-drag',!!CV.drag)};

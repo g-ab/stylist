@@ -4,8 +4,8 @@
 //   'none'     the repo is there but has no Stylist files → "Your app isn't on Stylist yet"
 //   'notfound' GitHub shows no such repo: missing, or private → ask for a token
 // ('badtoken': the saved token was refused; 'unsure': no files and GitHub didn't answer the lookup, e.g. rate limit.)
-// Without a token, files come from raw.githubusercontent.com, and api.github.com is asked about the repo only when
-// no files were found (that lookup is what tells 'none' from 'notfound'). With a token, everything goes through
+// Without a token, files come from raw.githubusercontent.com; api.github.com is asked about the repo when no files were found
+// (that lookup is what tells 'none' from 'notfound'), and after opening one, for the name of its default branch. With a token, everything goes through
 // api.github.com, and the token is sent nowhere else.
 // Also opens from a link: ?app=owner/repo (optionally ?app=owner/repo/folder).
 const GH_FILES=['stylist.json','stylist-theme.css','app-tokens.css','components.json','stylist-icons.css',
@@ -34,9 +34,11 @@ function ghKeep(t,remember){ghTk={t,remember:!!remember};
 function ghForget(){ghTk=null;try{sessionStorage.removeItem(GH_TK);localStorage.removeItem(GH_TK)}catch(e){}}
 
 // does GitHub show this repo? 'ok' | 'notfound' | 'badtoken' | 'unsure' | 'offline'
+const GH_DEF={}; // the default branch's name, per repo, from the same lookup
 async function ghRepo(g,t){let r;
   try{r=await fetch(`${GH_API}/repos/${g.owner}/${g.repo}`,{headers:{Accept:'application/vnd.github+json',...(t?{Authorization:'Bearer '+t}:{})},cache:'no-store'})}
   catch(e){return 'offline'}
+  if(r.ok)try{GH_DEF[`${g.owner}/${g.repo}`]=(await r.json()).default_branch||''}catch(e){}
   return r.ok?'ok':r.status===401?'badtoken':r.status===404?'notfound':'unsure'}
 async function ghFetch(g,t){
   const dir=g.path?g.path.split('/').map(encodeURIComponent).join('/')+'/':'',ref=g.ref&&g.ref!=='HEAD'?`?ref=${encodeURIComponent(g.ref)}`:'';
@@ -64,6 +66,8 @@ async function ghOpen(g,t=ghTk&&ghTk.t){
   if(br&&APP.origin){let pr=null;try{const p=await ghRead(g,MV_DIR+'progress.json',{ref:br,t});pr=p&&/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/.test(p.pr||'')?p.pr:null}catch(e){}APP.origin.pr=pr}
   else if(APP.origin)delete APP.origin.pr;
   APP.source=`Opened from GitHub: ${ghLabel(g)}${br?` · branch ${br}`:''} · ${new Date().toLocaleDateString()}`;APP.gh=ghSpec(g);if(APP.origin)APP.origin.from='github:'+ghSpec(g);saveApp();apply();
+  // read from the default branch: show its real name under the app's, as soon as GitHub says it
+  if(!br&&APP.origin){const id=`${g.owner}/${g.repo}`,o=APP.origin,name=()=>{if(GH_DEF[id]&&APP.origin===o){o.def=GH_DEF[id];saveApp();renderAppBar()}};GH_DEF[id]?name():ghRepo(g,t).then(name)}
   ghLast={repo:`${g.owner}/${g.repo}`,path:g.path};try{localStorage.setItem('stylist.gh.v1',JSON.stringify(ghLast))}catch(e){}
   return 'opened'}
 

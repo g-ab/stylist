@@ -21,17 +21,25 @@ Each reads only from the one above.
 3. **Components:** the library's and the app's own. Tokens only, never raw values.
 
 ## The screen
-- **Heading bar** (`16-app-bar.js`): Stylist's symbol, the app menu (the app's name; where it came from, its library, Reload, Copy
-  link, Close), the branch chip, and on the right the workspace background (the app's page colour, or one you pick), Light / Dark
-  (`#mode`, which also switches Stylist's own interface) and **Send to agent**, whose caret opens Export tokens… and Export package….
-- **Panel:** **Theme | Brand** (`showView()`). Theme has icon tabs: Style (the presets, a read-only list of what they set, and the
-  Motion controls) · Colour (accent, neutrals, support, containers, focus) · Typeface (families, letter spacing) · Radius · Shadows ·
-  Icons · Control heights · Spacing. Brand has the symbol, logo and favicon slots. Explanations stay out of the panel; where one is
-  needed it sits behind a question mark beside the title (`.hlp`): Brand and Motion speeds.
-- **Canvas:** flat, no cards except the component samples. Theme is one page: **Components** (the gallery, then Heights), **Tokens**
-  (in the mode on screen: Scales, UI element, Component, Shadows, Spacing and Density beside Radius, Your app's tokens, Typography;
-  point at a token to see where it comes from and what uses it, `coreUsage()`), **Motion**, **Custom**. Brand is its own page: Brand
-  assets and In app. Only the parts on screen redraw on a change (`waits()`, `V_DRAW`).
+- **Canvas** (`05-canvas.js`): Theme and Brand are each laid out on a ground that fills the window and is moved through, never
+  edited. Theme has four parts side by side, each 1040px wide: **Components** (the gallery, then Heights), **Tokens** (in the mode on
+  screen: Scales, UI element, Component, Shadows, Spacing and Density beside Radius, Your app's tokens, Typography; point at a token
+  to see where it comes from and what uses it, `coreUsage()`), **Motion** and **Custom**. Brand has Brand assets and In app. Flat: no
+  cards except the component samples.
+  - Move: Space and drag, the middle button, an empty spot, two fingers or the wheel. Zoom: pinch, ⌘ with the wheel, ⌘+ ⌘− ⌘0, ⇧1 to
+    fit everything. Space types in a text field, and presses a control reached with Tab.
+  - `CV` holds the place and zoom; Theme and Brand keep their own (`cvSwitch()`). Titles keep their size when zoomed out.
+  - Only the parts on screen redraw on a change (`waits()`, `V_DRAW`); zoomed out below 60% they redraw when a drag pauses.
+- **Panel**, floating on the left. Its first row is the app menu (`16-app-bar.js`): the app's name, and under it the branch it was read
+  from (amber until it's merged; the default branch's real name once GitHub says it), or "From files", "Not exported yet". The menu holds
+  where it came from, its pull request, Copy link, Reload, Revert, Rename, Destination, Close and Stylist's version. The button beside it (⌘\) folds
+  the panel down to that row. Below: **Theme | Brand** (`showView()`). Theme has icon tabs: Style (the presets, a read-only list of
+  what they set, and the Motion controls) · Colour (accent, neutrals, support, containers, focus) · Typeface (families, letter
+  spacing) · Radius · Shadows · Icons · Control heights · Spacing. Brand has the symbol, logo and favicon slots. Explanations stay out of
+  the panel; where one is needed it sits behind a question mark beside the title (`.hlp`): Brand and Motion speeds.
+- **On the right,** also floating: the background (the app's page colour, or one you pick), Light / Dark (`#mode`, which also switches
+  Stylist's own interface), the zoom menu (it also goes to each part) and **Send to agent**, whose caret opens Export tokens… and
+  Export package….
 - **Only samples take the user's style.** The user's tokens are one rule, `.pv,.smp{…}` (`#pvVars`, worked out in `apply()`). A
   view's own parts (titles, captions, fields) carry `.own` and stay on Stylist's theme. Samples use named tokens only, and the
   component tokens wherever there is one, so Components shows what an app gets (checks guard both).
@@ -82,7 +90,7 @@ scale, `--tracking-tighter…widest`. Radix gets `--default-letter-spacing` and 
 shadcn gets `--radius` and exact steps in `@theme inline`; Radix `--radius-factor`, `--radius-full`, `--radius-thumb`.
 
 ### Shadows
-One shadow is set (colour, opacity, blur, spread, offsets); four levels come from it: `--shadow-inset` (fields), `-raised` (cards),
+One shadow is set (colour, opacity, blur, spread, offsets); five levels come from it: `--shadow-inset` (fields), `-control` (selected tabs, switches), `-raised` (cards),
 `-floating` (menus), `-overlay` (dialogs). shadcn gets Tailwind's eight sizes, Radix `--shadow-1…6`.
 
 ### Control heights and spacing
@@ -152,8 +160,8 @@ For an app with its own CSS. Stylist only reads; the app's agent works on a `sty
   waits on the person holds the line to paste. After 10 minutes without news it says the agent may be waiting.
 - **Review** (`19-review.js`): screen by screen, Now and Overlay, with outlines on what changed. Nothing to choose: every change uses
   the token.
-- **After it:** the editor opens the app from `stylist-review`, and the branch chip says it isn't merged, with a link to the pull
-  request. Setups sent from there name the branch.
+- **After it:** the editor opens the app from `stylist-review`, and the line under the app's name says it isn't merged; the app menu
+  links to the pull request. Setups sent from there name the branch.
 - **Colours** come from `migrate.py colours` (`suggestColours()`): neutrals from the app's greys, the accent from the colour its filled
   controls and links use most, support from a second colour used at least a quarter as much.
 - **Task rows** (`15-task-rows.js`): `taskRows(ol, rows)` draws steps and updates them in place by `key`. Statuses: done, running,

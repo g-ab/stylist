@@ -320,11 +320,11 @@ aside>.ctl{border-radius:0 0 var(--radius-xl) var(--radius-xl)}
 aside>.tb-l{align-items:center;gap:var(--space-2);padding:var(--space-4) var(--space-4) 0 var(--space-8)}aside>.tb-l #panelBtn{margin-left:auto}
 aside .appbtn{height:calc(var(--control-lg) + var(--space-2));padding:0 var(--space-4);background:none}aside .appbtn:hover{background:var(--ghost-area-neutral-hovered)}
 .appbtn small{display:flex;align-items:center;font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued);white-space:nowrap}.appbtn small[hidden],.appbtn small [hidden]{display:none}.appbtn #appBranchNm{overflow:hidden;text-overflow:ellipsis}.appbtn #appBranchSt{white-space:pre}
-.br-dot{display:none;flex:none;width:var(--space-3);height:var(--space-3);margin-right:var(--space-2);border-radius:50%;background:var(--amber-9)}.rev .br-dot{display:block}
+.appbtn small svg{display:none;flex:none;width:var(--chrome-size-caption);height:var(--chrome-size-caption);margin-right:var(--space-2)}.appbtn .git svg{display:block}.appbtn .rev svg,.appbtn .rev #appBranchSt{color:var(--chrome-warning-text)}
 body.nopanel>aside{bottom:auto;padding-bottom:var(--space-4)}body.nopanel>aside>:not(.tb-l){display:none}  /* same width, so nothing in the row moves */
 .world{position:absolute;left:0;top:0;display:flex;align-items:flex-start;gap:calc(var(--space-16)*5);transform-origin:0 0;user-select:none}
 .world.moving{will-change:transform}
-.world>.view-pane{width:1040px;flex:none}.world>.view-pane>.frames{padding:var(--space-8) 0 0}
+.world>.view-pane{width:1040px;flex:none}.world>.view-pane>.frames{padding:var(--space-8) 0 0}.world>#vBrand>.frames{padding:0}
 .world .vh2,.world #vComp>.vh2{padding:0;transform:scale(calc(1/var(--z,1)));transform-origin:0 100%;white-space:nowrap}
 .cv-pan main{cursor:grab}.cv-pan .world{pointer-events:none}.cv-drag main,.cv-drag main *{cursor:grabbing}
 .zoombtn{display:flex;align-items:center;gap:var(--space-2);min-width:calc(var(--space-12)*2 + var(--space-8));justify-content:center}.zoombtn .chev{width:var(--chrome-icon-xs);height:var(--chrome-icon-xs)}
