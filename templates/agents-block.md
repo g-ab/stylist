@@ -23,6 +23,9 @@ To run Stylist: clone https://github.com/g-ab/stylist, run `python3 build.py` in
   that points at the primitive, and use that. With Tailwind, write the token as the class: `bg-(--area-neutral-soft)`,
   `text-(--copy-neutral-awake)`, `border-(--border-neutral-soft)`. Tailwind's own palette (`bg-red-500`…) is off.
   export.py lists any of these it finds.
+- **Cards, dialogs and menus follow the page's mode.** Only when the design has a section in the opposite mode (dark on a
+  light page) or the user asks for one, mark that section: `data-theme="inverse"` in Plain CSS, `class="inverse"` with
+  shadcn, a nested `<Theme appearance>` with Radix. Use the same tokens inside it: no extra colours for it.
 - **components.json** lists the app's own components for Stylist's Custom tab (APPLY.md, First time, step 5):
   when a component is added or changes a lot, update its entry in the same commit.
 - **New brand files as a .zip** (Stylist's "Download brand files", for logos too big for the setup):

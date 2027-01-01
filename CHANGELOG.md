@@ -1,5 +1,12 @@
 # Changelog
 
+## 1 Jan 2027 · Inverse sections (optional)
+- **One part of a page can be in the opposite mode**, like a highlighted card that's dark on a light page and light on a dark one. Only the section an app marks changes: cards, dialogs and menus follow the page as before.
+- **No new tokens:** mark the section (`data-theme="inverse"`, shadcn `class="inverse"`, Radix a nested `<Theme>`) and every token in it takes the other mode's value: text, buttons, fields, badges, the app's own tokens, the brand files.
+- **shadcn:** the theme replaces the app's `@custom-variant dark` line, so `dark:` classes follow such a section.
+- **Fixed in Radix:** a light `<Theme>` inside a dark page took the dark values.
+- **Components** has a sample. No existing value changes.
+
 ## 1 Jan 2027 · Samples follow Spacing everywhere
 - **Gaps and paddings inside the samples** (fields, menus, tables, tabs, lists, badges, the Motion and Brand demos) follow the Spacing unit. About 70 were fixed. At 4px they look the same as before. Only the 2 and 4px insets that nested corners are worked out from stay fixed.
 - **List rows** stay in line with their card at any unit, and labels in small switches are no longer cut off.

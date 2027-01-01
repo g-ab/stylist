@@ -69,6 +69,10 @@ changed in Stylist after it. Applying it means writing the app's Stylist files f
   A primitive the app needs goes in app-tokens.css as an app token, never straight into the code. With Tailwind (shadcn),
   Tailwind's palette is off: write Stylist's tokens as classes, `bg-(--area-neutral-soft)`. export.py lists Tailwind
   palette classes and primitives it finds in the app's code.
+- **A section in the opposite mode** (a card, hero or band that's dark on a light page): only when the app's design already has one, or
+  the user asks. Cards, dialogs and menus follow the page. Mark the section and use the same tokens inside it, never new colours:
+  Plain CSS `data-theme="inverse"`, shadcn `class="inverse"` (and remove the app's own `@custom-variant dark` line, the theme has one),
+  Radix a nested `<Theme>` whose `appearance` is the other mode. Give it a background, `--area-page` or `--area-surface`.
 - **A brand .zip** (Stylist's "Download brand files"): replace the files in the app's `brand/` with it.
 - **The app gets a new component, or one changes a lot:** update its entry in `components.json` in the same
   commit (First time, step 5), so Stylist's Custom tab stays true to the app.
