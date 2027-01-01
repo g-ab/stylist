@@ -14,6 +14,9 @@ function grayScale(D){
   for(let i=0;i<40&&(cr(y(10),y(0))<4.6||cr(y(10),y(1))<4.6);i++)L[10]+=D?.01:-.01;
   return {L,C,h,css:L.map((l,i)=>ok(l,C*GCF[i],Math.round(h))),Y:L.map((l,i)=>y(i))};
 }
+const focusCol=(c,str)=>str>=100?c.accent:`color-mix(in oklab, ${c.accent} ${str}%, transparent)`; // c.accent = the main-action button's shade
+// shadcn's components draw the ring at half of --ring (ring-ring/50), so --ring is twice the strength set here
+const shadRing=c=>focusCol(c,focusOf().str*2);
 // core tokens only: app tokens are stripped (they live in the app layer)
 function derive(m){
   const c=deriveRaw(m);for(const k of RESERVED)delete c[k];
@@ -26,8 +29,8 @@ function derive(m){
   // text and icons on the solid accent: the button label's colour (uiTokens ran before --on-accent was settled)
   if(!isBlack())for(const el of ['copy','icon'])c[el+'-main-action-contrasted']=c['button-copy-main-action-enabled'];
   Object.assign(c,shadowSet(D,g));
-  // focus: the accent's see-through step 8 (Strong border / focus), so the ring is always a soft tint of the main colour
-  {const f=focusOf(),base=c['accent-a8'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
+  // focus: the main-action button's shade, see-through by the strength (50% unless changed), black included
+  c.focus=focusCol(c,focusOf().str);
   return c;
 }
 // containers (cards, panels, menus): their own tint, in the direction the Neutrals slider sets. The page background keeps following Neutrals.

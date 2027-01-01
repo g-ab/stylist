@@ -38,7 +38,7 @@ const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
 // 3.1 (31 Dec, the day after 3.0, with no app on 3.0 yet but gab's test): shadcn's --popover takes the overlay colour, as
 // decided, instead of the card colour (they differ when the Containers tint is moved). A 'library:name' entry is that library's own name.
-// 4.0: focus is the accent's see-through step 8, for black too.
+// 4.0: focus is the main-action button's shade at 50%, for black too (files from before had a strength of 100%).
 // 4.0 also fixes the see-through steps (alphaHex): bright colours on a warm white no longer come out solid
 const ALPHA_4={fams:['gray','accent','support','red','amber','green','sky'],steps:Array.from({length:12},(_,i)=>'a'+(i+1))};
 const CHANGED_IN={'4.0':[...TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),...ALPHA_4.fams.flatMap(f=>ALPHA_4.steps.map(x=>f+'-'+x)),'copy-destructive-contrasted','icon-destructive-contrasted','copy-main-action-contrasted','icon-main-action-contrasted','field-area-neutral-enabled','focus','focus-ring','focus-outline',

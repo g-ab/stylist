@@ -73,7 +73,7 @@ const HK=['xs','sm','md','lg'],H_MIN=3,H_MAX=24;
 const hOf=()=>({...densOf().h,...(S.h||{})}), hPx=()=>{const u=unitOf(),h=hOf();return Object.fromEntries(HK.map(k=>[k,h[k]*u]))};
 const barOf=()=>hPx().md+2*densOf().inset, presetBar=d=>d.h.md*d.unit+2*d.inset;
 // Focus: Stylist's own terms; libraries that fix part of it get those controls greyed out (see LENS_OFF)
-const FOCUS_DEFAULT={shape:'ring',w:2,off:2,str:100};
+const FOCUS_DEFAULT={shape:'ring',w:2,off:2,str:50};
 const focusOf=()=>({...FOCUS_DEFAULT,...(S.focus||{})});
 const iconOf=()=>({...ICON_DEFAULT,...(S.icons||{})}), iconStroked=()=>iconOf().set!=='phosphor';
 function iconBody(role){const ic=iconOf();
@@ -175,5 +175,5 @@ const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 // Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.
 // Colour: grey neutrals, the black accent, support from the neutrals (fam and sup are kept for when a hue or a harmony is picked).
 const DEFAULTS={accent:'black',support:'neutrals',sup:'analogous',supFam:null,fam:'blue',sat:100,warm:50,
- ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
+ ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:50},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
 let S={...DEFAULTS},mode='light';

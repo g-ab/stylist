@@ -241,14 +241,20 @@ async def main():
         dt = await pg.evaluate("""()=>({missing:RECIPE_KEYS.filter(k=>!(k in DEFAULTS)),themes:typeof THEMES,picker:!!document.getElementById('preBtn'),
             col:[...document.querySelectorAll('aside .grp[data-tab=col] h2')].map(h=>h.firstChild.textContent.trim()),id:RECIPE_KEYS.includes('id')})""")
         check("defaults cover every setting; no colour themes", not dt["missing"] and dt["themes"] == "undefined" and not dt["picker"] and not dt["id"], dt)
-        check("colour tab: Accent, Neutrals, Support, Containers", dt["col"] == ["Accent", "Neutrals", "Support", "Containers"], dt["col"])
+        check("colour tab: Accent, Neutrals, Support, Containers, Focus", dt["col"] == ["Accent", "Neutrals", "Support", "Containers", "Focus"], dt["col"])
 
-        # 5e. Focus is a soft ring (1 Jan 2027): the see-through step 8 of the chosen main colour, black included, in light and
-        # dark, and a focused field keeps its own edge (a second dark line filled the gap and made the ring look solid)
-        fb = await pg.evaluate("""()=>{const keep={...S},bad=[];for(const a of ['black','hue'])for(const m of ['light','dark']){S.accent=a;const c=derive(m);if(c.focus!==c['accent-a8'])bad.push(a+' '+m+' '+c.focus)}
+        # 5e. Focus is a soft ring (1 Jan 2027): the main-action button's shade at 50%, black included, in light and dark, and a focused field keeps its own edge (a second dark line filled the gap and made the ring look solid)
+        fb = await pg.evaluate("""()=>{const keep={...S},bad=[];for(const a of ['black','hue'])for(const m of ['light','dark']){S.accent=a;S.focus={...FOCUS_DEFAULT};const c=derive(m);if(c.focus!==`color-mix(in oklab, ${c.accent} 50%, transparent)`)bad.push(a+' '+m+' '+c.focus)}
             Object.assign(S,keep);apply();const i=document.querySelector('.k-input.is-focus'),e=getComputedStyle(i).borderTopColor;i.classList.remove('is-focus');const r=getComputedStyle(i).borderTopColor;i.classList.add('is-focus');
             return {bad,edge:e===r,bar:!!document.querySelector('.warm')}}""")
-        check("focus: the main colour's see-through step 8, and a field keeps its own edge inside the gap", not fb["bad"] and fb["edge"] and not fb["bar"], fb)
+        check("focus: the main-action button's shade at 50%, and a field keeps its own edge inside the gap", not fb["bad"] and fb["edge"] and not fb["bar"], fb)
+
+        # shadcn draws its ring at half of --ring, 3px and touching the edge: --ring is written at twice the strength, so the app gets what the samples show
+        sr = await pg.evaluate("""()=>{const k=S.focus,t=APP.target;S.focus={...FOCUS_DEFAULT};APP.target='shadcn';apply();const css=coreCSS('shadcn'),c=derive(mode),o={ring:css.includes('--ring: '+derive('light').accent+';'),own:/--focus-ring:[^;]*var\\(--ring\\) 50%/.test(css)||css.includes('--focus-ring: 0 0 #0000'),f:effFocus()};S.focus=k;APP.target=t;apply();return o}""")
+        check("focus in shadcn: --ring is solid at 50%, 3px, no gap", sr["ring"] and sr["own"] and sr["f"]["off"] == 0 and sr["f"]["w"] == 3, sr)
+        # Stylist's own ring keeps a 2px gap (lost on 1 Jan 2027, when its compact Style came back with the 1px it had before)
+        own_css = (Path(__file__).resolve().parent.parent / "stylist-theme.css").read_text()
+        check("focus: Stylist's own ring sits 2px out", "--focus-offset: 2px;" in own_css and "--focus-offset: 1px;" not in own_css)
 
         # 5f. Status colours: destructive, warning and success each have the full set, readable in light and dark, whatever the accent
         sc = await pg.evaluate("""()=>{const keep={...S},bad=[],yv=v=>{const m=v.match(/oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)/);return m?Y(+m[1],+m[2],+m[3]):(v==='#ffffff'?1:0)};
@@ -1391,6 +1397,7 @@ async def main():
             purpose = set(re.findall(r"^  ((?:light|dark) --[\w-]+):", sec, re.M))
             changed = sorted(k for k in before if after.get(k) != before[k] and k not in purpose)
             sj0, sj1 = json.loads((fx / "stylist.json").read_text()), json.loads((app / "stylist.json").read_text())
+            sj0["settings"]["focus"]["str"] = 50  # on purpose in 4.0: the old default strength (100%) becomes 50%
             set_changed = sorted(k for k in sj0["settings"] if sj1["settings"].get(k) != sj0["settings"][k])
             # values, not text: headers name the version and may be reworded
             same_app = tokens_of((fx / "app-tokens.css").read_text()) == tokens_of((app / "app-tokens.css").read_text())

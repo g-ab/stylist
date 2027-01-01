@@ -117,9 +117,9 @@
       </div>
     <div class="grp" data-tab="col">
       <h2 id="hueH">Accent</h2>
-      <div class="swatches" id="swatches" style="margin:0 0 var(--space-2)"></div>
-      <div class="sub"><span>Muted</span><span>Vivid</span></div>
+      <div class="swatches" id="swatches" style="margin:0 0 var(--space-4)"></div>
       <input type="range" id="sat" min="10" max="100" aria-label="Accent strength">
+      <div class="sub" style="margin-top:var(--space-2)"><span>Muted</span><span>Vivid</span></div>
     </div>
     <div class="grp" data-tab="col">
       <h2 id="warmH">Neutrals</h2>
@@ -138,6 +138,13 @@
       <input type="range" id="tint" min="0" max="100" aria-label="Container tint, white to tinted">
       <div class="sub" style="margin-top:var(--space-2)"><span>White</span><span>Tinted</span></div>
     </div>
+    <div class="grp" data-tab="col"><h2 id="fH">Focus</h2>
+      <div class="frow2" data-lens-ctl="fshape"><span>Shape</span><div class="segs" id="fShape"><button data-v="ring">Ring</button><button data-v="outline">Outline</button></div><small class="why"></small></div>
+      <div class="frow2" data-lens-ctl="fw"><span>Width</span><label class="unitf"><input type="number" id="fW" min="1" max="6" step="1" aria-label="Focus width"><span>px</span></label><small class="why"></small></div>
+      <div class="frow2" data-lens-ctl="foff"><span>Offset</span><label class="unitf"><input type="number" id="fOff" min="0" max="6" step="1" aria-label="Focus offset"><span>px</span></label><small class="why"></small></div>
+      <div class="frow2" data-lens-ctl="fstr"><span>Strength</span><label class="unitf"><input type="number" id="fStr" min="10" max="100" step="10" aria-label="Focus strength"><span>%</span></label><small class="why"></small></div>
+      <div class="fdemo" id="fdemo"></div>
+    </div>
     <div class="grp" data-tab="sh">
       <h2 id="shH">Shadows</h2>
       <div class="shr" data-k="color"><span>Color</span><div class="shcol"><label class="shsw" title="Pick a shadow colour"><input type="color" id="shColor" aria-label="Shadow colour"><i></i></label><span id="shColTxt">Auto</span><label class="unitf"><input type="number" id="shOp" min="0" max="60" step="0.5" aria-label="Shadow opacity in percent"><span>%</span></label></div></div>
@@ -145,16 +152,6 @@
       <div class="shr" data-k="spread"><span>Spread</span><input type="range" data-sh="spread" min="-10" max="10" step="1" aria-label="Shadow spread"><label class="unitf"><input type="number" data-sh="spread" min="-10" max="10" step="1" aria-label="Shadow spread in px"><span>px</span></label></div>
       <div class="shr" data-k="x"><span>Offset X</span><input type="range" data-sh="x" min="-20" max="20" step="0.5" aria-label="Shadow offset X"><label class="unitf"><input type="number" data-sh="x" min="-20" max="20" step="0.5" aria-label="Shadow offset X in px"><span>px</span></label></div>
       <div class="shr" data-k="y"><span>Offset Y</span><input type="range" data-sh="y" min="-20" max="20" step="0.5" aria-label="Shadow offset Y"><label class="unitf"><input type="number" data-sh="y" min="-20" max="20" step="0.5" aria-label="Shadow offset Y in px"><span>px</span></label></div>
-      <p class="hint">Cards use this shadow. Menus and dialogs scale it up.</p>
-      
-    </div>
-    <div class="grp" data-tab="sh"><h2 id="fH">Focus</h2>
-      <div class="frow2" data-lens-ctl="fshape"><span>Shape</span><div class="segs" id="fShape"><button data-v="ring">Ring</button><button data-v="outline">Outline</button></div><small class="why"></small></div>
-      <div class="frow2" data-lens-ctl="fw"><span>Width</span><label class="unitf"><input type="number" id="fW" min="1" max="6" step="1" aria-label="Focus width"><span>px</span></label><small class="why"></small></div>
-      <div class="frow2" data-lens-ctl="foff"><span>Offset</span><label class="unitf"><input type="number" id="fOff" min="0" max="6" step="1" aria-label="Focus offset"><span>px</span></label><small class="why"></small></div>
-      <div class="frow2" data-lens-ctl="fstr"><span>Strength</span><label class="unitf"><input type="number" id="fStr" min="10" max="100" step="10" aria-label="Focus strength"><span>%</span></label><small class="why"></small></div>
-      <div class="fdemo" id="fdemo"></div>
-      
     </div>
     <div class="grp" data-tab="rad"><h2 id="rH">Radius</h2><div class="ctiles" id="round" role="group" aria-label="Radius"></div></div>
     <div class="grp" data-tab="ico"><h2 id="icH">Icon set</h2>

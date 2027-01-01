@@ -48,7 +48,7 @@ trIn.closest('.grp').addEventListener('change',e=>{const x=e.target;if(x.dataset
 function renderFocus(){const f=effFocus();
   document.querySelectorAll('#fShape button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f.shape));
   [['fW','w'],['fOff','off'],['fStr','str']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=f[k]});
-  const col=derive(mode).focus,ring=f.shape==='ring'?`box-shadow:0 0 0 ${f.off}px #f3f4f6,0 0 0 ${f.off+f.w}px ${col}`:`outline:${f.w}px solid ${col};outline-offset:${f.off}px`;
+  const c=derive(mode),col=c.focus,ring=f.shape==='ring'?`box-shadow:0 0 0 ${f.off}px ${c.surface},0 0 0 ${f.off+f.w}px ${col}`:`outline:${f.w}px solid ${col};outline-offset:${f.off}px`;
   $('fdemo').innerHTML=`<span class="b" style="${ring}">Focused</span><span class="i" style="${ring}">Field</span>`}
 $('fShape').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.focus={...focusOf(),shape:b.dataset.v};apply()}};
 [['fW','w',1,6],['fOff','off',0,6],['fStr','str',10,100]].forEach(([id,k,lo,hi])=>{$(id).oninput=e=>{const v=Math.round(+e.target.value);if(!isFinite(v))return;S.focus={...focusOf(),[k]:Math.max(lo,Math.min(hi,v))};apply()};$(id).onchange=()=>{$(id).value=focusOf()[k]}});

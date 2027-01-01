@@ -98,7 +98,7 @@ optional, for mobile.
   other mode, with a see-through hover. Status shows by the icon colour only: `--snackbar-icon-<status>-enabled`, the
   status colour's step 11 from the other mode (`--snackbar-icon-neutral-enabled` is gray-1).
 - **Scrim:** `--scrim-area-neutral-enabled`, black at 70% in both modes.
-- **Focus:** `--focus`, a 2px ring with a 2px gap in the see-through step 8 of main-action (`accent-a8`), for the
+- **Focus:** `--focus`, a 2px ring with a 2px gap in the main-action button's shade at 50% strength, for the
   black accent too, so the ring is a soft tint of the chosen colour. Used for focus only.
 
 ## Corners

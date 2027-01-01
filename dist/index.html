@@ -326,7 +326,7 @@
   --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
   --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
   --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
-  --focus: #110a0250;
+  --focus: color-mix(in oklab, oklch(0.270 0.008 75) 50%, transparent);
   --font-ui: "Inter", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --radius-xs: 2px;
@@ -373,7 +373,7 @@
   --control-md: 30px;
   --control-lg: 32px;
   --focus-width: 2px;
-  --focus-offset: 1px;
+  --focus-offset: 2px;
   --focus-ring: 0 0 #0000;
   --focus-outline: var(--focus-width) solid var(--focus);
 }
@@ -697,7 +697,7 @@
     --shadow-raised: 0 1px 2px oklch(0.080 0.010 75 / 0.156), 0 4px 11px oklch(0.080 0.010 75 / 0.195);
     --shadow-floating: 0 1.5px 2.9px oklch(0.080 0.010 75 / 0.156), 0 7.7px 20.8px oklch(0.080 0.010 75 / 0.304);
     --shadow-overlay: 0 2px 4px oklch(0.080 0.010 75 / 0.156), 0 12px 32px oklch(0.080 0.010 75 / 0.429);
-    --focus: #fdf6ee52;
+    --focus: color-mix(in oklab, oklch(0.935 0.008 75) 50%, transparent);
   }
 }
 
@@ -1027,7 +1027,7 @@
     --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
     --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
     --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
-    --focus: #110a0250;
+    --focus: color-mix(in oklab, oklch(0.270 0.008 75) 50%, transparent);
   }
   :root:not([data-theme="light"]) [data-theme="inverse"] { color-scheme: light; }
 }
@@ -1349,7 +1349,7 @@
   --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
   --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
   --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
-  --focus: #110a0250;
+  --focus: color-mix(in oklab, oklch(0.270 0.008 75) 50%, transparent);
 }
 :root[data-theme="dark"] [data-theme="inverse"] { color-scheme: light; }
 
@@ -1671,7 +1671,7 @@
   --shadow-raised: 0 1px 2px oklch(0.080 0.010 75 / 0.156), 0 4px 11px oklch(0.080 0.010 75 / 0.195);
   --shadow-floating: 0 1.5px 2.9px oklch(0.080 0.010 75 / 0.156), 0 7.7px 20.8px oklch(0.080 0.010 75 / 0.304);
   --shadow-overlay: 0 2px 4px oklch(0.080 0.010 75 / 0.156), 0 12px 32px oklch(0.080 0.010 75 / 0.429);
-  --focus: #fdf6ee52;
+  --focus: color-mix(in oklab, oklch(0.935 0.008 75) 50%, transparent);
 }
 
 /* Motion · springs as CSS easing curves. Enter: transition: transform var(--motion-moderate) var(--ease-moderate). Exit: var(--motion-moderate-exit) var(--ease-exit).
@@ -1825,6 +1825,7 @@
 /* a main action with more behind it: the action, then a caret that opens the menu */
 .split{display:flex;gap:1px}.split>.btn:first-child{border-top-right-radius:0;border-bottom-right-radius:0}.split>.btn+.btn{width:var(--control-md);padding:0;border-top-left-radius:0;border-bottom-left-radius:0}
 .split>.btn svg{width:var(--chrome-icon-xs);height:var(--chrome-icon-xs)}
+.split>.btn:focus-visible{position:relative;z-index:1} /* its ring isn't covered by the other half */
 .btn.danger{background:var(--button-area-destructive-enabled);border-color:transparent;color:var(--button-copy-destructive-enabled)}
 .btn.danger:hover{background:var(--button-area-destructive-hovered)}
 .btn.danger:active{background:var(--button-area-destructive-selected)}
@@ -2161,9 +2162,8 @@ aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(
 aside input[type=range]::-moz-range-thumb{width:var(--space-8);height:var(--space-8);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
 /* a slider whose track shows its colours: Neutrals from cool to warm; with black chosen, Muted–Vivid from the lightest grey that still carries the text to black */
 #warm{--trk:linear-gradient(90deg,oklch(.84 .06 250),oklch(.84 0 0),oklch(.84 .06 75))}
-aside input[type=range]:is(.trk,.blk)::-webkit-slider-runnable-track{height:var(--space-4);border-radius:var(--radius-sm);background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
-aside input[type=range]:is(.trk,.blk)::-moz-range-track{height:var(--space-4);border-radius:var(--radius-sm);background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
-aside input[type=range]:is(.trk,.blk)::-webkit-slider-thumb{margin-top:calc(var(--space-2) * -1)}
+aside input[type=range]:is(.trk,.blk)::-webkit-slider-runnable-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
+aside input[type=range]:is(.trk,.blk)::-moz-range-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
 aside input[type=range]:focus-visible{outline:none}
 aside input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 4px var(--chrome-focus)}
 aside input[type=range]:disabled{cursor:not-allowed;opacity:var(--opacity-disabled)}
@@ -3028,9 +3028,9 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       </div>
     <div class="grp" data-tab="col">
       <h2 id="hueH">Accent</h2>
-      <div class="swatches" id="swatches" style="margin:0 0 var(--space-2)"></div>
-      <div class="sub"><span>Muted</span><span>Vivid</span></div>
+      <div class="swatches" id="swatches" style="margin:0 0 var(--space-4)"></div>
       <input type="range" id="sat" min="10" max="100" aria-label="Accent strength">
+      <div class="sub" style="margin-top:var(--space-2)"><span>Muted</span><span>Vivid</span></div>
     </div>
     <div class="grp" data-tab="col">
       <h2 id="warmH">Neutrals</h2>
@@ -3049,6 +3049,13 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <input type="range" id="tint" min="0" max="100" aria-label="Container tint, white to tinted">
       <div class="sub" style="margin-top:var(--space-2)"><span>White</span><span>Tinted</span></div>
     </div>
+    <div class="grp" data-tab="col"><h2 id="fH">Focus</h2>
+      <div class="frow2" data-lens-ctl="fshape"><span>Shape</span><div class="segs" id="fShape"><button data-v="ring">Ring</button><button data-v="outline">Outline</button></div><small class="why"></small></div>
+      <div class="frow2" data-lens-ctl="fw"><span>Width</span><label class="unitf"><input type="number" id="fW" min="1" max="6" step="1" aria-label="Focus width"><span>px</span></label><small class="why"></small></div>
+      <div class="frow2" data-lens-ctl="foff"><span>Offset</span><label class="unitf"><input type="number" id="fOff" min="0" max="6" step="1" aria-label="Focus offset"><span>px</span></label><small class="why"></small></div>
+      <div class="frow2" data-lens-ctl="fstr"><span>Strength</span><label class="unitf"><input type="number" id="fStr" min="10" max="100" step="10" aria-label="Focus strength"><span>%</span></label><small class="why"></small></div>
+      <div class="fdemo" id="fdemo"></div>
+    </div>
     <div class="grp" data-tab="sh">
       <h2 id="shH">Shadows</h2>
       <div class="shr" data-k="color"><span>Color</span><div class="shcol"><label class="shsw" title="Pick a shadow colour"><input type="color" id="shColor" aria-label="Shadow colour"><i></i></label><span id="shColTxt">Auto</span><label class="unitf"><input type="number" id="shOp" min="0" max="60" step="0.5" aria-label="Shadow opacity in percent"><span>%</span></label></div></div>
@@ -3056,16 +3063,6 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <div class="shr" data-k="spread"><span>Spread</span><input type="range" data-sh="spread" min="-10" max="10" step="1" aria-label="Shadow spread"><label class="unitf"><input type="number" data-sh="spread" min="-10" max="10" step="1" aria-label="Shadow spread in px"><span>px</span></label></div>
       <div class="shr" data-k="x"><span>Offset X</span><input type="range" data-sh="x" min="-20" max="20" step="0.5" aria-label="Shadow offset X"><label class="unitf"><input type="number" data-sh="x" min="-20" max="20" step="0.5" aria-label="Shadow offset X in px"><span>px</span></label></div>
       <div class="shr" data-k="y"><span>Offset Y</span><input type="range" data-sh="y" min="-20" max="20" step="0.5" aria-label="Shadow offset Y"><label class="unitf"><input type="number" data-sh="y" min="-20" max="20" step="0.5" aria-label="Shadow offset Y in px"><span>px</span></label></div>
-      <p class="hint">Cards use this shadow. Menus and dialogs scale it up.</p>
-      
-    </div>
-    <div class="grp" data-tab="sh"><h2 id="fH">Focus</h2>
-      <div class="frow2" data-lens-ctl="fshape"><span>Shape</span><div class="segs" id="fShape"><button data-v="ring">Ring</button><button data-v="outline">Outline</button></div><small class="why"></small></div>
-      <div class="frow2" data-lens-ctl="fw"><span>Width</span><label class="unitf"><input type="number" id="fW" min="1" max="6" step="1" aria-label="Focus width"><span>px</span></label><small class="why"></small></div>
-      <div class="frow2" data-lens-ctl="foff"><span>Offset</span><label class="unitf"><input type="number" id="fOff" min="0" max="6" step="1" aria-label="Focus offset"><span>px</span></label><small class="why"></small></div>
-      <div class="frow2" data-lens-ctl="fstr"><span>Strength</span><label class="unitf"><input type="number" id="fStr" min="10" max="100" step="10" aria-label="Focus strength"><span>%</span></label><small class="why"></small></div>
-      <div class="fdemo" id="fdemo"></div>
-      
     </div>
     <div class="grp" data-tab="rad"><h2 id="rH">Radius</h2><div class="ctiles" id="round" role="group" aria-label="Radius"></div></div>
     <div class="grp" data-tab="ico"><h2 id="icH">Icon set</h2>
@@ -3391,7 +3388,7 @@ const HK=['xs','sm','md','lg'],H_MIN=3,H_MAX=24;
 const hOf=()=>({...densOf().h,...(S.h||{})}), hPx=()=>{const u=unitOf(),h=hOf();return Object.fromEntries(HK.map(k=>[k,h[k]*u]))};
 const barOf=()=>hPx().md+2*densOf().inset, presetBar=d=>d.h.md*d.unit+2*d.inset;
 // Focus: Stylist's own terms; libraries that fix part of it get those controls greyed out (see LENS_OFF)
-const FOCUS_DEFAULT={shape:'ring',w:2,off:2,str:100};
+const FOCUS_DEFAULT={shape:'ring',w:2,off:2,str:50};
 const focusOf=()=>({...FOCUS_DEFAULT,...(S.focus||{})});
 const iconOf=()=>({...ICON_DEFAULT,...(S.icons||{})}), iconStroked=()=>iconOf().set!=='phosphor';
 function iconBody(role){const ic=iconOf();
@@ -3493,7 +3490,7 @@ const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 // Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.
 // Colour: grey neutrals, the black accent, support from the neutrals (fam and sup are kept for when a hue or a harmony is picked).
 const DEFAULTS={accent:'black',support:'neutrals',sup:'analogous',supFam:null,fam:'blue',sat:100,warm:50,
- ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
+ ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:50},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
 let S={...DEFAULTS},mode='light';
 // ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and fixed values, never component code ----
 const SCHEMA=2;     // stylist.json format version. 2 (Stylist 2.0): plain setting names (SETTING_NAMES)
@@ -3535,7 +3532,7 @@ const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
 // 3.1 (31 Dec, the day after 3.0, with no app on 3.0 yet but gab's test): shadcn's --popover takes the overlay colour, as
 // decided, instead of the card colour (they differ when the Containers tint is moved). A 'library:name' entry is that library's own name.
-// 4.0: focus is the accent's see-through step 8, for black too.
+// 4.0: focus is the main-action button's shade at 50%, for black too (files from before had a strength of 100%).
 // 4.0 also fixes the see-through steps (alphaHex): bright colours on a warm white no longer come out solid
 const ALPHA_4={fams:['gray','accent','support','red','amber','green','sky'],steps:Array.from({length:12},(_,i)=>'a'+(i+1))};
 const CHANGED_IN={'4.0':[...TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),...ALPHA_4.fams.flatMap(f=>ALPHA_4.steps.map(x=>f+'-'+x)),'copy-destructive-contrasted','icon-destructive-contrasted','copy-main-action-contrasted','icon-main-action-contrasted','field-area-neutral-enabled','focus','focus-ring','focus-outline',
@@ -3645,6 +3642,9 @@ function grayScale(D){
   for(let i=0;i<40&&(cr(y(10),y(0))<4.6||cr(y(10),y(1))<4.6);i++)L[10]+=D?.01:-.01;
   return {L,C,h,css:L.map((l,i)=>ok(l,C*GCF[i],Math.round(h))),Y:L.map((l,i)=>y(i))};
 }
+const focusCol=(c,str)=>str>=100?c.accent:`color-mix(in oklab, ${c.accent} ${str}%, transparent)`; // c.accent = the main-action button's shade
+// shadcn's components draw the ring at half of --ring (ring-ring/50), so --ring is twice the strength set here
+const shadRing=c=>focusCol(c,focusOf().str*2);
 // core tokens only: app tokens are stripped (they live in the app layer)
 function derive(m){
   const c=deriveRaw(m);for(const k of RESERVED)delete c[k];
@@ -3657,8 +3657,8 @@ function derive(m){
   // text and icons on the solid accent: the button label's colour (uiTokens ran before --on-accent was settled)
   if(!isBlack())for(const el of ['copy','icon'])c[el+'-main-action-contrasted']=c['button-copy-main-action-enabled'];
   Object.assign(c,shadowSet(D,g));
-  // focus: the accent's see-through step 8 (Strong border / focus), so the ring is always a soft tint of the main colour
-  {const f=focusOf(),base=c['accent-a8'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
+  // focus: the main-action button's shade, see-through by the strength (50% unless changed), black included
+  c.focus=focusCol(c,focusOf().str);
   return c;
 }
 // containers (cards, panels, menus): their own tint, in the direction the Neutrals slider sets. The page background keeps following Neutrals.
@@ -4123,16 +4123,17 @@ const FMT={
     out:t=>{const v=n=>`var(--${n})`,m=(c,M)=>({background:v('area-page'),foreground:v('copy-neutral-awake'),card:v('area-surface'),'card-foreground':v('copy-neutral-awake'),popover:v('overlay-area-neutral-enabled'),'popover-foreground':v('copy-neutral-awake'),
       primary:v('button-area-main-action-enabled'),'primary-foreground':v('button-copy-main-action-enabled'),secondary:v('area-page'),'secondary-foreground':v('copy-neutral-awake'),muted:v('area-page'),'muted-foreground':v('copy-neutral-subdued'),accent:v('area-neutral-subdued'),'accent-foreground':v('copy-neutral-awake'),
       // support from neutrals: secondary buttons and badges on the subtle shade with its text; hovered menu items on soft
-      ...(fromNeutrals()?{secondary:v('support-5'),'secondary-foreground':v('support-11'),accent:v('area-secondary-action-soft'),'accent-foreground':v('copy-neutral-awake')}:{}),destructive:v('button-area-destructive-enabled'),border:v('border-neutral-soft'),input:v('border-neutral-soft'),ring:c.focus,'chart-1':v('accent-9'),'chart-2':v('support-9'),'chart-3':v('accent-7'),'chart-4':v('support-7'),'chart-5':v('gray-9'),
+      ...(fromNeutrals()?{secondary:v('support-5'),'secondary-foreground':v('support-11'),accent:v('area-secondary-action-soft'),'accent-foreground':v('copy-neutral-awake')}:{}),destructive:v('button-area-destructive-enabled'),border:v('border-neutral-soft'),input:v('border-neutral-soft'),ring:shadRing(c),'chart-1':v('accent-9'),'chart-2':v('support-9'),'chart-3':v('accent-7'),'chart-4':v('support-7'),'chart-5':v('gray-9'),
       // shadcn's sidebar (4.0): its globals.css has these in :root, which Stylist's :root replaces, so they follow Stylist's tokens
       sidebar:v('area-page'),'sidebar-foreground':v('copy-neutral-awake'),'sidebar-primary':v('button-area-main-action-enabled'),'sidebar-primary-foreground':v('button-copy-main-action-enabled'),
-      'sidebar-accent':v('area-neutral-subdued'),'sidebar-accent-foreground':v('copy-neutral-awake'),'sidebar-border':v('border-neutral-soft'),'sidebar-ring':c.focus,...shadcnShadows(c,M)});
+      'sidebar-accent':v('area-neutral-subdued'),'sidebar-accent-foreground':v('copy-neutral-awake'),'sidebar-border':v('border-neutral-soft'),'sidebar-ring':shadRing(c),...shadcnShadows(c,M)});
       // 3.0: shadcn's names point at Stylist's tokens, which are written under their own names (no --stylist- prefix);
       // the ones shadcn already has a name for (and corners, letter spacing, icons, written as they are) aren't repeated
       const same=k=>/^(radius-(xs|sm|md|lg|xl|2xl|3xl|4xl|bar|segmented|menu)|tracking(-\w+)?|icon-stroke)$/.test(k);
       const shName=n=>SHAD[n]||{focus:'ring','font-ui':'font-sans','font-mono':'font-mono'}[n]||n;
       const ex=(t,dark)=>extras(t,dark,k=>shName(k)!==k||same(k),shName);
       const L={radius:t.radius.lg+'px',...m(t.light,'light'),'font-sans':t.font.ui,'font-mono':t.font.mono,...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),...ex(t,false)},D={...m(t.dark,'dark'),...ex(t,true)};
+      for(const o of [L,D])for(const k of ['focus-ring','focus-outline'])if(o[k])o[k]=o[k].replace('var(--ring)','color-mix(in oklab, var(--ring) 50%, transparent)'); // as its own components do
       return fontNote()+block(':root',L)+'\n\n'+inverseCSS('shadcn',L,D,'foreground')+block(INV.shadcn.dark,D)+'\n\n'+'\n\n'+block('@theme inline',{...TW_COLOURS,...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),...nestVars(t),spacing:rem(t.unit),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))})+SH_DARK}},
   radix:{get note(){const {a,s:p}=radixNames();return `Radix Themes. Load after @radix-ui/themes/styles.css and use <Theme accentColor="${a}" grayColor="gray">.${isBlack()?' Black is Radix’s gray accent: Stylist writes its black steps onto that Theme’s accent scale, and components with color="gray" stay gray.':''} ${fromNeutrals()?` Support from neutrals: the ${p} scale holds stronger shades of the greys (use color="${p}" for it).`:''} Stylist rewrites the ${isBlack()?'':a+', '}${p} and gray scales (with alpha steps), backgrounds, fonts, shadows 1–6, space 1–9, letter spacing (the default and each text size’s step, shifted by Stylist’s Tracking) and the radius factor, so the Theme's radius prop no longer matters. Dark mode: Radix's .dark / .dark-theme classes. A section in the opposite mode: a nested <Theme> whose appearance is the other one. Nested corners: Radix works them out itself from the radius factor, so Stylist’s nested radii aren’t written here.`},
     out:t=>radixCSS(t)},
@@ -4211,6 +4212,8 @@ function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
   // Files from before 2.0 (framework < 8) get no translation: no app was styled before the first release, so settings
   // they lack fall back to DEFAULTS (sanitizeS). From 2.0 on, each new setting adds a line here that keeps older files'
   // look, e.g. if(o.framework<9)o.settings.newThing=<the value that looked like before>.
+  // 4.0: focus strength is 50% by default; a file from before with the old default (100%) takes the new one
+  if(o.version&&parseFloat(o.version)<4){const soft=x=>x&&x.focus&&x.focus.str===100?{...x,focus:{...x.focus,str:50}}:x;o.settings=soft(o.settings);if(o.settings.appStyle)o.settings.appStyle=soft(o.settings.appStyle)}
   if(v<SCHEMA)o.migratedFrom=v;return o}
 // the app's own Style as stored: kept only when it has what a Style needs (anything missing is filled by stOf())
 function validAppStyle(a){if(!a||typeof a!=='object'||!isFinite(+a.unit)||!a.h||typeof a.h!=='object')return null;
@@ -4578,7 +4581,7 @@ trIn.closest('.grp').addEventListener('change',e=>{const x=e.target;if(x.dataset
 function renderFocus(){const f=effFocus();
   document.querySelectorAll('#fShape button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f.shape));
   [['fW','w'],['fOff','off'],['fStr','str']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=f[k]});
-  const col=derive(mode).focus,ring=f.shape==='ring'?`box-shadow:0 0 0 ${f.off}px #f3f4f6,0 0 0 ${f.off+f.w}px ${col}`:`outline:${f.w}px solid ${col};outline-offset:${f.off}px`;
+  const c=derive(mode),col=c.focus,ring=f.shape==='ring'?`box-shadow:0 0 0 ${f.off}px ${c.surface},0 0 0 ${f.off+f.w}px ${col}`:`outline:${f.w}px solid ${col};outline-offset:${f.off}px`;
   $('fdemo').innerHTML=`<span class="b" style="${ring}">Focused</span><span class="i" style="${ring}">Field</span>`}
 $('fShape').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.focus={...focusOf(),shape:b.dataset.v};apply()}};
 [['fW','w',1,6],['fOff','off',0,6],['fStr','str',10,100]].forEach(([id,k,lo,hi])=>{$(id).oninput=e=>{const v=Math.round(+e.target.value);if(!isFinite(v))return;S.focus={...focusOf(),[k]:Math.max(lo,Math.min(hi,v))};apply()};$(id).onchange=()=>{$(id).value=focusOf()[k]}});

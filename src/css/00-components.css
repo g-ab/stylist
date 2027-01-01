@@ -22,6 +22,7 @@
 /* a main action with more behind it: the action, then a caret that opens the menu */
 .split{display:flex;gap:1px}.split>.btn:first-child{border-top-right-radius:0;border-bottom-right-radius:0}.split>.btn+.btn{width:var(--control-md);padding:0;border-top-left-radius:0;border-bottom-left-radius:0}
 .split>.btn svg{width:var(--chrome-icon-xs);height:var(--chrome-icon-xs)}
+.split>.btn:focus-visible{position:relative;z-index:1} /* its ring isn't covered by the other half */
 .btn.danger{background:var(--button-area-destructive-enabled);border-color:transparent;color:var(--button-copy-destructive-enabled)}
 .btn.danger:hover{background:var(--button-area-destructive-hovered)}
 .btn.danger:active{background:var(--button-area-destructive-selected)}
