@@ -78,10 +78,12 @@ function renderTokens(){
   ${cmpCard}
    <div class="k-card t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
      <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span class="smp" style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
-   <div class="t-cols three">
+   <div class="t-steps">
+     <div>
      <div class="k-card t-card"><div class="blk-h"><div><h4>Spacing</h4><p>Steps of ${t.space[1]}px</p></div></div><div class="t-sps">${sp}</div>${USE_FOOT('step')}</div>
-     <div class="k-card t-card"><div class="blk-h"><div><h4>Radius</h4><p>${cornerName()} · one choice sets every step</p></div></div><div class="t-rds">${rd}</div>${USE_FOOT('step')}</div>
      <div class="k-card t-card"><div class="blk-h"><div><h4>Sizes</h4><p>${densCustom()?'Custom':densOf().name} density</p></div></div><div class="t-szs">${sz}</div></div>
+     </div>
+     <div class="k-card t-card"><div class="blk-h"><div><h4>Radius</h4><p>${cornerName()} · one choice sets every step</p></div></div><div class="t-rds">${rd}</div>${USE_FOOT('step')}</div>
    </div>
   ${appCard}
    <div class="k-card t-card"><div class="blk-h"><div><h4>Typography</h4></div></div>
