@@ -1993,8 +1993,7 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .wtiles button:hover{color:var(--chrome-text)}
 .wtiles button[aria-pressed="true"]{color:var(--chrome-text)}
 .wtiles svg{width:var(--chrome-icon-lg);height:var(--chrome-icon-lg)}
-.bgrp{padding:var(--space-1) 0 var(--space-6)}
-.bgrp+.bgrp{border-top:1px solid var(--chrome-gray-3);padding-top:var(--space-6)}
+.bgrp{padding-top:var(--space-12)}.grp .bgrp h2{margin-bottom:var(--space-1)}
 .rdot{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:var(--space-8);height:var(--space-8);flex:none;border-radius:50%;background:var(--chrome-gray-3);cursor:pointer;margin-left:var(--space-3)}
 .rdot::after{content:"";width:var(--space-3);height:var(--space-3);border-radius:50%;background:var(--chrome-accent)}
 .rdot:hover{background:var(--chrome-gray-4)}.rdot:focus-visible{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:var(--chrome-focus-offset)}
@@ -2006,7 +2005,6 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .bbtn .rdot{margin:0 var(--space-2) 0 0}
 #rtip{position:fixed;z-index:1000;pointer-events:none;color:var(--chrome-text);padding:var(--space-3) var(--space-4);font:var(--text-base)/1.35 var(--chrome-sans);max-width:260px}
 #rtip[hidden]{display:none}.bbtn .th .emp{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:none;stroke:var(--chrome-gray-8);stroke-width:1.3}
-.bmain{padding-bottom:var(--space-6)}.bgrp>b{display:block;font-weight:var(--chrome-medium);font-size:var(--text-base)}
 .bgrp>small{display:block;color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption);margin:1px 0 var(--space-4)}
 .bslot{display:grid;grid-template-columns:var(--label-w) 1fr;gap:var(--space-4);align-items:center;margin-top:var(--space-3)}
 .bslot>span{font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued)}
@@ -2243,7 +2241,10 @@ body.noapp>.start{height:100%;padding:calc(var(--space-12)*3) var(--space-12) ca
 .pv svg{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .pv kbd{font:500 10px var(--font-mono);color:var(--copy-neutral-subdued)}
 .pv .scrim{position:absolute;inset:0;background:var(--scrim-area-neutral-enabled)}/* ---------- view switch + export (chrome) ---------- */
-.vh2{margin:0;padding:var(--space-8) var(--space-12) 0;font:var(--chrome-strong) var(--chrome-size-heading)/1.3 var(--chrome-sans);color:rgb(var(--ink) / .9)}
+/* titles on the canvas, the same in Theme and Brand: a section, then a part of it */
+.vh2,.brv>h2{margin:0;font:var(--chrome-strong) var(--chrome-size-heading)/1.3 var(--chrome-sans);letter-spacing:var(--chrome-tracking);color:rgb(var(--ink) / .9)}
+.vh2{padding:var(--space-8) var(--space-12) 0}
+main .k-heights>h3,main .mot>h3,main .own .k-card>.blk-h h4{font:var(--chrome-strong) var(--chrome-size-title)/1.3 var(--chrome-sans);letter-spacing:var(--chrome-tracking)}
 .view-pane[hidden]{display:none}
 .xmod{position:fixed;inset:0;z-index:40;display:grid;place-items:center}
 .xmod[hidden]{display:none}
@@ -2662,8 +2663,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .brv{padding:var(--space-2) 0 var(--space-12);display:grid;gap:var(--space-8)}
 /* a piece of the app's own page, inside one of Stylist's containers */
 .brv .b-mock{background:var(--area-surface)}
-.brv>h3{margin:var(--space-6) 0 0;font:var(--chrome-strong) var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);text-transform:none;color:var(--chrome-text)}
-.brv>h3:first-child{margin-top:0}
+.brv>h2{margin:calc(var(--space-16) + var(--space-8)) 0 var(--space-2)}.brv>h2:first-child{margin-top:calc(var(--space-2) * -1)}
 .brv>p{margin:calc(var(--space-3) * -1) 0 var(--space-1);font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued);max-width:520px}
 .brv .b-assets{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-8)}
 .brv .b-card{background:var(--area-surface);border-radius:var(--r-xl);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-raised);overflow:hidden}
@@ -3067,8 +3067,8 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
     <div class="grp" data-tab="ico" data-ic="weight"><h2>Weight</h2><div class="wtiles" id="icWeight"></div></div>
     <div class="grp" data-tab="ico"><h2>Preview</h2><div class="icstrip" id="icStrip"></div></div>
     <div class="grp" data-tab="brand"><h2 id="brH">Brand</h2>
-      <div id="brSlots"></div>
       <p class="hint">The symbol fills every spot. Drop a Logo or Favicon only when that spot needs its own file. An empty dark slot uses the light one.</p>
+      <div id="brSlots"></div>
       <button class="btn brdl" id="brDl" type="button">Download brand files</button>
       <p class="hint">The fitted SVGs, the light/dark switch and how to use them, as a .zip. Give it to your app’s AI to replace its brand/ folder.</p>
       <input type="file" id="brFile" accept=".svg,image/svg+xml" hidden></div>
@@ -3954,12 +3954,12 @@ const V_DRAW={vTok:()=>renderTokens(),vCus:()=>renderCustom(),vMot:()=>renderMot
 function waits(id){const p=$(id);if(p.hidden)return true;if(vAll)return false;
   const r=p.getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.bottom>m.top-300&&r.top<m.bottom+300){vStale.delete(id);return false}vStale.add(id);return true}
 document.querySelector('main').addEventListener('scroll',()=>{for(const id of [...vStale])if(!waits(id))V_DRAW[id]()},{passive:true});
-function goPart(v,smooth){const m=document.querySelector('main'),p=V_PART[v]&&v!=='comp'?$(V_PART[v]):null;
-  m.scrollTo({top:p?p.offsetTop-m.querySelector('.mh').offsetHeight:0,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})}
+function goPart(v){const m=document.querySelector('main'),p=V_PART[v]&&v!=='comp'?$(V_PART[v]):null;
+  m.scrollTo({top:p?p.offsetTop-m.querySelector('.mh').offsetHeight:0})}
 $('sect').onclick=e=>{const b=e.target.closest('button');if(b)showView(b.dataset.s)};
 // the motion controls sit in the Style panel: using one brings its examples into view
 document.querySelector('.ctl').addEventListener('focusin',e=>{const g=e.target.closest('[data-go]');if(!g)return;
-  const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200)goPart(g.dataset.go,true)});
+  const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200)goPart(g.dataset.go)});
 // gallery: tabs and segmented controls respond to clicks
 function slideInd(c,instant){const ind=c.querySelector(':scope>.seg-ind,:scope>.tab-ind'),b=c.querySelector(':scope>[aria-pressed="true"],:scope>[aria-selected="true"]');if(!ind)return;
   if(!b||!b.offsetWidth){ind.style.opacity=0;return}if(instant){ind.style.transition='none'}ind.style.opacity=1;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`;if(instant){ind.offsetWidth;ind.style.transition=''}}
@@ -4687,8 +4687,8 @@ function renderBrandSlots(){const B=APP.brand||{};let n=0;refitBrand();
     const nm=a?escH(a.name):!src?(v==='dark'?'Optional':k==='main'?'Choose SVG':'Optional'):s.from==='main'&&k!=='main'?(s.m===v?'Uses symbol':'Uses symbol light'):'Uses light';
     return `<div class="bslot"><span>${lab}</span><button class="bbtn${a?' set':''}${!a&&src?' auto':''}${v==='dark'?' dk':''}" data-k="${k}" data-v="${v}" title="${a?'Replace':'Choose an SVG, or drop one here'}"><span class="th">${src?`<img src="${svgSrc(src.svg)}" alt="">`:EMPTY_IC}</span><span class="nm">${nm}</span>${brSlotChanged(k,v)?`<span class="rdot" data-rs="1" role="button" tabindex="0" data-tip="Reset ${lab.toLowerCase()} ${k==='main'?'symbol':k} to the default (${brBaseOf(k,v)?escH(brBaseOf(k,v).name):'empty'})" aria-label="Reset to the default"></span>`:''}${a&&a.base?'<span class="x" data-rm="1" role="button" aria-label="Remove">×</span>':''}</button></div>`};
   const md=v=>v==='light'?'Light mode':'Dark mode';
-  $('brSlots').innerHTML=`<div class="bgrp bmain"><b>Symbol</b><small>Avatars, icon buttons and sign-in. Also fills Logo and Favicon when they’re empty</small>${['light','dark'].map(v=>slot('main',v,md(v))).join('')}${mainWarns().map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`+
-  BR_SLOTS.map(([k,l,w,vs])=>{const ws=brandWarns(k);return `<div class="bgrp"><b>${l}</b><small>${w}</small>${vs.map(v=>slot(k,v,md(v))).join('')}${ws.map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`}).join('');
+  $('brSlots').innerHTML=`<div class="bgrp"><h2>Symbol</h2><small>Avatars, icon buttons and sign-in. Also fills Logo and Favicon when they’re empty</small>${['light','dark'].map(v=>slot('main',v,md(v))).join('')}${mainWarns().map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`+
+  BR_SLOTS.map(([k,l,w,vs])=>{const ws=brandWarns(k);return `<div class="bgrp"><h2>${l}</h2><small>${w}</small>${vs.map(v=>slot(k,v,md(v))).join('')}${ws.map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`}).join('');
   $('brDl').disabled=!n}
 // just the brand files (logos, favicon, the light/dark switch, a README), without the whole package
 $('brDl').onclick=()=>{const fs=brandFiles();if(!fs.length){toast('Drop a symbol or logo first');return}
@@ -4732,12 +4732,12 @@ function renderBrand(){renderBrandSlots();
   const logo=h=>img('logo',h)||`<span class="ph-logo">${mark(h+6)}<b></b></span>`;
   const fav=s=>img('favicon',s)||`<span class="ph-fav" style="width:${s}px;height:${s}px"></span>`;
   const set=(k)=>{const s=brandSrc(k,mode);if(!s.a)return '<em>placeholder</em>';const w=s.from==='main'?'symbol':'own';return s.m===mode?`<em>${w} ${mode} file</em>`:`<em>${w} light file, no dark version</em>`};
-  el.innerHTML=`<h3>Brand assets</h3>
+  el.innerHTML=`<h2>Brand assets</h2>
   <div class="b-assets">
     <div class="b-card"><div class="b-stage">${logo(28)}</div><div class="b-lab">Logo${set('logo')}</div></div>
     <div class="b-card"><div class="b-stage">${mark(56)}</div><div class="b-lab">Symbol${set('mark')}</div></div>
     <div class="b-card"><div class="b-stage">${fav(48)}</div><div class="b-lab">Favicon${set('favicon')}</div></div></div>
-  <h3>Fits your components</h3>
+  <h2>Fits your components</h2>
   <div class="b-card"><div class="b-rows">
     <div class="b-row"><div class="b-rl"><b>Icon buttons</b><small>The symbol inside a button, like an app switcher or home button</small></div>
       <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="slot smp" style="width:${z}px;height:${z}px">${mark(mFull()?z-8:Math.round(z*.56))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
@@ -4746,7 +4746,7 @@ function renderBrand(){renderBrandSlots();
     <div class="b-row"><div class="b-rl"><b>Header bar</b><small>The logo in the title bar: ${Math.round(effHpx().sm*.7)}px tall in a ${effBar()}px bar</small></div>
       <div class="b-rv"><span class="hbar smp" style="height:${effBar()}px">${logo(Math.round(effHpx().sm*.7))}<span class="hnav"><b>Overview</b><span>Projects</span><span>Settings</span></span></span></div></div>
   </div>${brandFitNote()?`<div class="b-lab">${brandFitNote().replace(/^ · /,'')}</div>`:''}</div>
-  <h3>In context</h3>
+  <h2>In context</h2>
   <div class="b-card"><div class="smp b-mock"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
     <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div></div><div class="b-lab">Header</div></div>
   <div class="b-card"><div class="b-sign"><div class="k-card smp"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>

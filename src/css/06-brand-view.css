@@ -2,8 +2,7 @@
 .brv{padding:var(--space-2) 0 var(--space-12);display:grid;gap:var(--space-8)}
 /* a piece of the app's own page, inside one of Stylist's containers */
 .brv .b-mock{background:var(--area-surface)}
-.brv>h3{margin:var(--space-6) 0 0;font:var(--chrome-strong) var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);text-transform:none;color:var(--chrome-text)}
-.brv>h3:first-child{margin-top:0}
+.brv>h2{margin:calc(var(--space-16) + var(--space-8)) 0 var(--space-2)}.brv>h2:first-child{margin-top:calc(var(--space-2) * -1)}
 .brv>p{margin:calc(var(--space-3) * -1) 0 var(--space-1);font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued);max-width:520px}
 .brv .b-assets{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-8)}
 .brv .b-card{background:var(--area-surface);border-radius:var(--r-xl);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-raised);overflow:hidden}

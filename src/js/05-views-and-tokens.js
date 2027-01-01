@@ -10,12 +10,12 @@ const V_DRAW={vTok:()=>renderTokens(),vCus:()=>renderCustom(),vMot:()=>renderMot
 function waits(id){const p=$(id);if(p.hidden)return true;if(vAll)return false;
   const r=p.getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.bottom>m.top-300&&r.top<m.bottom+300){vStale.delete(id);return false}vStale.add(id);return true}
 document.querySelector('main').addEventListener('scroll',()=>{for(const id of [...vStale])if(!waits(id))V_DRAW[id]()},{passive:true});
-function goPart(v,smooth){const m=document.querySelector('main'),p=V_PART[v]&&v!=='comp'?$(V_PART[v]):null;
-  m.scrollTo({top:p?p.offsetTop-m.querySelector('.mh').offsetHeight:0,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})}
+function goPart(v){const m=document.querySelector('main'),p=V_PART[v]&&v!=='comp'?$(V_PART[v]):null;
+  m.scrollTo({top:p?p.offsetTop-m.querySelector('.mh').offsetHeight:0})}
 $('sect').onclick=e=>{const b=e.target.closest('button');if(b)showView(b.dataset.s)};
 // the motion controls sit in the Style panel: using one brings its examples into view
 document.querySelector('.ctl').addEventListener('focusin',e=>{const g=e.target.closest('[data-go]');if(!g)return;
-  const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200)goPart(g.dataset.go,true)});
+  const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200)goPart(g.dataset.go)});
 // gallery: tabs and segmented controls respond to clicks
 function slideInd(c,instant){const ind=c.querySelector(':scope>.seg-ind,:scope>.tab-ind'),b=c.querySelector(':scope>[aria-pressed="true"],:scope>[aria-selected="true"]');if(!ind)return;
   if(!b||!b.offsetWidth){ind.style.opacity=0;return}if(instant){ind.style.transition='none'}ind.style.opacity=1;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`;if(instant){ind.offsetWidth;ind.style.transition=''}}

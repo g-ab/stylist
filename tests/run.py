@@ -74,6 +74,10 @@ async def main():
             const lefts={};for(const [v,q] of [['comp','#vComp .k-card'],['tok','#tokBody>*'],['brand','#brBody>*'],['mot','#motBody>*'],['cus','#cusBody>*']]){showView(v);lefts[v]=document.querySelector(q).getBoundingClientRect().left}
             showView('comp');lefts.title=parseFloat(getComputedStyle(document.querySelector('.vh2')).paddingLeft)+$('vComp').getBoundingClientRect().left;if(keep)keep.click();
             return {cut,seen:seen.length,hs:Object.fromEntries(Object.entries(hs).map(([k,v])=>[k,[...v]])),md:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--control-md')),tabs:[last.right<=sl.right+.5,sl.right],lefts}}""")
+        # 1 Jan 2027: Theme and Brand share one look: section titles of one size at one place, with the same space below
+        st2 = await pg.evaluate("""()=>{const m=document.querySelector('main'),at=(t,n)=>{const c=getComputedStyle(t),r=t.getBoundingClientRect(),y=r.top+parseFloat(c.paddingTop);return [c.fontSize,c.fontWeight,c.color,Math.round(y),Math.round(r.left+parseFloat(c.paddingLeft)),Math.round(n.getBoundingClientRect().top-r.bottom)].join(' ')};
+            showView('mot');showView('brand');const h=document.querySelector('.brv>h2'),b=at(h,h.nextElementSibling);showView('comp');const t=at(document.querySelector('.vh2'),document.querySelector('#vComp .k-card'));return [b,t]}""")
+        check("Theme and Brand: section titles have one size, place and space below", st2[0] == st2[1], st2)
         # 1 Jan 2027: the interface is built from Stylist's own tokens. No size is typed by hand in its CSS (lines up to 2px, the
         # rings and layout widths are), and its buttons, fields, menus and dialogs take the component tokens every app gets
         typed = []

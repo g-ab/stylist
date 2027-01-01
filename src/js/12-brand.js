@@ -70,8 +70,8 @@ function renderBrandSlots(){const B=APP.brand||{};let n=0;refitBrand();
     const nm=a?escH(a.name):!src?(v==='dark'?'Optional':k==='main'?'Choose SVG':'Optional'):s.from==='main'&&k!=='main'?(s.m===v?'Uses symbol':'Uses symbol light'):'Uses light';
     return `<div class="bslot"><span>${lab}</span><button class="bbtn${a?' set':''}${!a&&src?' auto':''}${v==='dark'?' dk':''}" data-k="${k}" data-v="${v}" title="${a?'Replace':'Choose an SVG, or drop one here'}"><span class="th">${src?`<img src="${svgSrc(src.svg)}" alt="">`:EMPTY_IC}</span><span class="nm">${nm}</span>${brSlotChanged(k,v)?`<span class="rdot" data-rs="1" role="button" tabindex="0" data-tip="Reset ${lab.toLowerCase()} ${k==='main'?'symbol':k} to the default (${brBaseOf(k,v)?escH(brBaseOf(k,v).name):'empty'})" aria-label="Reset to the default"></span>`:''}${a&&a.base?'<span class="x" data-rm="1" role="button" aria-label="Remove">×</span>':''}</button></div>`};
   const md=v=>v==='light'?'Light mode':'Dark mode';
-  $('brSlots').innerHTML=`<div class="bgrp bmain"><b>Symbol</b><small>Avatars, icon buttons and sign-in. Also fills Logo and Favicon when they’re empty</small>${['light','dark'].map(v=>slot('main',v,md(v))).join('')}${mainWarns().map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`+
-  BR_SLOTS.map(([k,l,w,vs])=>{const ws=brandWarns(k);return `<div class="bgrp"><b>${l}</b><small>${w}</small>${vs.map(v=>slot(k,v,md(v))).join('')}${ws.map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`}).join('');
+  $('brSlots').innerHTML=`<div class="bgrp"><h2>Symbol</h2><small>Avatars, icon buttons and sign-in. Also fills Logo and Favicon when they’re empty</small>${['light','dark'].map(v=>slot('main',v,md(v))).join('')}${mainWarns().map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`+
+  BR_SLOTS.map(([k,l,w,vs])=>{const ws=brandWarns(k);return `<div class="bgrp"><h2>${l}</h2><small>${w}</small>${vs.map(v=>slot(k,v,md(v))).join('')}${ws.map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`}).join('');
   $('brDl').disabled=!n}
 // just the brand files (logos, favicon, the light/dark switch, a README), without the whole package
 $('brDl').onclick=()=>{const fs=brandFiles();if(!fs.length){toast('Drop a symbol or logo first');return}
@@ -115,12 +115,12 @@ function renderBrand(){renderBrandSlots();
   const logo=h=>img('logo',h)||`<span class="ph-logo">${mark(h+6)}<b></b></span>`;
   const fav=s=>img('favicon',s)||`<span class="ph-fav" style="width:${s}px;height:${s}px"></span>`;
   const set=(k)=>{const s=brandSrc(k,mode);if(!s.a)return '<em>placeholder</em>';const w=s.from==='main'?'symbol':'own';return s.m===mode?`<em>${w} ${mode} file</em>`:`<em>${w} light file, no dark version</em>`};
-  el.innerHTML=`<h3>Brand assets</h3>
+  el.innerHTML=`<h2>Brand assets</h2>
   <div class="b-assets">
     <div class="b-card"><div class="b-stage">${logo(28)}</div><div class="b-lab">Logo${set('logo')}</div></div>
     <div class="b-card"><div class="b-stage">${mark(56)}</div><div class="b-lab">Symbol${set('mark')}</div></div>
     <div class="b-card"><div class="b-stage">${fav(48)}</div><div class="b-lab">Favicon${set('favicon')}</div></div></div>
-  <h3>Fits your components</h3>
+  <h2>Fits your components</h2>
   <div class="b-card"><div class="b-rows">
     <div class="b-row"><div class="b-rl"><b>Icon buttons</b><small>The symbol inside a button, like an app switcher or home button</small></div>
       <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="slot smp" style="width:${z}px;height:${z}px">${mark(mFull()?z-8:Math.round(z*.56))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
@@ -129,7 +129,7 @@ function renderBrand(){renderBrandSlots();
     <div class="b-row"><div class="b-rl"><b>Header bar</b><small>The logo in the title bar: ${Math.round(effHpx().sm*.7)}px tall in a ${effBar()}px bar</small></div>
       <div class="b-rv"><span class="hbar smp" style="height:${effBar()}px">${logo(Math.round(effHpx().sm*.7))}<span class="hnav"><b>Overview</b><span>Projects</span><span>Settings</span></span></span></div></div>
   </div>${brandFitNote()?`<div class="b-lab">${brandFitNote().replace(/^ · /,'')}</div>`:''}</div>
-  <h3>In context</h3>
+  <h2>In context</h2>
   <div class="b-card"><div class="smp b-mock"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
     <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div></div><div class="b-lab">Header</div></div>
   <div class="b-card"><div class="b-sign"><div class="k-card smp"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>
