@@ -43,7 +43,6 @@ aside{background:var(--chrome-background);display:flex;flex-direction:column;min
 .fup svg{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:none;stroke:currentColor;stroke-width:1.4}
 input[type=range]{width:100%;margin:0;accent-color:var(--chrome-accent-border)}
 .hue{height:var(--chrome-icon-xs);border-radius:var(--radius-md);margin-bottom:var(--space-3);background:linear-gradient(90deg,oklch(.6 .17 0),oklch(.6 .17 60),oklch(.6 .17 120),oklch(.6 .17 180),oklch(.6 .17 240),oklch(.6 .17 300),oklch(.6 .17 360))}
-.warm{height:var(--chrome-icon-xs);border-radius:var(--radius-md);margin-bottom:var(--space-3);background:linear-gradient(90deg,oklch(.9 .03 250),oklch(.9 0 0),oklch(.9 .03 75))}
 .swatches{display:grid;justify-content:space-between;margin-top:var(--space-1)}
 .chips{display:flex;flex-wrap:wrap}
 .swatches button{border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px var(--edge)}
@@ -133,8 +132,7 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .wtiles button:hover{color:var(--chrome-text)}
 .wtiles button[aria-pressed="true"]{color:var(--chrome-text)}
 .wtiles svg{width:var(--chrome-icon-lg);height:var(--chrome-icon-lg)}
-.bgrp{padding:var(--space-1) 0 var(--space-6)}
-.bgrp+.bgrp{border-top:1px solid var(--chrome-gray-3);padding-top:var(--space-6)}
+.bgrp{padding-top:var(--space-12)}.bgrp:first-child{padding-top:var(--space-4)}.grp .bgrp h2{margin-bottom:var(--space-4)}
 .rdot{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:var(--space-8);height:var(--space-8);flex:none;border-radius:50%;background:var(--chrome-gray-3);cursor:pointer;margin-left:var(--space-3)}
 .rdot::after{content:"";width:var(--space-3);height:var(--space-3);border-radius:50%;background:var(--chrome-accent)}
 .rdot:hover{background:var(--chrome-gray-4)}.rdot:focus-visible{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:var(--chrome-focus-offset)}
@@ -144,9 +142,11 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .rdot{margin-block:calc(var(--space-2) * -1);vertical-align:middle}.mrow>span>b,.hf>:first-child{white-space:nowrap}
 .grp h2 .rdot{margin:calc(var(--space-2) * -1) auto calc(var(--space-2) * -1) var(--space-3)}
 .bbtn .rdot{margin:0 var(--space-2) 0 0}
-#rtip{position:fixed;z-index:1000;pointer-events:none;color:var(--chrome-text);padding:var(--space-3) var(--space-4);font:var(--text-base)/1.35 var(--chrome-sans);max-width:260px}
+/* a question mark beside a title: its explanation shows in the tip, on hover and on keyboard focus */
+.hlp{display:grid;place-items:center;flex:none;width:var(--control-xs);height:var(--control-xs);margin:calc(var(--space-2) * -1) 0 calc(var(--space-2) * -1) var(--space-1);padding:0;border:0;border-radius:var(--radius-md);background:none;color:var(--chrome-text-subdued);cursor:help}.hlp:hover{background:var(--ghost-area-neutral-hovered);color:var(--chrome-text)}
+.hlp svg{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm)}.grp h2:has(.hlp){justify-content:flex-start}
+#rtip{position:fixed;z-index:1000;pointer-events:none;color:var(--chrome-text);padding:var(--space-3) var(--space-4);font:var(--text-base)/1.35 var(--chrome-sans);max-width:260px;white-space:pre-line}
 #rtip[hidden]{display:none}.bbtn .th .emp{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:none;stroke:var(--chrome-gray-8);stroke-width:1.3}
-.bmain{padding-bottom:var(--space-6)}.bgrp>b{display:block;font-weight:var(--chrome-medium);font-size:var(--text-base)}
 .bgrp>small{display:block;color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption);margin:1px 0 var(--space-4)}
 .bslot{display:grid;grid-template-columns:var(--label-w) 1fr;gap:var(--space-4);align-items:center;margin-top:var(--space-3)}
 .bslot>span{font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued)}
@@ -169,24 +169,20 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .btn{flex:1}
 /* Send to agent with nothing to send (a loaded app, unchanged): still focusable, so its hover text and a click can say why */
 .btn.pri.idle,.btn.pri.idle:hover{background:var(--chrome-gray-4);border-color:var(--chrome-gray-4);color:var(--chrome-text-subdued);cursor:default}
-main{overflow:auto;min-width:0;background:var(--mainbg,var(--chrome-surface));transition:background var(--motion-moderate) var(--ease-moderate)}
-.mh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-6);padding:var(--space-4) var(--space-8);background:var(--mainbg,var(--chrome-surface))}
-.mh .t{font-weight:var(--chrome-medium)}
+.split>.idle+.btn{background:var(--chrome-gray-4);color:var(--chrome-text)}.split>.idle+.btn:hover{background:var(--chrome-gray-5)}
+main{overflow:auto;min-width:0;background:var(--mainbg,var(--chrome-background));transition:background var(--motion-moderate) var(--ease-moderate)}
+/* the canvas background and light/dark, in the heading bar before Send */
+.canv{display:flex;align-items:center;gap:var(--space-4);margin-right:var(--space-6)}
 
 /* the views' top row sits on the preview background, which the user picks: its ink follows that background (.dk when it's
    dark), not the interface's mode */
-main{--ink:0 0 0;--lift:rgb(255 255 255 / .85)}
-main.dk{--ink:255 255 255;--lift:rgb(255 255 255 / .18)}
-.bgpick{display:flex;align-items:center;margin-right:var(--space-3);font-size:var(--chrome-size-caption);color:rgb(var(--ink) / .65)}
-.bgpick button,.bgpick label{border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgb(var(--ink) / .2);position:relative;overflow:hidden;display:block}
+main{--ink:0 0 0}
+main.dk{--ink:255 255 255}
+.bgpick{display:flex;align-items:center;font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued)}
+.bgpick button,.bgpick label{border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px var(--edge);position:relative;overflow:hidden;display:block}
 .bgpick label{background:conic-gradient(#e66,#ec6,#6c6,#6ce,#66e,#e6e,#e66)}
 .bgpick label.set{background:var(--bgc)}
 .bgpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.mh .note{color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption)}
-.mh .sp{flex:1}
-.mh .segs{width:180px;background:rgb(var(--ink) / .06)}
-.mh .segs button{color:rgb(var(--ink) / .65)}
-.mh .segs button[aria-pressed="true"]{background:var(--lift);color:rgb(var(--ink) / .9);box-shadow:var(--chrome-shadow-raised)}
 .frames{padding:var(--space-8) var(--space-12) var(--space-12);display:grid;gap:var(--space-8);grid-template-columns:repeat(2,minmax(0,1fr))}
 .frame{display:grid;gap:var(--space-3);min-width:0}
 .frame.wide{grid-column:1/-1}
@@ -204,8 +200,7 @@ main.dk{--ink:255 255 255;--lift:rgb(255 255 255 / .18)}
 .tb-l .logo{display:flex;color:var(--chrome-text-subdued)}.tb-l .logo svg{width:auto;height:var(--chrome-icon-lg)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tb-r{display:flex;justify-content:flex-end;align-items:center}
-.tbb{flex:none;gap:var(--space-3)}
-.tbb .chev,.appbtn .chev{width:var(--chrome-icon-xs);height:var(--chrome-icon-xs);fill:none;stroke:currentColor;stroke-width:1.4}
+.appbtn .chev{width:var(--chrome-icon-xs);height:var(--chrome-icon-xs);fill:none;stroke:currentColor;stroke-width:1.4}
 .appbtn{display:flex;align-items:center;text-align:left}.appbtn .an{display:grid;line-height:1.15;min-width:0}
 .appbtn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appdd .applist{right:auto;width:var(--panel-w);padding:var(--space-3)}
@@ -219,7 +214,7 @@ main.dk{--ink:255 255 255;--lift:rgb(255 255 255 / .18)}
 .applist .dest button[aria-checked="true"]::before{content:"";position:absolute;left:var(--space-6);top:var(--space-6);width:var(--space-2);height:var(--space-4);border:solid var(--chrome-accent-border);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .amlist [hidden]{display:none!important}
 /* ---------- start screen: no app loaded ---------- */
-body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.noapp #copy{display:none!important}
+body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.noapp .canv{display:none!important}
 .tb-what{display:none;font-size:var(--text-base);color:var(--chrome-text-subdued);text-decoration:none}.tb-what:hover{color:var(--chrome-text)}.start{grid-column:1/-1;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(var(--space-12)*2) var(--space-12);font-size:var(--text-base)}
 .start.drag{box-shadow:inset 0 0 0 3px var(--chrome-accent-border)}
 .start h2,.start h3,.start p{margin:0}
@@ -260,17 +255,16 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 /* one control height across the interface: 30px */
 .topbar{border-bottom:0}
 /* panel icon tabs: no grey tray, square tabs */
-.ptabs{background:none;padding:0;gap:0;margin:var(--space-3) var(--space-8) 0}
+.sect{flex:none;margin:var(--space-4) var(--space-4) 0}
+.ptabs{background:none;padding:0;gap:0;margin:calc(var(--space-6) + var(--space-1)) var(--space-8) 0}.ptabs[hidden]{display:none}
 .ptabs button{flex:0 0 auto;width:var(--control-sm);height:var(--control-sm)}
 .ptabs{justify-content:space-between}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--edge)}
 .ptabs svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
 /* view tabs: as tall as the buttons */
-.mh .segs.views button{padding:0 var(--space-6)}
 /* swatches: smaller */
 .swatches{grid-template-columns:repeat(9,var(--chrome-swatch));row-gap:var(--space-4)}
 .swatches button{width:var(--chrome-swatch);height:var(--chrome-swatch)}
 .swatches button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 3px var(--chrome-accent-border)}
-.swatches button.linked[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 3px var(--chrome-gray-8)}
 /* Support from neutrals: the shades it uses, under the switch */
 .supn{display:flex;gap:var(--space-3);margin-top:var(--space-4)}
 .supn[hidden]{display:none}
@@ -281,9 +275,6 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 #swatches{grid-template-columns:var(--chrome-swatch) 1px repeat(9,var(--chrome-swatch))}
 #swatches .blk{grid-row:1/3;align-self:center}
 #swatches .sep{grid-row:1/3;align-self:stretch;width:1px;background:var(--chrome-gray-4)}
-/* with black chosen, Muted–Vivid's track shows its range: the lightest grey that still carries the text, to black */
-aside input[type=range].blk::-webkit-slider-runnable-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
-aside input[type=range].blk::-moz-range-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
 /* chips → small buttons, like the interface's buttons */
 .chips{gap:var(--space-2)}
 .chips button{height:var(--control-sm);padding:0 var(--space-4);font-size:var(--chrome-size-caption)}
@@ -292,8 +283,8 @@ aside input[type=range].blk::-moz-range-track{background:var(--trk);box-shadow:i
 .modebtn svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
 .modebtn .i-moon,.modebtn.dark .i-sun{display:none}
 .modebtn.dark .i-moon{display:block}
-.mh .modebtn{background:var(--lift);border-color:rgb(var(--ink) / .14);color:rgb(var(--ink) / .9)}
-.mh .modebtn:hover{background:rgb(var(--ink) / .1)}
+.canv .modebtn{border-color:transparent;background:none}
+.canv .modebtn:hover{background:var(--ghost-area-neutral-hovered)}
 /* top bar: same background as the panel; the app button sits next to Stylist's name */
 .topbar{display:flex;align-items:center;gap:0;background:var(--chrome-background)}
 .tb-l{flex:none}
@@ -304,6 +295,10 @@ aside input[type=range]::-webkit-slider-runnable-track{height:var(--space-2);bor
 aside input[type=range]::-moz-range-track{height:var(--space-2);border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
 aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--space-8);height:var(--space-8);margin-top:calc(var(--space-3) * -1);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
 aside input[type=range]::-moz-range-thumb{width:var(--space-8);height:var(--space-8);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
+/* a slider whose track shows its colours: Neutrals from cool to warm; with black chosen, Muted–Vivid from the lightest grey that still carries the text to black */
+#warm{--trk:linear-gradient(90deg,oklch(.84 .06 250),oklch(.84 0 0),oklch(.84 .06 75))}
+aside input[type=range]:is(.trk,.blk)::-webkit-slider-runnable-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
+aside input[type=range]:is(.trk,.blk)::-moz-range-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
 aside input[type=range]:focus-visible{outline:none}
 aside input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 4px var(--chrome-focus)}
 aside input[type=range]:disabled{cursor:not-allowed;opacity:var(--opacity-disabled)}
@@ -318,10 +313,7 @@ body:not(.noapp)>.topbar .tb-l{display:flex;align-items:center;gap:var(--space-4
 body:not(.noapp)>aside{position:fixed;left:0;top:var(--bar-h);bottom:0;width:var(--panel-w);z-index:20}
 body:not(.noapp)>main{position:fixed;top:var(--bar-h);left:var(--panel-w);right:0;bottom:0}
 .tb-r{margin-left:auto;gap:var(--space-3)}
-body:not(.noapp) .mh{padding:var(--space-8) var(--space-12) var(--space-4)}
 /* a narrow window: the view tabs scroll sideways, Background and the mode button stay on the row */
-.mh .views{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.mh .views::-webkit-scrollbar{display:none}.mh .views button{flex:none}
-.mh .sp{min-width:var(--space-4)}.mh .bgpick,.mh .modebtn{flex:none}
 /* the app menu */
 .appdd{min-width:0}
 .appbtn{height:var(--control-md);max-width:260px;gap:var(--space-4);padding:0 var(--space-4);background:var(--chrome-hover);color:var(--ghost-copy-neutral-enabled)}
@@ -340,7 +332,7 @@ body:not(.noapp) .mh{padding:var(--space-8) var(--space-12) var(--space-4)}
 /* preview background swatches: the size of the panel's colour swatches */
 .bgpick{gap:var(--space-4)}
 .bgpick button,.bgpick label{width:var(--chrome-swatch);height:var(--chrome-swatch)}
-.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgb(var(--ink) / .2),0 0 0 2px var(--mainbg,var(--chrome-surface)),0 0 0 3px rgb(var(--ink) / .85)}
+.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--edge),0 0 0 2px var(--chrome-background),0 0 0 3px var(--chrome-text)}
 
 /* ---------- start screen, in the editor's look: white ground, floating cards, 30px controls ---------- */
 body.noapp{display:block;background:var(--chrome-background)}

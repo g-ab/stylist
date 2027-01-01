@@ -60,6 +60,8 @@ function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
   // Files from before 2.0 (framework < 8) get no translation: no app was styled before the first release, so settings
   // they lack fall back to DEFAULTS (sanitizeS). From 2.0 on, each new setting adds a line here that keeps older files'
   // look, e.g. if(o.framework<9)o.settings.newThing=<the value that looked like before>.
+  // 4.0: focus strength is 50% by default; a file from before with the old default (100%) takes the new one
+  if(o.version&&parseFloat(o.version)<4){const soft=x=>x&&x.focus&&x.focus.str===100?{...x,focus:{...x.focus,str:50}}:x;o.settings=soft(o.settings);if(o.settings.appStyle)o.settings.appStyle=soft(o.settings.appStyle)}
   if(v<SCHEMA)o.migratedFrom=v;return o}
 // the app's own Style as stored: kept only when it has what a Style needs (anything missing is filled by stOf())
 function validAppStyle(a){if(!a||typeof a!=='object'||!isFinite(+a.unit)||!a.h||typeof a.h!=='object')return null;
@@ -112,6 +114,6 @@ async function openFiles(list){undoReset();
     APP.reviewNote=APP.snapshot?'':'There was no stylist.json, so the file is compared with what Stylist would export now.'}
   const missing=[!cj&&'stylist.json',!core&&'the theme CSS',!app&&'app-tokens.css',!comps&&'components.json'].filter(Boolean);
   APP.source=`Opened ${files.map(f=>f.name).join(', ')} · ${new Date().toLocaleDateString()}`+(missing.length?` · not included: ${missing.join(', ')}`:'')+(cj&&cj.migratedFrom!=null?' · stylist.json updated from an older version':'');
-  saveApp();apply();showView('cus');
+  saveApp();apply();showView(APP.review.length?'cus':'comp');
   toast(APP.review.length?`${APP.review.length} change${APP.review.length>1?'s':''} to review`:'App style opened');
 }

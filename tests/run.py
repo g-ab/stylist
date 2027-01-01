@@ -46,35 +46,43 @@ async def main():
         browser = await p.chromium.launch(args=["--no-sandbox"], **kw)
         pg, errors = await open_page(browser)
 
-        # 1 Jan 2027: the interface stays readable in dark mode, whatever preview background is picked: the selected view tab and
-        # the light/dark button follow that background, slider knobs and the selected tab stand out, no field is left white
+        # 1 Jan 2027: the interface stays readable in dark mode, whatever preview background is picked: the section titles
+        # follow that background, the background and light/dark controls sit in the heading bar, slider knobs and the selected tab stand out, no field is left white
         dk = await pg.evaluate("""()=>{const cx=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true}),
             on=(bg,...cs)=>{cx.fillStyle=bg;cx.fillRect(0,0,1,1);for(const c of cs){cx.fillStyle=c;cx.fillRect(0,0,1,1)}const d=cx.getImageData(0,0,1,1).data,f=i=>{const v=d[i]/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(0)+.7152*f(1)+.0722*f(2)},
             ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),cs=(q,p)=>getComputedStyle(typeof q==='string'?document.querySelector(q):q)[p],o={},keep=[mode,{...BG}];
             document.querySelectorAll('main,main *').forEach(e=>e.style.transition='none');
-            for(const m of ['light','dark'])for(const [bm,col] of [['white'],['paper'],['custom','#111111'],['custom','#f3efe8']]){mode=m;BG.mode=bm;if(col)BG.color=col;apply();
-              const bg=cs('main','backgroundColor'),tray=cs('#views','backgroundColor'),sel='#views [aria-pressed="true"]',off='#views [aria-pressed="false"]';
-              const t=[tray,cs(sel,'backgroundColor')],b=cs('#mode','backgroundColor');
-              o[m+' '+(col||bm)]=[ratio(on(bg,...t),on(bg,...t,cs(sel,'color'))),ratio(on(bg,tray),on(bg,tray,cs(off,'color'))),ratio(on(bg,b),on(bg,b,cs('#mode','color'))),ratio(on(bg),on(bg,cs('#bgpick','color')))].map(x=>+x.toFixed(1))}
+            for(const m of ['light','dark'])for(const [bm,col] of [['paper'],['custom','#111111'],['custom','#f3efe8']]){mode=m;BG.mode=bm;if(col)BG.color=col;apply();
+              const bg=cs('main','backgroundColor'),pill=cs('.topbar','backgroundColor');
+              o[m+' '+(col||bm)]=[ratio(on(bg),on(bg,cs('.vh2','color'))),ratio(on(bg,pill),on(bg,pill,cs('#mode','color'))),ratio(on(bg,pill),on(bg,pill,cs('#bgpick','color')))].map(x=>+x.toFixed(1))}
             mode='dark';apply();const v=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.querySelector('aside').append(e);const c=getComputedStyle(e).color;e.remove();return c},page=cs('aside','backgroundColor');
             const r={text:o,knob:ratio(on(page),on(page,v('--knob'))),raised:on(page,v('--raised'))>on(page,v('--chrome-hover')),
               fields:['#fq','#ghTokIn','#stRepo'].map(q=>on(cs(q,'backgroundColor'))<.1),scheme:cs(document.documentElement,'colorScheme')};
             [mode]=keep;Object.assign(BG,keep[1]);document.querySelectorAll('main,main *').forEach(e=>e.style.transition='');apply();return r}""")
-        check("dark mode: view tabs, Background and the light/dark button read at 4.5:1 on any preview background", all(x >= 4.5 for v in dk["text"].values() for x in v), dk["text"])
+        check("dark mode: section titles, Background and the light/dark button read at 4.5:1 on any preview background", all(x >= 4.5 for v in dk["text"].values() for x in v), dk["text"])
         check("dark mode: slider knobs and the selected tab stand out, no white fields, native controls dark", dk["knob"] >= 3 and dk["raised"] and all(dk["fields"]) and dk["scheme"] == "dark", dk)
 
         # 1 Jan 2027: the interface's proportions. A restyle with a doubled spacing unit had cut off the number fields and made
         # buttons, fields and switches 30 to 56px tall: every value fits its field, and controls share one height
         pr = await pg.evaluate("""()=>{const keep=[...document.querySelectorAll('#ptabs [aria-selected="true"]')][0],cut=[],hs={},seen=[];
             const H=(k,e)=>{const h=e.getBoundingClientRect().height;if(h)(hs[k]??=new Set()).add(h)};
-            for(const t of document.querySelectorAll('#ptabs button')){t.click();const c=document.querySelector('.ctl').getBoundingClientRect();
+            for(const t of [...document.querySelectorAll('#ptabs button'),$('sect').lastElementChild]){t.click();const c=document.querySelector('.ctl').getBoundingClientRect();
               document.querySelectorAll('aside .unitf input').forEach(e=>{if(!e.offsetWidth)return;seen.push(1);if(e.scrollWidth>e.clientWidth)cut.push(e.getAttribute('aria-label')+' '+e.value)});
               document.querySelectorAll('aside .unitf,aside .segs,aside .fbtn,aside .libbtn,aside .bbtn,aside .btn').forEach(e=>H(e.className.split(' ')[0],e))}
-            const tabs=[...document.querySelectorAll('#ptabs button')],sl=document.querySelector('.ptabs').getBoundingClientRect(),last=tabs.at(-1).getBoundingClientRect();
+            showView('comp');const tabs=[...document.querySelectorAll('#ptabs button')],sl=document.querySelector('.ptabs').getBoundingClientRect(),last=tabs.at(-1).getBoundingClientRect();
             for(const m of ['xmod','pmod','sendmod','closemod','ghmod']){$(m).hidden=false;$(m).querySelectorAll('.btn,.xfmt').forEach(e=>H(m,e));$(m).hidden=true}
             const lefts={};for(const [v,q] of [['comp','#vComp .k-card'],['tok','#tokBody>*'],['brand','#brBody>*'],['mot','#motBody>*'],['cus','#cusBody>*']]){showView(v);lefts[v]=document.querySelector(q).getBoundingClientRect().left}
-            lefts.tabs=$('views').getBoundingClientRect().left;showView('comp');if(keep)keep.click();
+            showView('comp');lefts.title=parseFloat(getComputedStyle(document.querySelector('.vh2')).paddingLeft)+$('vComp').getBoundingClientRect().left;if(keep)keep.click();
             return {cut,seen:seen.length,hs:Object.fromEntries(Object.entries(hs).map(([k,v])=>[k,[...v]])),md:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--control-md')),tabs:[last.right<=sl.right+.5,sl.right],lefts}}""")
+        # 1 Jan 2027: Theme and Brand share one look: section titles of one size at one place, with the same space below
+        st2 = await pg.evaluate("""()=>{const m=document.querySelector('main'),at=(t,n)=>{const c=getComputedStyle(t),r=t.getBoundingClientRect(),y=r.top+parseFloat(c.paddingTop);return [c.fontSize,c.fontWeight,c.color,Math.round(y),Math.round(r.left+parseFloat(c.paddingLeft)),Math.round(n.getBoundingClientRect().top-r.bottom)].join(' ')};
+            showView('mot');showView('brand');const h=document.querySelector('.brv>h2'),b=at(h,h.nextElementSibling);showView('comp');const t=at(document.querySelector('.vh2'),document.querySelector('#vComp .k-card'));return [b,t]}""")
+        check("Theme and Brand: section titles have one size, place and space below", st2[0] == st2[1], st2)
+        # 1 Jan 2027: a question mark beside a title shows its explanation, clear of the controls under it, and hides again
+        hp = await pg.evaluate("""()=>[...document.querySelectorAll('aside .hlp')].map(b=>{showView(b.closest('.grp').dataset.tab==='brand'?'brand':'comp');if(!$('vBrand').hidden===false)showTab('style');
+            b.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));const t=$('rtip'),on=!t.hidden&&t.textContent===b.dataset.tip,side=t.getBoundingClientRect().left>=b.getBoundingClientRect().right;
+            b.dispatchEvent(new MouseEvent('mouseout',{bubbles:true}));const off=t.hidden;showView('comp');return on&&side&&off&&b.getAttribute('aria-label')===b.dataset.tip})""")
+        check("help: each question mark shows its text beside it and hides it again", len(hp) == 2 and all(hp), hp)
         # 1 Jan 2027: the interface is built from Stylist's own tokens. No size is typed by hand in its CSS (lines up to 2px, the
         # rings and layout widths are), and its buttons, fields, menus and dialogs take the component tokens every app gets
         typed = []
@@ -92,7 +100,7 @@ async def main():
         check("interface: no size typed by hand, spacing, text and corners come from tokens", not typed, typed[:12])
         own = await pg.evaluate("""()=>{const r=document.documentElement,P={'--button-border-neutral-enabled':['borderTopColor','.btn:not(.pri):not(.danger),.ctiles button:not([aria-pressed="true"]),.wtiles button:not([aria-pressed="true"]),.rv-nav,.tb-mode'],
             '--button-area-main-action-enabled':['backgroundColor','.btn.pri:not(.idle)'],'--button-area-destructive-enabled':['backgroundColor','.btn.danger'],'--field-border-neutral-enabled':['borderTopColor','.unitf,.fbtn,.libbtn,.bbtn,.fpop input,.st-in,.st-f input,.ghsteps input'],
-            '--overlay-area-neutral-enabled':['backgroundColor','.amlist,.fpop,.xcard'],'--radius-button':['borderTopLeftRadius','.btn,.modebtn'],'--radius-field':['borderTopLeftRadius','.unitf,.fbtn,.libbtn,.bbtn,.st-in'],'--radius-dialog':['borderTopLeftRadius','.xcard'],'--control-md':['height','.btn,.unitf,.fbtn,.libbtn,.bbtn,.st-in,.modebtn']};
+            '--overlay-area-neutral-enabled':['backgroundColor','.amlist,.fpop,.xcard'],'--radius-button':['borderTopLeftRadius','.btn:not(.split>.btn+.btn),.modebtn'],'--radius-field':['borderTopLeftRadius','.unitf,.fbtn,.libbtn,.bbtn,.st-in'],'--radius-dialog':['borderTopLeftRadius','.xcard'],'--control-md':['height','.btn,.unitf,.fbtn,.libbtn,.bbtn,.st-in,.modebtn']};
             const out=[];let n=0;for(const [t,[p,q]] of Object.entries(P)){const want=/radius|control/.test(t)?'37px':'rgb(1, 2, 3)';r.style.setProperty(t,want);
               document.querySelectorAll(q).forEach(e=>{if(e.closest('.pv,.smp'))return;n++;e.style.transition='none';const v=getComputedStyle(e)[p];if(v!==want)out.push(t+' '+(e.id||e.className)+' '+v);e.style.transition=''});r.style.removeProperty(t)}
             return {n,out}}""")
@@ -233,16 +241,20 @@ async def main():
         dt = await pg.evaluate("""()=>({missing:RECIPE_KEYS.filter(k=>!(k in DEFAULTS)),themes:typeof THEMES,picker:!!document.getElementById('preBtn'),
             col:[...document.querySelectorAll('aside .grp[data-tab=col] h2')].map(h=>h.firstChild.textContent.trim()),id:RECIPE_KEYS.includes('id')})""")
         check("defaults cover every setting; no colour themes", not dt["missing"] and dt["themes"] == "undefined" and not dt["picker"] and not dt["id"], dt)
-        check("colour tab: Accent, Neutrals, Support, Containers", dt["col"] == ["Accent", "Neutrals", "Support", "Containers"], dt["col"])
+        check("colour tab: Accent, Neutrals, Support, Containers, Focus", dt["col"] == ["Accent", "Neutrals", "Support", "Containers", "Focus"], dt["col"])
 
-        # 5e. Focus with black is a paler shade of the black that still reads at 3:1 on the page and cards, in light and dark;
-        # with a hue it stays the accent line
-        fb = await pg.evaluate("""()=>{const keep={...S},o={};S.accent='black';for(const m of ['light','dark']){const D=m==='dark',g=grayScale(D),c=derive(m),
-              [,l,C,h]=c.focus.match(/oklch\\(([\\d.]+) ([\\d.]+) (\\d+)/),y=Y(+l,+C,+h),[,la]=c.accent.match(/oklch\\(([\\d.]+)/);
-              o[m]={paler:D?+l<+la:+l>+la,page:cr(y,g.Y[0])>=3,card:cr(y,g.Y[1])>=3}}
-            S.accent='hue';const c=derive('light');o.hue=c.focus===c['accent-11'];Object.assign(S,keep);apply();return o}""")
-        check("focus with black: paler than black, 3:1 on page and cards; a hue uses main-action step 11 (3.0)",
-              all(all(fb[m].values()) for m in ("light", "dark")) and fb["hue"], fb)
+        # 5e. Focus is a soft ring (1 Jan 2027): the main-action button's shade at 50%, black included, in light and dark, and a focused field keeps its own edge (a second dark line filled the gap and made the ring look solid)
+        fb = await pg.evaluate("""()=>{const keep={...S},bad=[];for(const a of ['black','hue'])for(const m of ['light','dark']){S.accent=a;S.focus={...FOCUS_DEFAULT};const c=derive(m);if(c.focus!==`color-mix(in oklab, ${c.accent} 50%, transparent)`)bad.push(a+' '+m+' '+c.focus)}
+            Object.assign(S,keep);apply();const i=document.querySelector('.k-input.is-focus'),e=getComputedStyle(i).borderTopColor;i.classList.remove('is-focus');const r=getComputedStyle(i).borderTopColor;i.classList.add('is-focus');
+            return {bad,edge:e===r,bar:!!document.querySelector('.warm')}}""")
+        check("focus: the main-action button's shade at 50%, and a field keeps its own edge inside the gap", not fb["bad"] and fb["edge"] and not fb["bar"], fb)
+
+        # shadcn draws its ring at half of --ring, 3px and touching the edge: --ring is written at twice the strength, so the app gets what the samples show
+        sr = await pg.evaluate("""()=>{const k=S.focus,t=APP.target;S.focus={...FOCUS_DEFAULT};APP.target='shadcn';apply();const css=coreCSS('shadcn'),c=derive(mode),o={ring:css.includes('--ring: '+derive('light').accent+';'),own:/--focus-ring:[^;]*var\\(--ring\\) 50%/.test(css)||css.includes('--focus-ring: 0 0 #0000'),f:effFocus()};S.focus=k;APP.target=t;apply();return o}""")
+        check("focus in shadcn: --ring is solid at 50%, 3px, no gap", sr["ring"] and sr["own"] and sr["f"]["off"] == 0 and sr["f"]["w"] == 3, sr)
+        # Stylist's own ring keeps a 2px gap (lost on 1 Jan 2027, when its compact Style came back with the 1px it had before)
+        own_css = (Path(__file__).resolve().parent.parent / "stylist-theme.css").read_text()
+        check("focus: Stylist's own ring sits 2px out", "--focus-offset: 2px;" in own_css and "--focus-offset: 1px;" not in own_css)
 
         # 5f. Status colours: destructive, warning and success each have the full set, readable in light and dark, whatever the accent
         sc = await pg.evaluate("""()=>{const keep={...S},bad=[],yv=v=>{const m=v.match(/oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)/);return m?Y(+m[1],+m[2],+m[3]):(v==='#ffffff'?1:0)};
@@ -760,7 +772,7 @@ async def main():
         bp, berr = await open_page(browser)
         b0 = await bp.evaluate("(()=>{APP.brand={};apply();return $('brDl').disabled})()")
         await bp.evaluate("""(()=>{APP.brand={main:{light:{name:'symbol.svg',svg:'<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>'}}};saveApp();apply()})()""")
-        await bp.evaluate("document.querySelector('#ptabs [data-tab=brand]').click()")
+        await bp.evaluate("document.querySelector('#sect [data-s=brand]').click()")
         async with bp.expect_download() as dl:
             await bp.click("#brDl")
         d = await dl.value
@@ -973,7 +985,7 @@ async def main():
         check("tokens: contrasted copy and icons read at 4.5:1 on solid fills, every accent, light and dark", not onf, onf[:6])
         # 1 Jan 2027: the Tokens view shows each token once ("Colours in use" repeated the grids); the app's own tokens have
         # a card only when there are some
-        tv = await pg.evaluate("""()=>{const look=()=>{mode='light';apply();showView('tok');const ns=[...document.querySelectorAll('#tokBody .t-scl.light [data-name],#tokBody [data-name]')].filter(e=>!e.closest('.t-scl.dark')).map(e=>e.dataset.name);
+        tv = await pg.evaluate("""()=>{const look=()=>{mode='light';apply();showView('tok');const ns=[...document.querySelectorAll('#tokBody [data-name]')].map(e=>e.dataset.name);
               return {twice:ns.filter((n,i)=>ns.indexOf(n)!==i),names:ns,h:[...document.querySelectorAll('#tokBody h4')].map(x=>x.textContent)}};
             const a=look(),keep=APP.tokens;APP.tokens={};const b=look();APP.tokens=keep;apply();showView('comp');
             return {twice:a.twice,unknown:a.names.filter(n=>/^--(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim|copy|icon|area|border)-/.test(n)&&!(n.slice(2) in derive('light'))),missing:['--area-page','--area-surface','--white','--gray-1','--button-area-main-action-enabled','--scrim-area-neutral-enabled',...Object.keys(keep).map(n=>'--'+n)].filter(n=>!a.names.includes(n)),card:[a.h.includes('Your app’s tokens'),b.h.includes('Your app’s tokens')],n:a.names.length}}""")
@@ -1385,6 +1397,7 @@ async def main():
             purpose = set(re.findall(r"^  ((?:light|dark) --[\w-]+):", sec, re.M))
             changed = sorted(k for k in before if after.get(k) != before[k] and k not in purpose)
             sj0, sj1 = json.loads((fx / "stylist.json").read_text()), json.loads((app / "stylist.json").read_text())
+            sj0["settings"]["focus"]["str"] = 50  # on purpose in 4.0: the old default strength (100%) becomes 50%
             set_changed = sorted(k for k in sj0["settings"] if sj1["settings"].get(k) != sj0["settings"][k])
             # values, not text: headers name the version and may be reworded
             same_app = tokens_of((fx / "app-tokens.css").read_text()) == tokens_of((app / "app-tokens.css").read_text())

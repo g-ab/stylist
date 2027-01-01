@@ -73,7 +73,7 @@ const HK=['xs','sm','md','lg'],H_MIN=3,H_MAX=24;
 const hOf=()=>({...densOf().h,...(S.h||{})}), hPx=()=>{const u=unitOf(),h=hOf();return Object.fromEntries(HK.map(k=>[k,h[k]*u]))};
 const barOf=()=>hPx().md+2*densOf().inset, presetBar=d=>d.h.md*d.unit+2*d.inset;
 // Focus: Stylist's own terms; libraries that fix part of it get those controls greyed out (see LENS_OFF)
-const FOCUS_DEFAULT={shape:'ring',w:2,off:2,str:100};
+const FOCUS_DEFAULT={shape:'ring',w:2,off:2,str:50};
 const focusOf=()=>({...FOCUS_DEFAULT,...(S.focus||{})});
 const iconOf=()=>({...ICON_DEFAULT,...(S.icons||{})}), iconStroked=()=>iconOf().set!=='phosphor';
 function iconBody(role){const ic=iconOf();
@@ -146,11 +146,6 @@ function blackScale(D,g){const r=blackRange(D,g),L9=blackL(r,S.sat),L10=+(D?Math
   if(pass(bg)){css[10]=css[8];src[10]=src[8]}else{css[10]=g.css[11];src[10]='gray-12'} // accent text: black itself where it reads, else the ink
   const line=cr(y9,D?g.Y[1]:g.Y[0])>=3&&cr(y9,D?g.Y[0]:g.Y[1])>=3?css[8]:css[10];
   return {css,on:D?g.css[0]:'#ffffff',line,src,range:r}}
-// Focus with black: a paler shade of the black, on the same neutral hue, so focus doesn't look like a pressed black
-// control. It's the palest shade that still reads at 3:1 on the page and on cards (WCAG's minimum for a focus
-// indicator); in dark mode, the darkest light grey that does. Muted–Vivid doesn't move it.
-function blackFocus(D,g){const r=blackRange(D,g),st=D?-.001:.001,ok3=L=>{const y=Y(+L.toFixed(3),r.C,r.h);return cr(y,g.Y[0])>=3&&cr(y,g.Y[1])>=3};
-  let f=r.Lv;while(f+st>0&&f+st<1&&ok3(f+st))f+=st;return r.css(+f.toFixed(3))}
 // Support from neutrals: the greys, one step stronger for each job, never too light to read. Steps 1–2 = gray 1–2;
 // 3–8 = gray 4–9 (soft, subtle and the borders a step heavier than the page's own); 9 (strong) = the muted-text grey,
 // darkened (lightened in dark mode) until its text, white or the darkest neutral, reads at 4.5:1; 10 = its hover, further
@@ -180,5 +175,5 @@ const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 // Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.
 // Colour: grey neutrals, the black accent, support from the neutrals (fam and sup are kept for when a hue or a harmony is picked).
 const DEFAULTS={accent:'black',support:'neutrals',sup:'analogous',supFam:null,fam:'blue',sat:100,warm:50,
- ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
+ ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:50},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
 let S={...DEFAULTS},mode='light';

@@ -4,7 +4,7 @@
   "framework": 9,
   "app": "Stylist",
   "target": "css",
-  "exported": "2027-01-01T14:47:02.624Z",
+  "exported": "2027-01-01T19:12:20.831Z",
   "settings": {
     "appStyle": {
       "name": "Stylist",
@@ -37,8 +37,8 @@
       "focus": {
         "shape": "outline",
         "w": 2,
-        "off": 1,
-        "str": 100
+        "off": 2,
+        "str": 50
       },
       "icons": {
         "set": "phosphor",
@@ -120,8 +120,8 @@
     "focus": {
       "shape": "outline",
       "w": 2,
-      "off": 1,
-      "str": 100
+      "off": 2,
+      "str": 50
     },
     "icons": {
       "set": "phosphor",
@@ -458,7 +458,7 @@
       "shadow-raised": "0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075)",
       "shadow-floating": "0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117)",
       "shadow-overlay": "0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165)",
-      "focus": "oklch(0.641 0.008 75)",
+      "focus": "color-mix(in oklab, oklch(0.270 0.008 75) 50%, transparent)",
       "font-ui": "\"Inter\", system-ui, sans-serif",
       "font-mono": "\"IBM Plex Mono\", ui-monospace, monospace",
       "radius-xs": "2px",
@@ -505,7 +505,7 @@
       "control-md": "30px",
       "control-lg": "32px",
       "focus-width": "2px",
-      "focus-offset": "1px",
+      "focus-offset": "2px",
       "focus-ring": "0 0 #0000",
       "focus-outline": "var(--focus-width) solid var(--focus)",
       "motion-fast": "80ms",
@@ -838,7 +838,7 @@
       "shadow-raised": "0 1px 2px oklch(0.080 0.010 75 / 0.156), 0 4px 11px oklch(0.080 0.010 75 / 0.195)",
       "shadow-floating": "0 1.5px 2.9px oklch(0.080 0.010 75 / 0.156), 0 7.7px 20.8px oklch(0.080 0.010 75 / 0.304)",
       "shadow-overlay": "0 2px 4px oklch(0.080 0.010 75 / 0.156), 0 12px 32px oklch(0.080 0.010 75 / 0.429)",
-      "focus": "oklch(0.502 0.008 75)"
+      "focus": "color-mix(in oklab, oklch(0.935 0.008 75) 50%, transparent)"
     }
   }
 }

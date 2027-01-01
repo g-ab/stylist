@@ -70,8 +70,8 @@ function renderBrandSlots(){const B=APP.brand||{};let n=0;refitBrand();
     const nm=a?escH(a.name):!src?(v==='dark'?'Optional':k==='main'?'Choose SVG':'Optional'):s.from==='main'&&k!=='main'?(s.m===v?'Uses symbol':'Uses symbol light'):'Uses light';
     return `<div class="bslot"><span>${lab}</span><button class="bbtn${a?' set':''}${!a&&src?' auto':''}${v==='dark'?' dk':''}" data-k="${k}" data-v="${v}" title="${a?'Replace':'Choose an SVG, or drop one here'}"><span class="th">${src?`<img src="${svgSrc(src.svg)}" alt="">`:EMPTY_IC}</span><span class="nm">${nm}</span>${brSlotChanged(k,v)?`<span class="rdot" data-rs="1" role="button" tabindex="0" data-tip="Reset ${lab.toLowerCase()} ${k==='main'?'symbol':k} to the default (${brBaseOf(k,v)?escH(brBaseOf(k,v).name):'empty'})" aria-label="Reset to the default"></span>`:''}${a&&a.base?'<span class="x" data-rm="1" role="button" aria-label="Remove">×</span>':''}</button></div>`};
   const md=v=>v==='light'?'Light mode':'Dark mode';
-  $('brSlots').innerHTML=`<div class="bgrp bmain"><b>Symbol</b><small>Avatars, icon buttons and sign-in. Also fills Logo and Favicon when they’re empty</small>${['light','dark'].map(v=>slot('main',v,md(v))).join('')}${mainWarns().map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`+
-  BR_SLOTS.map(([k,l,w,vs])=>{const ws=brandWarns(k);return `<div class="bgrp"><b>${l}</b><small>${w}</small>${vs.map(v=>slot(k,v,md(v))).join('')}${ws.map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`}).join('');
+  $('brSlots').innerHTML=`<div class="bgrp"><h2>Symbol</h2>${['light','dark'].map(v=>slot('main',v,md(v))).join('')}${mainWarns().map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`+
+  BR_SLOTS.map(([k,l,vs])=>{const ws=brandWarns(k);return `<div class="bgrp"><h2>${l}</h2>${vs.map(v=>slot(k,v,md(v))).join('')}${ws.map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`}).join('');
   $('brDl').disabled=!n}
 // just the brand files (logos, favicon, the light/dark switch, a README), without the whole package
 $('brDl').onclick=()=>{const fs=brandFiles();if(!fs.length){toast('Drop a symbol or logo first');return}
@@ -115,27 +115,29 @@ function renderBrand(){renderBrandSlots();
   const logo=h=>img('logo',h)||`<span class="ph-logo">${mark(h+6)}<b></b></span>`;
   const fav=s=>img('favicon',s)||`<span class="ph-fav" style="width:${s}px;height:${s}px"></span>`;
   const set=(k)=>{const s=brandSrc(k,mode);if(!s.a)return '<em>placeholder</em>';const w=s.from==='main'?'symbol':'own';return s.m===mode?`<em>${w} ${mode} file</em>`:`<em>${w} light file, no dark version</em>`};
-  el.innerHTML=`<h3>Brand assets</h3>
+  el.innerHTML=`<h2>Brand assets</h2>
   <div class="b-assets">
-    <div class="b-card"><div class="b-stage">${logo(28)}</div><div class="b-lab">Logo${set('logo')}</div></div>
-    <div class="b-card"><div class="b-stage">${mark(56)}</div><div class="b-lab">Symbol${set('mark')}</div></div>
-    <div class="b-card"><div class="b-stage">${fav(48)}</div><div class="b-lab">Favicon${set('favicon')}</div></div></div>
-  <h3>Fits your components</h3>
-  <div class="b-card"><div class="b-rows">
+    <div><div class="b-stage">${logo(28)}</div><div class="b-lab">Logo${set('logo')}</div></div>
+    <div><div class="b-stage">${mark(56)}</div><div class="b-lab">Symbol${set('mark')}</div></div>
+    <div><div class="b-stage">${fav(48)}</div><div class="b-lab">Favicon${set('favicon')}</div></div></div>
+  <h2>In app</h2>
+  <div class="b-rows">
     <div class="b-row"><div class="b-rl"><b>Icon buttons</b><small>The symbol inside a button, like an app switcher or home button</small></div>
       <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="slot smp" style="width:${z}px;height:${z}px">${mark(mFull()?z-8:Math.round(z*.56))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
     <div class="b-row"><div class="b-rl"><b>Avatars</b><small>The symbol as the app’s avatar, in lists and menus</small></div>
       <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="av smp${mFull()?'':' sym'}" style="width:${z}px;height:${z}px">${mark(mFull()?z:Math.round(z*.62))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
     <div class="b-row"><div class="b-rl"><b>Header bar</b><small>The logo in the title bar: ${Math.round(effHpx().sm*.7)}px tall in a ${effBar()}px bar</small></div>
       <div class="b-rv"><span class="hbar smp" style="height:${effBar()}px">${logo(Math.round(effHpx().sm*.7))}<span class="hnav"><b>Overview</b><span>Projects</span><span>Settings</span></span></span></div></div>
-  </div>${brandFitNote()?`<div class="b-lab">${brandFitNote().replace(/^ · /,'')}</div>`:''}</div>
-  <h3>In context</h3>
-  <div class="b-card"><div class="smp b-mock"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
-    <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div></div><div class="b-lab">Header</div></div>
-  <div class="b-card"><div class="b-sign"><div class="k-card smp"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>
-    <label class="k-field" style="width:auto">Email<input class="k-input" value="gab@studio.com"></label><button class="k-btn pri">Sign in</button></div></div><div class="b-lab">Sign in</div></div>
-  <div class="b-card"><div class="b-tabs"><span class="b-tab on"><span class="fv">${img('favicon')||'<i></i>'}</span>${escH(APP.name)}: Overview</span><span class="b-tab"><span class="fv"><i></i></span>Docs</span></div>
-    <div class="b-sizes">${[16,32,64].map(z=>`<div><span style="width:${z+8}px;height:${z+8}px">${fav(z)}</span>${z}px</div>`).join('')}</div><div class="b-lab">Favicon</div></div>`}
+    <div class="b-row"><div class="b-rl"><b>Header</b><small>The logo on top, the symbol by a page title</small></div>
+      <div class="b-rv"><div class="smp b-mock"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
+        <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div></div></div></div>
+    <div class="b-row"><div class="b-rl"><b>Sign in</b><small>The symbol above the form</small></div>
+      <div class="b-rv"><div class="b-sign"><div class="k-card smp"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>
+        <label class="k-field" style="width:auto">Email<input class="k-input" value="gab@studio.com"></label><button class="k-btn pri">Sign in</button></div></div></div></div>
+    <div class="b-row"><div class="b-rl"><b>Favicon</b><small>In a browser tab, and at its usual sizes</small></div>
+      <div class="b-rv"><div class="b-fav"><div class="b-tabs smp"><span class="b-tab on"><span class="fv">${img('favicon')||'<i></i>'}</span>${escH(APP.name)}: Overview</span><span class="b-tab"><span class="fv"><i></i></span>Docs</span></div>
+        <div class="b-sizes">${[16,32,64].map(z=>`<div><span style="width:${z+8}px;height:${z+8}px">${fav(z)}</span>${z}px</div>`).join('')}</div></div></div></div>
+  </div>${brandFitNote()?`<div class="b-lab">${brandFitNote().replace(/^ · /,'')}</div>`:''}`}
 // any colour → hex (#rrggbb, or #rrggbbaa when translucent), via the browser's own colour parser
 function colorHex(c){const cv=document.createElement('canvas');cv.width=cv.height=1;const x=cv.getContext('2d',{willReadFrequently:true});x.clearRect(0,0,1,1);x.fillStyle='#000';x.fillStyle=c;x.fillRect(0,0,1,1);
   const d=x.getImageData(0,0,1,1).data,h=n=>n.toString(16).padStart(2,'0');return '#'+h(d[0])+h(d[1])+h(d[2])+(d[3]<255?h(d[3]):'')} // sRGB, as the screen shows it
@@ -180,16 +182,16 @@ function curveSVG(k){const t=motionTokens()[k],d=t.duration,W=200,H=80,top=14,x=
   for(let i=0;i<=N;i++){const tt=d*i/N,X=i/N*W,Y=top+H-(i===N?1:x(tt))*H;en+=(i?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)}
   const xw=W*t.exit/Math.max(1,d);for(let i=0;i<=N;i++){const u=i/N,e=u*u*(1.6-0.6*u),X=u*xw,Y=top+e*H;ex+=(i?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)}
   return `<svg viewBox="-4 0 ${W+8} ${H+top+12}" aria-hidden="true"><path class="ax" d="M0 ${top+H}H${W}M0 ${top}V${top+H}"/><path class="tg" d="M0 ${top}H${W}"/><path class="ex" d="${ex}"/><path class="en" d="${en}"/></svg>`}
-function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;const mt=motionTokens();
+function renderMotion(){const el=$('motBody');if(!el||waits('vMot'))return;const mt=motionTokens();
   if(!motBuilt){motBuilt=true;
     el.innerHTML=`<div class="m-bar"><button class="btn" id="mReplay" type="button">Replay</button><label class="chk"><input type="checkbox" id="mSlow"> Slow motion ×5</label><label class="chk"><input type="checkbox" id="mRedPrev"> Preview reduced motion</label><span class="sp"></span></div>
     <h3>Springs</h3><div class="m-card"><div class="m-curves">${MK.map(k=>`<div class="m-cv" data-k="${k}"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>${MJOB[k]}</small><div class="cv"></div><code></code></div>`).join('')}</div></div>
     <h3>In use</h3><div class="m-demos">
-      <div class="m-card m-demo"><b>Hover highlight</b><small>Fast · one highlight glides to the nearest row</small><div class="pv m-play"><div class="m-list" id="mList"><span class="m-hl" id="mHl"></span>${['Spring campaign','Onboarding','Pricing page','Q3 report','Brand refresh'].map(n=>`<div class="it">${n}</div>`).join('')}</div></div></div>
-      <div class="m-card m-demo"><b>Tabs and switch</b><small>Moderate · indicators and toggles</small><div class="pv m-play"><div class="m-tabs" id="mTabs"><span class="m-ind" id="mInd"></span><button aria-selected="true">Front</button><button>Side</button><button>Top</button></div>
+      <div class="m-card m-demo"><b>Hover highlight</b><div class="pv m-play"><div class="m-list" id="mList"><span class="m-hl" id="mHl"></span>${['Spring campaign','Onboarding','Pricing page','Q3 report','Brand refresh'].map(n=>`<div class="it">${n}</div>`).join('')}</div></div></div>
+      <div class="m-card m-demo"><b>Tabs and switch</b><div class="pv m-play"><div class="m-tabs" id="mTabs"><span class="m-ind" id="mInd"></span><button aria-selected="true">Front</button><button>Side</button><button>Top</button></div>
         <div class="m-sw" style="margin-top:calc(4 * var(--u))"><input type="checkbox" class="k-switch" id="mSw" checked> Number the pieces</div></div></div>
-      <div class="m-card m-demo"><b>Dropdown</b><small>Moderate in · quicker exit out</small><div class="pv m-play"><div class="m-ddw"><button class="k-btn" id="mDdBtn">Actions</button><div class="m-dd" id="mDd"><div>Duplicate</div><div>Rename</div><div>Export…</div></div></div><div style="height:118px"></div></div></div>
-      <div class="m-card m-demo wide"><b>Dialog</b><small>Slow in · quicker exit out</small><div class="pv m-play"><div class="m-stage" id="mStage"><button class="k-btn" id="mDlgBtn">Open dialog</button><div class="m-scrim" id="mScrim"></div><div class="m-dlg"><b>Delete this piece?</b><p>It moves to the bin for 30 days.</p><button class="k-btn" id="mDlgClose">Close</button></div></div></div></div>
+      <div class="m-card m-demo"><b>Dropdown</b><div class="pv m-play"><div class="m-ddw"><button class="k-btn" id="mDdBtn">Actions</button><div class="m-dd" id="mDd"><div>Duplicate</div><div>Rename</div><div>Export…</div></div></div><div style="height:118px"></div></div></div>
+      <div class="m-card m-demo wide"><b>Dialog</b><div class="pv m-play"><div class="m-stage" id="mStage"><button class="k-btn" id="mDlgBtn">Open dialog</button><div class="m-scrim" id="mScrim"></div><div class="m-dlg"><b>Delete this piece?</b><p>It moves to the bin for 30 days.</p><button class="k-btn" id="mDlgClose">Close</button></div></div></div></div>
     </div>`;
     // fluid hover: the row whose centre is nearest the pointer wins
     const list=$('mList'),hl=$('mHl'),items=[...list.querySelectorAll('.it')];let cur=-1;
@@ -256,6 +258,7 @@ document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.close
 const rtip=document.createElement('div');rtip.id='rtip';rtip.hidden=true;document.body.append(rtip);
 function hideTip(){rtip.hidden=true}
 function showTip(d){rtip.textContent=d.dataset.tip;rtip.hidden=false;const b=d.getBoundingClientRect(),w=rtip.offsetWidth,h=rtip.offsetHeight;
-  let x=b.left+b.width/2-w/2,y=b.top-h-8;x=Math.max(8,Math.min(innerWidth-w-8,x));if(y<8)y=b.bottom+8;rtip.style.left=x+'px';rtip.style.top=y+'px'}
-for(const [ev,on] of [['mouseover',1],['focusin',1],['mouseout',0],['focusout',0]])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.rdot');if(!d)return;on?showTip(d):hideTip()});
+  let x=b.left+b.width/2-w/2,y=b.top-h-8;x=Math.max(8,Math.min(innerWidth-w-8,x));if(y<8)y=b.bottom+8;if(d.classList.contains('hlp')){x=b.right+4;y=b.top-4} // help opens beside its question mark, clear of the controls
+  rtip.style.left=x+'px';rtip.style.top=y+'px'}
+for(const [ev,on] of [['mouseover',1],['focusin',1],['mouseout',0],['focusout',0]])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.rdot,.hlp');if(!d)return;on?showTip(d):hideTip()});
 apply();

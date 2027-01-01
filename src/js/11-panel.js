@@ -1,11 +1,11 @@
 // ---- sidebar tabs: one category of controls at a time ----
-let PTAB='col';try{PTAB=localStorage.getItem('stylist.tab.v1')||'col'}catch(e){}
-function showTab(t){PTAB=t;document.querySelectorAll('#ptabs button').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
-  document.querySelectorAll('.ctl .grp').forEach(g=>g.hidden=g.dataset.tab!==t);try{renderIcons()}catch(e){}document.querySelector('.ctl').scrollTop=0;try{localStorage.setItem('stylist.tab.v1',t)}catch(e){}}
-$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){showTab(b.dataset.tab);if(b.dataset.tab==='brand')showView('brand');if(b.dataset.tab==='motion')showView('mot')}};
+let PTAB='style';try{PTAB=localStorage.getItem('stylist.tab.v1')||'style'}catch(e){}
+function showTab(t){const br=!$('vBrand').hidden;PTAB=t;document.querySelectorAll('#ptabs button').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  document.querySelectorAll('.ctl .grp').forEach(g=>g.hidden=g.dataset.tab!==(br?'brand':t));$('ptabs').hidden=br;try{renderIcons()}catch(e){}document.querySelector('.ctl').scrollTop=0;try{localStorage.setItem('stylist.tab.v1',t)}catch(e){}}
+$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)};
 $('ptabs').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const bs=[...$('ptabs').children],i=bs.findIndex(b=>b.dataset.tab===PTAB);
   const n=e.key==='Home'?0:e.key==='End'?bs.length-1:(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;showTab(bs[n].dataset.tab);bs[n].focus()};
-showTab(document.querySelector(`#ptabs [data-tab="${PTAB}"]`)?PTAB:'col');
+showTab(document.querySelector(`#ptabs [data-tab="${PTAB}"]`)?PTAB:'style');
 // =================== the library lens: captions + what each library can't do. Settings never change. ===================
 const LIBN={css:'CSS',tw:'Tailwind',shadcn:'shadcn',radix:'Radix'};
 function lensText(key){const L=APP.target,r=radiusScale(),u=unitOf(),h=hOf(),k=key.slice(2);
@@ -48,7 +48,7 @@ trIn.closest('.grp').addEventListener('change',e=>{const x=e.target;if(x.dataset
 function renderFocus(){const f=effFocus();
   document.querySelectorAll('#fShape button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f.shape));
   [['fW','w'],['fOff','off'],['fStr','str']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=f[k]});
-  const col=derive(mode).focus,ring=f.shape==='ring'?`box-shadow:0 0 0 ${f.off}px #f3f4f6,0 0 0 ${f.off+f.w}px ${col}`:`outline:${f.w}px solid ${col};outline-offset:${f.off}px`;
+  const c=derive(mode),col=c.focus,ring=f.shape==='ring'?`box-shadow:0 0 0 ${f.off}px ${c.surface},0 0 0 ${f.off+f.w}px ${col}`:`outline:${f.w}px solid ${col};outline-offset:${f.off}px`;
   $('fdemo').innerHTML=`<span class="b" style="${ring}">Focused</span><span class="i" style="${ring}">Field</span>`}
 $('fShape').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.focus={...focusOf(),shape:b.dataset.v};apply()}};
 [['fW','w',1,6],['fOff','off',0,6],['fStr','str',10,100]].forEach(([id,k,lo,hi])=>{$(id).oninput=e=>{const v=Math.round(+e.target.value);if(!isFinite(v))return;S.focus={...focusOf(),[k]:Math.max(lo,Math.min(hi,v))};apply()};$(id).onchange=()=>{$(id).value=focusOf()[k]}});
@@ -56,9 +56,9 @@ $('fShape').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.
 function renderHeightGuides(){const el=$('kHeights');if(!el)return;const hp=effHpx(),chev=iconSVG('chevron');
   const row=(k,inner,lab)=>`<div class="k-hcard"><div class="k-hrow smp" style="--ctl:var(--ctl-${k})">${inner}</div><div class="k-hlab">${lab}</div></div>`;
   const set=`<button class="k-btn pri">Save changes</button><button class="k-btn">Cancel</button><input class="k-input" placeholder="Search projects"><span class="k-sel"><select class="k-input"><option>Choose a plan</option></select>${chev}</span><div class="k-seg"><button aria-pressed="true">B</button><button aria-pressed="false">I</button><button aria-pressed="false">U</button></div>`;
-  el.innerHTML=`<h3>Heights</h3><p>One height per size. Every control at that size uses it, so a button and a field next to each other always line up.</p>`+
+  el.innerHTML=`<h3>Heights</h3>`+
     HK.map(k=>row(k,set,`${k} · ${hp[k]}px · ${LIBN[APP.target]}: ${lensText('h-'+k)}`)).join('')+
-    `<h3 style="margin-top:var(--space-6)">In a row</h3><p>A form row at md. The guides mark the md height, so a custom control that doesn’t fit shows at a glance. The field shows the focus style.</p>`+
+    `<h3 style="margin-top:var(--space-6)">In a row</h3>`+
     row('md',`<input class="k-input is-focus" placeholder="Project name"><span class="k-sel"><select class="k-input"><option>Choose a plan</option></select>${chev}</span><button class="k-btn pri">Create project</button>`,`Input · Select · Button · ${hp.md}px`)}
 // ---- icons tab ----
 const IC_GROUPS=[['Navigation',['home','menu','search','arrange','more']],['Actions',['plus','edit','trash','copy','download']],['Status',['ok','alert','info','error','loader']],['Files',['file','page','folder','folder-open','image']],['Arrows',['left','right','up','down','chevron']]];
@@ -66,7 +66,7 @@ $('icWeight').innerHTML=PH_W.map(w=>`<button data-v="${w}"><svg class="ic ic-fl"
 function renderIcons(){const ic=iconOf(),set=ICON_SETS[ic.set];
   document.querySelectorAll('#icSet button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ic.set));
   document.querySelectorAll('#icWeight button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ic.weight));
-  document.querySelectorAll('[data-ic]').forEach(g=>{const k=g.dataset.ic;g.hidden=g.dataset.tab!==document.querySelector('#ptabs [aria-selected="true"]')?.dataset.tab||(k==='stroke'?ic.set==='phosphor':ic.set!=='phosphor')});
+  document.querySelectorAll('[data-ic]').forEach(g=>{const k=g.dataset.ic;g.hidden=!$('vBrand').hidden||g.dataset.tab!==PTAB||(k==='stroke'?ic.set==='phosphor':ic.set!=='phosphor')});
   if(document.activeElement!==$('icStroke'))$('icStroke').value=ic.stroke;
   $('icStrip').style.setProperty('--icon-stroke',ic.stroke);
   $('icStrip').innerHTML=IC_GROUPS.map(([g,rs])=>`<div><span>${g}</span>${rs.map(r=>iconSVG(r)).join('')}</div>`).join('');
@@ -75,7 +75,7 @@ $('icSet').onclick=e=>{const b=e.target.closest('button');if(b){S.icons={...icon
 $('icWeight').onclick=e=>{const b=e.target.closest('button');if(b){S.icons={...iconOf(),weight:b.dataset.v};apply()}};
 $('icStroke').oninput=e=>{S.icons={...iconOf(),stroke:+e.target.value};apply()};
 // =================== Brand: the app's logo, mark and favicon (SVG). App data, not style: kept in APP, shipped in the package. ===================
-const BR_SLOTS=[['logo','Logo','Full logo, for headers',['light','dark']],['favicon','Favicon','Browser tabs',['light','dark']]];
+const BR_SLOTS=[['logo','Logo',['light','dark']],['favicon','Favicon',['light','dark']]];
 const brFile=(k,v)=>`${k}${v==='dark'?'-dark':''}.svg`;
 const svgSrc=t=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t); // shown through <img>, so scripts inside an SVG never run
 const relLum=(r,g,b)=>{const f=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};

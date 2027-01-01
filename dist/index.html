@@ -326,7 +326,7 @@
   --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
   --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
   --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
-  --focus: oklch(0.641 0.008 75);
+  --focus: color-mix(in oklab, oklch(0.270 0.008 75) 50%, transparent);
   --font-ui: "Inter", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --radius-xs: 2px;
@@ -373,7 +373,7 @@
   --control-md: 30px;
   --control-lg: 32px;
   --focus-width: 2px;
-  --focus-offset: 1px;
+  --focus-offset: 2px;
   --focus-ring: 0 0 #0000;
   --focus-outline: var(--focus-width) solid var(--focus);
 }
@@ -697,7 +697,7 @@
     --shadow-raised: 0 1px 2px oklch(0.080 0.010 75 / 0.156), 0 4px 11px oklch(0.080 0.010 75 / 0.195);
     --shadow-floating: 0 1.5px 2.9px oklch(0.080 0.010 75 / 0.156), 0 7.7px 20.8px oklch(0.080 0.010 75 / 0.304);
     --shadow-overlay: 0 2px 4px oklch(0.080 0.010 75 / 0.156), 0 12px 32px oklch(0.080 0.010 75 / 0.429);
-    --focus: oklch(0.502 0.008 75);
+    --focus: color-mix(in oklab, oklch(0.935 0.008 75) 50%, transparent);
   }
 }
 
@@ -1027,7 +1027,7 @@
     --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
     --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
     --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
-    --focus: oklch(0.641 0.008 75);
+    --focus: color-mix(in oklab, oklch(0.270 0.008 75) 50%, transparent);
   }
   :root:not([data-theme="light"]) [data-theme="inverse"] { color-scheme: light; }
 }
@@ -1349,7 +1349,7 @@
   --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
   --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
   --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
-  --focus: oklch(0.641 0.008 75);
+  --focus: color-mix(in oklab, oklch(0.270 0.008 75) 50%, transparent);
 }
 :root[data-theme="dark"] [data-theme="inverse"] { color-scheme: light; }
 
@@ -1671,7 +1671,7 @@
   --shadow-raised: 0 1px 2px oklch(0.080 0.010 75 / 0.156), 0 4px 11px oklch(0.080 0.010 75 / 0.195);
   --shadow-floating: 0 1.5px 2.9px oklch(0.080 0.010 75 / 0.156), 0 7.7px 20.8px oklch(0.080 0.010 75 / 0.304);
   --shadow-overlay: 0 2px 4px oklch(0.080 0.010 75 / 0.156), 0 12px 32px oklch(0.080 0.010 75 / 0.429);
-  --focus: oklch(0.502 0.008 75);
+  --focus: color-mix(in oklab, oklch(0.935 0.008 75) 50%, transparent);
 }
 
 /* Motion · springs as CSS easing curves. Enter: transition: transform var(--motion-moderate) var(--ease-moderate). Exit: var(--motion-moderate-exit) var(--ease-exit).
@@ -1822,6 +1822,10 @@
 .btn.pri{background:var(--button-area-main-action-enabled);border-color:transparent;color:var(--button-copy-main-action-enabled)}
 .btn.pri:hover{background:var(--button-area-main-action-hovered)}
 .btn.pri:active{background:var(--button-area-main-action-selected)}
+/* a main action with more behind it: the action, then a caret that opens the menu */
+.split{display:flex;gap:1px}.split>.btn:first-child{border-top-right-radius:0;border-bottom-right-radius:0}.split>.btn+.btn{width:var(--control-md);padding:0;border-top-left-radius:0;border-bottom-left-radius:0}
+.split>.btn svg{width:var(--chrome-icon-xs);height:var(--chrome-icon-xs)}
+.split>.btn:focus-visible{position:relative;z-index:1} /* its ring isn't covered by the other half */
 .btn.danger{background:var(--button-area-destructive-enabled);border-color:transparent;color:var(--button-copy-destructive-enabled)}
 .btn.danger:hover{background:var(--button-area-destructive-hovered)}
 .btn.danger:active{background:var(--button-area-destructive-selected)}
@@ -1903,7 +1907,6 @@ aside{background:var(--chrome-background);display:flex;flex-direction:column;min
 .fup svg{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:none;stroke:currentColor;stroke-width:1.4}
 input[type=range]{width:100%;margin:0;accent-color:var(--chrome-accent-border)}
 .hue{height:var(--chrome-icon-xs);border-radius:var(--radius-md);margin-bottom:var(--space-3);background:linear-gradient(90deg,oklch(.6 .17 0),oklch(.6 .17 60),oklch(.6 .17 120),oklch(.6 .17 180),oklch(.6 .17 240),oklch(.6 .17 300),oklch(.6 .17 360))}
-.warm{height:var(--chrome-icon-xs);border-radius:var(--radius-md);margin-bottom:var(--space-3);background:linear-gradient(90deg,oklch(.9 .03 250),oklch(.9 0 0),oklch(.9 .03 75))}
 .swatches{display:grid;justify-content:space-between;margin-top:var(--space-1)}
 .chips{display:flex;flex-wrap:wrap}
 .swatches button{border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px var(--edge)}
@@ -1993,8 +1996,7 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .wtiles button:hover{color:var(--chrome-text)}
 .wtiles button[aria-pressed="true"]{color:var(--chrome-text)}
 .wtiles svg{width:var(--chrome-icon-lg);height:var(--chrome-icon-lg)}
-.bgrp{padding:var(--space-1) 0 var(--space-6)}
-.bgrp+.bgrp{border-top:1px solid var(--chrome-gray-3);padding-top:var(--space-6)}
+.bgrp{padding-top:var(--space-12)}.bgrp:first-child{padding-top:var(--space-4)}.grp .bgrp h2{margin-bottom:var(--space-4)}
 .rdot{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:var(--space-8);height:var(--space-8);flex:none;border-radius:50%;background:var(--chrome-gray-3);cursor:pointer;margin-left:var(--space-3)}
 .rdot::after{content:"";width:var(--space-3);height:var(--space-3);border-radius:50%;background:var(--chrome-accent)}
 .rdot:hover{background:var(--chrome-gray-4)}.rdot:focus-visible{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:var(--chrome-focus-offset)}
@@ -2004,9 +2006,11 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .rdot{margin-block:calc(var(--space-2) * -1);vertical-align:middle}.mrow>span>b,.hf>:first-child{white-space:nowrap}
 .grp h2 .rdot{margin:calc(var(--space-2) * -1) auto calc(var(--space-2) * -1) var(--space-3)}
 .bbtn .rdot{margin:0 var(--space-2) 0 0}
-#rtip{position:fixed;z-index:1000;pointer-events:none;color:var(--chrome-text);padding:var(--space-3) var(--space-4);font:var(--text-base)/1.35 var(--chrome-sans);max-width:260px}
+/* a question mark beside a title: its explanation shows in the tip, on hover and on keyboard focus */
+.hlp{display:grid;place-items:center;flex:none;width:var(--control-xs);height:var(--control-xs);margin:calc(var(--space-2) * -1) 0 calc(var(--space-2) * -1) var(--space-1);padding:0;border:0;border-radius:var(--radius-md);background:none;color:var(--chrome-text-subdued);cursor:help}.hlp:hover{background:var(--ghost-area-neutral-hovered);color:var(--chrome-text)}
+.hlp svg{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm)}.grp h2:has(.hlp){justify-content:flex-start}
+#rtip{position:fixed;z-index:1000;pointer-events:none;color:var(--chrome-text);padding:var(--space-3) var(--space-4);font:var(--text-base)/1.35 var(--chrome-sans);max-width:260px;white-space:pre-line}
 #rtip[hidden]{display:none}.bbtn .th .emp{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:none;stroke:var(--chrome-gray-8);stroke-width:1.3}
-.bmain{padding-bottom:var(--space-6)}.bgrp>b{display:block;font-weight:var(--chrome-medium);font-size:var(--text-base)}
 .bgrp>small{display:block;color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption);margin:1px 0 var(--space-4)}
 .bslot{display:grid;grid-template-columns:var(--label-w) 1fr;gap:var(--space-4);align-items:center;margin-top:var(--space-3)}
 .bslot>span{font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued)}
@@ -2029,24 +2033,20 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .btn{flex:1}
 /* Send to agent with nothing to send (a loaded app, unchanged): still focusable, so its hover text and a click can say why */
 .btn.pri.idle,.btn.pri.idle:hover{background:var(--chrome-gray-4);border-color:var(--chrome-gray-4);color:var(--chrome-text-subdued);cursor:default}
-main{overflow:auto;min-width:0;background:var(--mainbg,var(--chrome-surface));transition:background var(--motion-moderate) var(--ease-moderate)}
-.mh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-6);padding:var(--space-4) var(--space-8);background:var(--mainbg,var(--chrome-surface))}
-.mh .t{font-weight:var(--chrome-medium)}
+.split>.idle+.btn{background:var(--chrome-gray-4);color:var(--chrome-text)}.split>.idle+.btn:hover{background:var(--chrome-gray-5)}
+main{overflow:auto;min-width:0;background:var(--mainbg,var(--chrome-background));transition:background var(--motion-moderate) var(--ease-moderate)}
+/* the canvas background and light/dark, in the heading bar before Send */
+.canv{display:flex;align-items:center;gap:var(--space-4);margin-right:var(--space-6)}
 
 /* the views' top row sits on the preview background, which the user picks: its ink follows that background (.dk when it's
    dark), not the interface's mode */
-main{--ink:0 0 0;--lift:rgb(255 255 255 / .85)}
-main.dk{--ink:255 255 255;--lift:rgb(255 255 255 / .18)}
-.bgpick{display:flex;align-items:center;margin-right:var(--space-3);font-size:var(--chrome-size-caption);color:rgb(var(--ink) / .65)}
-.bgpick button,.bgpick label{border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgb(var(--ink) / .2);position:relative;overflow:hidden;display:block}
+main{--ink:0 0 0}
+main.dk{--ink:255 255 255}
+.bgpick{display:flex;align-items:center;font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued)}
+.bgpick button,.bgpick label{border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px var(--edge);position:relative;overflow:hidden;display:block}
 .bgpick label{background:conic-gradient(#e66,#ec6,#6c6,#6ce,#66e,#e6e,#e66)}
 .bgpick label.set{background:var(--bgc)}
 .bgpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.mh .note{color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption)}
-.mh .sp{flex:1}
-.mh .segs{width:180px;background:rgb(var(--ink) / .06)}
-.mh .segs button{color:rgb(var(--ink) / .65)}
-.mh .segs button[aria-pressed="true"]{background:var(--lift);color:rgb(var(--ink) / .9);box-shadow:var(--chrome-shadow-raised)}
 .frames{padding:var(--space-8) var(--space-12) var(--space-12);display:grid;gap:var(--space-8);grid-template-columns:repeat(2,minmax(0,1fr))}
 .frame{display:grid;gap:var(--space-3);min-width:0}
 .frame.wide{grid-column:1/-1}
@@ -2064,8 +2064,7 @@ main.dk{--ink:255 255 255;--lift:rgb(255 255 255 / .18)}
 .tb-l .logo{display:flex;color:var(--chrome-text-subdued)}.tb-l .logo svg{width:auto;height:var(--chrome-icon-lg)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tb-r{display:flex;justify-content:flex-end;align-items:center}
-.tbb{flex:none;gap:var(--space-3)}
-.tbb .chev,.appbtn .chev{width:var(--chrome-icon-xs);height:var(--chrome-icon-xs);fill:none;stroke:currentColor;stroke-width:1.4}
+.appbtn .chev{width:var(--chrome-icon-xs);height:var(--chrome-icon-xs);fill:none;stroke:currentColor;stroke-width:1.4}
 .appbtn{display:flex;align-items:center;text-align:left}.appbtn .an{display:grid;line-height:1.15;min-width:0}
 .appbtn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appdd .applist{right:auto;width:var(--panel-w);padding:var(--space-3)}
@@ -2079,7 +2078,7 @@ main.dk{--ink:255 255 255;--lift:rgb(255 255 255 / .18)}
 .applist .dest button[aria-checked="true"]::before{content:"";position:absolute;left:var(--space-6);top:var(--space-6);width:var(--space-2);height:var(--space-4);border:solid var(--chrome-accent-border);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .amlist [hidden]{display:none!important}
 /* ---------- start screen: no app loaded ---------- */
-body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.noapp #copy{display:none!important}
+body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.noapp .canv{display:none!important}
 .tb-what{display:none;font-size:var(--text-base);color:var(--chrome-text-subdued);text-decoration:none}.tb-what:hover{color:var(--chrome-text)}.start{grid-column:1/-1;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(var(--space-12)*2) var(--space-12);font-size:var(--text-base)}
 .start.drag{box-shadow:inset 0 0 0 3px var(--chrome-accent-border)}
 .start h2,.start h3,.start p{margin:0}
@@ -2120,17 +2119,16 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 /* one control height across the interface: 30px */
 .topbar{border-bottom:0}
 /* panel icon tabs: no grey tray, square tabs */
-.ptabs{background:none;padding:0;gap:0;margin:var(--space-3) var(--space-8) 0}
+.sect{flex:none;margin:var(--space-4) var(--space-4) 0}
+.ptabs{background:none;padding:0;gap:0;margin:calc(var(--space-6) + var(--space-1)) var(--space-8) 0}.ptabs[hidden]{display:none}
 .ptabs button{flex:0 0 auto;width:var(--control-sm);height:var(--control-sm)}
 .ptabs{justify-content:space-between}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--edge)}
 .ptabs svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
 /* view tabs: as tall as the buttons */
-.mh .segs.views button{padding:0 var(--space-6)}
 /* swatches: smaller */
 .swatches{grid-template-columns:repeat(9,var(--chrome-swatch));row-gap:var(--space-4)}
 .swatches button{width:var(--chrome-swatch);height:var(--chrome-swatch)}
 .swatches button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 3px var(--chrome-accent-border)}
-.swatches button.linked[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 3px var(--chrome-gray-8)}
 /* Support from neutrals: the shades it uses, under the switch */
 .supn{display:flex;gap:var(--space-3);margin-top:var(--space-4)}
 .supn[hidden]{display:none}
@@ -2141,9 +2139,6 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 #swatches{grid-template-columns:var(--chrome-swatch) 1px repeat(9,var(--chrome-swatch))}
 #swatches .blk{grid-row:1/3;align-self:center}
 #swatches .sep{grid-row:1/3;align-self:stretch;width:1px;background:var(--chrome-gray-4)}
-/* with black chosen, Muted–Vivid's track shows its range: the lightest grey that still carries the text, to black */
-aside input[type=range].blk::-webkit-slider-runnable-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
-aside input[type=range].blk::-moz-range-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
 /* chips → small buttons, like the interface's buttons */
 .chips{gap:var(--space-2)}
 .chips button{height:var(--control-sm);padding:0 var(--space-4);font-size:var(--chrome-size-caption)}
@@ -2152,8 +2147,8 @@ aside input[type=range].blk::-moz-range-track{background:var(--trk);box-shadow:i
 .modebtn svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
 .modebtn .i-moon,.modebtn.dark .i-sun{display:none}
 .modebtn.dark .i-moon{display:block}
-.mh .modebtn{background:var(--lift);border-color:rgb(var(--ink) / .14);color:rgb(var(--ink) / .9)}
-.mh .modebtn:hover{background:rgb(var(--ink) / .1)}
+.canv .modebtn{border-color:transparent;background:none}
+.canv .modebtn:hover{background:var(--ghost-area-neutral-hovered)}
 /* top bar: same background as the panel; the app button sits next to Stylist's name */
 .topbar{display:flex;align-items:center;gap:0;background:var(--chrome-background)}
 .tb-l{flex:none}
@@ -2164,6 +2159,10 @@ aside input[type=range]::-webkit-slider-runnable-track{height:var(--space-2);bor
 aside input[type=range]::-moz-range-track{height:var(--space-2);border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
 aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--space-8);height:var(--space-8);margin-top:calc(var(--space-3) * -1);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
 aside input[type=range]::-moz-range-thumb{width:var(--space-8);height:var(--space-8);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
+/* a slider whose track shows its colours: Neutrals from cool to warm; with black chosen, Muted–Vivid from the lightest grey that still carries the text to black */
+#warm{--trk:linear-gradient(90deg,oklch(.84 .06 250),oklch(.84 0 0),oklch(.84 .06 75))}
+aside input[type=range]:is(.trk,.blk)::-webkit-slider-runnable-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
+aside input[type=range]:is(.trk,.blk)::-moz-range-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
 aside input[type=range]:focus-visible{outline:none}
 aside input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 4px var(--chrome-focus)}
 aside input[type=range]:disabled{cursor:not-allowed;opacity:var(--opacity-disabled)}
@@ -2178,10 +2177,7 @@ body:not(.noapp)>.topbar .tb-l{display:flex;align-items:center;gap:var(--space-4
 body:not(.noapp)>aside{position:fixed;left:0;top:var(--bar-h);bottom:0;width:var(--panel-w);z-index:20}
 body:not(.noapp)>main{position:fixed;top:var(--bar-h);left:var(--panel-w);right:0;bottom:0}
 .tb-r{margin-left:auto;gap:var(--space-3)}
-body:not(.noapp) .mh{padding:var(--space-8) var(--space-12) var(--space-4)}
 /* a narrow window: the view tabs scroll sideways, Background and the mode button stay on the row */
-.mh .views{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.mh .views::-webkit-scrollbar{display:none}.mh .views button{flex:none}
-.mh .sp{min-width:var(--space-4)}.mh .bgpick,.mh .modebtn{flex:none}
 /* the app menu */
 .appdd{min-width:0}
 .appbtn{height:var(--control-md);max-width:260px;gap:var(--space-4);padding:0 var(--space-4);background:var(--chrome-hover);color:var(--ghost-copy-neutral-enabled)}
@@ -2200,7 +2196,7 @@ body:not(.noapp) .mh{padding:var(--space-8) var(--space-12) var(--space-4)}
 /* preview background swatches: the size of the panel's colour swatches */
 .bgpick{gap:var(--space-4)}
 .bgpick button,.bgpick label{width:var(--chrome-swatch);height:var(--chrome-swatch)}
-.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgb(var(--ink) / .2),0 0 0 2px var(--mainbg,var(--chrome-surface)),0 0 0 3px rgb(var(--ink) / .85)}
+.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--edge),0 0 0 2px var(--chrome-background),0 0 0 3px var(--chrome-text)}
 
 /* ---------- start screen, in the editor's look: white ground, floating cards, 30px controls ---------- */
 body.noapp{display:block;background:var(--chrome-background)}
@@ -2247,7 +2243,13 @@ body.noapp>.start{height:100%;padding:calc(var(--space-12)*3) var(--space-12) ca
 .pv svg{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .pv kbd{font:500 10px var(--font-mono);color:var(--copy-neutral-subdued)}
 .pv .scrim{position:absolute;inset:0;background:var(--scrim-area-neutral-enabled)}/* ---------- view switch + export (chrome) ---------- */
-.mh .views{width:auto}
+/* titles on the canvas, the same in Theme and Brand: a section, then a part of it */
+.vh2,.brv>h2{margin:0;font:var(--chrome-strong) var(--chrome-size-heading)/1.3 var(--chrome-sans);letter-spacing:var(--chrome-tracking);color:rgb(var(--ink) / .9)}
+.vh2{padding:calc(var(--space-16)*2) var(--space-12) 0}#vComp>.vh2{padding-top:var(--space-8)}
+/* flat (1 Jan 2027, gab): the canvas has no cards of its own; only the component samples are. On a ground picked against the
+   mode (dark in light mode, or the other way) its text and lines follow the ground, like the titles */
+main.odd .own,main.odd .mot,main.odd .k-heights{--copy-neutral-awake:rgb(var(--ink) / .9);--copy-neutral-subdued:rgb(var(--ink) / .7);--copy-main-action-awake:rgb(var(--ink) / .9);--border-neutral-soft:rgb(var(--ink) / .2);--chrome-text:rgb(var(--ink) / .9);--chrome-text-subdued:rgb(var(--ink) / .7);--chrome-border:rgb(var(--ink) / .2);--chrome-accent:rgb(var(--ink) / .9);--area-neutral-light:transparent}main.odd .own .k-badge{background:none}
+main .k-heights>h3,main .mot>h3,main .own .blk-h h4{font:var(--chrome-strong) var(--chrome-size-title)/1.3 var(--chrome-sans);letter-spacing:var(--chrome-tracking)}
 .view-pane[hidden]{display:none}
 .xmod{position:fixed;inset:0;z-index:40;display:grid;place-items:center}
 .xmod[hidden]{display:none}
@@ -2349,7 +2351,7 @@ body.noapp>.start{height:100%;padding:calc(var(--space-12)*3) var(--space-12) ca
 textarea.k-input{border-radius:var(--r-md)}
 .k-input::placeholder{color:var(--copy-neutral-subdued)}
 .k-input:hover{border-color:var(--field-border-neutral-hovered)}
-.k-input:focus,.k-input.is-focus{border-color:var(--button-area-main-action-enabled);outline:var(--focus-outline);outline-offset:var(--focus-offset);box-shadow:var(--focus-ring)}
+.k-input:focus,.k-input.is-focus{outline:var(--focus-outline);outline-offset:var(--focus-offset);box-shadow:var(--focus-ring)}
 .k-input.err{border-color:var(--field-border-destructive-enabled)}
 .k-input:disabled{opacity:var(--opacity-disabled);cursor:not-allowed}
 textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(var(--u,4px)*2.5);resize:vertical;line-height:1.45}
@@ -2447,15 +2449,14 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-heights{display:grid;gap:var(--space-8);padding:var(--space-12) 0 var(--space-12)}
 .k-heights>h3{margin:0;font:var(--chrome-strong) var(--text-base) var(--chrome-sans)}
 .k-heights>p{margin:calc(var(--space-3) * -1) 0 var(--space-1);font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued);max-width:520px}
-.k-hcard{background:var(--area-surface);border-radius:var(--r-xl);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-raised);overflow:hidden}
-.k-hrow{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:calc(var(--u,4px)*2);padding:calc(var(--u,4px)*5.5) calc(var(--u,4px)*4)}
+.k-hrow{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u,4px)*2);padding:calc(var(--u,4px)*3) 0}
 .k-hrow::before,.k-hrow::after{content:"";position:absolute;left:0;right:0;border-top:1px dashed color-mix(in oklab,var(--button-area-main-action-enabled) 55%,transparent);pointer-events:none}
 .k-hrow::before{top:calc(50% - var(--ctl) / 2)}
 .k-hrow::after{top:calc(50% + var(--ctl) / 2 - 1px)}
 .k-hrow>.k-input{width:170px}
 .k-hrow .k-sel .k-input{width:100%}
 .k-hrow .k-sel{width:150px;flex:none}
-.k-hlab{padding:var(--space-4) var(--space-8);border-top:1px solid var(--border-neutral-soft);font:var(--chrome-size-caption) var(--font-mono);color:var(--copy-neutral-subdued)}
+.k-hlab{font:var(--chrome-size-caption) var(--font-mono);color:var(--copy-neutral-subdued)}
 .gal .k-mason{columns:3 300px;column-gap:calc(var(--u,4px)*5)}
 .gal .blk{break-inside:avoid;margin:0 0 calc(var(--u,4px)*5);width:100%;max-width:none;display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--u,4px)*3.5);padding:var(--pad,calc(var(--u,4px)*5))}
 .gal .blk-h{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(var(--u,4px)*3)}
@@ -2526,14 +2527,17 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-canvas .cv-j{fill:var(--area-surface);stroke:var(--button-area-main-action-enabled);stroke-width:1.5}
 .k-menu.ctx{position:absolute;right:14px;top:34px;width:164px}
 /* tokens view */
-.toks{padding:var(--space-2) 0 var(--space-12);display:grid;gap:var(--space-12)}
-.toks .t-card{display:grid;gap:var(--space-6);padding:var(--space-12);max-width:none}
-.toks .t-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-12);align-items:start}
-.toks .t-cols.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.toks{padding:var(--space-2) 0 0;display:grid;gap:calc(var(--space-12)*2)}
+.toks .t-card{display:grid;gap:var(--space-6)}
+.toks .blk-h{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-4)}.toks .blk-h h4{margin:0}.toks .blk-h p{margin:var(--space-2) 0 0;font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued)}
+/* Spacing with Sizes under it, Radius over the rest of the width; both columns end together */
+.toks .t-steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:calc(var(--space-12)*2)}
+.toks .t-steps>div:first-child{display:grid;gap:calc(var(--space-12)*2);grid-template-rows:auto 1fr}
+.toks .t-steps .t-card{align-content:start}.toks .t-steps>.t-card{grid-template-rows:auto 1fr auto}
 .toks .t-sub{font:var(--chrome-strong) var(--chrome-size-caption) var(--chrome-sans);letter-spacing:var(--chrome-tracking);text-transform:none;color:var(--chrome-text-subdued);margin-top:var(--space-2)}
 .toks code{font:var(--chrome-size-small) var(--font-mono);color:var(--copy-neutral-subdued)}
 .toks .t-fams{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6)}
-.toks .t-fams>div{background:var(--area-page);border-radius:var(--r-lg);padding:var(--space-8);display:grid;gap:var(--space-1)}
+.toks .t-fams>div{display:grid;gap:var(--space-1)}
 .toks .t-aa{font-size:calc(var(--chrome-size-display) * 1.5);line-height:1.1;font-weight:500}
 .toks .t-fams b{font-weight:var(--chrome-strong)}
 .toks .t-fams small{font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued)}
@@ -2546,14 +2550,14 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .toks .t-ts{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toks .t-sps{display:grid;gap:var(--space-4)}
 .toks .t-trs{display:grid}
-.toks .t-tr{display:grid;grid-template-columns:170px 1fr auto;gap:var(--space-8);align-items:baseline;padding:var(--space-4) 0;border-top:1px solid var(--border-neutral-soft)}
+.toks .t-tr{display:grid;grid-template-columns:170px 1fr;gap:var(--space-8);align-items:baseline;padding:var(--space-4) 0;border-top:1px solid var(--border-neutral-soft)}
 .toks .t-tr:first-child{border-top:0}
 .toks .t-sp{display:grid;grid-template-columns:var(--label-w) calc(var(--space-12)*2) 1fr;align-items:center;gap:var(--space-4)}
 .toks .t-sp small,.toks .t-rd small,.toks .t-sz small{font:var(--chrome-size-small) var(--font-mono);color:var(--copy-neutral-subdued)}
 .toks .t-bar{height:var(--space-6);background:var(--button-area-main-action-enabled);border-radius:var(--radius-xs);opacity:.85}
-.toks .t-rds{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:var(--space-8)}
-.toks .t-rd{display:grid;gap:var(--space-1);justify-items:start}
-.toks .t-rd span{width:56px;height:56px;background:var(--area-main-action-soft);border:1.5px solid var(--button-area-main-action-enabled);border-top-left-radius:inherit;margin-bottom:var(--space-3)}
+.toks .t-rds{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--space-8);align-content:space-between}
+.toks .t-rd{display:grid;align-content:start;gap:var(--space-1);justify-items:start}
+.toks .t-rd span{width:72px;height:72px;background:var(--area-main-action-soft);border:1.5px solid var(--button-area-main-action-enabled);border-top-left-radius:inherit;margin-bottom:var(--space-3)}
 .toks .t-szs{display:grid;gap:var(--space-8)}
 .toks .t-sz{display:grid;grid-template-columns:132px 1fr;grid-template-rows:auto auto;column-gap:var(--space-6);align-items:center}
 .toks .t-szv{grid-row:1/3;background:var(--area-main-action-soft);border:1.5px solid var(--button-area-main-action-enabled);border-radius:var(--r-sm);justify-self:start}
@@ -2563,10 +2567,10 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .toks .t-gap{grid-row:1/3;justify-self:start;display:flex;background:repeating-linear-gradient(45deg,var(--area-main-action-soft) 0 3px,transparent 3px 6px)}
 .toks .t-gap i{width:42px;height:var(--control-sm);background:var(--area-surface);border-radius:var(--r-md);box-shadow:0 0 0 1.5px var(--button-area-main-action-enabled)}
 .toks .t-sz small{align-self:start}
-@media (max-width:1100px){.toks .t-cols,.toks .t-cols.three{grid-template-columns:1fr}}
+@media (max-width:1100px){.toks .t-steps{grid-template-columns:1fr}}
 
 .toks .t-scls{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-12)}
-.toks .t-scl{display:grid;gap:var(--space-3)}
+.toks .t-scl{display:grid;gap:var(--space-3);align-content:start}
 .toks .t-strip{display:grid;grid-template-columns:64px repeat(12,1fr);gap:var(--space-2);align-items:center}
 .toks .t-strip.t-ui{grid-template-columns:104px repeat(7,1fr)}.toks .t-strip.t-cmp{grid-template-columns:104px repeat(4,1fr)}.toks .t-ui+.t-ui.t-uh{margin-top:var(--space-4)}
 .toks .t-sn{font-size:var(--chrome-size-caption);font-weight:var(--chrome-medium)}
@@ -2575,10 +2579,10 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .toks .t-st{height:var(--control-md);border-radius:var(--r-sm);box-shadow:inset 0 0 0 1px rgba(127,127,127,.18)}
 /* ---- Motion view ---- */
 /* the Motion view is Stylist's own (chrome tokens); only the demos (.m-play, a .pv sample) take the user's style */
-.mot{--slowmo:1;--motion-move:1;display:grid;gap:var(--space-12);padding:var(--space-2) 0 var(--space-12);color:var(--chrome-text);font-family:var(--chrome-sans)}
+.mot{--slowmo:1;--motion-move:1;display:grid;gap:var(--space-12);padding:var(--space-2) 0 0;color:var(--chrome-text);font-family:var(--chrome-sans)}
 .mot .m-play{color:var(--copy-neutral-awake);font-family:var(--font-ui);background:none;padding:0;border:0;box-shadow:none;outline:0;border-radius:0;min-height:0;overflow:visible}
 .mot .m-bar .btn{flex:none}
-.mot h3{margin:0 0 calc(var(--space-4) * -1);font:var(--chrome-strong) var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);text-transform:none;color:var(--chrome-text)}
+.mot h3{margin:var(--space-12) 0 calc(var(--space-4) * -1);color:var(--chrome-text)}.mot .m-bar+h3{margin-top:0}
 .mot .m-bar{display:flex;gap:var(--space-8);align-items:center;flex-wrap:wrap}
 .mot .m-bar .sp{flex:1}
 /* flat (16 Dec, gab): no card, shadow or corners around sections or demos */
@@ -2592,7 +2596,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .mot .m-cv code{font:var(--chrome-size-small) var(--chrome-mono);color:var(--chrome-text-subdued)}
 .mot .m-demo.wide{grid-column:1/-1}
 .mot .m-demos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--space-8);align-items:start}
-.mot .m-demo>b{display:block;font:var(--chrome-strong) var(--text-base) var(--chrome-sans)}.mot .m-demo>small{display:block;color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption);margin-bottom:var(--space-8)}
+.mot .m-demo>b{display:block;margin-bottom:var(--space-6);font:var(--chrome-strong) var(--text-base) var(--chrome-sans)}
 /* fluid hover list */
 .mot .m-list{position:relative;display:grid;gap:calc(1 * var(--u));margin:0 calc(var(--u,4px)*-2)}
 .mot .m-list .it{position:relative;z-index:1;padding:calc(4 * var(--u)) calc(var(--u,4px)*2);border-radius:var(--r-md);font-size:calc(var(--fs) - 1px);cursor:default}
@@ -2616,7 +2620,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
   transition:opacity calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit),transform calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-dd.on{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
 .mot .m-dd div{padding:calc(var(--u,4px)*2) calc(4 * var(--u));border-radius:var(--r-md);font-size:calc(var(--fs) - 1px)}.mot .m-dd div:hover{background:var(--menu-item-area-neutral-hovered)}
-.mot .m-stage{position:relative;height:360px;border-radius:var(--radius-lg);background:var(--chrome-background);overflow:hidden;display:grid;place-items:center}
+.mot .m-stage{position:relative;height:360px;border-radius:var(--radius-lg);background:var(--chrome-background);border:1px solid var(--chrome-border);overflow:hidden;display:grid;place-items:center}
 .mot .m-scrim{position:absolute;inset:0;background:var(--scrim-area-neutral-enabled);opacity:0;pointer-events:none;transition:opacity calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit)}
 /* centred whatever its height (its padding follows the user's spacing) */
 .mot .m-dlg{position:absolute;left:50%;top:50%;width:260px;max-width:calc(100% - 32px);translate:-50% -50%;background:var(--overlay-area-neutral-enabled);border-radius:var(--r-xl);box-shadow:var(--shadow-overlay);padding:calc(8 * var(--u));font-size:calc(var(--fs) - 1px);
@@ -2627,7 +2631,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .mot .m-dlg b{display:block;margin-bottom:calc(2 * var(--u))}.mot .m-dlg p{margin:0 0 calc(6 * var(--u));color:var(--copy-neutral-subdued)}
 .mot .chk{display:inline-flex;align-items:center;gap:var(--space-4);font-size:var(--text-base);color:var(--chrome-text-subdued);cursor:pointer}.mot .chk input{margin:0;accent-color:var(--chrome-accent)}
 @media (max-width:1100px){.mot .m-curves{grid-template-columns:1fr}}
-.toks .t-cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-4) var(--space-2)}
+.toks .t-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:var(--space-4) var(--space-2)}
 .toks .t-cc{display:grid;gap:var(--space-1);min-width:0}
 .toks .t-cc .t-st{margin-bottom:var(--space-2)}
 .toks .t-cc b{font-size:var(--chrome-size-small);font-weight:var(--chrome-medium);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2648,14 +2652,14 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-badge.sup{background:var(--area-secondary-action-soft);color:var(--copy-neutral-awake);box-shadow:none}
 .k-glz{width:32px;height:32px;flex:none;border-radius:50%}
 /* the tray keeps a big shadow from falling on the next card */
-.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-12);padding:var(--space-12);background:var(--area-page);border-radius:var(--r-lg);overflow:hidden}
+.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-12)}
 .toks .t-sh{display:grid;gap:var(--space-1);min-width:0}
 .toks .t-sh span{height:72px;border-radius:var(--radius-lg);background:var(--chrome-surface);margin-bottom:var(--space-4)}
 .toks .t-sh b{font-size:var(--text-base);font-weight:var(--chrome-medium)}
 .toks .t-sh small{font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued)}
 
 /* tokens view: "used by" line at the foot of a card */
-.toks .t-use{display:grid;gap:var(--space-2);min-height:calc(var(--space-12)*2);padding-top:var(--space-6);border-top:1px solid var(--border-neutral-soft);font-size:var(--chrome-size-caption)}
+.toks .t-use{display:grid;gap:var(--space-2);min-height:calc(var(--space-16) + var(--space-3));font-size:var(--chrome-size-caption)}
 .toks .t-use code{font:var(--chrome-size-small) var(--font-mono)}
 .toks .t-use .t-ub{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4)}
 .toks .t-use em{font-style:normal;color:var(--copy-neutral-awake)}
@@ -2665,14 +2669,12 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 /* ---------- Brand view ---------- */
 .brv{padding:var(--space-2) 0 var(--space-12);display:grid;gap:var(--space-8)}
 /* a piece of the app's own page, inside one of Stylist's containers */
-.brv .b-mock{background:var(--area-surface)}
-.brv>h3{margin:var(--space-6) 0 0;font:var(--chrome-strong) var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);text-transform:none;color:var(--chrome-text)}
-.brv>h3:first-child{margin-top:0}
+.brv .b-mock{flex:1;background:var(--area-surface);border-radius:var(--r-xl);box-shadow:0 0 0 1px var(--border-neutral-soft);overflow:hidden}
+.brv>h2{margin:calc(var(--space-16) + var(--space-12)) 0 var(--space-2)}.brv>h2:first-child{margin-top:calc(var(--space-2) * -1)}
 .brv>p{margin:calc(var(--space-3) * -1) 0 var(--space-1);font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued);max-width:520px}
 .brv .b-assets{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-8)}
-.brv .b-card{background:var(--area-surface);border-radius:var(--r-xl);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-raised);overflow:hidden}
-.brv .b-stage{height:150px;display:grid;place-items:center;padding:var(--space-12)}
-.brv .b-lab{padding:var(--space-4) var(--space-8);border-top:1px solid var(--border-neutral-soft);font:var(--chrome-size-caption) var(--font-mono);color:var(--copy-neutral-subdued)}
+.brv .b-stage{height:calc(var(--space-16)*3);display:flex;align-items:center}
+.brv .b-lab{font:var(--chrome-size-caption) var(--font-mono);color:var(--copy-neutral-subdued)}
 .brv .b-lab em{font-style:normal;color:var(--copy-main-action-awake);margin-left:var(--space-3)}
 .brv img{display:block;max-width:100%;max-height:100%}
 .brv .ph-mark{width:44px;height:44px;border-radius:var(--r-lg);background:var(--copy-neutral-awake);display:grid;place-items:center}
@@ -2688,12 +2690,10 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .brv .b-hdr .sp{flex:1}
 .brv .b-page{display:flex;align-items:center;gap:calc(var(--u,4px)*3.5);padding:calc(var(--u,4px)*5.5) var(--space-8)}
 .brv .b-page h4{margin:0;font-size:calc(var(--fs) + 6px);font-weight:600}
-.brv .b-sign{display:grid;justify-items:center;padding:var(--space-12)}
 .brv .b-sign .k-card{width:320px;max-width:none;justify-items:stretch}
 .brv .b-sign h4{text-align:center;margin:var(--space-2) 0 var(--space-3)}
-.brv .b-sign .mk{justify-self:center}.b-rows{display:grid}
-.b-row{display:grid;grid-template-columns:170px 1fr;gap:var(--space-12);align-items:center;padding:var(--space-8)}
-.b-row+.b-row{border-top:1px solid var(--border-neutral-soft)}
+.brv .b-sign .mk{justify-self:center}.b-rows{display:grid;gap:calc(var(--space-12)*2)}
+.b-row{display:grid;grid-template-columns:170px 1fr;gap:var(--space-12);align-items:start}
 .b-rl b{display:block;font:var(--chrome-strong) var(--text-base) var(--font-ui);color:var(--copy-neutral-awake)}.b-rl small{display:block;margin-top:var(--space-1);font-size:var(--chrome-size-caption);line-height:1.4;color:var(--copy-neutral-subdued)}
 .b-rv{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-12)}
 .b-rv figure{margin:0;display:grid;justify-items:center;gap:var(--space-3)}
@@ -2714,8 +2714,8 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .brv .b-sizes span{display:grid;place-items:center;border-radius:var(--radius-sm);box-shadow:inset 0 0 0 1px var(--border-neutral-soft);background:repeating-conic-gradient(var(--area-page) 0 25%,var(--area-surface) 0 50%) 0 0/8px 8px}
 
 /* ---------- Custom view: the app's own layer ---------- */
-.cus{padding:var(--space-2) 0 var(--space-12);display:grid;gap:var(--space-12)}
-.cus .c-card{display:grid;gap:var(--space-6);padding:var(--space-12);max-width:none}
+.cus{padding:var(--space-2) 0 var(--space-12);display:grid;gap:calc(var(--space-12)*2)}
+.cus .c-card{display:grid;gap:var(--space-6)}
 .cus .c-card>.blk-h p{max-width:640px}
 .cus code{font:var(--chrome-size-caption) var(--font-mono);color:var(--copy-neutral-awake)}.cus .c-tok{display:grid;grid-template-columns:minmax(130px,1fr) 44px 44px minmax(220px,1.6fr) auto;gap:0 var(--space-6);align-items:center;padding:var(--space-4) 0;border-top:1px solid var(--border-neutral-soft)}
 .cus .c-tok.head{border-top:0;font:var(--chrome-medium) var(--chrome-size-caption) var(--chrome-sans);color:var(--chrome-text-subdued)}
@@ -2939,13 +2939,19 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
   </div>
     <p class="brchip" id="appBranch" hidden><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></svg><code id="appBranchNm"></code><span class="br-st" id="appBranchSt">Not merged</span><a id="appBranchPr" target="_blank" rel="noopener" hidden></a></p></div>
   <div class="tb-r"><a class="tb-what" href="https://github.com/g-ab/stylist#readme" target="_blank" rel="noopener">What is Stylist?</a><button class="modebtn tb-mode" id="stMode" type="button" aria-label="Switch to dark" title="Switch to dark"><svg class="ph i-sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg><svg class="ph i-moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg></button>
-    <div class="amenu"><button class="btn tbb" id="amBtn" aria-haspopup="menu" aria-expanded="false">Export…<svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button>
+    <div class="canv">
+    <div class="bgpick" id="bgpick" role="group" aria-label="Preview background"><span>Background</span>
+      <button data-b="paper" title="Your app’s page colour" aria-label="Your app’s page colour"></button>
+      <label data-b="custom" title="Pick a colour" aria-label="Custom colour"><input type="color" id="bgColor" value="#f3efe8"></label>
+    </div>
+    <button class="modebtn" id="mode" type="button" aria-label="Switch to dark" title="Switch to dark"><svg class="ph i-sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg><svg class="ph i-moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg></button>
+  </div>
+    <div class="amenu split"><button class="btn pri" id="copy">Send to agent</button><button class="btn pri" id="amBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Export tokens or package" title="Export"><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button>
       <div class="amlist" id="amList" hidden role="menu">
         <button role="menuitem" id="export"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z"/></svg>Export tokens…</button>
         <button role="menuitem" id="mPkg"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"/></svg>Export package…</button>
       </div>
     </div>
-    <button class="btn pri tbb" id="copy">Send to agent</button>
   </div>
 </header>
 <section class="start" id="start" hidden aria-labelledby="stTitle">
@@ -3006,7 +3012,8 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 </section>
 <aside>
       <div class="setup" id="setup" hidden></div>
-  <div class="ptabs" id="ptabs" role="tablist" aria-label="Style controls"><button role="tab" data-tab="style" aria-label="Style" title="Style"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="40" width="176" height="176" rx="24"/><rect x="80" y="80" width="96" height="40" rx="20"/><path d="M80 168H176"/></g></svg></button><button role="tab" data-tab="col" aria-label="Colour" title="Colour"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg></button><button role="tab" data-tab="type" aria-label="Typeface" title="Typeface"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/></svg></button><button role="tab" data-tab="rad" aria-label="Radius" title="Radius"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M40 216V120a80 80 0 0 1 80-80h96" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="120" r="12"/></svg></button><button role="tab" data-tab="sh" aria-label="Shadows" title="Shadows"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg></button><button role="tab" data-tab="ico" aria-label="Icons" title="Icons"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M71.59,61.47a8,8,0,0,0-15.18,0l-40,120A8,8,0,0,0,24,192h80a8,8,0,0,0,7.59-10.53ZM35.1,176,64,89.3,92.9,176ZM208,76a52,52,0,1,0-52,52A52.06,52.06,0,0,0,208,76Zm-88,0a36,36,0,1,1,36,36A36,36,0,0,1,120,76Zm104,68H136a8,8,0,0,0-8,8v56a8,8,0,0,0,8,8h88a8,8,0,0,0,8-8V152A8,8,0,0,0,224,144Zm-8,56H144V160h72Z"/></svg></button><button role="tab" data-tab="brand" aria-label="Brand" title="Brand"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/></svg></button><button role="tab" data-tab="dens" aria-label="Density" title="Density"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z"/></svg></button><button role="tab" data-tab="motion" aria-label="Motion" title="Motion"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M239.24,131.4c-22,46.8-41.4,68.6-61.2,68.6-25.1,0-40.73-33.32-57.28-68.6C107.7,103.56,92.9,72,78,72c-16.4,0-36.31,37.21-46.72,59.4a8,8,0,0,1-14.48-6.8C38.71,77.8,58.16,56,78,56c25.1,0,40.73,33.32,57.28,68.6C148.3,152.44,163.1,184,178,184c16.4,0,36.31-37.21,46.72-59.4a8,8,0,0,1,14.48,6.8Z"/></svg></button><button role="tab" data-tab="space" aria-label="Spacing" title="Spacing"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M237.66,133.66l-32,32a8,8,0,0,1-11.32-11.32L212.69,136H43.31l18.35,18.34a8,8,0,0,1-11.32,11.32l-32-32a8,8,0,0,1,0-11.32l32-32a8,8,0,0,1,11.32,11.32L43.31,120H212.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,237.66,133.66Z"/></svg></button></div>
+  <div class="segs sect" id="sect" role="group" aria-label="What to edit"><button data-s="theme" aria-pressed="true">Theme</button><button data-s="brand" aria-pressed="false">Brand</button></div>
+  <div class="ptabs" id="ptabs" role="tablist" aria-label="Style controls"><button role="tab" data-tab="style" aria-label="Style" title="Style"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="40" width="176" height="176" rx="24"/><rect x="80" y="80" width="96" height="40" rx="20"/><path d="M80 168H176"/></g></svg></button><button role="tab" data-tab="col" aria-label="Colour" title="Colour"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg></button><button role="tab" data-tab="type" aria-label="Typeface" title="Typeface"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/></svg></button><button role="tab" data-tab="rad" aria-label="Radius" title="Radius"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M40 216V120a80 80 0 0 1 80-80h96" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="120" r="12"/></svg></button><button role="tab" data-tab="sh" aria-label="Shadows" title="Shadows"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg></button><button role="tab" data-tab="ico" aria-label="Icons" title="Icons"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M71.59,61.47a8,8,0,0,0-15.18,0l-40,120A8,8,0,0,0,24,192h80a8,8,0,0,0,7.59-10.53ZM35.1,176,64,89.3,92.9,176ZM208,76a52,52,0,1,0-52,52A52.06,52.06,0,0,0,208,76Zm-88,0a36,36,0,1,1,36,36A36,36,0,0,1,120,76Zm104,68H136a8,8,0,0,0-8,8v56a8,8,0,0,0,8,8h88a8,8,0,0,0,8-8V152A8,8,0,0,0,224,144Zm-8,56H144V160h72Z"/></svg></button><button role="tab" data-tab="dens" aria-label="Density" title="Density"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z"/></svg></button><button role="tab" data-tab="space" aria-label="Spacing" title="Spacing"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M237.66,133.66l-32,32a8,8,0,0,1-11.32-11.32L212.69,136H43.31l18.35,18.34a8,8,0,0,1-11.32,11.32l-32-32a8,8,0,0,1,0-11.32l32-32a8,8,0,0,1,11.32,11.32L43.31,120H212.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,237.66,133.66Z"/></svg></button></div>
   <div class="ctl">
     <div class="grp" data-tab="type"><h2>Typeface</h2>
       <div class="fpick">
@@ -3017,17 +3024,16 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
     </div>
     <div class="grp" data-tab="type"><h2 id="trH">Letter spacing</h2>
       <label class="tf"><span>Tracking</span><span class="unitf"><input type="number" data-tr="base" step="0.005" min="-0.2" max="0.5" inputmode="decimal" aria-label="Tracking in em"><span>em</span></span></label>
-      <p class="hint">Applies to all text, and the tight-to-widest steps used by headings and labels move with it. The arrow keys move 0.005em.</p>
       </div>
     <div class="grp" data-tab="col">
       <h2 id="hueH">Accent</h2>
-      <div class="swatches" id="swatches" style="margin:0 0 var(--space-2)"></div>
-      <div class="sub"><span>Muted</span><span>Vivid</span></div>
+      <div class="swatches" id="swatches" style="margin:0 0 var(--space-4)"></div>
       <input type="range" id="sat" min="10" max="100" aria-label="Accent strength">
+      <div class="sub" style="margin-top:var(--space-2)"><span>Muted</span><span>Vivid</span></div>
     </div>
     <div class="grp" data-tab="col">
       <h2 id="warmH">Neutrals</h2>
-      <div class="warm"></div><input type="range" id="warm" min="0" max="100" aria-label="Cool to warm greys">
+      <input type="range" id="warm" class="trk" min="0" max="100" aria-label="Cool to warm greys">
       <div class="sub" style="margin-top:var(--space-2)"><span>Cool</span><span>Grey</span><span>Warm</span></div>
     </div>
     <div class="grp" data-tab="col">
@@ -3041,7 +3047,13 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <h2 id="tintH">Containers</h2>
       <input type="range" id="tint" min="0" max="100" aria-label="Container tint, white to tinted">
       <div class="sub" style="margin-top:var(--space-2)"><span>White</span><span>Tinted</span></div>
-      <p class="hint">Cards, panels and menus. The tint takes the Neutrals direction; the page background keeps following Neutrals.</p>
+    </div>
+    <div class="grp" data-tab="col"><h2 id="fH">Focus</h2>
+      <div class="frow2" data-lens-ctl="fshape"><span>Shape</span><div class="segs" id="fShape"><button data-v="ring">Ring</button><button data-v="outline">Outline</button></div><small class="why"></small></div>
+      <div class="frow2" data-lens-ctl="fw"><span>Width</span><label class="unitf"><input type="number" id="fW" min="1" max="6" step="1" aria-label="Focus width"><span>px</span></label><small class="why"></small></div>
+      <div class="frow2" data-lens-ctl="foff"><span>Offset</span><label class="unitf"><input type="number" id="fOff" min="0" max="6" step="1" aria-label="Focus offset"><span>px</span></label><small class="why"></small></div>
+      <div class="frow2" data-lens-ctl="fstr"><span>Strength</span><label class="unitf"><input type="number" id="fStr" min="10" max="100" step="10" aria-label="Focus strength"><span>%</span></label><small class="why"></small></div>
+      <div class="fdemo" id="fdemo"></div>
     </div>
     <div class="grp" data-tab="sh">
       <h2 id="shH">Shadows</h2>
@@ -3050,16 +3062,6 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <div class="shr" data-k="spread"><span>Spread</span><input type="range" data-sh="spread" min="-10" max="10" step="1" aria-label="Shadow spread"><label class="unitf"><input type="number" data-sh="spread" min="-10" max="10" step="1" aria-label="Shadow spread in px"><span>px</span></label></div>
       <div class="shr" data-k="x"><span>Offset X</span><input type="range" data-sh="x" min="-20" max="20" step="0.5" aria-label="Shadow offset X"><label class="unitf"><input type="number" data-sh="x" min="-20" max="20" step="0.5" aria-label="Shadow offset X in px"><span>px</span></label></div>
       <div class="shr" data-k="y"><span>Offset Y</span><input type="range" data-sh="y" min="-20" max="20" step="0.5" aria-label="Shadow offset Y"><label class="unitf"><input type="number" data-sh="y" min="-20" max="20" step="0.5" aria-label="Shadow offset Y in px"><span>px</span></label></div>
-      <p class="hint">Cards use this shadow. Menus and dialogs scale it up.</p>
-      
-    </div>
-    <div class="grp" data-tab="sh"><h2 id="fH">Focus</h2>
-      <div class="frow2" data-lens-ctl="fshape"><span>Shape</span><div class="segs" id="fShape"><button data-v="ring">Ring</button><button data-v="outline">Outline</button></div><small class="why"></small></div>
-      <div class="frow2" data-lens-ctl="fw"><span>Width</span><label class="unitf"><input type="number" id="fW" min="1" max="6" step="1" aria-label="Focus width"><span>px</span></label><small class="why"></small></div>
-      <div class="frow2" data-lens-ctl="foff"><span>Offset</span><label class="unitf"><input type="number" id="fOff" min="0" max="6" step="1" aria-label="Focus offset"><span>px</span></label><small class="why"></small></div>
-      <div class="frow2" data-lens-ctl="fstr"><span>Strength</span><label class="unitf"><input type="number" id="fStr" min="10" max="100" step="10" aria-label="Focus strength"><span>%</span></label><small class="why"></small></div>
-      <div class="fdemo" id="fdemo"></div>
-      
     </div>
     <div class="grp" data-tab="rad"><h2 id="rH">Radius</h2><div class="ctiles" id="round" role="group" aria-label="Radius"></div></div>
     <div class="grp" data-tab="ico"><h2 id="icH">Icon set</h2>
@@ -3069,30 +3071,24 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <div class="sub" style="margin-top:var(--space-2)"><span>Thin</span><span>Heavy</span></div></div>
     <div class="grp" data-tab="ico" data-ic="weight"><h2>Weight</h2><div class="wtiles" id="icWeight"></div></div>
     <div class="grp" data-tab="ico"><h2>Preview</h2><div class="icstrip" id="icStrip"></div></div>
-    <div class="grp" data-tab="brand"><h2 id="brH">Brand</h2>
+    <div class="grp" data-tab="brand"><h2 id="brH">Brand<button class="hlp" type="button" aria-label="The symbol fills every spot. Drop a Logo or Favicon only when that spot needs its own file. An empty dark slot uses the light one.&#10;&#10;Download brand files: the fitted SVGs, the light/dark switch and how to use them, as a .zip. Give it to your app’s AI to replace its brand/ folder." data-tip="The symbol fills every spot. Drop a Logo or Favicon only when that spot needs its own file. An empty dark slot uses the light one.&#10;&#10;Download brand files: the fitted SVGs, the light/dark switch and how to use them, as a .zip. Give it to your app’s AI to replace its brand/ folder."><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg></button></h2>
       <div id="brSlots"></div>
-      <p class="hint">The symbol fills every spot. Drop a Logo or Favicon only when that spot needs its own file. An empty dark slot uses the light one.</p>
       <button class="btn brdl" id="brDl" type="button">Download brand files</button>
-      <p class="hint">The fitted SVGs, the light/dark switch and how to use them, as a .zip. Give it to your app’s AI to replace its brand/ folder.</p>
       <input type="file" id="brFile" accept=".svg,image/svg+xml" hidden></div>
-    <div class="grp" data-tab="style"><h2 id="densH">Style</h2><div class="amenu libdd styledd"><button class="libbtn" id="densBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="densNm"></span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><div class="amlist liblist" id="dens" role="listbox" aria-label="Style" hidden></div></div><p class="hint">Controls global elements such as text size, spacing, card padding, borders and typeface.</p><div class="dspec" id="dspec" aria-live="polite"></div></div>
-    <div class="grp" data-tab="dens"><h2 id="hH">Control heights</h2>
-      <div class="hfields" id="hfields" data-lens-ctl="h"></div><small class="why hwhy"></small>
-      <p class="hint">Every control at a size uses the same height, so a button and a field next to each other line up. The arrow keys move one spacing unit.</p></div>
-    <div class="grp" data-tab="dens"><h2>Follow these heights</h2><div class="follow" id="follow"></div></div>
-    <div class="grp" data-tab="motion"><h2 id="mH">Speeds</h2>
+    <div class="grp" data-tab="style"><h2 id="densH">Style</h2><div class="amenu libdd styledd"><button class="libbtn" id="densBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="densNm"></span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><div class="amlist liblist" id="dens" role="listbox" aria-label="Style" hidden></div></div><div class="dspec" id="dspec" aria-live="polite"></div></div>
+    <div class="grp" data-tab="style" data-go="mot"><h2 id="mH">Motion speeds<button class="hlp" type="button" aria-label="Bigger things move slower. Components use these three, never their own timing." data-tip="Bigger things move slower. Components use these three, never their own timing."><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg></button></h2>
       <div class="mhd"><span></span><span>Duration</span><span>Bounce</span></div>
       <div class="mrow" data-k="fast"><span><b>Fast</b><small>Hover, focus, tooltips</small></span><label class="unitf"><input type="number" data-m="fast" data-f="d" min="0" max="1000" step="10" aria-label="Fast duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="fast" data-f="b" min="0" max="60" step="1" aria-label="Fast bounce in percent"><span>%</span></label></div>
       <div class="mrow" data-k="moderate"><span><b>Moderate</b><small>Tabs, switches, dropdowns</small></span><label class="unitf"><input type="number" data-m="moderate" data-f="d" min="0" max="1000" step="10" aria-label="Moderate duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="moderate" data-f="b" min="0" max="60" step="1" aria-label="Moderate bounce in percent"><span>%</span></label></div>
-      <div class="mrow" data-k="slow"><span><b>Slow</b><small>Dialogs, side panels</small></span><label class="unitf"><input type="number" data-m="slow" data-f="d" min="0" max="1000" step="10" aria-label="Slow duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="slow" data-f="b" min="0" max="60" step="1" aria-label="Slow bounce in percent"><span>%</span></label></div>
-      <p class="hint">Bigger things move slower. Components use these three, never their own timing.</p></div>
-    <div class="grp" data-tab="motion"><h2 id="mExH">Exit</h2>
+      <div class="mrow" data-k="slow"><span><b>Slow</b><small>Dialogs, side panels</small></span><label class="unitf"><input type="number" data-m="slow" data-f="d" min="0" max="1000" step="10" aria-label="Slow duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="slow" data-f="b" min="0" max="60" step="1" aria-label="Slow bounce in percent"><span>%</span></label></div></div>
+    <div class="grp" data-tab="style" data-go="mot"><h2 id="mExH">Motion exit</h2>
       <input type="range" id="mExit" min="40" max="100" step="5" aria-label="Exit speed, as a share of the enter time">
-      <div class="sub" style="margin-top:var(--space-2)"><span>Quicker</span><span>Same as enter</span></div>
-      <p class="hint">Closing is a plain ease-in without bounce, a bit quicker than opening.</p></div>
-    <div class="grp" data-tab="motion"><h2>Reduced motion</h2>
-      <div class="segs" id="mRed"><button data-v="fade">Fades only</button><button data-v="none">No animation</button></div>
-      <p class="hint">When someone asks their device for less motion.</p></div>
+      <div class="sub" style="margin-top:var(--space-2)"><span>Quicker</span><span>Same as enter</span></div></div>
+    <div class="grp" data-tab="style" data-go="mot"><h2>Reduced motion</h2>
+      <div class="segs" id="mRed"><button data-v="fade">Fades only</button><button data-v="none">No animation</button></div></div>
+    <div class="grp" data-tab="dens"><h2 id="hH">Control heights</h2>
+      <div class="hfields" id="hfields" data-lens-ctl="h"></div><small class="why hwhy"></small></div>
+    <div class="grp" data-tab="dens"><h2>Follow these heights</h2><div class="follow" id="follow"></div></div>
     <div class="grp" data-tab="space"><h2 id="unitH">Spacing unit</h2>
       <label class="unitf"><input type="number" id="unit" min="0.125" max="0.75" step="0.125" inputmode="decimal" aria-label="Spacing unit in rem"><span>rem</span></label>
       <div class="uscale" id="uscale"></div></div>
@@ -3100,15 +3096,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
   <div class="pfoot"><span class="ver" id="ver" title="Stylist’s version: written into every app’s files"></span></div>
 </aside>
 <main>
-  <div class="mh"><div class="segs views" id="views"><button data-v="comp" aria-pressed="true">Components</button><button data-v="tok" aria-pressed="false">Tokens</button><button data-v="brand" aria-pressed="false">Brand</button><button data-v="mot" aria-pressed="false">Motion</button><button data-v="cus" aria-pressed="false">Custom</button></div><span class="sp"></span>
-    <div class="bgpick" id="bgpick" role="group" aria-label="Preview background"><span>Background</span>
-      <button data-b="white" title="Stylist’s own ground: white, dark in Dark" aria-label="White"></button>
-      <button data-b="paper" title="Your app’s page background" aria-label="Your app’s page background"></button>
-      <label data-b="custom" title="Pick a colour" aria-label="Custom colour"><input type="color" id="bgColor" value="#f3efe8"></label>
-    </div>
-    <button class="modebtn" id="mode" type="button" aria-label="Switch to dark" title="Switch to dark"><svg class="ph i-sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg><svg class="ph i-moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg></button>
-  </div>
-  <div class="view-pane" id="vComp">
+  <div class="view-pane" id="vComp"><h2 class="vh2">Components</h2>
   <div class="frames"><div class="frame wide">
   <div class="pv gal">
     <div class="k-mason">
@@ -3243,10 +3231,10 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
   <div class="own k-heights" id="kHeights"></div>
   </div></div>
   </div>
-  <div class="view-pane" id="vCus" hidden><div class="frames"><div class="frame wide"><div class="own cus" id="cusBody"></div></div></div><input type="file" id="appFiles" multiple accept=".json,.css,.svg" hidden></div>
-  <div class="view-pane" id="vMot" hidden><div class="frames"><div class="frame wide"><div class="mot" id="motBody"></div></div></div></div>
+  <div class="view-pane" id="vTok"><h2 class="vh2">Tokens</h2><div class="frames"><div class="frame wide"><div class="own toks" id="tokBody"></div></div></div></div>
+  <div class="view-pane" id="vMot"><h2 class="vh2">Motion</h2><div class="frames"><div class="frame wide"><div class="mot" id="motBody"></div></div></div></div>
+  <div class="view-pane" id="vCus"><h2 class="vh2">Custom</h2><div class="frames"><div class="frame wide"><div class="own cus" id="cusBody"></div></div></div><input type="file" id="appFiles" multiple accept=".json,.css,.svg" hidden></div>
   <div class="view-pane" id="vBrand" hidden><div class="frames"><div class="frame wide"><div class="own brv" id="brBody"></div></div></div></div>
-  <div class="view-pane" id="vTok" hidden><div class="frames"><div class="frame wide"><div class="own toks" id="tokBody"></div></div></div></div>
 </main>
 <div class="fpop" id="fpop" hidden role="dialog" aria-label="Choose a font"><input id="fq" placeholder="Search Google Fonts" autocomplete="off" spellcheck="false"><div class="flist" id="flist" role="listbox"></div><label class="fup"><svg viewBox="0 0 16 16"><path d="M8 11V2.5M4.5 6L8 2.5 11.5 6M2.5 11v2.5h11V11"/></svg>Upload a font file (.woff2, .ttf, .otf)<input type="file" id="ffile" accept=".woff2,.woff,.ttf,.otf" hidden></label></div>
 <div class="xmod" id="xmod" hidden role="dialog" aria-modal="true" aria-labelledby="xTitle">
@@ -3398,7 +3386,7 @@ const HK=['xs','sm','md','lg'],H_MIN=3,H_MAX=24;
 const hOf=()=>({...densOf().h,...(S.h||{})}), hPx=()=>{const u=unitOf(),h=hOf();return Object.fromEntries(HK.map(k=>[k,h[k]*u]))};
 const barOf=()=>hPx().md+2*densOf().inset, presetBar=d=>d.h.md*d.unit+2*d.inset;
 // Focus: Stylist's own terms; libraries that fix part of it get those controls greyed out (see LENS_OFF)
-const FOCUS_DEFAULT={shape:'ring',w:2,off:2,str:100};
+const FOCUS_DEFAULT={shape:'ring',w:2,off:2,str:50};
 const focusOf=()=>({...FOCUS_DEFAULT,...(S.focus||{})});
 const iconOf=()=>({...ICON_DEFAULT,...(S.icons||{})}), iconStroked=()=>iconOf().set!=='phosphor';
 function iconBody(role){const ic=iconOf();
@@ -3471,11 +3459,6 @@ function blackScale(D,g){const r=blackRange(D,g),L9=blackL(r,S.sat),L10=+(D?Math
   if(pass(bg)){css[10]=css[8];src[10]=src[8]}else{css[10]=g.css[11];src[10]='gray-12'} // accent text: black itself where it reads, else the ink
   const line=cr(y9,D?g.Y[1]:g.Y[0])>=3&&cr(y9,D?g.Y[0]:g.Y[1])>=3?css[8]:css[10];
   return {css,on:D?g.css[0]:'#ffffff',line,src,range:r}}
-// Focus with black: a paler shade of the black, on the same neutral hue, so focus doesn't look like a pressed black
-// control. It's the palest shade that still reads at 3:1 on the page and on cards (WCAG's minimum for a focus
-// indicator); in dark mode, the darkest light grey that does. Muted–Vivid doesn't move it.
-function blackFocus(D,g){const r=blackRange(D,g),st=D?-.001:.001,ok3=L=>{const y=Y(+L.toFixed(3),r.C,r.h);return cr(y,g.Y[0])>=3&&cr(y,g.Y[1])>=3};
-  let f=r.Lv;while(f+st>0&&f+st<1&&ok3(f+st))f+=st;return r.css(+f.toFixed(3))}
 // Support from neutrals: the greys, one step stronger for each job, never too light to read. Steps 1–2 = gray 1–2;
 // 3–8 = gray 4–9 (soft, subtle and the borders a step heavier than the page's own); 9 (strong) = the muted-text grey,
 // darkened (lightened in dark mode) until its text, white or the darkest neutral, reads at 4.5:1; 10 = its hover, further
@@ -3505,7 +3488,7 @@ const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 // Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.
 // Colour: grey neutrals, the black accent, support from the neutrals (fam and sup are kept for when a hue or a harmony is picked).
 const DEFAULTS={accent:'black',support:'neutrals',sup:'analogous',supFam:null,fam:'blue',sat:100,warm:50,
- ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:100},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
+ ui:'Schibsted Grotesk',mono:'IBM Plex Mono',radius:8,pill:false,dens:'default',unit:4,h:{xs:6,sm:7,md:9,lg:11},focus:{shape:'ring',w:2,off:2,str:50},icons:{set:'lucide',stroke:2,weight:'regular'},tint:0,sh:{color:null,op:8,blur:3,spread:0,x:0,y:1.5},motion:{fast:{d:80,b:0},moderate:{d:160,b:0},slow:{d:240,b:12},exit:75,reduced:'fade'},track:{base:0},appStyle:null};
 let S={...DEFAULTS},mode='light';
 // ---- the app layer: tokens and components the app owns; Stylist reads them, edits aliases and fixed values, never component code ----
 const SCHEMA=2;     // stylist.json format version. 2 (Stylist 2.0): plain setting names (SETTING_NAMES)
@@ -3547,9 +3530,10 @@ const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // destructive on Tailwind 700 with white labels, xs corners 2px. export.py lists these apart from any other change.
 // 3.1 (31 Dec, the day after 3.0, with no app on 3.0 yet but gab's test): shadcn's --popover takes the overlay colour, as
 // decided, instead of the card colour (they differ when the Containers tint is moved). A 'library:name' entry is that library's own name.
+// 4.0: focus is the main-action button's shade at 50%, for black too (files from before had a strength of 100%).
 // 4.0 also fixes the see-through steps (alphaHex): bright colours on a warm white no longer come out solid
 const ALPHA_4={fams:['gray','accent','support','red','amber','green','sky'],steps:Array.from({length:12},(_,i)=>'a'+(i+1))};
-const CHANGED_IN={'4.0':[...TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),...ALPHA_4.fams.flatMap(f=>ALPHA_4.steps.map(x=>f+'-'+x)),'copy-destructive-contrasted','icon-destructive-contrasted','copy-main-action-contrasted','icon-main-action-contrasted','field-area-neutral-enabled',
+const CHANGED_IN={'4.0':[...TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),...ALPHA_4.fams.flatMap(f=>ALPHA_4.steps.map(x=>f+'-'+x)),'copy-destructive-contrasted','icon-destructive-contrasted','copy-main-action-contrasted','icon-main-action-contrasted','field-area-neutral-enabled','focus','focus-ring','focus-outline',
   'button-border-neutral-enabled','outlined-border-neutral-enabled','field-border-neutral-enabled','field-border-neutral-hovered'],'3.2':TOKEN_RENAMES.filter(r=>r.removedIn==='3.2').map(r=>'css:'+r.from),'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
 const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
   radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
@@ -3626,7 +3610,7 @@ function rxOut(n){if(/^(gray|accent)-a?\d+$/.test(n))return n;const m=n.match(/^
 const RX_TAKEN=n=>/^(space-\d+|(red|amber|green|sky)-a?\d+)$/.test(n);
 let KNOWN=null;const known=v=>(KNOWN||(KNOWN=new Set(Object.keys(derive('light'))))).has(v);
 const inName=(tg,v)=>tg==='shadcn'||tg==='radix'?(v.startsWith('stylist-')?v.slice(8):(tg==='shadcn'?SHAD_BACK:RX_BACK)[v]||(known(v)?v:null)):v;
-let BG={mode:'white',color:'#f3efe8'};try{const b=JSON.parse(localStorage.getItem('stylist.bg.v1')||'null');if(b)BG={...BG,...b}}catch(e){}
+let BG={mode:'paper',color:'#f3efe8'};try{const b=JSON.parse(localStorage.getItem('stylist.bg.v1')||'null');if(b)BG={...BG,...b};if(BG.mode!=='custom')BG.mode='paper'}catch(e){}
 const saveBG=()=>{try{localStorage.setItem('stylist.bg.v1',JSON.stringify(BG))}catch(e){}};
 function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)<.18}
 try{const s=JSON.parse(localStorage.getItem('stylist.style.v1')||'null');if(s)S={...S,...s};}catch(e){}
@@ -3656,6 +3640,9 @@ function grayScale(D){
   for(let i=0;i<40&&(cr(y(10),y(0))<4.6||cr(y(10),y(1))<4.6);i++)L[10]+=D?.01:-.01;
   return {L,C,h,css:L.map((l,i)=>ok(l,C*GCF[i],Math.round(h))),Y:L.map((l,i)=>y(i))};
 }
+const focusCol=(c,str)=>str>=100?c.accent:`color-mix(in oklab, ${c.accent} ${str}%, transparent)`; // c.accent = the main-action button's shade
+// shadcn's components draw the ring at half of --ring (ring-ring/50), so --ring is twice the strength set here
+const shadRing=c=>focusCol(c,focusOf().str*2);
 // core tokens only: app tokens are stripped (they live in the app layer)
 function derive(m){
   const c=deriveRaw(m);for(const k of RESERVED)delete c[k];
@@ -3668,7 +3655,8 @@ function derive(m){
   // text and icons on the solid accent: the button label's colour (uiTokens ran before --on-accent was settled)
   if(!isBlack())for(const el of ['copy','icon'])c[el+'-main-action-contrasted']=c['button-copy-main-action-enabled'];
   Object.assign(c,shadowSet(D,g));
-  {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-11'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
+  // focus: the main-action button's shade, see-through by the strength (50% unless changed), black included
+  c.focus=focusCol(c,focusOf().str);
   return c;
 }
 // containers (cards, panels, menus): their own tint, in the direction the Neutrals slider sets. The page background keeps following Neutrals.
@@ -3767,10 +3755,10 @@ function apply(){
   document.documentElement.dataset.theme=mode;
   const c=derive(mode),r=radiusScale(),d=densOf(),hp=effHpx(),fo=effFocus();
   // white is Stylist's own ground (it used to follow your Neutrals in dark); the second swatch is the app's page
-  const bg=BG.mode==='paper'?c.background:BG.mode==='custom'?BG.color:'var(--chrome-surface)';
+  const bg=BG.mode==='custom'?BG.color:c.background;
   const mn=document.querySelector('main');mn.style.setProperty('--mainbg',bg);
-  mn.classList.toggle('dk',BG.mode==='custom'?isDarkHex(BG.color):mode==='dark');
-  const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background='var(--chrome-surface)';bp.querySelector('[data-b=paper]').style.background=c.background;
+  mn.classList.toggle('dk',BG.mode==='custom'?isDarkHex(BG.color):mode==='dark');mn.classList.toggle('odd',mn.classList.contains('dk')!==(mode==='dark'));
+  const bp=$('bgpick');bp.querySelector('[data-b=paper]').style.background=c.background;
   bp.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===BG.mode));
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
   const pv=Object.fromEntries(Object.entries(c).filter(([k])=>!renamedOld(k)));  // 3.2: the preview gets the same names as the exports, none of the older ones
@@ -3798,7 +3786,7 @@ function apply(){
   // the shades From neutrals uses, as they stand in the current mode
   if(fromNeutrals())$('supN').innerHTML=[['soft','support-soft'],['subtle','support-5'],['strong','support'],['text','support-text']].map(([n,k])=>`<span title="--${k}"><i style="background:${c[k]}"></i><code>${n}</code></span>`).join('');
   document.querySelectorAll('#supMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sup));
-  document.querySelectorAll('#supSw button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.f===supFam());b.classList.toggle('linked',S.sup!=='custom')});
+  document.querySelectorAll('#supSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===supFam()));
   $('tint').value=S.tint;renderShadowCtl();renderMotionCtl();
   loadFont(S.ui);loadFont(S.mono);
   document.querySelectorAll('.fbtn').forEach(b=>{const n=S[b.dataset.k];b.innerHTML=`<span class="fn" style="font-family:${fam(n)},system-ui">${n}</span>${custom[n]?'<span class="cu">File</span>':''}<svg viewBox="0 0 10 10"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>`});
@@ -3946,10 +3934,23 @@ const renderMode=()=>{const d=mode==='dark',l=d?'Switch to light':'Switch to dar
   for(const b of [$('mode'),$('stMode')]){b.classList.toggle('dark',d);b.setAttribute('aria-label',l);b.title=l}};
 $('mode').onclick=$('stMode').onclick=()=>{mode=mode==='dark'?'light':'dark';try{localStorage.setItem(MODE_KEY,mode)}catch(e){}renderMode();apply()};renderMode();
 // ---- views ----
-$('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('views').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  showView(b.dataset.v)};
-function showView(v){$('views').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
-  $('vComp').hidden=v!=='comp';$('vTok').hidden=v!=='tok';$('vCus').hidden=v!=='cus';$('vBrand').hidden=v!=='brand';$('vMot').hidden=v!=='mot';renderTokens();renderCustom();renderBrand();renderMotion();requestAnimationFrame(()=>placeInds(true))}
+// Theme shows its four parts under each other; Brand has the canvas to itself. A part's name (comp, tok, cus, mot) opens Theme there.
+const V_PART={comp:'vComp',tok:'vTok',cus:'vCus',mot:'vMot'};
+function showView(v){const brand=v==='brand';
+  $('sect').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.s==='brand')===brand));
+  Object.values(V_PART).forEach(id=>$(id).hidden=brand);$('vBrand').hidden=!brand;showTab(PTAB);
+  vAll=true;renderTokens();renderCustom();renderMotion();vAll=false;vStale.clear();renderBrand();goPart(v);requestAnimationFrame(()=>placeInds(true))}
+// a part out of sight waits: a change redraws only what you see, the rest follows when you scroll near it
+const V_DRAW={vTok:()=>renderTokens(),vCus:()=>renderCustom(),vMot:()=>renderMotion()},vStale=new Set();let vAll=false;
+function waits(id){const p=$(id);if(p.hidden)return true;if(vAll)return false;
+  const r=p.getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.bottom>m.top-300&&r.top<m.bottom+300){vStale.delete(id);return false}vStale.add(id);return true}
+document.querySelector('main').addEventListener('scroll',()=>{for(const id of [...vStale])if(!waits(id))V_DRAW[id]()},{passive:true});
+function goPart(v){const m=document.querySelector('main'),p=V_PART[v]&&v!=='comp'?$(V_PART[v]):null;
+  m.scrollTo({top:p?p.offsetTop:0})}
+$('sect').onclick=e=>{const b=e.target.closest('button');if(b)showView(b.dataset.s)};
+// the motion controls sit in the Style panel: using one brings its examples into view
+document.querySelector('.ctl').addEventListener('focusin',e=>{const g=e.target.closest('[data-go]');if(!g||e.target.closest('.hlp'))return;
+  const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200)goPart(g.dataset.go)});
 // gallery: tabs and segmented controls respond to clicks
 function slideInd(c,instant){const ind=c.querySelector(':scope>.seg-ind,:scope>.tab-ind'),b=c.querySelector(':scope>[aria-pressed="true"],:scope>[aria-selected="true"]');if(!ind)return;
   if(!b||!b.offsetWidth){ind.style.opacity=0;return}if(instant){ind.style.transition='none'}ind.style.opacity=1;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`;if(instant){ind.offsetWidth;ind.style.transition=''}}
@@ -3970,14 +3971,14 @@ function showUse(el){const f=el.closest('.t-card')?.querySelector('.t-use');if(!
   f.innerHTML=`<span class="t-uh">${lb?`<b>${escH(lb)}</b> · `:''}<code>--${escH(n)}</code>${src?` · <span class="k-mut">${escH(src)}</span>`:''}</span><span class="t-ub"><span class="k-mut">Used by</span>${who||'<span class="k-mut">nothing reads it directly</span>'}</span>`}
 for(const ev of ['mouseover','focusin'])document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('#tokBody [data-name]');if(el)showUse(el)});
 function renderTokens(){
-  const t=tokens(),el=$('tokBody');if(!el||$('vTok').hidden)return;
+  const t=tokens(),el=$('tokBody');if(!el||waits('vTok'))return;
   const cell=(n,label,v,src,bg)=>`<div class="t-cc"><span class="t-st" data-copy="${v}" data-name="--${escH(n)}" data-label="${escH(label)}" data-src="${escH(src)}" tabindex="0" role="button" title="${escH(label)} · --${escH(n)} · ${escH(short(v))} · click to copy" style="background:linear-gradient(${v},${v}),${bg}"></span><b>${escH(label)}</b><small>${escH(src)}</small></div>`;
   // soft to strong, as in the scales: lightest first in light mode, darkest first in dark mode (translucent ones measured over the surface)
   const lumOn=(v,bg)=>{const h=colorHex(v),b=colorHex(bg),c=i=>parseInt(h.slice(i,i+2),16),a=h.length>7?parseInt(h.slice(7,9),16)/255:1,mix=i=>a*c(i)+(1-a)*parseInt(b.slice(i,i+2),16);return relLum(mix(1),mix(3),mix(5))};
   const bySoft=(list,m)=>list.map(x=>[x,lumOn(x.v,t[m].surface)]).sort((p,q)=>m==='light'?q[1]-p[1]:p[1]-q[1]).map(p=>p[0]);
   // the app's own colour tokens, when it has any; every token of Stylist's is in the grids above
   const appCells=m=>bySoft(Object.entries(APP.tokens).map(([n,d])=>({n,d,v:resolveApp(d,m,t[m])})),m).map(({n,d,v})=>cell(n,n,v,d.ref?d.ref.replace(/-(\d+)$/,' $1')+((d.pct??100)<100?' · '+d.pct+'%':''):'fixed',t[m].surface)).join('');
-  const appCard=Object.keys(APP.tokens).length?`<div class="k-card t-card"><div class="blk-h"><div><h4>Your app’s tokens</h4><p>Added by ${escH(APP.name)}, edited in Custom</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div><div class="t-cells">${appCells(m)}</div></div>`).join('')}</div>${USE_FOOT('colour')}</div>`:'';
+  const appCard=Object.keys(APP.tokens).length?`<div class="t-card"><div class="blk-h"><div><h4>Your app’s tokens</h4><p>Added by ${escH(APP.name)}, edited in Custom</p></div></div><div class="t-cells">${appCells(mode)}</div>${USE_FOOT('colour')}</div>`:'';
   const type=t.type.map(s=>`<div class="t-ty"><span class="t-tn"><b>${s.name}</b><small>${s.size}px · ${s.weight}${s.mono?' · mono':''}</small></span><span class="t-ts smp" style="font:${s.weight} ${s.size}px/1.4 var(${s.mono?'--font-mono':'--font-ui'});${s.upper?'text-transform:uppercase;letter-spacing:.08em;':''}">${s.sample}</span></div>`).join('');
   const sp=Object.entries(t.space).map(([k,v])=>`<div class="t-sp" data-name="--space-${k}" data-label="Space ${k}" data-src="${v}px" tabindex="0"><code>space-${k}</code><small>${v}px</small><span class="t-bar" style="width:${v}px"></span></div>`).join('');
   const rd=[...Object.entries(t.radius).map(([k,v])=>[k,v+'px',v+'px']),...Object.entries(t.nest).map(([k,v])=>[k,v>=9999?'999px':v+'px',v>=9999?'pill':NEST[k].label.split(' · ')[1]+' = '+v+'px']),['round',t.round==='0px'?'0px':'999px',S.pill?'controls: pill':'controls: off']].map(([k,v,l])=>`<div class="t-rd"${k==='round'?'':` data-name="--radius-${k}" data-label="Radius ${k}" data-src="${l}" tabindex="0"`}><span style="border-radius:${v}"></span><code>radius-${k}</code><small>${l}</small></div>`).join('');
@@ -3992,37 +3993,40 @@ function renderTokens(){
   const uiEls=[['copy','Copy',['subdued','awake','contrasted']],['icon','Icon',['subdued','awake','contrasted']],['area','Area',UI_AREA],['border','Border',UI_BORDER]];
   // the grounds everything sits on, and white: one token each, no roles
   const solo=(m,n,lab,cls)=>`<div class="t-strip${cls}"><span class="t-sn">${lab}</span><span class="t-st" data-copy="${rv(m,t[m][n])}" data-name="--${n}" data-label="${n}" data-src="${/^var/.test(t[m][n])?t[m][n].slice(6,-1).replace(/-(\d+)$/,' $1'):'fixed'}" tabindex="0" role="button" title="--${n} · click to copy" style="background:${rv(m,t[m][n])}"></span></div>`;
-  const uiGrid=m=>`<div class="t-strip t-nums t-ui t-uh"><span class="t-sn">Ground</span></div>`+solo(m,'area-page','page',' t-ui')+solo(m,'area-surface','surface',' t-ui')+uiEls.map(([el,lab,rels])=>`<div class="t-strip t-nums t-ui t-uh"><span class="t-sn">${lab}</span>${Object.keys(UI_ROLES).map(r=>`<span>${UI_ABBR[r]}</span>`).join('')}</div>`+rels.map(k=>`<div class="t-strip t-ui"><span class="t-sn">${k}</span>${Object.keys(UI_ROLES).map(r=>{const n=`${el}-${r}-${k}`,v=t[m][n];if(!v)return '<span></span>';const x=rv(m,v);
+  const uiGrid=m=>`<div class="t-scl"><div class="t-strip t-nums t-ui t-uh"><span class="t-sn">Ground</span></div>`+solo(m,'area-page','page',' t-ui')+solo(m,'area-surface','surface',' t-ui')+uiPart(m,uiEls.slice(0,2))+`</div><div class="t-scl">${uiPart(m,uiEls.slice(2))}</div>`;
+  const uiPart=(m,els)=>els.map(([el,lab,rels])=>`<div class="t-strip t-nums t-ui t-uh"><span class="t-sn">${lab}</span>${Object.keys(UI_ROLES).map(r=>`<span>${UI_ABBR[r]}</span>`).join('')}</div>`+rels.map(k=>`<div class="t-strip t-ui"><span class="t-sn">${k}</span>${Object.keys(UI_ROLES).map(r=>{const n=`${el}-${r}-${k}`,v=t[m][n];if(!v)return '<span></span>';const x=rv(m,v);
     return `<span class="t-st" data-copy="${x}" data-name="--${n}" data-label="${n}" data-src="${/^var/.test(v)?v.slice(6,-1).replace(/-(a?\d+)$/,' $1'):'see-through, 4.6:1'}" tabindex="0" role="button" title="--${n} · ${escH(v)} · click to copy" style="${el==='copy'||el==='icon'?`background:${k==='contrasted'?rv(m,'var(--'+(r==='neutral'?'gray-12':UI_ON[r].slice(3)==='accent'?'accent':UI_ON[r].slice(3))+')'):t[m].background};color:${x};display:grid;place-items:center;font:600 13px var(--font-ui)`:`background:linear-gradient(${x},${x}),${t[m].background}`}">${el==='copy'||el==='icon'?'Aa':''}</span>`}).join('')}</div>`).join('')).join('');
   // component tokens (3.0): one row per component and role, states across; each sample uses that state's area, border and copy
   const CMP=[['button','main-action','Main action'],['button','destructive','Destructive'],['button','neutral','Neutral'],['ghost','neutral','Ghost'],['outlined','neutral','Outlined'],['menu-item','neutral','Menu item'],['field','neutral','Field'],['field','destructive','Field error'],['checkbox','neutral','Checkbox'],['overlay','neutral','Overlay'],['snackbar','neutral','Snackbar'],['scrim','neutral','Scrim']];
   const CST=['enabled','hovered','selected','selected-hover'];
-  const cmpGrid=m=>`<div class="t-strip t-nums t-cmp"><span class="t-sn"></span>${CST.map(s=>`<span>${s}</span>`).join('')}</div>`+CMP.map(([cp,r,lab])=>`<div class="t-strip t-cmp"><span class="t-sn">${lab}</span>${CST.map(s=>{
+  const cmpGrid=(m,list)=>`<div class="t-scl"><div class="t-strip t-nums t-cmp"><span class="t-sn"></span>${CST.map(s=>`<span>${s}</span>`).join('')}</div>`+list.map(([cp,r,lab])=>`<div class="t-strip t-cmp"><span class="t-sn">${lab}</span>${CST.map(s=>{
     const get=el=>{for(const st of [s,'enabled']){const n=`${cp}-${el}-${r}-${st}`;if(t[m][n])return [n,rv(m,t[m][n])]}return [null,null]};
     const [an,a]=get('area'),[,b]=get('border'),[,tx]=get('copy');if(s!=='enabled'&&!t[m][`${cp}-area-${r}-${s}`]&&!t[m][`${cp}-border-${r}-${s}`])return '<span></span>';
     const n=[`${cp}-area-${r}-${s}`,`${cp}-border-${r}-${s}`,`${cp}-copy-${r}-${s}`].find(x=>t[m][x])||an,bg=t[m].background;
-    return `<span class="t-st" data-name="--${n}" data-label="${lab} · ${s}" data-src="${escH(t[m][n]||'')}" tabindex="0" title="--${n}" style="background:linear-gradient(${a||'transparent'},${a||'transparent'}),${bg};box-shadow:${b?`inset 0 0 0 1px ${b}`:'none'};color:${tx||t[m].text};display:grid;place-items:center;font:600 12px var(--font-ui)">${['scrim','overlay','checkbox'].includes(cp)?'':'Aa'}</span>`}).join('')}</div>`).join('');
-  const cmpCard=`<div class="k-card t-card"><div class="blk-h"><div><h4>Component tokens</h4><p>component-element-role-state, pointing straight at a step · disabled: the whole component at ${t.light['opacity-disabled']*100}%</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${cmpGrid(m)}</div>`).join('')}</div>${USE_FOOT('token')}</div>`;
-  const uiCard=`<div class="k-card t-card"><div class="blk-h"><div><h4>UI element tokens</h4><p>element-role-relevance, each pointing at a step</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${uiGrid(m)}</div>`).join('')}</div>${USE_FOOT('token')}</div>`;
+    return `<span class="t-st" data-name="--${n}" data-label="${lab} · ${s}" data-src="${escH(t[m][n]||'')}" tabindex="0" title="--${n}" style="background:linear-gradient(${a||'transparent'},${a||'transparent'}),${bg};box-shadow:${b?`inset 0 0 0 1px ${b}`:'none'};color:${tx||t[m].text};display:grid;place-items:center;font:600 12px var(--font-ui)">${['scrim','overlay','checkbox'].includes(cp)?'':'Aa'}</span>`}).join('')}</div>`).join('')+'</div>';
+  const cmpCard=`<div class="t-card"><div class="blk-h"><div><h4>Component tokens</h4></div></div><div class="t-scls">${cmpGrid(mode,CMP.slice(0,6))}${cmpGrid(mode,CMP.slice(6))}</div>${USE_FOOT('token')}</div>`;
+  const uiCard=`<div class="t-card"><div class="blk-h"><div><h4>UI element tokens</h4></div></div><div class="t-scls">${uiGrid(mode)}</div>${USE_FOOT('token')}</div>`;
   const nums=`<div class="t-strip t-nums"><span class="t-sn"></span>${Array.from({length:12},(_,i)=>`<span>${i+1}</span>`).join('')}</div>`;
   const jobs=`<div class="t-strip t-jobs"><span class="t-sn"></span><span style="grid-column:span 2">Backgrounds</span><span style="grid-column:span 3">Elements</span><span style="grid-column:span 3">Borders</span><span style="grid-column:span 2">Solid</span><span style="grid-column:span 2">Text</span></div>`;
-  const scl=['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${nums}${strip(m,'accent','Accent')}${strip(m,'support','Support')}${strip(m,'gray','Gray')}${astrip(m,'gray','Gray alpha')}${strip(m,'red','Red')}${strip(m,'amber','Amber')}${strip(m,'green','Green')}${strip(m,'sky','Sky')}${jobs}${solo(m,'white','White','')}</div>`).join('');
-  el.innerHTML=`<div class="k-card t-card"><div class="blk-h"><div><h4>Scales</h4></div><span class="k-badge">${isBlack()?'Black from neutrals + '+(fromNeutrals()?'neutrals':'Tailwind '+supFam()):`Tailwind ${S.fam} + ${fromNeutrals()?'neutrals':supFam()}`}</span></div><div class="t-scls">${scl}</div>${USE_FOOT('step')}</div>
+  const m=mode,scl=`<div class="t-scl">${nums}${strip(m,'accent','Accent')}${strip(m,'support','Support')}${strip(m,'gray','Gray')}${astrip(m,'gray','Gray alpha')}${strip(m,'red','Red')}${strip(m,'amber','Amber')}${strip(m,'green','Green')}${strip(m,'sky','Sky')}${jobs}${solo(m,'white','White','')}</div>`;
+  el.innerHTML=`<div class="t-card"><div class="blk-h"><div><h4>Scales</h4></div></div>${scl}${USE_FOOT('step')}</div>
   ${uiCard}
   ${cmpCard}
+   <div class="t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
+     <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span class="smp" style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
+   <div class="t-steps">
+     <div>
+     <div class="t-card"><div class="blk-h"><div><h4>Spacing</h4></div></div><div class="t-sps">${sp}</div>${USE_FOOT('step')}</div>
+     <div class="t-card"><div class="blk-h"><div><h4>Density</h4></div></div><div class="t-szs">${sz}</div></div>
+     </div>
+     <div class="t-card"><div class="blk-h"><div><h4>Radius</h4></div></div><div class="t-rds">${rd}</div>${USE_FOOT('step')}</div>
+   </div>
   ${appCard}
-   <div class="k-card t-card"><div class="blk-h"><div><h4>Typography</h4></div></div>
+   <div class="t-card"><div class="blk-h"><div><h4>Typography</h4></div></div>
      <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa smp" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa smp" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>
      <div class="t-tys">${type}</div>
      <div class="t-sub t-gap-top">Letter spacing · Tracking ${t.track.base}em on all text · the steps follow it</div>
-     <div class="t-trs">${TK.map(k=>`<div class="t-tr"><span class="t-tn"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>--tracking-${k} · ${t.track[k]}em</small></span><span class="smp" style="letter-spacing:var(--tracking-${k});font:600 ${densOf().fs+5}px/1.3 var(--font-ui)">Spring campaign</span><span class="smp" style="letter-spacing:var(--tracking-${k});font:600 11px var(--font-mono);text-transform:uppercase;color:var(--copy-neutral-subdued)">Front W × H</span></div>`).join('')}</div>${USE_FOOT('font')}</div>
-   <div class="k-card t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
-     <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span class="smp" style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
-   <div class="t-cols three">
-     <div class="k-card t-card"><div class="blk-h"><div><h4>Spacing</h4><p>Steps of ${t.space[1]}px</p></div></div><div class="t-sps">${sp}</div>${USE_FOOT('step')}</div>
-     <div class="k-card t-card"><div class="blk-h"><div><h4>Radius</h4><p>${cornerName()} · one choice sets every step</p></div></div><div class="t-rds">${rd}</div>${USE_FOOT('step')}</div>
-     <div class="k-card t-card"><div class="blk-h"><div><h4>Sizes</h4><p>${densCustom()?'Custom':densOf().name} density</p></div></div><div class="t-szs">${sz}</div></div>
-   </div>`;
+     <div class="t-trs">${TK.map(k=>`<div class="t-tr"><span class="t-tn"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>--tracking-${k} · ${t.track[k]}em</small></span><span class="smp" style="letter-spacing:var(--tracking-${k});font:600 ${densOf().fs+5}px/1.3 var(--font-ui)">Spring campaign</span></div>`).join('')}</div>${USE_FOOT('font')}</div>`;
 }
 // ---- export: one set of tokens, written for each destination ----
 function tokens(){const d=densOf();
@@ -4031,7 +4035,7 @@ function tokens(){const d=densOf();
     radius:radiusScale(),nest:nestScale(),motion:motionTokens(),round:S.pill?'9999px':'0px',
     size:{'bar-height':barOf(),control:hPx().md,inset:d.inset,gap:2*unitOf(),text:d.fs,'card-padding':stOf(S.dens).pad*unitOf()},unit:unitOf(),controls:hPx(),focus:focusOf(),icons:iconOf(),track:trackOf(),
     space:Object.fromEntries(SPACE.map(n=>[n,+(n*unitOf()).toFixed(2)])),
-    type:[{name:'Title',size:d.fs,weight:600,sample:'Overview'},{name:'Heading',size:d.fs+1,weight:600,sample:'Save changes?'},{name:'Body',size:d.fs,weight:400,sample:'Sketch the shape in three views.'},{name:'Body strong',size:d.fs,weight:500,sample:'Spring campaign'},{name:'Small',size:d.fs-1,weight:400,sample:'Latest changes are not saved.'},{name:'Caption',size:d.fs-2,weight:400,sample:'Hidden depth for new pieces'},{name:'Label',size:11,weight:600,mono:true,upper:true,sample:'Front  W × H'},{name:'Number',size:12,weight:400,mono:true,sample:'100 × 105 × 60'}]}}
+    type:[{name:'Title',size:d.fs,weight:600,sample:'Overview'},{name:'Heading',size:d.fs+1,weight:600,sample:'Save changes?'},{name:'Body',size:d.fs,weight:400,sample:'Sketch the shape in three views.'},{name:'Body strong',size:d.fs,weight:500,sample:'Spring campaign'},{name:'Small',size:d.fs-1,weight:400,sample:'Latest changes are not saved.'},{name:'Caption',size:d.fs-2,weight:400,sample:'Hidden depth for new pieces'},{name:'Label',size:11,weight:600,mono:true,upper:true,sample:'Last edited'},{name:'Number',size:12,weight:400,mono:true,sample:'100 × 105 × 60'}]}}
 // The theme loads its own Google fonts, so changing a font in Stylist is all it takes: the app needs no font link of its own.
 // Google's first CSS API skips weights a family doesn't have (css2 rejects the whole request), so one line fits every font.
 const fontNote=()=>{const g=[S.ui,S.mono].filter((n,i,a)=>!custom[n]&&a.indexOf(n)===i);if(!g.length)return '';
@@ -4117,16 +4121,17 @@ const FMT={
     out:t=>{const v=n=>`var(--${n})`,m=(c,M)=>({background:v('area-page'),foreground:v('copy-neutral-awake'),card:v('area-surface'),'card-foreground':v('copy-neutral-awake'),popover:v('overlay-area-neutral-enabled'),'popover-foreground':v('copy-neutral-awake'),
       primary:v('button-area-main-action-enabled'),'primary-foreground':v('button-copy-main-action-enabled'),secondary:v('area-page'),'secondary-foreground':v('copy-neutral-awake'),muted:v('area-page'),'muted-foreground':v('copy-neutral-subdued'),accent:v('area-neutral-subdued'),'accent-foreground':v('copy-neutral-awake'),
       // support from neutrals: secondary buttons and badges on the subtle shade with its text; hovered menu items on soft
-      ...(fromNeutrals()?{secondary:v('support-5'),'secondary-foreground':v('support-11'),accent:v('area-secondary-action-soft'),'accent-foreground':v('copy-neutral-awake')}:{}),destructive:v('button-area-destructive-enabled'),border:v('border-neutral-soft'),input:v('border-neutral-soft'),ring:c.focus,'chart-1':v('accent-9'),'chart-2':v('support-9'),'chart-3':v('accent-7'),'chart-4':v('support-7'),'chart-5':v('gray-9'),
+      ...(fromNeutrals()?{secondary:v('support-5'),'secondary-foreground':v('support-11'),accent:v('area-secondary-action-soft'),'accent-foreground':v('copy-neutral-awake')}:{}),destructive:v('button-area-destructive-enabled'),border:v('border-neutral-soft'),input:v('border-neutral-soft'),ring:shadRing(c),'chart-1':v('accent-9'),'chart-2':v('support-9'),'chart-3':v('accent-7'),'chart-4':v('support-7'),'chart-5':v('gray-9'),
       // shadcn's sidebar (4.0): its globals.css has these in :root, which Stylist's :root replaces, so they follow Stylist's tokens
       sidebar:v('area-page'),'sidebar-foreground':v('copy-neutral-awake'),'sidebar-primary':v('button-area-main-action-enabled'),'sidebar-primary-foreground':v('button-copy-main-action-enabled'),
-      'sidebar-accent':v('area-neutral-subdued'),'sidebar-accent-foreground':v('copy-neutral-awake'),'sidebar-border':v('border-neutral-soft'),'sidebar-ring':c.focus,...shadcnShadows(c,M)});
+      'sidebar-accent':v('area-neutral-subdued'),'sidebar-accent-foreground':v('copy-neutral-awake'),'sidebar-border':v('border-neutral-soft'),'sidebar-ring':shadRing(c),...shadcnShadows(c,M)});
       // 3.0: shadcn's names point at Stylist's tokens, which are written under their own names (no --stylist- prefix);
       // the ones shadcn already has a name for (and corners, letter spacing, icons, written as they are) aren't repeated
       const same=k=>/^(radius-(xs|sm|md|lg|xl|2xl|3xl|4xl|bar|segmented|menu)|tracking(-\w+)?|icon-stroke)$/.test(k);
       const shName=n=>SHAD[n]||{focus:'ring','font-ui':'font-sans','font-mono':'font-mono'}[n]||n;
       const ex=(t,dark)=>extras(t,dark,k=>shName(k)!==k||same(k),shName);
       const L={radius:t.radius.lg+'px',...m(t.light,'light'),'font-sans':t.font.ui,'font-mono':t.font.mono,...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),...ex(t,false)},D={...m(t.dark,'dark'),...ex(t,true)};
+      for(const o of [L,D])for(const k of ['focus-ring','focus-outline'])if(o[k])o[k]=o[k].replace('var(--ring)','color-mix(in oklab, var(--ring) 50%, transparent)'); // as its own components do
       return fontNote()+block(':root',L)+'\n\n'+inverseCSS('shadcn',L,D,'foreground')+block(INV.shadcn.dark,D)+'\n\n'+'\n\n'+block('@theme inline',{...TW_COLOURS,...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),...nestVars(t),spacing:rem(t.unit),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))})+SH_DARK}},
   radix:{get note(){const {a,s:p}=radixNames();return `Radix Themes. Load after @radix-ui/themes/styles.css and use <Theme accentColor="${a}" grayColor="gray">.${isBlack()?' Black is Radix’s gray accent: Stylist writes its black steps onto that Theme’s accent scale, and components with color="gray" stay gray.':''} ${fromNeutrals()?` Support from neutrals: the ${p} scale holds stronger shades of the greys (use color="${p}" for it).`:''} Stylist rewrites the ${isBlack()?'':a+', '}${p} and gray scales (with alpha steps), backgrounds, fonts, shadows 1–6, space 1–9, letter spacing (the default and each text size’s step, shifted by Stylist’s Tracking) and the radius factor, so the Theme's radius prop no longer matters. Dark mode: Radix's .dark / .dark-theme classes. A section in the opposite mode: a nested <Theme> whose appearance is the other one. Nested corners: Radix works them out itself from the radius factor, so Stylist’s nested radii aren’t written here.`},
     out:t=>radixCSS(t)},
@@ -4205,6 +4210,8 @@ function migrate(cj){if(!cj)return null;const v=+cj.stylist||0,o={...cj};
   // Files from before 2.0 (framework < 8) get no translation: no app was styled before the first release, so settings
   // they lack fall back to DEFAULTS (sanitizeS). From 2.0 on, each new setting adds a line here that keeps older files'
   // look, e.g. if(o.framework<9)o.settings.newThing=<the value that looked like before>.
+  // 4.0: focus strength is 50% by default; a file from before with the old default (100%) takes the new one
+  if(o.version&&parseFloat(o.version)<4){const soft=x=>x&&x.focus&&x.focus.str===100?{...x,focus:{...x.focus,str:50}}:x;o.settings=soft(o.settings);if(o.settings.appStyle)o.settings.appStyle=soft(o.settings.appStyle)}
   if(v<SCHEMA)o.migratedFrom=v;return o}
 // the app's own Style as stored: kept only when it has what a Style needs (anything missing is filled by stOf())
 function validAppStyle(a){if(!a||typeof a!=='object'||!isFinite(+a.unit)||!a.h||typeof a.h!=='object')return null;
@@ -4257,7 +4264,7 @@ async function openFiles(list){undoReset();
     APP.reviewNote=APP.snapshot?'':'There was no stylist.json, so the file is compared with what Stylist would export now.'}
   const missing=[!cj&&'stylist.json',!core&&'the theme CSS',!app&&'app-tokens.css',!comps&&'components.json'].filter(Boolean);
   APP.source=`Opened ${files.map(f=>f.name).join(', ')} · ${new Date().toLocaleDateString()}`+(missing.length?` · not included: ${missing.join(', ')}`:'')+(cj&&cj.migratedFrom!=null?' · stylist.json updated from an older version':'');
-  saveApp();apply();showView('cus');
+  saveApp();apply();showView(APP.review.length?'cus':'comp');
   toast(APP.review.length?`${APP.review.length} change${APP.review.length>1?'s':''} to review`:'App style opened');
 }
 // ---- the package ----
@@ -4469,13 +4476,13 @@ function fitComps(grid,key){if(!grid)return;let runs=0,since=0;
         if(k==='g'){if(v!==w){w=v;go=true}}else{if(sz.has(e.target)&&sz.get(e.target)!==v)go=true;sz.set(e.target,v)}}if(go)later()});
     ro.observe(grid);grid.querySelectorAll('[data-ci]').forEach(h=>ro.observe(h));FIT_RO[key]={ro,f:0}}}
 function renderCustom(){
-  const el=$('cusBody');if(!el||$('vCus').hidden)return;
+  const el=$('cusBody');if(!el||waits('vCus'))return;
   const t=tokens(),T=APP.tokens,tg=APP.target,R=APP.review||[],sw=v=>isColor(v)?`<span class="c-sw" style="background:${escH(v)}"></span>`:'';
   let h='';
   // changes made by hand to the core files: Stylist keeps no hand edits (its palettes guarantee contrast), so each is
   // matched with the controls, reverted, or for a value the app added, moved to its own tokens
   if(R.length){
-    h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Changes in the core files</h4><p>${R.length?`${R.length} value${R.length>1?'s differ':' differs'} from what Stylist last exported, edited outside Stylist. Match it with Stylist’s controls or revert to Stylist’s value: Stylist doesn’t keep hand edits, so its palettes keep their contrast.`:'Nothing left to review.'} ${escH(APP.reviewNote||'')}</p></div>
+    h+=`<div class="c-card"><div class="blk-h"><div><h4>Changes in the core files</h4><p>${R.length?`${R.length} value${R.length>1?'s differ':' differs'} from what Stylist last exported, edited outside Stylist. Match it with Stylist’s controls or revert to Stylist’s value: Stylist doesn’t keep hand edits, so its palettes keep their contrast.`:'Nothing left to review.'} ${escH(APP.reviewNote||'')}</p></div>
       ${R.length?'<div class="k-row" style="gap:6px;flex-wrap:nowrap"><button class="k-btn sm ghost" data-act="allrev">Revert all</button></div>':''}</div>`;
     for(const r of R){const lab={changed:'Changed',added:'Added',removed:'Removed'}[r.kind],cls={changed:'acc',added:'sup',removed:'dng'}[r.kind];
       const acts=r.kind==='changed'?`${absorbName(tg,r.v)?`<button class="k-btn sm" data-rv="match" data-id="${r.id}">Match with controls</button>`:''}<button class="k-btn sm ghost" data-rv="revert" data-id="${r.id}">Revert</button>`
@@ -4490,12 +4497,12 @@ function renderCustom(){
     const ctl=d.ref?`<span class="k-sel"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed">Fixed value</option>${refOptions(d.ref)}</select>${ownIcon('chevron')}</span><input class="k-input pct" type="number" min="1" max="100" data-pct="${escH(n)}" value="${d.pct??100}" title="Strength, %" aria-label="Strength in percent">`
       :`<span class="k-sel narrow"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed" selected>Fixed value</option>${refOptions('')}</select>${ownIcon('chevron')}</span><input class="k-input raw" data-raw="${escH(n)}|light" value="${escH(d.light)}" aria-label="Light value"><input class="k-input raw" data-raw="${escH(n)}|dark" value="${escH(d.dark)}" aria-label="Dark value">`;
     return `<div class="c-tok"><code>--${escH(n)}</code><span class="c-chip" style="background:${escH(L)}" title="Light"></span><span class="c-chip" style="background:${escH(D)}" title="Dark"></span><div class="c-ctl">${ctl}</div><button class="k-btn ghost icon sm" data-del="${escH(n)}" aria-label="Remove --${escH(n)}" title="Remove">${ownIcon('close')}</button></div>`}).join('');
-  h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom tokens</h4><p>Owned by the app. Point each one at a core token so it follows every restyle, or give it a fixed value.</p></div><span class="k-badge">${Object.keys(T).length}</span></div>
+  h+=`<div class="c-card"><div class="blk-h"><div><h4>Custom tokens</h4></div><span class="k-badge">${Object.keys(T).length}</span></div>
     ${rows?`<div class="c-rows"><div class="c-tok head"><span>Token</span><span>Light</span><span>Dark</span><span>Points to</span><span></span></div>${rows}</div>`:'<p class="c-empty">No app tokens yet.</p>'}
     <div class="c-add"><input class="k-input" id="newTok" placeholder="New token, e.g. warning-soft"><button class="k-btn" data-act="addtok">Add token</button></div></div>`;
   // components
   const comps=APP.components.map(c=>({c,uses:compUses(c,tg),hs:heightStatus(c)}));
-  h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom components</h4><p>Rendered with the variables Stylist exports for ${TGT[tg]}, so a change here is what the app gets.</p></div><span class="k-badge">${comps.length}</span></div>
+  h+=`<div class="c-card"><div class="blk-h"><div><h4>Custom components</h4></div><span class="k-badge">${comps.length}</span></div>
     ${comps.length?`<div class="c-comps">${comps.map(({c,uses,hs},i)=>`<div class="c-comp"><div class="k-row sb"><b>${escH(c.name)}</b>${hs?` <span class="k-badge${hs.f?" acc":""}" title="${hs.f?"Uses the control height tokens":"Hard-coded height: won’t follow Stylist’s heights"}">${hs.f?"Follows heights":"Fixed "+escH(hs.v)}</span>`:""}<span class="k-mut">${uses.length} tokens</span></div><div class="c-host smp" data-ci="${i}"></div><div class="c-toks">${uses.map(u=>`<span class="k-badge${T[u]?' acc':''}">--${escH(u)}</span>`).join('')}</div></div>`).join('')}</div>`
     :'<p class="c-empty">No components.json yet. Add one to preview the app’s custom components here.</p>'}</div>`;
   el.innerHTML=h;
@@ -4523,13 +4530,13 @@ cus.addEventListener('change',e=>{const x=e.target;
   else if(x.dataset.pct){const d=APP.tokens[x.dataset.pct],v=Math.max(1,Math.min(100,Math.round(+x.value||100)));if(v>=100)delete d.pct;else d.pct=v;saveApp();apply()}
   else if(x.dataset.raw){const [n,m]=x.dataset.raw.split('|');APP.tokens[n][m]=x.value.trim();saveApp();apply()}});
 // ---- sidebar tabs: one category of controls at a time ----
-let PTAB='col';try{PTAB=localStorage.getItem('stylist.tab.v1')||'col'}catch(e){}
-function showTab(t){PTAB=t;document.querySelectorAll('#ptabs button').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
-  document.querySelectorAll('.ctl .grp').forEach(g=>g.hidden=g.dataset.tab!==t);try{renderIcons()}catch(e){}document.querySelector('.ctl').scrollTop=0;try{localStorage.setItem('stylist.tab.v1',t)}catch(e){}}
-$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){showTab(b.dataset.tab);if(b.dataset.tab==='brand')showView('brand');if(b.dataset.tab==='motion')showView('mot')}};
+let PTAB='style';try{PTAB=localStorage.getItem('stylist.tab.v1')||'style'}catch(e){}
+function showTab(t){const br=!$('vBrand').hidden;PTAB=t;document.querySelectorAll('#ptabs button').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  document.querySelectorAll('.ctl .grp').forEach(g=>g.hidden=g.dataset.tab!==(br?'brand':t));$('ptabs').hidden=br;try{renderIcons()}catch(e){}document.querySelector('.ctl').scrollTop=0;try{localStorage.setItem('stylist.tab.v1',t)}catch(e){}}
+$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)};
 $('ptabs').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const bs=[...$('ptabs').children],i=bs.findIndex(b=>b.dataset.tab===PTAB);
   const n=e.key==='Home'?0:e.key==='End'?bs.length-1:(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;showTab(bs[n].dataset.tab);bs[n].focus()};
-showTab(document.querySelector(`#ptabs [data-tab="${PTAB}"]`)?PTAB:'col');
+showTab(document.querySelector(`#ptabs [data-tab="${PTAB}"]`)?PTAB:'style');
 // =================== the library lens: captions + what each library can't do. Settings never change. ===================
 const LIBN={css:'CSS',tw:'Tailwind',shadcn:'shadcn',radix:'Radix'};
 function lensText(key){const L=APP.target,r=radiusScale(),u=unitOf(),h=hOf(),k=key.slice(2);
@@ -4572,7 +4579,7 @@ trIn.closest('.grp').addEventListener('change',e=>{const x=e.target;if(x.dataset
 function renderFocus(){const f=effFocus();
   document.querySelectorAll('#fShape button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===f.shape));
   [['fW','w'],['fOff','off'],['fStr','str']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=f[k]});
-  const col=derive(mode).focus,ring=f.shape==='ring'?`box-shadow:0 0 0 ${f.off}px #f3f4f6,0 0 0 ${f.off+f.w}px ${col}`:`outline:${f.w}px solid ${col};outline-offset:${f.off}px`;
+  const c=derive(mode),col=c.focus,ring=f.shape==='ring'?`box-shadow:0 0 0 ${f.off}px ${c.surface},0 0 0 ${f.off+f.w}px ${col}`:`outline:${f.w}px solid ${col};outline-offset:${f.off}px`;
   $('fdemo').innerHTML=`<span class="b" style="${ring}">Focused</span><span class="i" style="${ring}">Field</span>`}
 $('fShape').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.focus={...focusOf(),shape:b.dataset.v};apply()}};
 [['fW','w',1,6],['fOff','off',0,6],['fStr','str',10,100]].forEach(([id,k,lo,hi])=>{$(id).oninput=e=>{const v=Math.round(+e.target.value);if(!isFinite(v))return;S.focus={...focusOf(),[k]:Math.max(lo,Math.min(hi,v))};apply()};$(id).onchange=()=>{$(id).value=focusOf()[k]}});
@@ -4580,9 +4587,9 @@ $('fShape').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.
 function renderHeightGuides(){const el=$('kHeights');if(!el)return;const hp=effHpx(),chev=iconSVG('chevron');
   const row=(k,inner,lab)=>`<div class="k-hcard"><div class="k-hrow smp" style="--ctl:var(--ctl-${k})">${inner}</div><div class="k-hlab">${lab}</div></div>`;
   const set=`<button class="k-btn pri">Save changes</button><button class="k-btn">Cancel</button><input class="k-input" placeholder="Search projects"><span class="k-sel"><select class="k-input"><option>Choose a plan</option></select>${chev}</span><div class="k-seg"><button aria-pressed="true">B</button><button aria-pressed="false">I</button><button aria-pressed="false">U</button></div>`;
-  el.innerHTML=`<h3>Heights</h3><p>One height per size. Every control at that size uses it, so a button and a field next to each other always line up.</p>`+
+  el.innerHTML=`<h3>Heights</h3>`+
     HK.map(k=>row(k,set,`${k} · ${hp[k]}px · ${LIBN[APP.target]}: ${lensText('h-'+k)}`)).join('')+
-    `<h3 style="margin-top:var(--space-6)">In a row</h3><p>A form row at md. The guides mark the md height, so a custom control that doesn’t fit shows at a glance. The field shows the focus style.</p>`+
+    `<h3 style="margin-top:var(--space-6)">In a row</h3>`+
     row('md',`<input class="k-input is-focus" placeholder="Project name"><span class="k-sel"><select class="k-input"><option>Choose a plan</option></select>${chev}</span><button class="k-btn pri">Create project</button>`,`Input · Select · Button · ${hp.md}px`)}
 // ---- icons tab ----
 const IC_GROUPS=[['Navigation',['home','menu','search','arrange','more']],['Actions',['plus','edit','trash','copy','download']],['Status',['ok','alert','info','error','loader']],['Files',['file','page','folder','folder-open','image']],['Arrows',['left','right','up','down','chevron']]];
@@ -4590,7 +4597,7 @@ $('icWeight').innerHTML=PH_W.map(w=>`<button data-v="${w}"><svg class="ic ic-fl"
 function renderIcons(){const ic=iconOf(),set=ICON_SETS[ic.set];
   document.querySelectorAll('#icSet button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ic.set));
   document.querySelectorAll('#icWeight button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ic.weight));
-  document.querySelectorAll('[data-ic]').forEach(g=>{const k=g.dataset.ic;g.hidden=g.dataset.tab!==document.querySelector('#ptabs [aria-selected="true"]')?.dataset.tab||(k==='stroke'?ic.set==='phosphor':ic.set!=='phosphor')});
+  document.querySelectorAll('[data-ic]').forEach(g=>{const k=g.dataset.ic;g.hidden=!$('vBrand').hidden||g.dataset.tab!==PTAB||(k==='stroke'?ic.set==='phosphor':ic.set!=='phosphor')});
   if(document.activeElement!==$('icStroke'))$('icStroke').value=ic.stroke;
   $('icStrip').style.setProperty('--icon-stroke',ic.stroke);
   $('icStrip').innerHTML=IC_GROUPS.map(([g,rs])=>`<div><span>${g}</span>${rs.map(r=>iconSVG(r)).join('')}</div>`).join('');
@@ -4599,7 +4606,7 @@ $('icSet').onclick=e=>{const b=e.target.closest('button');if(b){S.icons={...icon
 $('icWeight').onclick=e=>{const b=e.target.closest('button');if(b){S.icons={...iconOf(),weight:b.dataset.v};apply()}};
 $('icStroke').oninput=e=>{S.icons={...iconOf(),stroke:+e.target.value};apply()};
 // =================== Brand: the app's logo, mark and favicon (SVG). App data, not style: kept in APP, shipped in the package. ===================
-const BR_SLOTS=[['logo','Logo','Full logo, for headers',['light','dark']],['favicon','Favicon','Browser tabs',['light','dark']]];
+const BR_SLOTS=[['logo','Logo',['light','dark']],['favicon','Favicon',['light','dark']]];
 const brFile=(k,v)=>`${k}${v==='dark'?'-dark':''}.svg`;
 const svgSrc=t=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t); // shown through <img>, so scripts inside an SVG never run
 const relLum=(r,g,b)=>{const f=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
@@ -4677,8 +4684,8 @@ function renderBrandSlots(){const B=APP.brand||{};let n=0;refitBrand();
     const nm=a?escH(a.name):!src?(v==='dark'?'Optional':k==='main'?'Choose SVG':'Optional'):s.from==='main'&&k!=='main'?(s.m===v?'Uses symbol':'Uses symbol light'):'Uses light';
     return `<div class="bslot"><span>${lab}</span><button class="bbtn${a?' set':''}${!a&&src?' auto':''}${v==='dark'?' dk':''}" data-k="${k}" data-v="${v}" title="${a?'Replace':'Choose an SVG, or drop one here'}"><span class="th">${src?`<img src="${svgSrc(src.svg)}" alt="">`:EMPTY_IC}</span><span class="nm">${nm}</span>${brSlotChanged(k,v)?`<span class="rdot" data-rs="1" role="button" tabindex="0" data-tip="Reset ${lab.toLowerCase()} ${k==='main'?'symbol':k} to the default (${brBaseOf(k,v)?escH(brBaseOf(k,v).name):'empty'})" aria-label="Reset to the default"></span>`:''}${a&&a.base?'<span class="x" data-rm="1" role="button" aria-label="Remove">×</span>':''}</button></div>`};
   const md=v=>v==='light'?'Light mode':'Dark mode';
-  $('brSlots').innerHTML=`<div class="bgrp bmain"><b>Symbol</b><small>Avatars, icon buttons and sign-in. Also fills Logo and Favicon when they’re empty</small>${['light','dark'].map(v=>slot('main',v,md(v))).join('')}${mainWarns().map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`+
-  BR_SLOTS.map(([k,l,w,vs])=>{const ws=brandWarns(k);return `<div class="bgrp"><b>${l}</b><small>${w}</small>${vs.map(v=>slot(k,v,md(v))).join('')}${ws.map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`}).join('');
+  $('brSlots').innerHTML=`<div class="bgrp"><h2>Symbol</h2>${['light','dark'].map(v=>slot('main',v,md(v))).join('')}${mainWarns().map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`+
+  BR_SLOTS.map(([k,l,vs])=>{const ws=brandWarns(k);return `<div class="bgrp"><h2>${l}</h2>${vs.map(v=>slot(k,v,md(v))).join('')}${ws.map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`}).join('');
   $('brDl').disabled=!n}
 // just the brand files (logos, favicon, the light/dark switch, a README), without the whole package
 $('brDl').onclick=()=>{const fs=brandFiles();if(!fs.length){toast('Drop a symbol or logo first');return}
@@ -4722,27 +4729,29 @@ function renderBrand(){renderBrandSlots();
   const logo=h=>img('logo',h)||`<span class="ph-logo">${mark(h+6)}<b></b></span>`;
   const fav=s=>img('favicon',s)||`<span class="ph-fav" style="width:${s}px;height:${s}px"></span>`;
   const set=(k)=>{const s=brandSrc(k,mode);if(!s.a)return '<em>placeholder</em>';const w=s.from==='main'?'symbol':'own';return s.m===mode?`<em>${w} ${mode} file</em>`:`<em>${w} light file, no dark version</em>`};
-  el.innerHTML=`<h3>Brand assets</h3>
+  el.innerHTML=`<h2>Brand assets</h2>
   <div class="b-assets">
-    <div class="b-card"><div class="b-stage">${logo(28)}</div><div class="b-lab">Logo${set('logo')}</div></div>
-    <div class="b-card"><div class="b-stage">${mark(56)}</div><div class="b-lab">Symbol${set('mark')}</div></div>
-    <div class="b-card"><div class="b-stage">${fav(48)}</div><div class="b-lab">Favicon${set('favicon')}</div></div></div>
-  <h3>Fits your components</h3>
-  <div class="b-card"><div class="b-rows">
+    <div><div class="b-stage">${logo(28)}</div><div class="b-lab">Logo${set('logo')}</div></div>
+    <div><div class="b-stage">${mark(56)}</div><div class="b-lab">Symbol${set('mark')}</div></div>
+    <div><div class="b-stage">${fav(48)}</div><div class="b-lab">Favicon${set('favicon')}</div></div></div>
+  <h2>In app</h2>
+  <div class="b-rows">
     <div class="b-row"><div class="b-rl"><b>Icon buttons</b><small>The symbol inside a button, like an app switcher or home button</small></div>
       <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="slot smp" style="width:${z}px;height:${z}px">${mark(mFull()?z-8:Math.round(z*.56))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
     <div class="b-row"><div class="b-rl"><b>Avatars</b><small>The symbol as the app’s avatar, in lists and menus</small></div>
       <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="av smp${mFull()?'':' sym'}" style="width:${z}px;height:${z}px">${mark(mFull()?z:Math.round(z*.62))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
     <div class="b-row"><div class="b-rl"><b>Header bar</b><small>The logo in the title bar: ${Math.round(effHpx().sm*.7)}px tall in a ${effBar()}px bar</small></div>
       <div class="b-rv"><span class="hbar smp" style="height:${effBar()}px">${logo(Math.round(effHpx().sm*.7))}<span class="hnav"><b>Overview</b><span>Projects</span><span>Settings</span></span></span></div></div>
-  </div>${brandFitNote()?`<div class="b-lab">${brandFitNote().replace(/^ · /,'')}</div>`:''}</div>
-  <h3>In context</h3>
-  <div class="b-card"><div class="smp b-mock"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
-    <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div></div><div class="b-lab">Header</div></div>
-  <div class="b-card"><div class="b-sign"><div class="k-card smp"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>
-    <label class="k-field" style="width:auto">Email<input class="k-input" value="gab@studio.com"></label><button class="k-btn pri">Sign in</button></div></div><div class="b-lab">Sign in</div></div>
-  <div class="b-card"><div class="b-tabs"><span class="b-tab on"><span class="fv">${img('favicon')||'<i></i>'}</span>${escH(APP.name)}: Overview</span><span class="b-tab"><span class="fv"><i></i></span>Docs</span></div>
-    <div class="b-sizes">${[16,32,64].map(z=>`<div><span style="width:${z+8}px;height:${z+8}px">${fav(z)}</span>${z}px</div>`).join('')}</div><div class="b-lab">Favicon</div></div>`}
+    <div class="b-row"><div class="b-rl"><b>Header</b><small>The logo on top, the symbol by a page title</small></div>
+      <div class="b-rv"><div class="smp b-mock"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
+        <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div></div></div></div>
+    <div class="b-row"><div class="b-rl"><b>Sign in</b><small>The symbol above the form</small></div>
+      <div class="b-rv"><div class="b-sign"><div class="k-card smp"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>
+        <label class="k-field" style="width:auto">Email<input class="k-input" value="gab@studio.com"></label><button class="k-btn pri">Sign in</button></div></div></div></div>
+    <div class="b-row"><div class="b-rl"><b>Favicon</b><small>In a browser tab, and at its usual sizes</small></div>
+      <div class="b-rv"><div class="b-fav"><div class="b-tabs smp"><span class="b-tab on"><span class="fv">${img('favicon')||'<i></i>'}</span>${escH(APP.name)}: Overview</span><span class="b-tab"><span class="fv"><i></i></span>Docs</span></div>
+        <div class="b-sizes">${[16,32,64].map(z=>`<div><span style="width:${z+8}px;height:${z+8}px">${fav(z)}</span>${z}px</div>`).join('')}</div></div></div></div>
+  </div>${brandFitNote()?`<div class="b-lab">${brandFitNote().replace(/^ · /,'')}</div>`:''}`}
 // any colour → hex (#rrggbb, or #rrggbbaa when translucent), via the browser's own colour parser
 function colorHex(c){const cv=document.createElement('canvas');cv.width=cv.height=1;const x=cv.getContext('2d',{willReadFrequently:true});x.clearRect(0,0,1,1);x.fillStyle='#000';x.fillStyle=c;x.fillRect(0,0,1,1);
   const d=x.getImageData(0,0,1,1).data,h=n=>n.toString(16).padStart(2,'0');return '#'+h(d[0])+h(d[1])+h(d[2])+(d[3]<255?h(d[3]):'')} // sRGB, as the screen shows it
@@ -4787,16 +4796,16 @@ function curveSVG(k){const t=motionTokens()[k],d=t.duration,W=200,H=80,top=14,x=
   for(let i=0;i<=N;i++){const tt=d*i/N,X=i/N*W,Y=top+H-(i===N?1:x(tt))*H;en+=(i?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)}
   const xw=W*t.exit/Math.max(1,d);for(let i=0;i<=N;i++){const u=i/N,e=u*u*(1.6-0.6*u),X=u*xw,Y=top+e*H;ex+=(i?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)}
   return `<svg viewBox="-4 0 ${W+8} ${H+top+12}" aria-hidden="true"><path class="ax" d="M0 ${top+H}H${W}M0 ${top}V${top+H}"/><path class="tg" d="M0 ${top}H${W}"/><path class="ex" d="${ex}"/><path class="en" d="${en}"/></svg>`}
-function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;const mt=motionTokens();
+function renderMotion(){const el=$('motBody');if(!el||waits('vMot'))return;const mt=motionTokens();
   if(!motBuilt){motBuilt=true;
     el.innerHTML=`<div class="m-bar"><button class="btn" id="mReplay" type="button">Replay</button><label class="chk"><input type="checkbox" id="mSlow"> Slow motion ×5</label><label class="chk"><input type="checkbox" id="mRedPrev"> Preview reduced motion</label><span class="sp"></span></div>
     <h3>Springs</h3><div class="m-card"><div class="m-curves">${MK.map(k=>`<div class="m-cv" data-k="${k}"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>${MJOB[k]}</small><div class="cv"></div><code></code></div>`).join('')}</div></div>
     <h3>In use</h3><div class="m-demos">
-      <div class="m-card m-demo"><b>Hover highlight</b><small>Fast · one highlight glides to the nearest row</small><div class="pv m-play"><div class="m-list" id="mList"><span class="m-hl" id="mHl"></span>${['Spring campaign','Onboarding','Pricing page','Q3 report','Brand refresh'].map(n=>`<div class="it">${n}</div>`).join('')}</div></div></div>
-      <div class="m-card m-demo"><b>Tabs and switch</b><small>Moderate · indicators and toggles</small><div class="pv m-play"><div class="m-tabs" id="mTabs"><span class="m-ind" id="mInd"></span><button aria-selected="true">Front</button><button>Side</button><button>Top</button></div>
+      <div class="m-card m-demo"><b>Hover highlight</b><div class="pv m-play"><div class="m-list" id="mList"><span class="m-hl" id="mHl"></span>${['Spring campaign','Onboarding','Pricing page','Q3 report','Brand refresh'].map(n=>`<div class="it">${n}</div>`).join('')}</div></div></div>
+      <div class="m-card m-demo"><b>Tabs and switch</b><div class="pv m-play"><div class="m-tabs" id="mTabs"><span class="m-ind" id="mInd"></span><button aria-selected="true">Front</button><button>Side</button><button>Top</button></div>
         <div class="m-sw" style="margin-top:calc(4 * var(--u))"><input type="checkbox" class="k-switch" id="mSw" checked> Number the pieces</div></div></div>
-      <div class="m-card m-demo"><b>Dropdown</b><small>Moderate in · quicker exit out</small><div class="pv m-play"><div class="m-ddw"><button class="k-btn" id="mDdBtn">Actions</button><div class="m-dd" id="mDd"><div>Duplicate</div><div>Rename</div><div>Export…</div></div></div><div style="height:118px"></div></div></div>
-      <div class="m-card m-demo wide"><b>Dialog</b><small>Slow in · quicker exit out</small><div class="pv m-play"><div class="m-stage" id="mStage"><button class="k-btn" id="mDlgBtn">Open dialog</button><div class="m-scrim" id="mScrim"></div><div class="m-dlg"><b>Delete this piece?</b><p>It moves to the bin for 30 days.</p><button class="k-btn" id="mDlgClose">Close</button></div></div></div></div>
+      <div class="m-card m-demo"><b>Dropdown</b><div class="pv m-play"><div class="m-ddw"><button class="k-btn" id="mDdBtn">Actions</button><div class="m-dd" id="mDd"><div>Duplicate</div><div>Rename</div><div>Export…</div></div></div><div style="height:118px"></div></div></div>
+      <div class="m-card m-demo wide"><b>Dialog</b><div class="pv m-play"><div class="m-stage" id="mStage"><button class="k-btn" id="mDlgBtn">Open dialog</button><div class="m-scrim" id="mScrim"></div><div class="m-dlg"><b>Delete this piece?</b><p>It moves to the bin for 30 days.</p><button class="k-btn" id="mDlgClose">Close</button></div></div></div></div>
     </div>`;
     // fluid hover: the row whose centre is nearest the pointer wins
     const list=$('mList'),hl=$('mHl'),items=[...list.querySelectorAll('.it')];let cur=-1;
@@ -4863,8 +4872,9 @@ document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.close
 const rtip=document.createElement('div');rtip.id='rtip';rtip.hidden=true;document.body.append(rtip);
 function hideTip(){rtip.hidden=true}
 function showTip(d){rtip.textContent=d.dataset.tip;rtip.hidden=false;const b=d.getBoundingClientRect(),w=rtip.offsetWidth,h=rtip.offsetHeight;
-  let x=b.left+b.width/2-w/2,y=b.top-h-8;x=Math.max(8,Math.min(innerWidth-w-8,x));if(y<8)y=b.bottom+8;rtip.style.left=x+'px';rtip.style.top=y+'px'}
-for(const [ev,on] of [['mouseover',1],['focusin',1],['mouseout',0],['focusout',0]])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.rdot');if(!d)return;on?showTip(d):hideTip()});
+  let x=b.left+b.width/2-w/2,y=b.top-h-8;x=Math.max(8,Math.min(innerWidth-w-8,x));if(y<8)y=b.bottom+8;if(d.classList.contains('hlp')){x=b.right+4;y=b.top-4} // help opens beside its question mark, clear of the controls
+  rtip.style.left=x+'px';rtip.style.top=y+'px'}
+for(const [ev,on] of [['mouseover',1],['focusin',1],['mouseout',0],['focusout',0]])document.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest('.rdot,.hlp');if(!d)return;on?showTip(d):hideTip()});
 apply();
 // ---- Connect the app's repo: read its Stylist files from GitHub, no download needed ----
 // Connecting has three outcomes, the same from the start screen, a ?app= link and Reload from GitHub:
