@@ -1,10 +1,23 @@
 # Changelog
 
+## 1 Jan 2027 · Stylist's interface is built from its own components
+- **Buttons, fields, menus, dialogs, tiles and switches** each have one definition (`src/css/00-components.css`) on the component tokens every app gets. They had separate styles in about 90 places. What you'll notice: fields and buttons have the same darker edge as in the samples, buttons react to hover and press, one focus ring everywhere, and red buttons have a hover.
+- **No size typed by hand:** spacing, text sizes, corners, icons and controls come from tokens (about 1,000 were typed). Text comes in six sizes instead of twelve. Two checks keep it that way.
+- **Fixed on the way:** the grey avatar in Components is round again (leftover styles had stretched it), the "To review" branch label has a proper edge in dark, and Typography's "Point at a font" line is at the end of its card.
+- **The workspace background** is Stylist's own in dark mode too. It followed your Neutrals. The second swatch still shows your app's page background.
+- Apps receive the same values as before.
+
+## 1 Jan 2027 · Leftover styles removed
+- About 10 KB of the interface's CSS is gone: rules nothing uses any more, and older values a later rule replaced. Nothing looks different (every element on every screen compared, light and dark).
+
+## 1 Jan 2027 · White fields in light mode (in 4.0)
+- **`--field-area-neutral-enabled`** is white in light mode, like the neutral button, with the same darker edge. It was the page's light grey, which looked disabled on a white card. Dark mode doesn't change. Apps get this value; export.py lists it under **Changed on purpose in 4.0**.
+
 ## 1 Jan 2027 · Text on the accent readable in dark (in 4.0)
 - **`--copy-main-action-contrasted` and `--icon-main-action-contrasted`** take the button label's colour: white, or dark on yellow, amber and lime. In dark mode they were a dark shade of the accent on the accent (2.0 to 3.0:1 with 14 accents). Black doesn't change. Apps get this value; export.py lists it under **Changed on purpose in 4.0**.
 
 ## 1 Jan 2027 · Components show every component token
-- **The samples use the component tokens** (button, outlined, ghost, menu item, field, overlay, snackbar): 40 of the 50 weren't used by any sample, so Components didn't show what an app gets. Fields now have the token's fill and a darker edge, neutral buttons a darker edge.
+- **The samples use the component tokens** (button, outlined, ghost, menu item, field, overlay, snackbar): 40 of the 50 weren't used by any sample, so Components didn't show what an app gets. Fields and neutral buttons have a darker edge.
 - **New samples:** snackbars with each status icon, and a Buttons card with every kind off and on. The menu has a selected item. Click them to switch.
 - These samples change no token: apps receive the same values.
 

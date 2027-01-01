@@ -7,6 +7,8 @@
   --chrome-destructive: var(--button-area-destructive-enabled);
   --chrome-destructive-soft: var(--area-destructive-soft);
   --chrome-destructive-text: var(--copy-destructive-awake);
+  --chrome-edge: var(--gray-a4);
+  --chrome-hairline: var(--gray-a3);
   --chrome-focus: var(--focus);
   --chrome-focus-offset: var(--focus-offset);
   --chrome-focus-width: var(--focus-width);
@@ -23,6 +25,7 @@
   --chrome-on-accent: var(--button-copy-main-action-enabled);
   --chrome-on-destructive: var(--button-copy-destructive-enabled);
   --chrome-on-success: var(--icon-success-contrasted);
+  --chrome-scrim: color-mix(in oklab, var(--scrim-area-neutral-enabled) 50%, transparent);
   --chrome-shadow-floating: var(--shadow-floating);
   --chrome-shadow-overlay: var(--shadow-overlay);
   --chrome-shadow-raised: var(--shadow-raised);
@@ -36,6 +39,19 @@
   --chrome-warning-border: var(--amber-11);
   --chrome-warning-soft: var(--area-warning-soft);
   --chrome-warning-text: var(--amber-11);
+  --chrome-size-small: calc(var(--text-base) - 2px);
+  --chrome-size-caption: calc(var(--text-base) - 1px);
+  --chrome-size-title: calc(var(--text-base) + 2px);
+  --chrome-size-heading: calc(var(--text-base) + 5px);
+  --chrome-size-display: calc(var(--text-base) + 15px);
+  --chrome-medium: 480;
+  --chrome-strong: 580;
+  --chrome-icon-xs: 10px;
+  --chrome-icon-sm: 14px;
+  --chrome-icon-md: 16px;
+  --chrome-icon-lg: 20px;
+  --chrome-icon-xl: 24px;
+  --chrome-swatch: 18px;
   --chrome-sans: var(--font-ui);
   --chrome-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 }

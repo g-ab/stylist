@@ -11,24 +11,24 @@
 .tr-head:disabled{cursor:default;opacity:1}
 .tr-head:disabled .tr-caret{visibility:hidden}
 .tr-mark{flex:none;width:var(--control-xs);height:var(--control-xs);display:flex;align-items:center;justify-content:center}
-.tr-label{flex:1;min-width:6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:480}
+.tr-label{flex:1;min-width:6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--chrome-medium)}
 .tr-row[data-st=waiting] .tr-label{color:var(--chrome-text-subdued)}
 /* a step that waits on the person (14 Dec 2026): a person mark in the warning colours, no spinner */
 .tr-you{width:var(--control-xs);height:var(--control-xs);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--chrome-warning-soft);box-shadow:inset 0 0 0 1.5px var(--chrome-warning-border);animation:trPop var(--motion-slow) var(--ease-slow) both}
-.tr-you svg{width:13px;height:13px;fill:var(--chrome-warning-text)}
-.tr-amt{flex:none;font-size:12px;color:var(--chrome-text-subdued);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr-you svg{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:var(--chrome-warning-text)}
+.tr-amt{flex:none;font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tr-amt:empty{display:none}
-.tr-pill{flex:none;display:inline-flex;align-items:center;gap:var(--space-2);height:var(--control-xs);padding:0 var(--space-4);border-radius:var(--radius-pill);font-size:12px;font-weight:480;white-space:nowrap;animation:trFade var(--motion-slow) var(--ease-slow) both}
+.tr-pill{flex:none;display:inline-flex;align-items:center;gap:var(--space-2);height:var(--control-xs);padding:0 var(--space-4);border-radius:var(--radius-pill);font-size:var(--chrome-size-caption);font-weight:var(--chrome-medium);white-space:nowrap;animation:trFade var(--motion-slow) var(--ease-slow) both}
 .tr-pill[hidden]{display:none}
 .tr-pill[data-tone=success]{background:var(--chrome-success-soft);color:var(--chrome-success-text)}
 .tr-pill[data-tone=warning]{background:var(--chrome-warning-soft);color:var(--chrome-warning-text)}
 .tr-pill[data-tone=destructive]{background:var(--chrome-destructive-soft);color:var(--chrome-destructive-text)}
-.tr-retry{width:12px;height:12px;fill:currentColor}
-.tr-caret{flex:none;width:16px;height:16px;margin-left:calc(-1 * var(--space-2));fill:var(--chrome-text-subdued);transition:rotate var(--motion-slow) var(--ease-slow)}
+.tr-retry{width:var(--chrome-icon-xs);height:var(--chrome-icon-xs);fill:currentColor}
+.tr-caret{flex:none;width:var(--space-8);height:var(--space-8);margin-left:calc(-1 * var(--space-2));fill:var(--chrome-text-subdued);transition:rotate var(--motion-slow) var(--ease-slow)}
 .tr-row[data-open] .tr-caret{rotate:180deg}
 
 /* marks: a badge when done or failed, a ring with the step number while running or waiting */
-.tr-badge{position:relative;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;animation:trPop var(--motion-slow) var(--ease-slow) both}
+.tr-badge{position:relative;width:var(--control-xs);height:var(--control-xs);border-radius:50%;display:flex;align-items:center;justify-content:center;animation:trPop var(--motion-slow) var(--ease-slow) both}
 .tr-badge.ok{background:var(--chrome-success);color:var(--chrome-on-success)}
 .tr-badge.ok::after{content:'';width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
 .tr-badge.bad{background:var(--chrome-destructive);color:var(--chrome-on-destructive)}
@@ -38,7 +38,7 @@
 .tr-ring svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:2}
 .tr-track{stroke:var(--chrome-gray-5)}
 .tr-arc{stroke:var(--chrome-accent);stroke-linecap:round}
-.tr-ring b{position:relative;font-size:11px;font-weight:580;font-variant-numeric:tabular-nums;color:var(--chrome-text)}
+.tr-ring b{position:relative;font-size:var(--chrome-size-small);font-weight:var(--chrome-strong);font-variant-numeric:tabular-nums;color:var(--chrome-text)}
 .tr-row[data-st=waiting] .tr-ring b{color:var(--chrome-text-subdued)}
 
 /* details: drop down under the row, a thin line under the mark */
@@ -50,7 +50,7 @@
 .tr-main{min-width:0;display:flex;flex-direction:column;gap:var(--space-6)}
 .tr-content{padding-top:var(--space-8)}.tr-content:empty{display:none}
 .tr-main:has(.tr-content:not(:empty)){padding-bottom:var(--space-8)}
-.tr-details{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-4);font-size:12px;line-height:1.4;color:var(--chrome-text-subdued)}
+.tr-details{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-4);font-size:var(--chrome-size-caption);line-height:1.4;color:var(--chrome-text-subdued)}
 .tr-details li{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-6)}
 .tr-meta{flex:none;font-family:var(--chrome-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tr-row[data-open] .tr-details li{animation:trUp var(--motion-slow) var(--ease-slow) both;animation-delay:calc(var(--j) * 60ms + 80ms)}

@@ -295,7 +295,7 @@
   --menu-item-area-neutral-selected-hover: var(--gray-a5);
   --menu-item-copy-neutral-enabled: var(--gray-12);
   --outlined-border-neutral-enabled: var(--gray-8);
-  --field-area-neutral-enabled: var(--gray-2);
+  --field-area-neutral-enabled: var(--white);
   --field-border-neutral-enabled: var(--gray-8);
   --field-border-neutral-hovered: var(--gray-11);
   --field-copy-neutral-enabled: var(--gray-12);

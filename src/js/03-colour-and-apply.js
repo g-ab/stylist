@@ -107,7 +107,7 @@ function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('w
     'button-border-neutral-enabled':v('gray-8'),'button-copy-neutral-enabled':v('gray-12'),'button-icon-neutral-enabled':v('gray-12')});
   for(const k of ['ghost','outlined','menu-item'])Object.assign(o,{[`${k}-area-neutral-hovered`]:v('gray-a2'),[`${k}-area-neutral-selected`]:v('gray-a3'),[`${k}-area-neutral-selected-hover`]:v('gray-a5'),[`${k}-copy-neutral-enabled`]:v('gray-12')});
   o['outlined-border-neutral-enabled']=v('gray-8');
-  Object.assign(o,{'field-area-neutral-enabled':onScale(c,c.background),'field-border-neutral-enabled':v('gray-8'),'field-border-neutral-hovered':v('gray-11'),'field-copy-neutral-enabled':v('gray-12'),
+  Object.assign(o,{'field-area-neutral-enabled':D?onScale(c,c.background):v('white'),'field-border-neutral-enabled':v('gray-8'),'field-border-neutral-hovered':v('gray-11'),'field-copy-neutral-enabled':v('gray-12'),
     'field-border-destructive-enabled':v('red-11'),'field-copy-destructive-enabled':v('red-11'),
     'overlay-area-neutral-enabled':card,'overlay-border-neutral-enabled':v('gray-6'),
     'snackbar-area-neutral-enabled':v('gray-12'),'snackbar-copy-neutral-enabled':v('gray-1'),'snackbar-copy-main-action-enabled':accScale(!D,grayScale(!D)).css[10],
@@ -121,10 +121,11 @@ function apply(){
   // Stylist's own interface follows the light/dark switch too: its --chrome-* tokens read the theme's dark values
   document.documentElement.dataset.theme=mode;
   const c=derive(mode),r=radiusScale(),d=densOf(),hp=effHpx(),fo=effFocus();
-  const bg=BG.mode==='paper'?c.background:BG.mode==='custom'?BG.color:(mode==='dark'?c.surface:'#ffffff');
+  // white is Stylist's own ground (it used to follow your Neutrals in dark); the second swatch is the app's page
+  const bg=BG.mode==='paper'?c.background:BG.mode==='custom'?BG.color:'var(--chrome-surface)';
   const mn=document.querySelector('main');mn.style.setProperty('--mainbg',bg);
   mn.classList.toggle('dk',BG.mode==='custom'?isDarkHex(BG.color):mode==='dark');
-  const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background=mode==='dark'?c.surface:'#ffffff';bp.querySelector('[data-b=paper]').style.background=c.background;
+  const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background='var(--chrome-surface)';bp.querySelector('[data-b=paper]').style.background=c.background;
   bp.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===BG.mode));
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
   const pv=Object.fromEntries(Object.entries(c).filter(([k])=>!renamedOld(k)));  // 3.2: the preview gets the same names as the exports, none of the older ones
