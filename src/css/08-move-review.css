@@ -6,7 +6,7 @@
 .mv-head h2{font-size:var(--chrome-size-display);font-weight:var(--chrome-medium);letter-spacing:-.01em}
 .mv-head p{color:var(--chrome-text-subdued);line-height:1.55;font-size:var(--chrome-size-title)}
 .mv-cols{display:flex;justify-content:center}
-/* Progress is the only column (14 Dec 2026): the line to paste lives in its step, as the row's content */
+/* Progress is the only column: the line to paste lives in its step, as the row's content */
 .mv-prog{flex:none;width:100%;max-width:742px;min-width:0;padding:var(--space-6) 0;display:flex;flex-direction:column;gap:var(--space-6)}
 .st-move h3{font-size:var(--chrome-size-title);font-weight:var(--chrome-strong)}
 .mv-paste{display:flex;flex-direction:column;gap:var(--space-6)}
@@ -32,7 +32,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 .rv{position:fixed;inset:0;display:flex;flex-direction:column;gap:0;padding:0;box-sizing:border-box;overflow:hidden;font:var(--text-base) var(--chrome-sans);color:var(--chrome-text);background:var(--chrome-background)}
 .rv[hidden]{display:none}.rv [hidden]{display:none!important}
 .rv-sp{flex:1}
-/* review (13 Dec, gab): the bar and the panel sit on the page ground like the start screen and the Move steps, flat;
+/* review: the bar and the panel sit on the page ground like the start screen and the Move steps, flat;
    only the capture's container is white */
 .rv-bar{flex:none;display:flex;align-items:center;gap:var(--space-8);height:var(--bar-h);padding:0 var(--space-12);background:var(--chrome-background)}
 .rv-bar .st-back{align-self:center}

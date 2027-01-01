@@ -251,7 +251,7 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 .start[hidden]{display:none!important}
 .topbar b,aside b,.start b,.xmod b,.amlist b,.topbar strong,aside strong{font-weight:var(--chrome-strong)} /* Inter: bold a step lighter, as San Francisco reads */
 
-/* ---------- refinements, 28 Nov (gab's canvas comments) ---------- */
+/* ---------- the panel's controls ---------- */
 /* one control height across the interface: 30px */
 .topbar{border-bottom:0}
 /* panel icon tabs: no grey tray, square tabs */
@@ -303,7 +303,7 @@ aside input[type=range]:focus-visible{outline:none}
 aside input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 4px var(--chrome-focus)}
 aside input[type=range]:disabled{cursor:not-allowed;opacity:var(--opacity-disabled)}
 
-/* ---------- heading bar layout (5 Dec): with an app loaded, a full-width bar on top (Stylist's symbol, the app menu, the
+/* ---------- heading bar layout: with an app loaded, a full-width bar on top (Stylist's symbol, the app menu, the
    branch chip; Export… and Send to agent on the right), the panel flush on the left, the workspace beside it.
    No app loaded: the start screen, its actions floating as before. */
 
@@ -346,7 +346,7 @@ body.noapp>.start{height:100%;padding:calc(var(--space-12)*3) var(--space-12) ca
 .st-card{background:var(--chrome-background);border:0;border-radius:var(--radius-2xl);box-shadow:var(--float)}
 .st-drop{border-color:var(--chrome-gray-5);border-radius:var(--radius-menu)}
 .st-head h2{font-size:var(--chrome-size-display);font-weight:var(--chrome-medium)}
-/* Start screen choices (14 Dec 2026): three columns on the page ground, split by thin lines, no card surface */
+/* Start screen choices: three columns on the page ground, split by thin lines, no card surface */
 .st-home{gap:calc(var(--space-16)*2)}
 .st-cards{grid-template-columns:repeat(3,minmax(0,326px));justify-content:center;gap:0}
 .st-cards>.st-card{background:none;box-shadow:none;border-radius:0;min-height:347px;padding:var(--space-12) calc(var(--space-12)*2);gap:var(--space-6)}

@@ -1,4 +1,4 @@
-/* ---------- Stylist's own components (1 Jan 2027) ----------
+/* ---------- Stylist's own components ----------
    One definition per kind, on the component tokens every app gets (button, field, menu item, ghost, overlay, snackbar).
    The files after this one only place them: a button, field, menu or dialog never sets its own colours, edge, corners or
    height there. Sizes come from tokens everywhere (tests/run.py fails on a typed one). */

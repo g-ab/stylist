@@ -7,12 +7,12 @@
 // once the Stylist files are on the default branch, until the editor is up).
 const MV_BRANCH='stylist-review',MV_DIR='.stylist/review/',MV_EVERY=15000,MV_KEY='stylist.move.v1';
 const MIGRATE_URL='https://github.com/g-ab/stylist/blob/main/MIGRATE.md';
-const MV_STEPS=['started','captured','mapped','ready','applying','applied','merging']; // progress.json "step", in order ('merging': older assistants)
+const MV_STEPS=['started','captured','mapped','ready','applying','applied']; // progress.json "step", in order
 const MV_STALE=10*60*1000; // no news from the assistant for this long: say it may be waiting for the user
 var MV=null;try{MV=JSON.parse(sessionStorage.getItem(MV_KEY)||'null')}catch(e){} // {g, phase:'wait'|'review'|'apply'|'opening', prog, changedAt, checkedAt, line, sum}
 if(MV&&MV.phase==='opening')MV.phase='apply'; // a reload while opening: look again
 let mvTimer=null;
-// the line to paste (with Copy, the notes or the summary): the content of the step that waits on the person (14 Dec 2026)
+// the line to paste (with Copy, the notes or the summary): the content of the step that waits on the person
 const MV_PASTE=$('mvPaste');
 function mvSave(){try{MV?sessionStorage.setItem(MV_KEY,JSON.stringify(MV)):sessionStorage.removeItem(MV_KEY)}catch(e){}}
 const mvLabel=()=>MV?`${MV.g.owner}/${MV.g.repo}`:'';
@@ -109,7 +109,7 @@ async function mvFinish(ref){const g=MV.g;MV.phase='opening';MV.err='';mvSave();
   MV.phase='apply';MV.err='The Stylist files are there, but they couldn’t be opened yet. Trying again…';mvSave();renderMove();mvTimer=setTimeout(mvPoll,MV_EVERY)}
 $('mvBack').onclick=()=>{if(MV&&MV.phase!=='wait'){mvStop();MV.phase='review';MV.err='';mvSave();renderStart();rvOpen()}else mvLeave()};
 $('mvCheck').onclick=()=>{if(MV&&MV.phase!=='opening')mvPoll()};
-// A move always matches the app (6 Dec 2026): its values are translated onto Stylist's steps and become the app's own Style
+// A move always matches the app: its values are translated onto Stylist's steps and become the app's own Style
 // (dens "app"); Stylist's Styles stay one click away in the editor. MIGRATE.md step 6 reads "matching its look".
 const mvAskLine=r=>`Move github.com/${r}${MV.g.path?'/'+MV.g.path:''} onto Stylist, matching its look: follow ${MIGRATE_URL}`;
 $('mvCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('mvLine').textContent);$('mvCopy').textContent='Copied';setTimeout(()=>{$('mvCopy').textContent='Copy'},1600)}catch(e){toast('Select the line and copy it')}};

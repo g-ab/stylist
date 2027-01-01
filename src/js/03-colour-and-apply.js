@@ -14,19 +14,20 @@ function grayScale(D){
   for(let i=0;i<40&&(cr(y(10),y(0))<4.6||cr(y(10),y(1))<4.6);i++)L[10]+=D?.01:-.01;
   return {L,C,h,css:L.map((l,i)=>ok(l,C*GCF[i],Math.round(h))),Y:L.map((l,i)=>y(i))};
 }
-const focusCol=(c,str)=>str>=100?c.accent:`color-mix(in oklab, ${c.accent} ${str}%, transparent)`; // c.accent = the main-action button's shade
+// a token's own value: follows var(--x) to the step it points at
+function valueOf(c,n){let v=c[n];for(let i=0;i<4&&typeof v==='string'&&/^var\(--[\w-]+\)$/.test(v);i++)v=c[v.slice(6,-1)];return v}
+const buttonShade=c=>valueOf(c,'button-area-main-action-enabled');
+const focusCol=(c,str)=>str>=100?buttonShade(c):`color-mix(in oklab, ${buttonShade(c)} ${str}%, transparent)`; // the main-action button's shade
 // shadcn's components draw the ring at half of --ring (ring-ring/50), so --ring is twice the strength set here
 const shadRing=c=>focusCol(c,focusOf().str*2);
-// core tokens only: app tokens are stripped (they live in the app layer)
+// Stylist's own colour tokens in one mode: the steps first, then the UI element and component tokens pointing at them
 function derive(m){
-  const c=deriveRaw(m);for(const k of RESERVED)delete c[k];
-  const D=m==='dark',g=grayScale(D);
-  if(S.tint!==50)c.surface=surface(D,g);   // 50 = today's surface; 0 = pure white (gray-2 in dark); 100 = twice today's tint
-  if(D&&!(S.tint??0))c.surface=c['gray-2'];   // 3.0: dark cards at the default tint keep the neutrals' warmth
-  Object.assign(c,alphaSteps(c),uiTokens(c));Object.assign(c,compTokens(c,D,g));
-  // 3.0: --accent and --destructive are the solid button shades (Tailwind 700 → 800, white label) in both modes
-  for(const [r,n] of [['main-action','accent'],['destructive','destructive']])if(r!=='main-action'||!isBlack())Object.assign(c,{[n]:c[`button-area-${r}-enabled`],[n+'-hover']:c[`button-area-${r}-hovered`],['on-'+n]:c[`button-copy-${r}-enabled`]==='var(--white)'?'#ffffff':c[`button-copy-${r}-enabled`]});
-  // text and icons on the solid accent: the button label's colour (uiTokens ran before --on-accent was settled)
+  const D=m==='dark',g=grayScale(D),a=accScale(D,g),sp=supScale(D,g),st=statusSet(D,g),c={...st.steps};
+  for(let i=1;i<=12;i++){c['gray-'+i]=g.css[i-1];c['accent-'+i]=a.css[i-1];c['support-'+i]=sp.css[i-1]}
+  c.white='#ffffff';SRC.accent=a.src;SRC.support=sp.src;
+  const page=c[D?'gray-1':'gray-2'],card=D&&!(S.tint??0)?c['gray-2']:surface(D,g);  // dark cards at the default tint keep the neutrals' warmth
+  Object.assign(c,alphaSteps(c),uiTokens(c,page,card,{...st.on,'main-action':a.on}));Object.assign(c,compTokens(c,D,g,page,a.on));
+  // text and icons on the solid accent: the button label's colour
   if(!isBlack())for(const el of ['copy','icon'])c[el+'-main-action-contrasted']=c['button-copy-main-action-enabled'];
   Object.assign(c,shadowSet(D,g));
   // focus: the main-action button's shade, see-through by the strength (50% unless changed), black included
@@ -39,10 +40,10 @@ function surface(D,g){const t=(S.tint??50)/50,h=Math.round(g.h);
 // shadows: Radix-style levels with roles, all built from strength + softness. e = elevation 0..1, so other libraries' scales can be filled in between.
 const SH_LEVELS={raised:.25,floating:.6,overlay:1};
 // the seed: one shadow you set (colour + opacity, blur, spread, offsets). It is the raised level; higher levels add a scaled copy of it.
-const SH_DEFAULT={color:null,op:8,blur:3,spread:0,x:0,y:1.5}; // = Stylist's original shadows
+const SH_DEFAULT={color:null,op:8,blur:3,spread:0,x:0,y:1.5}; 
 const shOf=()=>({...SH_DEFAULT,...(S.sh||{})});
-// Two layers per level, as Stylist always drew them: a tight contact layer and a wide ambient one, both growing with elevation e.
-// The seed is the raised level's contact layer; every other value is the same ratio of it as in Stylist's original formula.
+// Two layers per level, a tight contact layer and a wide ambient one, both growing with elevation e.
+// The seed is the raised level's contact layer; every other value is a fixed ratio of it.
 function shadowAt(e,D,g,inset){const s=shOf();if(s.op<=0)return 'none';
   const A=a=>+Math.min(.7,a*(s.op/8)*(D?2.6:1)).toFixed(3),r=v=>+v.toFixed(1);
   const col=a=>s.color?`color-mix(in srgb, ${s.color} ${+(a*100).toFixed(1)}%, transparent)`:ok(D?.08:.22,Math.min(.04,g.C*2),Math.round(g.h),a);
@@ -51,26 +52,15 @@ function shadowAt(e,D,g,inset){const s=shOf();if(s.op<=0)return 'none';
   return `${L((1+2*e)/1.5,(2+4*e)/3,.08)}, ${L((2+16*e)/1.5,(6+42*e)/3,.06+.16*e)}`}
 function shadowSet(D,g){const o={'shadow-inset':shadowAt(0,D,g,true)};for(const n in SH_LEVELS)o['shadow-'+n]=shadowAt(SH_LEVELS[n],D,g);return o}
 const isShadow=k=>k.startsWith('shadow-');
-function deriveRaw(m){
-  const D=m==='dark',g=grayScale(D),a=accScale(D,g),sp=supScale(D,g),G=i=>g.css[i-1],A=i=>a.css[i-1],P=i=>sp.css[i-1];
-  const scales={};for(let i=1;i<=12;i++){scales['gray-'+i]=G(i);scales['accent-'+i]=A(i);scales['support-'+i]=P(i)}
-  const support={support:P(9),'support-hover':P(10),'on-support':sp.on,'support-soft':P(3),'support-text':P(11),'support-border':sp.line};SRC.accent=a.src;SRC.support=sp.src;
-  const ink=g.css[11];
-  const roles=D?{background:G(1),surface:G(2),hover:G(4)}:{background:G(2),surface:G(1),hover:G(4)};
-  return {...roles,text:ink,'text-subdued':G(11),border:G(6),grid:G(3),'grid-major':G(5),axis:G(8),pencil:G(10),
-    accent:A(9),'accent-hover':A(10),'on-accent':a.on,'accent-soft':A(3),'accent-text':A(11),'accent-border':a.line,...support,
-    fill:ok(g.L[11],g.C*1.6,Math.round(g.h),.05),...statusSet(D,g),scrim:'oklch(0 0 0 / 0.7)',...scales,white:'#ffffff'};  // scrim: the dim behind dialogs and side panels
-}
 // Alpha steps (gray-a1 … sky-a12): each solid step as the most see-through colour that looks the same over gray-1,
 // as Radix makes them, so a fill blends over whatever surface it sits on.
 const ALPHA_FAMS=['gray','accent','support',...Object.values(STATUS)];
 function alphaSteps(c){const bg=toRGB(c['gray-1']),o={};for(const f of ALPHA_FAMS)for(let i=1;i<=12;i++)o[f+'-a'+i]=alphaHex(toRGB(c[f+'-'+i]),bg);return o}
-// UI element tokens (3.0, 30 Dec 2026): element-role-relevance, each pointing at a primitive step. Elements: copy (text), icon,
+// UI element tokens: element-role-relevance, each pointing at a primitive step. Elements: copy (text), icon,
 // area (any filled region), border. Area is pale fills only (light 2 … heavy 6); borders are for decoration (light 5 … awake 8).
 // Coloured copy only for neutral, main-action and destructive; coloured icons for every status too. Subdued colour copy is
 // step 11 at the most see-through strength that still reads at 4.6:1 on the page. Contrasted: copy and icons on a solid fill.
 const UI_ROLES={neutral:'gray','main-action':'accent','secondary-action':'support',destructive:'red',warning:'amber',success:'green',info:'sky'};
-const UI_ON={'main-action':'on-accent',destructive:'on-destructive',warning:'on-warning',success:'on-success',info:'on-info'};
 const UI_TEXT={copy:['neutral','main-action','destructive'],icon:['neutral','main-action','destructive','warning','success','info']};
 const UI_AREA=['light','soft','subdued','awake','heavy'],UI_BORDER=['light','soft','subdued','awake'];
 function seeThrough(v,page){const t=toRGB(v),b=toRGB(page),lin=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4,Y=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]);
@@ -79,15 +69,15 @@ function seeThrough(v,page){const t=toRGB(v),b=toRGB(page),lin=x=>x<=.04045?x/12
 // page and cards point at the core step their colour is (gray-2 page in light, gray-1 in dark; white or a gray step for cards);
 // a card colour the Containers tint makes between steps stays that colour
 const onScale=(c,x)=>{const h=hx(toRGB(x));if(h===hx(toRGB(c.white)))return 'var(--white)';for(let i=1;i<=12;i++)if(hx(toRGB(c['gray-'+i]))===h)return `var(--gray-${i})`;return x};
-function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':onScale(c,c.background),'area-surface':onScale(c,c.surface)};
+function uiTokens(c,page,card,on){const v=n=>`var(--${n})`,o={'area-page':onScale(c,page),'area-surface':onScale(c,card)};
   for(const [r,f] of Object.entries(UI_ROLES)){
     UI_AREA.forEach((k,i)=>o[`area-${r}-${k}`]=v(f+'-'+(i+2)));
     UI_BORDER.forEach((k,i)=>o[`border-${r}-${k}`]=v(f+'-'+(i+5)));
     for(const el of ['copy','icon'])if(UI_TEXT[el].includes(r)){
       if(r==='neutral')Object.assign(o,{[el+'-neutral-subdued']:v('gray-11'),[el+'-neutral-awake']:v('gray-12'),[el+'-neutral-contrasted']:v('gray-1')});
-      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:r==='destructive'?v('white'):c[UI_ON[r]]})}}  // on solid red: white in both modes, as the red button's label
+      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],page),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:r==='destructive'?v('white'):on[r]})}}  // on solid red: white in both modes, as the red button's label
   return o}
-// Component tokens (3.0, 30 Dec 2026): component-element-role-state, pointing straight at primitives so each component can
+// Component tokens: component-element-role-state, pointing straight at primitives so each component can
 // be tuned on its own. Solid buttons (main-action, destructive) use the family's Tailwind shades in both modes with white
 // labels: enabled 700, hovered halfway to 800, selected 800, selected-hover 900 (main-action follows Muted–Vivid; the black
 // accent keeps its own black steps). Neutral buttons are white (gray-2 in dark) with the OUTLINE border; ghost, outlined and menu
@@ -95,26 +85,26 @@ function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':onScale(c,c.backgro
 const twShade=(fam,i,sat=100)=>{const [l,c,h]=TW[fam][i];return ok(l,c*sat/100,h)};
 const twMid=(fam,i,sat=100)=>{const a=TW[fam][i],b=TW[fam][i+1];return ok((a[0]+b[0])/2,(a[1]+b[1])/2*sat/100,Math.round((a[2]+b[2])/2*10)/10)};
 // Bright families (yellow, amber, lime: the ones Stylist gives dark text on 400 in light mode) keep their bright fill with a
-// dark label (3.0.1): 700 would turn amber into burnt orange. Enabled 400, hovered 300, selected 500, selected-hover 600.
+// dark label: 700 would turn amber into burnt orange. Enabled 400, hovered 300, selected 500, selected-hover 600.
 const brightFam=fam=>hueScale(fam,false,grayScale(false)).src[8]===fam+'-400';
 function brightButton(o,role,fam,sat){const on=twShade(fam,10);Object.assign(o,{[`button-area-${role}-enabled`]:twShade(fam,4,sat),[`button-area-${role}-hovered`]:twShade(fam,3,sat),
   [`button-area-${role}-selected`]:twShade(fam,5,sat),[`button-area-${role}-selected-hover`]:twShade(fam,6,sat),[`button-copy-${role}-enabled`]:on,[`button-icon-${role}-enabled`]:on})}
 function solidButton(o,role,fam,sat){if(brightFam(fam))return brightButton(o,role,fam,sat);Object.assign(o,{[`button-area-${role}-enabled`]:twShade(fam,7,sat),[`button-area-${role}-hovered`]:twMid(fam,7,sat),
   [`button-area-${role}-selected`]:twShade(fam,8,sat),[`button-area-${role}-selected-hover`]:twShade(fam,9,sat),[`button-copy-${role}-enabled`]:'var(--white)',[`button-icon-${role}-enabled`]:'var(--white)'})}
-// snackbar status icons (3.1): the family's step 11 from the other mode, since the strip is the reverse of the page
+// snackbar status icons: the family's step 11 from the other mode, since the strip is the reverse of the page
 function snackIcons(D){const sv=S,o={};S={...S,sat:100};try{for(const [r,f] of Object.entries(STATUS))o[`snackbar-icon-${r}-enabled`]=hueScale(f,!D,grayScale(!D)).css[10]}finally{S=sv}return o}
 // The one outline neutral buttons, outlined buttons and fields share, the field's on hover, and the one of checkboxes, radios
-// and switches: small and often empty, they fade at gray-6. Since 1 Jan 2027 (gab: gray-8 everywhere was too strong).
+// and switches: small and often empty, they fade at gray-6.
 const OUTLINE={enabled:'gray-6',hovered:'gray-9',choice:'gray-8'};
-function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('white');
-  if(isBlack())Object.assign(o,{'button-area-main-action-enabled':v('accent-9'),'button-area-main-action-hovered':v('accent-10'),'button-area-main-action-selected':v('accent-10'),'button-area-main-action-selected-hover':v('accent-11'),'button-copy-main-action-enabled':c['on-accent'],'button-icon-main-action-enabled':c['on-accent']});
+function compTokens(c,D,g,page,onAccent){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('white');
+  if(isBlack())Object.assign(o,{'button-area-main-action-enabled':v('accent-9'),'button-area-main-action-hovered':v('accent-10'),'button-area-main-action-selected':v('accent-10'),'button-area-main-action-selected-hover':v('accent-11'),'button-copy-main-action-enabled':onAccent,'button-icon-main-action-enabled':onAccent});
   else solidButton(o,'main-action',S.fam,S.sat??100);
   solidButton(o,'destructive','red');
   Object.assign(o,{'button-area-neutral-enabled':card,'button-area-neutral-hovered':v('gray-3'),'button-area-neutral-selected':v('gray-4'),'button-area-neutral-selected-hover':v('gray-5'),
     'button-border-neutral-enabled':v(OUTLINE.enabled),'button-copy-neutral-enabled':v('gray-12'),'button-icon-neutral-enabled':v('gray-12')});
   for(const k of ['ghost','outlined','menu-item'])Object.assign(o,{[`${k}-area-neutral-hovered`]:v('gray-a2'),[`${k}-area-neutral-selected`]:v('gray-a3'),[`${k}-area-neutral-selected-hover`]:v('gray-a5'),[`${k}-copy-neutral-enabled`]:v('gray-12')});
   o['outlined-border-neutral-enabled']=v(OUTLINE.enabled);o['checkbox-border-neutral-enabled']=v(OUTLINE.choice);
-  Object.assign(o,{'field-area-neutral-enabled':D?onScale(c,c.background):v('white'),'field-border-neutral-enabled':v(OUTLINE.enabled),'field-border-neutral-hovered':v(OUTLINE.hovered),'field-copy-neutral-enabled':v('gray-12'),
+  Object.assign(o,{'field-area-neutral-enabled':D?onScale(c,page):v('white'),'field-border-neutral-enabled':v(OUTLINE.enabled),'field-border-neutral-hovered':v(OUTLINE.hovered),'field-copy-neutral-enabled':v('gray-12'),
     'field-border-destructive-enabled':v('red-11'),'field-copy-destructive-enabled':v('red-11'),
     'overlay-area-neutral-enabled':card,'overlay-border-neutral-enabled':v('gray-6'),
     'snackbar-area-neutral-enabled':v('gray-12'),'snackbar-copy-neutral-enabled':v('gray-1'),'snackbar-copy-main-action-enabled':accScale(!D,grayScale(!D)).css[10],
@@ -128,19 +118,18 @@ function apply(){
   // Stylist's own interface follows the light/dark switch too: its --chrome-* tokens read the theme's dark values
   document.documentElement.dataset.theme=mode;
   const c=derive(mode),r=radiusScale(),d=densOf(),hp=effHpx(),fo=effFocus();
-  // white is Stylist's own ground (it used to follow your Neutrals in dark); the second swatch is the app's page
-  const bg=BG.mode==='custom'?BG.color:c.background;
+  // the workspace's ground: the app's page colour, or a picked one
+  const bg=BG.mode==='custom'?BG.color:valueOf(c,'area-page');
   const mn=document.querySelector('main');mn.style.setProperty('--mainbg',bg);
   mn.classList.toggle('dk',BG.mode==='custom'?isDarkHex(BG.color):mode==='dark');mn.classList.toggle('odd',mn.classList.contains('dk')!==(mode==='dark'));
-  const bp=$('bgpick');bp.querySelector('[data-b=paper]').style.background=c.background;
+  const bp=$('bgpick');bp.querySelector('[data-b=paper]').style.background=valueOf(c,'area-page');
   bp.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===BG.mode));
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
-  const pv=Object.fromEntries(Object.entries(c).filter(([k])=>!renamedOld(k)));  // 3.2: the preview gets the same names as the exports, none of the older ones
   const appNames=Object.keys(APP.tokens);
   // the user's style: worked out on one detached element, then written as a single `.pv,.smp{…}` rule, so every sample
   // gets it, including ones a view builds later; Stylist's own parts never carry either class (.own in 02-preview.css)
   [PV_VARS].forEach(el=>{
-    for(const k in pv)el.style.setProperty('--'+k,pv[k]);
+    for(const k in c)el.style.setProperty('--'+k,c[k]);
     (el._app||[]).forEach(n=>{if(!APP.tokens[n])el.style.removeProperty('--'+n)});el._app=appNames;
     for(const n of appNames)el.style.setProperty('--'+n,appExpr(APP.tokens[n],mode,'preview'));
     el.style.setProperty('--font-ui',fam(S.ui)+',system-ui,sans-serif');
@@ -150,7 +139,7 @@ function apply(){
     el.style.setProperty('--bar-inset',d.inset+'px');el.style.setProperty('--bar-gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
   });
   // the inverse section in Components: the same names with the other mode's values
-  const om=mode==='dark'?'light':'dark',inv=Object.entries({...keepNew(derive(om)),...Object.fromEntries(appNames.map(n=>[n,appExpr(APP.tokens[n],om,'preview')])),'focus-ring':PV_VARS.style.getPropertyValue('--focus-ring')}).map(([k,v])=>`--${k}:${v}`).join(';');
+  const om=mode==='dark'?'light':'dark',inv=Object.entries({...derive(om),...Object.fromEntries(appNames.map(n=>[n,appExpr(APP.tokens[n],om,'preview')])),'focus-ring':PV_VARS.style.getPropertyValue('--focus-ring')}).map(([k,v])=>`--${k}:${v}`).join(';');
   PV_RULE.textContent='.pv,.smp{'+PV_VARS.style.cssText+'}.pv .inv{'+inv+'}';
   $('sat').value=S.sat;$('warm').value=S.warm;
   document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(isBlack()?'black':S.fam)));
@@ -158,7 +147,7 @@ function apply(){
   document.querySelectorAll('#supFrom button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(fromNeutrals()?'neutrals':'harmony')));
   $('supHarm').hidden=fromNeutrals();$('supN').hidden=!fromNeutrals();
   // the shades From neutrals uses, as they stand in the current mode
-  if(fromNeutrals())$('supN').innerHTML=[['soft','support-soft'],['subtle','support-5'],['strong','support'],['text','support-text']].map(([n,k])=>`<span title="--${k}"><i style="background:${c[k]}"></i><code>${n}</code></span>`).join('');
+  if(fromNeutrals())$('supN').innerHTML=[['soft','support-3'],['subtle','support-5'],['strong','support-9'],['text','support-11']].map(([n,k])=>`<span title="--${k}"><i style="background:${c[k]}"></i><code>${n}</code></span>`).join('');
   document.querySelectorAll('#supMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sup));
   document.querySelectorAll('#supSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===supFam()));
   $('tint').value=S.tint;renderShadowCtl();renderMotionCtl();
@@ -183,7 +172,7 @@ function apply(){
 }
 function setupText(d){ // short: a request line, the settings (compact) and any changed logos; the steps live in APPLY.md
   d=d||brandDelta();
-  const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:APP.target,settings:recipeSettings()};
+  const cj={stylist:VERSION,app:APP.name,target:APP.target,settings:recipeSettings()};
   if(APP.origin){const o=APP.origin; // the app may already hold this very style (sent before): that fits too
     cj.from={style:[...new Set([...o.style,...(o.sent||[]),styleFp(cj.settings)])],loaded:o.loaded,...(o.from?{source:o.from}:{}),...(o.new?{new:true}:{})}}
   if(d.files.length||d.removed.length)cj.brand={files:d.files.map(f=>({name:f.name,hash:f.hash,base:f.base})),removed:d.removed};

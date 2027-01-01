@@ -1,6 +1,6 @@
-// ---- Review mode: the user goes through the assistant's proposal screen by screen (agreed in the canvas, 30 Nov) ----
+// ---- Review mode: the user goes through the assistant's proposal screen by screen ----
 // review.json lists the captured screens (each as it is and with the changes) and the changes, each with its places
-// in pixels of the capture. The review is awareness only (6 Dec 2026): it shows where Stylist's steps differ from the app,
+// in pixels of the capture. The review is awareness only: it shows where Stylist's steps differ from the app,
 // with nothing to choose per change; every change uses the token. Which screens were seen is kept in this browser per
 // review. Done gives one line to paste back; then review mode closes and the Move onto Stylist screen follows the
 // assistant (18-move.js).

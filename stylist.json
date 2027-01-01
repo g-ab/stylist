@@ -1,10 +1,8 @@
 {
-  "stylist": 2,
-  "version": "4.0",
-  "framework": 9,
+  "stylist": "1.0",
   "app": "Stylist",
   "target": "css",
-  "exported": "2027-01-01T19:12:20.831Z",
+  "exported": "2027-01-01T20:36:06.478Z",
   "settings": {
     "appStyle": {
       "name": "Stylist",

@@ -45,11 +45,9 @@ function brandSrc(k,m){const B=APP.brand||{},o=B[k]||{},M=B.main||{},mm=x=>x?(k=
   if(m==='dark'){if(o.light)return {a:o.light,from:'own',m:'light'};if(M.light)return {a:mm(M.light),from:'main',m:'light'}}
   return {a:null}}
 function brandOf(k,m){return brandSrc(k,m).a}
-// defaults: the files the opened app shipped (kept in APP.brandBase); on the built-in setup there are none, so a slot's default is empty
+// defaults: the files the opened app shipped (kept in APP.brandBase)
 const BR_KEYS=['main','logo','favicon'];
-// Mark and Main file merged into Symbol: old Mark files move into the symbol (refit later adds its wide/square versions), never overwriting one
-function mergeMark(B){if(!B||!B.mark)return B;B.main=B.main||{};for(const v of ['light','dark']){const a=B.mark[v];if(a&&!B.main[v])B.main[v]={name:a.name,svg:a.svg,...(a.base?{base:true}:{})}}delete B.mark;return B}
-function shipBrand(inc){mergeMark(inc);const m={};for(const k in inc){m[k]={};for(const v in inc[k]||{})if(inc[k][v])m[k][v]={...inc[k][v],base:true}}
+function shipBrand(inc){const m={};for(const k in inc){m[k]={};for(const v in inc[k]||{})if(inc[k][v])m[k][v]={...inc[k][v],base:true}}
   APP.brand={...(APP.brand||{}),...m};APP.brandBase={...(APP.brandBase||{}),...JSON.parse(JSON.stringify(m))}}
 const brBaseOf=(k,v)=>((APP.brandBase||{})[k]||{})[v]||null;
 function brSlotChanged(k,v){const a=((APP.brand||{})[k]||{})[v],b=brBaseOf(k,v);return !!a!==!!b||(!!a&&!a.base)}

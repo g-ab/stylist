@@ -4,7 +4,7 @@
     python3 build.py && python3 tests/run.py
 
 They open dist/index.html in a headless browser and exercise what has broken before:
-the page loading, export round trips, opening packages from earlier versions,
+the page loading, export round trips, opening saved packages,
 migrations of old recipes, the export dialog at small sizes, swatch hex copies and letter spacing.
 
 Needs: pip install playwright && python3 -m playwright install chromium
@@ -37,6 +37,9 @@ async def open_page(browser, w=1440, h=900):
     await pg.goto(PAGE)
     await pg.wait_for_timeout(300)
     await pg.evaluate("localStorage.clear();startNew('Test','css',0);showView('comp')")
+    # roles(mode): the steps, and the worked-out colours most colour checks compare
+    await pg.evaluate("""()=>{window.roles=m=>{const c=derive(m),b=n=>valueOf(c,n);return {...c,accent:b('button-area-main-action-enabled'),onAccent:b('button-copy-main-action-enabled'),
+        page:b('area-page'),card:b('area-surface'),onSupport:supScale(m==='dark',grayScale(m==='dark')).on}}}""")
     return pg, errors
 
 
@@ -46,7 +49,7 @@ async def main():
         browser = await p.chromium.launch(args=["--no-sandbox"], **kw)
         pg, errors = await open_page(browser)
 
-        # 1 Jan 2027: the interface stays readable in dark mode, whatever preview background is picked: the section titles
+        # The interface stays readable in dark mode, whatever preview background is picked: the section titles
         # follow that background, the background and light/dark controls sit in the heading bar, slider knobs and the selected tab stand out, no field is left white
         dk = await pg.evaluate("""()=>{const cx=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true}),
             on=(bg,...cs)=>{cx.fillStyle=bg;cx.fillRect(0,0,1,1);for(const c of cs){cx.fillStyle=c;cx.fillRect(0,0,1,1)}const d=cx.getImageData(0,0,1,1).data,f=i=>{const v=d[i]/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(0)+.7152*f(1)+.0722*f(2)},
@@ -62,7 +65,7 @@ async def main():
         check("dark mode: section titles, Background and the light/dark button read at 4.5:1 on any preview background", all(x >= 4.5 for v in dk["text"].values() for x in v), dk["text"])
         check("dark mode: slider knobs and the selected tab stand out, no white fields, native controls dark", dk["knob"] >= 3 and dk["raised"] and all(dk["fields"]) and dk["scheme"] == "dark", dk)
 
-        # 1 Jan 2027: the interface's proportions. A restyle with a doubled spacing unit had cut off the number fields and made
+        # The interface's proportions. A restyle with a doubled spacing unit had cut off the number fields and made
         # buttons, fields and switches 30 to 56px tall: every value fits its field, and controls share one height
         pr = await pg.evaluate("""()=>{const keep=[...document.querySelectorAll('#ptabs [aria-selected="true"]')][0],cut=[],hs={},seen=[];
             const H=(k,e)=>{const h=e.getBoundingClientRect().height;if(h)(hs[k]??=new Set()).add(h)};
@@ -74,16 +77,16 @@ async def main():
             const lefts={};for(const [v,q] of [['comp','#vComp .k-card'],['tok','#tokBody>*'],['brand','#brBody>*'],['mot','#motBody>*'],['cus','#cusBody>*']]){showView(v);lefts[v]=document.querySelector(q).getBoundingClientRect().left}
             showView('comp');lefts.title=parseFloat(getComputedStyle(document.querySelector('.vh2')).paddingLeft)+$('vComp').getBoundingClientRect().left;if(keep)keep.click();
             return {cut,seen:seen.length,hs:Object.fromEntries(Object.entries(hs).map(([k,v])=>[k,[...v]])),md:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--control-md')),tabs:[last.right<=sl.right+.5,sl.right],lefts}}""")
-        # 1 Jan 2027: Theme and Brand share one look: section titles of one size at one place, with the same space below
+        # Theme and Brand share one look: section titles of one size at one place, with the same space below
         st2 = await pg.evaluate("""()=>{const m=document.querySelector('main'),at=(t,n)=>{const c=getComputedStyle(t),r=t.getBoundingClientRect(),y=r.top+parseFloat(c.paddingTop);return [c.fontSize,c.fontWeight,c.color,Math.round(y),Math.round(r.left+parseFloat(c.paddingLeft)),Math.round(n.getBoundingClientRect().top-r.bottom)].join(' ')};
             showView('mot');showView('brand');const h=document.querySelector('.brv>h2'),b=at(h,h.nextElementSibling);showView('comp');const t=at(document.querySelector('.vh2'),document.querySelector('#vComp .k-card'));return [b,t]}""")
         check("Theme and Brand: section titles have one size, place and space below", st2[0] == st2[1], st2)
-        # 1 Jan 2027: a question mark beside a title shows its explanation, clear of the controls under it, and hides again
+        # A question mark beside a title shows its explanation, clear of the controls under it, and hides again
         hp = await pg.evaluate("""()=>[...document.querySelectorAll('aside .hlp')].map(b=>{showView(b.closest('.grp').dataset.tab==='brand'?'brand':'comp');if(!$('vBrand').hidden===false)showTab('style');
             b.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));const t=$('rtip'),on=!t.hidden&&t.textContent===b.dataset.tip,side=t.getBoundingClientRect().left>=b.getBoundingClientRect().right;
             b.dispatchEvent(new MouseEvent('mouseout',{bubbles:true}));const off=t.hidden;showView('comp');return on&&side&&off&&b.getAttribute('aria-label')===b.dataset.tip})""")
         check("help: each question mark shows its text beside it and hides it again", len(hp) == 2 and all(hp), hp)
-        # 1 Jan 2027: the interface is built from Stylist's own tokens. No size is typed by hand in its CSS (lines up to 2px, the
+        # The interface is built from Stylist's own tokens. No size is typed by hand in its CSS (lines up to 2px, the
         # rings and layout widths are), and its buttons, fields, menus and dialogs take the component tokens every app gets
         typed = []
         for f in sorted((Path(__file__).resolve().parent.parent / "src" / "css").glob("*.css")):
@@ -105,7 +108,7 @@ async def main():
               document.querySelectorAll(q).forEach(e=>{if(e.closest('.pv,.smp'))return;n++;e.style.transition='none';const v=getComputedStyle(e)[p];if(v!==want)out.push(t+' '+(e.id||e.className)+' '+v);e.style.transition=''});r.style.removeProperty(t)}
             return {n,out}}""")
         check("interface: buttons, fields, menus and dialogs follow the component tokens", own["n"] > 100 and not own["out"], [own["n"], own["out"][:12]])
-        # 1 Jan 2027: an inverse section has exactly the other mode's values, app tokens included, in every export; a page
+        # An inverse section has exactly the other mode's values, app tokens included, in every export; a page
         # without one is untouched, and only the one sample card is marked
         bad, seen = [], 0
         for l, css in (await pg.evaluate("()=>Object.fromEntries(['css','shadcn','radix'].map(l=>[l,coreCSS(l)+'\\n'+appCSS(l)]))")).items():
@@ -170,29 +173,29 @@ async def main():
             return {css:/--tracking-normal: 0.02em/.test(coreCSS('css'))&&!/--tracking: /.test(coreCSS('css')),shadcn:/--tracking-wide: 0.045em/.test(coreCSS('shadcn')),radix:/--default-letter-spacing: 0.02em/.test(coreCSS('radix'))}}""")
         check("letter spacing exported", all(ls.values()), ls)
 
-        # 5b. Black accent (framework 6): Vivid = the neutrals' darkest step, Muted stops at the last grey where the text on it
+        # 5b. Black accent: Vivid = the neutrals' darkest step, Muted stops at the last grey where the text on it
         # reads at 4.5:1 (white in light mode; the darkest neutral on near-white in dark mode), for cool, grey and warm neutrals
         bk = await pg.evaluate("""()=>{const yv=v=>{const o=toOK(v);return Y(o[0],o[1],o[2])},o={};
             for(const warm of [0,50,100]){S={...DEFAULTS,accent:'black',warm,sat:10};apply();
-              const l=derive('light'),d=derive('dark'),gl=grayScale(false),gd=grayScale(true),rl=blackRange(false,gl),rd=blackRange(true,gd);
+              const l=roles('light'),d=roles('dark'),gl=grayScale(false),gd=grayScale(true),rl=blackRange(false,gl),rd=blackRange(true,gd);
               const lighter=r=>cr(Y(+(r.floor+(r.Lv>r.floor?-.001:.001)).toFixed(3),r.C,r.h),r.onY);
-              S={...S,sat:100};apply();const lv=derive('light'),dv=derive('dark');
-              o[warm]={floorL:cr(yv(l.accent),yv(l['on-accent'])),floorD:cr(yv(d.accent),yv(d['on-accent'])),onL:l['on-accent'],onD:d['on-accent']===gd.css[0],
+              S={...S,sat:100};apply();const lv=roles('light'),dv=roles('dark');
+              o[warm]={floorL:cr(yv(l.accent),yv(l.onAccent)),floorD:cr(yv(d.accent),yv(d.onAccent)),onL:l.onAccent,onD:d.onAccent===gd.css[0],
                 tightL:lighter(rl)<4.5,tightD:lighter(rd)<4.5,vividL:lv.accent===gl.css[11],vividD:dv.accent===gd.css[11],
                 warmBlack:toOK(lv.accent)[2],chroma:toOK(lv.accent)[1]}}
             return o}""")
         check("black accent: Muted stops at 4.5:1 in light and dark", all(v["floorL"] >= 4.5 and v["floorD"] >= 4.5 and v["tightL"] and v["tightD"] and v["onL"] == "#ffffff" and v["onD"] for v in bk.values()), bk)
         check("black accent: Vivid is the neutrals' darkest step (warm app, warm black)", all(v["vividL"] and v["vividD"] for v in bk.values()) and bk["50"]["chroma"] == 0 and abs(bk["100"]["warmBlack"] - 75) < 1, bk)
-        bx = await pg.evaluate("""async()=>{S={...DEFAULTS,accent:'black',sat:60,warm:70,radius:12,track:{base:0.01}};apply();const l=derive('light'),d=derive('dark'),o={};
+        bx = await pg.evaluate("""async()=>{S={...DEFAULTS,accent:'black',sat:60,warm:70,radius:12,track:{base:0.01}};apply();const l=roles('light'),d=roles('dark'),o={};
             const v=(css,sel,n)=>{const m=css.split(sel+' {')[1];return m&&(m.split('}')[0].match(new RegExp('--'+n+': ([^;]+);'))||[])[1]};
             const css=coreCSS('css'),sh=coreCSS('shadcn'),rx=coreCSS('radix');
-            // 3.0: names point at tokens with var(), so compare the worked-out colours
+            // names point at tokens with var(), so compare the worked-out colours
             const H=x=>hx(toRGB(x)),rc=resolveSnap(parseCSS(css)),rs=resolveSnap(parseCSS(sh));
-            o.css=rc.light['button-area-main-action-enabled']===H(l.accent)&&rc.light['button-copy-main-action-enabled']===H(l['on-accent'])&&rc.dark['button-area-main-action-enabled']===H(d.accent)&&!('accent' in rc.light);
-            o.shadcn=rs.light.primary===H(l.accent)&&rs.light['primary-foreground']==='#ffffff'&&rs.dark.primary===H(d.accent)&&rs.dark['primary-foreground']===H(d['on-accent']);
+            o.css=rc.light['button-area-main-action-enabled']===H(l.accent)&&rc.light['button-copy-main-action-enabled']===H(l.onAccent)&&rc.dark['button-area-main-action-enabled']===H(d.accent);
+            o.shadcn=rs.light.primary===H(l.accent)&&rs.light['primary-foreground']==='#ffffff'&&rs.dark.primary===H(d.accent)&&rs.dark['primary-foreground']===H(d.onAccent);
             const g9=hx(toRGB(l['gray-9']));
             o.radix=/accentColor="gray"/.test(FMT.radix.note)&&v(rx,RX_BLACK,'accent-9')===hx(toRGB(l.accent))&&v(rx,RX_BLACK,'accent-contrast')==='#ffffff'
-              &&v(rx,RX_BLACK_DARK,'accent-9')===hx(toRGB(d.accent))&&v(rx,RX_BLACK_DARK,'accent-contrast')===d['on-accent']&&v(rx,RX_LIGHT,'gray-9')===g9&&!/--gray-9: [^;]+;[^]*--gray-9:/.test(rx.split(RT)[0].split(RX_DARK)[0]);
+              &&v(rx,RX_BLACK_DARK,'accent-9')===hx(toRGB(d.accent))&&v(rx,RX_BLACK_DARK,'accent-contrast')===d.onAccent&&v(rx,RX_LIGHT,'gray-9')===g9&&!/--gray-9: [^;]+;[^]*--gray-9:/.test(rx.split(RT)[0].split(RX_DARK)[0]);
             for(const tg of ['css','shadcn','radix']){const pk=buildPackage(tg);S={...DEFAULTS};apply();
               await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));o['rt_'+tg]=APP.review.length===0&&S.accent==='black'&&S.sat===60&&S.fam==='blue';
               S={...DEFAULTS,accent:'black',sat:60,warm:70,radius:12,track:{base:0.01}};apply()}
@@ -204,30 +207,30 @@ async def main():
             sw.querySelector('[data-f="teal"]').click();o.back=S.accent==='hue'&&S.fam==='teal'&&!$('sat').classList.contains('blk');return o}""")
         check("black swatch first, set apart; picking a hue again brings it back", ui["first"] == "black" and ui["sep"] and ui["black"] and ui["back"], ui)
 
-        # 5c. Support from neutrals (framework 7): stronger shades of the greys, its text roles at 4.5:1 or more in light and
+        # 5c. Support from neutrals: stronger shades of the greys, its text roles at 4.5:1 or more in light and
         # dark for cool, grey and warm neutrals; Harmony keeps working exactly and comes back unchanged after a switch
         sn = await pg.evaluate("""()=>{const yv=v=>v==='#ffffff'?1:(o=>Y(o[0],o[1],o[2]))(toOK(v)),o={};
-            for(const warm of [0,50,100])for(const accent of ['hue','black'])for(const m of ['light','dark']){S={...DEFAULTS,support:'neutrals',accent,warm};apply();const c=derive(m),g=grayScale(m==='dark');
-              o[m+warm+accent]={on:Math.min(cr(yv(c.support),yv(c['on-support'])),cr(yv(c['support-hover']),yv(c['on-support']))),
-                text:Math.min(...[c.background,c.surface,c['support-soft'],c['support-5']].map(b=>cr(yv(c['support-text']),yv(b)))),
-                shades:c['support-soft']===g.css[3]&&c['support-5']===g.css[5]&&c['support-12']===g.css[11]&&c['support-1']===g.css[0]}}
+            for(const warm of [0,50,100])for(const accent of ['hue','black'])for(const m of ['light','dark']){S={...DEFAULTS,support:'neutrals',accent,warm};apply();const c=roles(m),g=grayScale(m==='dark');
+              o[m+warm+accent]={on:Math.min(cr(yv(c['support-9']),yv(c.onSupport)),cr(yv(c['support-10']),yv(c.onSupport))),
+                text:Math.min(...[c.page,c.card,c['support-3'],c['support-5']].map(b=>cr(yv(c['support-11']),yv(b)))),
+                shades:c['support-3']===g.css[3]&&c['support-5']===g.css[5]&&c['support-12']===g.css[11]&&c['support-1']===g.css[0]}}
             return o}""")
         check("support from neutrals: text roles at 4.5:1 in light and dark", all(v["on"] >= 4.5 and v["text"] >= 4.5 for v in sn.values()), {k: (round(v["on"], 2), round(v["text"], 2)) for k, v in sn.items()})
         check("support from neutrals: shades of the greys, a step stronger", all(v["shades"] for v in sn.values()), sn)
         sx = await pg.evaluate("""async()=>{const set={...DEFAULTS,support:'neutrals',fam:'teal',sat:80,warm:70,radius:12,track:{base:0.01}};S={...set};apply();const l=derive('light'),d=derive('dark'),o={};
             const v=(css,sel,n)=>{const m=css.split(sel+' {')[1];return m&&(m.split('}')[0].match(new RegExp('--'+n+': ([^;]+);'))||[])[1]};
             const css=coreCSS('css'),sh=coreCSS('shadcn'),rx=coreCSS('radix'),{s:rn}=radixNames();
-            o.css=v(css,':root','support-9')===l.support&&v(css,':root','support-11')===l['support-text']&&v(css,':root','support')===undefined&&v(css,INV.css.dark,'support-9')===d.support;  // 4.0: the support roles are the steps
+            o.css=v(css,':root','support-9')===l['support-9']&&v(css,':root','support-11')===l['support-11']&&v(css,INV.css.dark,'support-9')===d['support-9'];
             o.shadcn=v(sh,':root','secondary')==='var(--support-5)'&&v(sh,':root','secondary-foreground')==='var(--support-11)'&&v(sh,':root','accent')==='var(--area-secondary-action-soft)'
-              &&(r=>r.dark.secondary===hx(toRGB(d['support-5']))&&r.dark.accent===hx(toRGB(d['support-soft'])))(resolveSnap(parseCSS(sh)));
-            o.radix=v(rx,RX_LIGHT,rn+'-9')===hx(toRGB(l.support))&&v(rx,RX_DARK,rn+'-9')===hx(toRGB(d.support))&&v(rx,RX_LIGHT,rn+'-contrast')==='#ffffff'&&/Support from neutrals/.test(FMT.radix.note);
+              &&(r=>r.dark.secondary===hx(toRGB(d['support-5']))&&r.dark.accent===hx(toRGB(d['support-3'])))(resolveSnap(parseCSS(sh)));
+            o.radix=v(rx,RX_LIGHT,rn+'-9')===hx(toRGB(l['support-9']))&&v(rx,RX_DARK,rn+'-9')===hx(toRGB(d['support-9']))&&v(rx,RX_LIGHT,rn+'-contrast')==='#ffffff'&&/Support from neutrals/.test(FMT.radix.note);
             for(const tg of ['css','shadcn','radix']){const pk=buildPackage(tg);S={...DEFAULTS};apply();
               await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));o['rt_'+tg]=APP.review.length===0&&S.support==='neutrals'&&S.sup==='analogous';S={...set};apply()}
             // Harmony: shadcn as before, and switching to neutrals and back changes nothing, a custom support colour included
-            const hm={};for(const sup of Object.keys(SUP)){S={...DEFAULTS,id:'kiln',support:'harmony',fam:'blue',sat:70,warm:40,sup,supFam:sup==='custom'?'lime':null};apply();
+            const hm={};for(const sup of Object.keys(SUP)){S={...DEFAULTS,support:'harmony',fam:'blue',sat:70,warm:40,sup,supFam:sup==='custom'?'lime':null};apply();
               const a=JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')]),c0=derive('light');
-              $('supFrom').querySelector('[data-v=neutrals]').click();const n=derive('light').support;$('supFrom').querySelector('[data-v=harmony]').click();
-              hm[sup]=a===JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')])&&n!==c0.support&&v(coreCSS('shadcn'),':root','secondary')==='var(--area-page)'&&v(coreCSS('shadcn'),':root','accent')==='var(--area-neutral-subdued)'&&S.sup===sup}
+              $('supFrom').querySelector('[data-v=neutrals]').click();const n=derive('light')['support-9'];$('supFrom').querySelector('[data-v=harmony]').click();
+              hm[sup]=a===JSON.stringify([derive('light'),derive('dark'),coreCSS('shadcn'),coreCSS('radix')])&&n!==c0['support-9']&&v(coreCSS('shadcn'),':root','secondary')==='var(--area-page)'&&v(coreCSS('shadcn'),':root','accent')==='var(--area-neutral-subdued)'&&S.sup===sup}
             o.harmony=hm;o.ui=(()=>{S={...DEFAULTS,support:'neutrals'};apply();const a=!$('supN').hidden&&$('supHarm').hidden&&$('supN').querySelectorAll('i').length===4&&fromNeutrals();
               S={...S,support:'harmony'};apply();return a&&$('supN').hidden&&!$('supHarm').hidden})();
             return o}""")
@@ -243,31 +246,30 @@ async def main():
         check("defaults cover every setting; no colour themes", not dt["missing"] and dt["themes"] == "undefined" and not dt["picker"] and not dt["id"], dt)
         check("colour tab: Accent, Neutrals, Support, Containers, Focus", dt["col"] == ["Accent", "Neutrals", "Support", "Containers", "Focus"], dt["col"])
 
-        # 5e. Focus is a soft ring (1 Jan 2027): the main-action button's shade at 50%, black included, in light and dark, and a focused field keeps its own edge (a second dark line filled the gap and made the ring look solid)
-        fb = await pg.evaluate("""()=>{const keep={...S},bad=[];for(const a of ['black','hue'])for(const m of ['light','dark']){S.accent=a;S.focus={...FOCUS_DEFAULT};const c=derive(m);if(c.focus!==`color-mix(in oklab, ${c.accent} 50%, transparent)`)bad.push(a+' '+m+' '+c.focus)}
+        # 5e. Focus is a soft ring: the main-action button's shade at 50%, black included, in light and dark, and a focused field keeps its own edge (a second dark line filled the gap and made the ring look solid)
+        fb = await pg.evaluate("""()=>{const keep={...S},bad=[];for(const a of ['black','hue'])for(const m of ['light','dark']){S.accent=a;S.focus={...FOCUS_DEFAULT};const c=roles(m);if(c.focus!==`color-mix(in oklab, ${c.accent} 50%, transparent)`)bad.push(a+' '+m+' '+c.focus)}
             Object.assign(S,keep);apply();const i=document.querySelector('.k-input.is-focus'),e=getComputedStyle(i).borderTopColor;i.classList.remove('is-focus');const r=getComputedStyle(i).borderTopColor;i.classList.add('is-focus');
             return {bad,edge:e===r,bar:!!document.querySelector('.warm')}}""")
         check("focus: the main-action button's shade at 50%, and a field keeps its own edge inside the gap", not fb["bad"] and fb["edge"] and not fb["bar"], fb)
 
         # shadcn draws its ring at half of --ring, 3px and touching the edge: --ring is written at twice the strength, so the app gets what the samples show
-        sr = await pg.evaluate("""()=>{const k=S.focus,t=APP.target;S.focus={...FOCUS_DEFAULT};APP.target='shadcn';apply();const css=coreCSS('shadcn'),c=derive(mode),o={ring:css.includes('--ring: '+derive('light').accent+';'),own:/--focus-ring:[^;]*var\\(--ring\\) 50%/.test(css)||css.includes('--focus-ring: 0 0 #0000'),f:effFocus()};S.focus=k;APP.target=t;apply();return o}""")
+        sr = await pg.evaluate("""()=>{const k=S.focus,t=APP.target;S.focus={...FOCUS_DEFAULT};APP.target='shadcn';apply();const css=coreCSS('shadcn'),c=derive(mode),o={ring:css.includes('--ring: '+roles('light').accent+';'),own:/--focus-ring:[^;]*var\\(--ring\\) 50%/.test(css)||css.includes('--focus-ring: 0 0 #0000'),f:effFocus()};S.focus=k;APP.target=t;apply();return o}""")
         check("focus in shadcn: --ring is solid at 50%, 3px, no gap", sr["ring"] and sr["own"] and sr["f"]["off"] == 0 and sr["f"]["w"] == 3, sr)
-        # Stylist's own ring keeps a 2px gap (lost on 1 Jan 2027, when its compact Style came back with the 1px it had before)
+        # Stylist's own ring keeps a 2px gap
         own_css = (Path(__file__).resolve().parent.parent / "stylist-theme.css").read_text()
         check("focus: Stylist's own ring sits 2px out", "--focus-offset: 2px;" in own_css and "--focus-offset: 1px;" not in own_css)
 
-        # 5f. Status colours: destructive, warning and success each have the full set, readable in light and dark, whatever the accent
+        # 5f. Status colours: destructive, warning, success and info are readable in light and dark, whatever the accent
         sc = await pg.evaluate("""()=>{const keep={...S},bad=[],yv=v=>{const m=v.match(/oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)/);return m?Y(+m[1],+m[2],+m[3]):(v==='#ffffff'?1:0)};
-            for(const acc of [{accent:'black'},{accent:'hue',fam:'teal',sat:30}])for(const m of ['light','dark']){S={...DEFAULTS,...acc};const g=grayScale(m==='dark'),c=derive(m);
-              for(const n of ['destructive','warning','success']){const need=[n,n+'-hover','on-'+n,n+'-soft',n+'-text',n+'-border'];if(need.some(k=>!c[k]))bad.push(m+' '+n+' missing');
-                if(cr(yv(c[n]),yv(c['on-'+n]))<4.5||cr(yv(c[n+'-hover']),yv(c['on-'+n]))<4.5)bad.push(m+' '+n+' on');
-                if(Math.min(cr(yv(c[n+'-text']),g.Y[0]),cr(yv(c[n+'-text']),g.Y[1]),cr(yv(c[n+'-text']),yv(c[n+'-soft'])))<4.5)bad.push(m+' '+n+' text');
-                if(Math.min(cr(yv(c[n+'-border']),g.Y[0]),cr(yv(c[n+'-border']),g.Y[1]))<3)bad.push(m+' '+n+' border')}}
+            for(const acc of [{accent:'black'},{accent:'hue',fam:'teal',sat:30}])for(const m of ['light','dark']){S={...DEFAULTS,...acc};const g=grayScale(m==='dark'),c=roles(m);
+              for(const [n,f] of Object.entries(STATUS)){const on=n==='destructive'?null:valueOf(c,`icon-${n}-contrasted`);
+                if(on&&(cr(yv(c[f+'-9']),yv(on))<4.5||cr(yv(c[f+'-10']),yv(on))<4.5))bad.push(m+' '+n+' on');
+                if(Math.min(cr(yv(c[f+'-11']),g.Y[0]),cr(yv(c[f+'-11']),g.Y[1]),cr(yv(c[f+'-11']),yv(c[f+'-3'])))<4.5)bad.push(m+' '+n+' step 11')}}
             S=keep;apply();return bad}""")
-        check("status colours: destructive, warning, success, each a full set, readable in light and dark", not sc, sc)
+        check("status colours: destructive, warning, success and info, readable in light and dark", not sc, sc)
 
-        sm = await pg.evaluate("()=>[derive('light').scrim,derive('dark').scrim,getComputedStyle(document.querySelector('.pv .scrim')||document.body).backgroundColor]")
-        check("scrim: black at 70% in light and dark (3.0), used by the preview's dialog", sm[0] == sm[1] == "oklch(0 0 0 / 0.7)", sm)
+        sm = await pg.evaluate("()=>[derive('light')['scrim-area-neutral-enabled'],derive('dark')['scrim-area-neutral-enabled'],getComputedStyle(document.querySelector('.pv .scrim')||document.body).backgroundColor]")
+        check("scrim: black at 70% in light and dark, used by the preview's dialog", sm[0] == sm[1] == "oklch(0 0 0 / 0.7)", sm)
 
         # 6. Every swatch in the Tokens view copies as a hex code
         hx = await pg.evaluate("""()=>{showView('tok');const bad=[...document.querySelectorAll('#tokBody [data-copy]')].map(e=>colorHex(e.dataset.copy)).filter(h=>!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(h));
@@ -280,14 +282,14 @@ async def main():
             showView('cus');const usage=[...document.querySelectorAll('#cusBody h4')].some(h=>h.textContent==='Usage');showView('comp');
             return {odd,foot,usage,accent:[...(cu['button-area-main-action-enabled']||[])]}}""")
         check("used by: real components only, shown in Tokens", not ub["odd"] and "Button" in ub["foot"] and "--button-area-main-action-hovered" in ub["foot"] and "Button" in ub["accent"] and not ub["usage"], ub)
-        cv = await pg.evaluate("""()=>{const t=tokens(),o=refOptions('area-page');return {sel:/value="area-page" selected/.test(o),cmp:o.includes('value="button-area-main-action-enabled"'),old:/value="(surface|text|accent)"/.test(o),dark:resolveApp({ref:'area-page'},'dark',t.dark),light:resolveApp({ref:'button-area-main-action-enabled'},'light',t.light)}}""")
-        check("custom tokens can point at 3.x names: listed, selected, and their swatches follow to each mode's value", cv["sel"] and cv["cmp"] and not cv["old"] and not cv["dark"].startswith("var(") and not cv["light"].startswith("var("), cv)
-        v4 = await pg.evaluate("""()=>{S={...DEFAULTS,accent:'hue',fam:'teal',sat:60};apply();const gone=TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),o={};
+        cv = await pg.evaluate("""()=>{const t=tokens(),o=refOptions('area-page');return {sel:/value="area-page" selected/.test(o),cmp:o.includes('value="button-area-main-action-enabled"'),dark:resolveApp({ref:'area-page'},'dark',t.dark),light:resolveApp({ref:'button-area-main-action-enabled'},'light',t.light)}}""")
+        check("custom tokens can point at any named token: listed, selected, and their swatches follow to each mode's value", cv["sel"] and cv["cmp"] and not cv["dark"].startswith("var(") and not cv["light"].startswith("var("), cv)
+        xp = await pg.evaluate("""()=>{S={...DEFAULTS,accent:'hue',fam:'teal',sat:60};apply();const o={};
             for(const tg of ['css','shadcn','radix']){const css=coreCSS(tg),names=new Set([...css.matchAll(/--([\\w-]+):/g)].map(m=>m[1]));
-              o[tg]={left:gone.filter(n=>names.has(n)||names.has('stylist-'+n)),inset:names.has('bar-inset')&&names.has('bar-gap')&&names.has('control-md')&&names.has('tracking-normal'),
+              o[tg]={own:names.has('bar-inset')&&names.has('bar-gap')&&names.has('control-md')&&names.has('tracking-normal'),
                 undef:[...new Set([...css.matchAll(/var\\(--([\\w-]+)\\)/g)].map(m=>m[1]))].filter(n=>!names.has(n)&&!/^(radix|color|accent|gray|focus|font|letter|space|radius|cursor|shadow|scaling|default)/.test(n))}}
             S={...DEFAULTS};apply();return o}""")
-        check("4.0: the retired names are in no export (bar-inset, bar-gap, control-md, tracking-normal are), and nothing points at an undefined token", all(not x["left"] and x["inset"] and not x["undef"] for x in v4.values()), v4)
+        check("exports: bar, control and tracking tokens are in every one, and nothing points at an undefined token", all(x["own"] and not x["undef"] for x in xp.values()), xp)
         al = await pg.evaluate("""()=>{const o={};for(const cs of [{},{accent:'hue',fam:'teal',sat:60}]){S={...DEFAULTS,...cs};apply();for(const m of ['light','dark']){const c=derive(m),bg=toRGB(c['gray-1']);let worst=0;const solid=[];
               for(const f of ['gray','accent','support','red','amber','green','sky'])for(let i=1;i<=12;i++){const h=c[f+'-a'+i],A=parseInt(h.slice(7,9),16)/255,fg=[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)/255),t=toRGB(c[f+'-'+i]);
                 worst=Math.max(worst,...fg.map((v,k)=>Math.abs(bg[k]+(v-bg[k])*A-t[k])*255));if(i<=6&&A>=0.999)solid.push(f+'-a'+i)}
@@ -312,7 +314,7 @@ async def main():
             S={...S,radius:16,fam:'teal'};APP.name='Fixture';APP.target='css';apply();return setupText()}""", fx_files)
         block = json.loads(setup[setup.index("{"):setup.rindex("}") + 1])
         keys = await pg.evaluate("RECIPE_KEYS.map(k=>SETTING_NAMES[k]||k)")
-        check("copy setup is a full recipe", set(keys) <= set(block["settings"]) and "pins" not in block and block["settings"]["radius"] == 16, list(block)[:6])
+        check("copy setup is a full recipe", set(keys) <= set(block["settings"]) and block["settings"]["radius"] == 16, list(block)[:6])
         code_names = {"dens", "warm", "tint", "fam", "sat", "sup", "supFam", "sh", "h", "track", "shStr", "shSoft"}
         check("setups use plain setting names, none of the code's short ones", not (code_names & set(block["settings"])) and not (code_names & set((block["settings"].get("appStyle") or {}))), sorted(block["settings"]))
         steps = await pg.evaluate("$('copy').textContent")
@@ -478,7 +480,7 @@ async def main():
         check("move: the line names the repo and MIGRATE.md, matching the app's look", m1["line"] == "Move github.com/g-ab/plain onto Stylist, matching its look: follow https://github.com/g-ab/stylist/blob/main/MIGRATE.md", m1["line"])
         check("move: no choice before the move (every move matches the app)", await gh.evaluate("!document.getElementById('mvPick')"), "mvPick present")
         check("move: waiting for you to paste the line, kept for a reload", m1["steps"] == ["done", "you", "todo", "todo", "todo"] and m1["open"] and m1["mv"]["phase"] == "wait", m1)
-        # 14 Dec 2026: the line to paste is step 2 of Progress (a 'turn' task row with content), not a card of its own
+        # The line to paste is step 2 of Progress (a 'turn' task row with content), not a card of its own
         pz = await gh.evaluate("""(()=>{const li=$('mvSteps').children[1];return {card:!!document.querySelector('.mv-ask'),inRow:li.contains($('mvLine'))&&li.contains($('mvCopy')),open:li.hasAttribute('data-open'),label:li.querySelector('.tr-label').textContent,pill:li.querySelector('.tr-pill').textContent+'/'+li.querySelector('.tr-pill').dataset.tone,you:!!li.querySelector('.tr-you'),spin:!!li.querySelector('.tr-ring.on'),notes:$('mvNotes').hidden,exp:!$('mvExp').hidden,text:li.querySelector('.tr-details').textContent}})()""")
         check("move: the line and Copy sit in step 2, which waits on you (no spinner) and is open", not pz["card"] and pz["inRow"] and pz["open"] and pz["label"] == "Paste this to your agent" and pz["pill"] == "Your turn/warning" and pz["you"] and not pz["spin"] and "Done when it pushes this branch" in pz["text"], pz)
         await gh.click("#mvExpBtn")
@@ -672,7 +674,7 @@ async def main():
         await gh.evaluate("ghForget()")
         g12 = await gh.evaluate("[ghParse('https://github.com/g-ab/x/tree/main/styles'),ghParse('g-ab/x/ui/theme'),ghParse('g-ab/x')]")
         check("GitHub links with a folder", g12[0] == {"owner": "g-ab", "repo": "x", "ref": "main", "path": "styles"} and g12[1]["path"] == "ui/theme" and g12[2]["path"] == "", g12)
-        # migrate.py capture: outlines land on the picture (14 Dec): a screen reached by a link that smooth-scrolls to its
+        # migrate.py capture: outlines land on the picture: a screen reached by a link that smooth-scrolls to its
         # section, a heading that slides in, and a label with padding above its text. The capture measures once the page
         # has settled, and text is outlined on the text itself.
         import tempfile
@@ -846,23 +848,15 @@ async def main():
         check("no page errors (send)", not serr, serr[:3])
         await sp.close()
 
-        # 6f. Safe upgrades: the version is shown and written; upgrading never changes a value the app has
+        # 6f. Safe upgrades: the version is shown and written; upgrading changes no value the app has
         vp, verr = await open_page(browser)
-        ver = await vp.evaluate("({shown:$('ver').textContent,v:VERSION,json:JSON.parse(buildPackage('css').files[0].text).version,head:coreCSS('css').split(String.fromCharCode(10))[0]})")
+        ver = await vp.evaluate("({shown:$('ver').textContent,v:VERSION,json:JSON.parse(buildPackage('css').files[0].text).stylist,head:coreCSS('css').split(String.fromCharCode(10))[0]})")
         check("version shown and written", ver["shown"] == "Stylist v" + ver["v"] and ver["json"] == ver["v"] and f"Stylist {ver['v']}" in ver["head"], ver)
         with tempfile.TemporaryDirectory() as tmp:
             app = Path(tmp) / "sample-app"
             shutil.copytree(root / "tests" / "sample-app", app)
             r = subprocess.run([sys.executable, str(root / "export.py"), str(app)], capture_output=True, text=True)
-            check("upgrade keeps every value but the ones 3.0 changes on purpose (sample app)", r.returncode == 0 and ("No token values changed." in r.stdout or "No other token values changed." in r.stdout), r.stdout[-300:] + r.stderr[-200:])
-            # a renamed token: the old name keeps working (alias) and the app's code that uses it is listed
-            ren = [{"since": "9.9", "from": "old-surface", "to": "surface"}]
-            al = await vp.evaluate("""async(ren)=>{TOKEN_RENAMES.push(...ren);S={...DEFAULTS};apply();const css=coreCSS('css'),pk=buildPackage('css');
-                await openFiles(pk.files.map(f=>new File([f.text],f.name.split('/').pop())));const o={alias:css.includes('--old-surface: var(--surface);'),review:APP.review.length};TOKEN_RENAMES.length=0;return o}""", ren)
-            code = Path(tmp) / "sample-app" / "app.css"
-            code.write_text(".card {\n  background: var(--old-surface);\n}\n")
-            r = subprocess.run([sys.executable, str(root / "export.py"), str(code.parent)], capture_output=True, text=True, env={**os.environ, "STYLIST_EXTRA_RENAMES": json.dumps(ren)})
-            check("renamed tokens keep working and are listed", al["alias"] and al["review"] == 0 and r.returncode == 0 and "app.css:2" in r.stdout and "--old-surface: var(--surface)" in (code.parent / "stylist-theme.css").read_text(), {**al, "out": r.stdout[-300:]})
+            check("upgrade keeps every value (sample app)", r.returncode == 0 and "No token values changed." in r.stdout, r.stdout[-300:] + r.stderr[-200:])
         check("no page errors (versions)", not verr, verr[:3])
         await vp.close()
 
@@ -870,8 +864,8 @@ async def main():
         # viewport widths, long text, nowrap rows, tables, badges and dropdowns sticking out, negative margins, a fixed
         # overlay, a component that grows after it's shown. Small ones keep the old columns.
         LONG = "Lorem ipsum dolor sit amet " * 40
-        stress = [("fixed", '<div class="a">Fixed</div>', ".a{width:733px;height:40px;background:var(--accent)}"),
-            ("fill", '<div class="a">Fill</div>', ".a{height:40px;background:var(--accent)}"),
+        stress = [("fixed", '<div class="a">Fixed</div>', ".a{width:733px;height:40px;background:var(--accent-9)}"),
+            ("fill", '<div class="a">Fill</div>', ".a{height:40px;background:var(--accent-9)}"),
             ("text", f"<p>{LONG}</p>", "p{margin:0}"),
             ("vw", '<div class="a">vw</div>', ".a{width:100vw;height:30px}"),
             ("nav", "<nav>" + "".join(f"<a>Item number {i}</a>" for i in range(9)) + "</nav>", "nav{display:flex;gap:16px;white-space:nowrap}"),
@@ -904,7 +898,7 @@ async def main():
                 check("small app components keep the old columns", all(len(set(v["widths"])) == 1 and v["widths"][0] < v["view"] / 2 and not v["overlaps"] for v in s2.values()), s2)
             await pg.close()
 
-        # 6c. Stylist's controls draw with core tokens only, so they show for any app, not just one that defines Cast's
+        # 6c. Stylist's controls draw with core tokens only, so they show for any app, not just one that defines its own
         # --axis: checkbox and radio outlines, a switch's off track
         pg, errors = await open_page(browser, 1440, 900)
         r = await pg.evaluate("""async()=>{localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();const pk=buildPackage('css');
@@ -917,7 +911,7 @@ async def main():
               and r["switchOff"] not in (None, "rgba(0, 0, 0, 0)"), {**r, "errors": errors[:2]})
         await pg.close()
 
-        # Stylist's own parts of a view never take the user's style (16 Dec): only samples (.pv) do. Motion: the view's
+        # Stylist's own parts of a view never take the user's style: only samples (.pv) do. Motion: the view's
         # titles, captions, charts, Replay and checkboxes stay as they are under extreme settings; the demos change.
         pg, errors = await open_page(browser, 1440, 900)
         await pg.evaluate("localStorage.clear();APP=appDefault();S={...DEFAULTS};apply();startNew('Demo','css',0)")
@@ -941,7 +935,7 @@ async def main():
               {"own_changed": [own0[i] + " → " + own1[i] for i in moved][:3], "demo_same": [a for a, b in zip(demo0, demo1) if a == b][:3], "errors": errors[:2]})
         await pg.close()
 
-        # Every view (1 Jan 2027): only samples (.pv, .smp) take the user's style. Everything else keeps its look with every
+        # Every view: only samples (.pv, .smp) take the user's style. Everything else keeps its look with every
         # control at an extreme; the few elements that show a value (swatches, size examples) are named here
         pg, errors = await open_page(browser, 1440, 900)
         sapp = [[f.name, f.read_text(encoding="utf-8")] for f in sorted((Path(__file__).resolve().parent / "sample-app").iterdir()) if f.is_file()]
@@ -961,7 +955,7 @@ async def main():
               if(!smp.some(([e,i])=>String(look(e))!==String(A[i])))still.push(m+' '+v)}
             mode='light';S=JSON.parse(base);apply();showView('comp');return {moved:moved.slice(0,6),count:moved.length,still,n}}""", sapp)
         check("views: only samples take the user's style, in light and dark (Tokens, Brand, Custom, Motion, Heights)", vw["count"] == 0 and not vw["still"] and all(vw["n"].values()) and not errors, {**vw, "errors": errors[:2]})
-        # 1 Jan 2027: the samples keep the rule apps are given: named tokens, never a colour step (or white) straight
+        # The samples keep the rule apps are given: named tokens, never a colour step (or white) straight
         root0 = Path(__file__).resolve().parent.parent
         raw = [f"{f.name}: {m}" for f in [*sorted((root0 / "src/css").glob("*.css")), root0 / "src/index.html"]
                for m in re.findall(r"var\(--(?:(?:gray|accent|support|red|amber|green|sky)-a?\d+|white)\)", f.read_text(encoding="utf-8"))]
@@ -983,7 +977,7 @@ async def main():
                 const a=L(colorHex(rv(t,t[`${el}-${r}-contrasted`]))),b=L(colorHex(rv(t,t[bg]))),c=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(c<4.5)bad.push([fam,m,el,r,c.toFixed(2)].join(' '))}}}
             S=keep;return bad}""")
         check("tokens: contrasted copy and icons read at 4.5:1 on solid fills, every accent, light and dark", not onf, onf[:6])
-        # 1 Jan 2027: the Tokens view shows each token once ("Colours in use" repeated the grids); the app's own tokens have
+        # The Tokens view shows each token once ("Colours in use" repeated the grids); the app's own tokens have
         # a card only when there are some
         tv = await pg.evaluate("""()=>{const look=()=>{mode='light';apply();showView('tok');const ns=[...document.querySelectorAll('#tokBody [data-name]')].map(e=>e.dataset.name);
               return {twice:ns.filter((n,i)=>ns.indexOf(n)!==i),names:ns,h:[...document.querySelectorAll('#tokBody h4')].map(x=>x.textContent)}};
@@ -1112,7 +1106,7 @@ async def main():
             o.teal=suggestColours({elements:{s:[...rep(el({background:'rgb(13, 148, 136)'},1),5),...rep(el({color:'#0f172a'}),20)]}}).settings;
             o.black=suggestColours({elements:{s:[...rep(el({background:'#18181b'},1),6),...rep(el({color:'#27272a'}),20)]}}).settings;
             o.two=suggestColours({elements:{s:[...rep(el({background:'#2563eb'},1),6),...rep(el({background:'#f59e0b'},1),3),...rep(el({color:'#111827'}),10)]}}).settings;
-            S={...DEFAULTS,accent:'hue'};o.absorb=[ABSORB.accent('#18181b'),S.accent,S.sat];return o}""")
+            S={...DEFAULTS,accent:'hue'};o.absorb=[ABSORB['button-area-main-action-enabled']('#18181b'),S.accent,S.sat];return o}""")
         check("colour matching: Stylist's own greys read back; Tailwind's slate < zinc < neutral < stone", cm["round"] == [0, 25, 50, 75, 100] and cm["tw"][0] < cm["tw"][1] < cm["tw"][2] < cm["tw"][3] and cm["tw"][2] == 50, cm)
         check("colour matching: teal buttons → teal; zinc buttons → black; a second brand colour → harmony support",
               cm["teal"].get("accent") == "hue" and cm["teal"].get("accentHue") == "teal" and cm["teal"].get("support") == "neutrals" and cm["teal"].get("neutrals", 50) < 50
@@ -1175,7 +1169,7 @@ async def main():
         await pg.keyboard.press("Control+Shift+z")
         await pg.wait_for_timeout(100)
         redone = await pg.evaluate("'chart-line' in APP.tokens")
-        await pg.evaluate("()=>{APP.review=[{id:'r9',kind:'changed',v:'accent',mode:'light',from:'#2563eb',to:'#1d4ed8'}];saveApp();apply()}")
+        await pg.evaluate("()=>{APP.review=[{id:'r9',kind:'changed',v:'button-area-main-action-enabled',mode:'light',from:'#2563eb',to:'#1d4ed8'}];saveApp();apply()}")
         await pg.wait_for_timeout(450)
         await pg.click("[data-rv=revert]")
         await pg.wait_for_timeout(450)
@@ -1188,19 +1182,18 @@ async def main():
               {"added": added, "undone": undone, "redone": redone, "gone": gone, "back": back, "errors": errors[:2]})
         await pg.close()
 
-        # 11c. Hand edits to the core files (Custom tab): Stylist keeps none (no pins, 12 Dec 2026). A changed colour offers
-        # only Revert (Match where a control can make it); nothing can keep it, and old files' pins are dropped on opening.
+        # 11c. Hand edits to the core files (Custom tab): Stylist keeps none. A changed colour offers Revert, and Match where a
+        # control can make it.
         pg, errors = await open_page(browser)
-        he = await pg.evaluate("""()=>{APP.review=[{id:'r1',kind:'changed',v:'accent',mode:'light',from:'#2563eb',to:'#1d4ed8'},{id:'r2',kind:'added',v:'brand-x',mode:'light',from:null,to:'#123456'}];
+        he = await pg.evaluate("""()=>{APP.review=[{id:'r1',kind:'changed',v:'button-area-main-action-enabled',mode:'light',from:'#2563eb',to:'#1d4ed8'},{id:'r2',kind:'added',v:'brand-x',mode:'light',from:null,to:'#123456'}];
             showView('cus');renderCustom();const b=[...document.querySelectorAll('#cusBody [data-rv]')].map(x=>x.dataset.rv),all=[...document.querySelectorAll('#cusBody [data-act]')].map(x=>x.dataset.act);
-            const old=migrate({stylist:2,framework:8,settings:{},pins:{light:{accent:'#1d4ed8'},dark:{}},changelog:[{a:1}]});
-            return {buttons:b,all,oldPins:'pins' in old,oldLog:'changelog' in old,derived:derive('light').accent}}""")
-        check("hand edits: only match or revert (no pin); old files' pins and changelog dropped on opening",
-              "pin" not in he["buttons"] and "revert" in he["buttons"] and "move" in he["buttons"] and "allpin" not in he["all"] and not he["oldPins"] and not he["oldLog"] and he["derived"] != "#1d4ed8" and not errors,
+            return {buttons:b,all,derived:roles('light').accent}}""")
+        check("hand edits: only match or revert",
+              "match" in he["buttons"] and "revert" in he["buttons"] and "move" in he["buttons"] and he["derived"] != "#1d4ed8" and not errors,
               {**he, "errors": errors[:2]})
         await pg.close()
 
-        # 11c. Stylist's own interface follows the light/dark switch (13 Dec): the page's data-theme flips, so the
+        # 11c. Stylist's own interface follows the light/dark switch: the page's data-theme flips, so the
         # --chrome-* tokens read the theme's dark values; switching back restores light.
         ctx = await browser.new_context(viewport={"width": 1300, "height": 850})
         pg = await ctx.new_page()
@@ -1238,7 +1231,7 @@ async def main():
         await pg.click("#mode")
         await pg.wait_for_timeout(200)
         editor_back = await pg.evaluate(th + ".concat(localStorage.getItem('stylist.mode.v1'))")
-        # a reset dot appearing never moves its label or the group below it (13 Dec), on every panel tab
+        # a reset dot appearing never moves its label or the group below it, on every panel tab
         jumps = await pg.evaluate("""()=>{const out=[];const tabs=[...document.querySelectorAll('.ptabs button')];
           for(const tb of tabs){tb.click();document.querySelectorAll('.rdot[data-ri]').forEach(d=>{const el=d.parentElement,g=el.closest('.grp');
             if(!g||g.offsetParent===null)return;const was=d.hidden,m=()=>[el.getBoundingClientRect().height,g.getBoundingClientRect().height].join();
@@ -1258,60 +1251,59 @@ async def main():
               {"light": light, "dark": dark, "back": back, "home": [home_btn, home_dark, kept], "editor": [editor, editor_back], "errors": errors[:2]})
         await ctx.close()
 
-        # every Stylist token reaches every export (16 Dec; 3.0: under its own name, no --stylist- prefix): in shadcn and Radix, the library's own name or Stylist's,
+        # every Stylist token reaches every export under its own name: in shadcn and Radix, the library's own name or Stylist's,
         # used by the app or not; nothing in the file points at a token it doesn't define
         pg, errors = await open_page(browser, 1440, 900)
         await pg.evaluate("localStorage.clear();APP=appDefault();S={...DEFAULTS,accent:'hue',fam:'blue',support:'hue'};apply();startNew('Demo','css',0);S={...S,accent:'hue',fam:'blue',support:'hue'};apply()")
         theme = lambda lib: pg.evaluate(f"(()=>{{APP.target='{lib}';return buildPackage('{lib}').files.find(f=>f.name.endsWith('stylist-theme.css')).text}})()")
         names = lambda css: set(re.findall(r'--([\w-]+)\s*:', css))
-        olds = set(await pg.evaluate("TOKEN_RENAMES.map(r=>r.from)"))
-        core = names(await theme("css")) - olds
-        mapped = {"shadcn": {"focus", "font-ui", "hover", "on-accent", "surface", "text", "text-subdued"},
-                  "radix": {"background", "focus", "font-mono", "font-ui", "on-accent", "radius-round", "surface", "tracking"}}
+        core = names(await theme("css"))
+        mapped = {"shadcn": {"focus", "font-ui"},
+                  "radix": {"focus", "font-mono", "font-ui", "radius-round"}}
         res = {}
         for lib in ("shadcn", "radix"):
             css = await theme(lib); have = names(css)
             taken = (lambda k: lib == "radix" and re.fullmatch(r"space-\d+|(red|amber|green|sky)-a?\d+", k))  # Radix's own scale names keep stylist- there
             miss = {k for k in core if k not in have and not (taken(k) and "stylist-" + k in have) and not re.fullmatch(r"(accent|support)-a?\d+", k)} - mapped[lib]
-            miss |= {"--" + k for k in have if k.startswith("stylist-") and not taken(k[8:])} | {"old:" + k for k in olds & have - {"background", "accent", "border", "destructive"}}
+            miss |= {"--" + k for k in have if k.startswith("stylist-") and not taken(k[8:])}
             undef = {r for r in re.findall(r"var\(--([\w-]+)\)", css) if r not in have and not re.fullmatch(r"(gray|accent|[a-z]+)-a?\d+|[a-z]+-(contrast|surface|indicator|track)|radius-\d|spacing", r)}
             res[lib] = [sorted(miss), sorted(undef)]
-        check("every Stylist token is in the shadcn and Radix exports under its own or the library's name (no --stylist-*, no older names), with no reference to an undefined token",
+        check("every Stylist token is in the shadcn and Radix exports under its own or the library's name, with no reference to an undefined token",
               all(not m and not u for m, u in res.values()) and not errors, {**res, "errors": errors[:2]})
         await pg.close()
 
-        # 3.0 primitives (30 Dec): every status family has 12 steps, info comes from sky, white is there, every scale has 12
+        # primitives: every status family has 12 steps, white is there, every scale has 12
         # alpha steps that look like their solid step over gray-1, and the corners go up to 4xl (24px and 32px at lg 8)
         pg, errors = await open_page(browser, 1440, 900)
         prim = await pg.evaluate("""(()=>{S={...DEFAULTS,radius:8};const out={};for(const m of ['light','dark']){const c=derive(m),miss=[],off=[];
           for(const f of ['red','amber','green','sky'])for(let i=1;i<=12;i++)if(!c[f+'-'+i])miss.push(f+'-'+i);
-          for(const k of ['info','info-hover','on-info','info-soft','info-text','info-border','white'])if(!c[k])miss.push(k);
+          if(!c.white)miss.push('white');
           const bg=toRGB(c['gray-1']);
           for(const f of ALPHA_FAMS)for(let i=1;i<=12;i++){const a=c[f+'-a'+i];if(!a){miss.push(f+'-a'+i);continue}
             const h=a.slice(1),al=parseInt(h.slice(6,8),16)/255,rgb=[0,2,4].map(j=>parseInt(h.slice(j,j+2),16)/255),seen=rgb.map((v,j)=>v*al+bg[j]*(1-al)),want=toRGB(c[f+'-'+i]);
             if(seen.some((v,j)=>Math.abs(v-want[j])>2.5/255))off.push(f+'-a'+i)}
-          out[m]={miss,off,info:c.info===c['sky-9']}}
+          out[m]={miss,off}}
           const r=radiusScale();out.radius=[r['3xl'],r['4xl']];return out})()""")
-        check("3.0 primitives: red, amber, green and sky scales, info, white, alpha steps that match their solid steps, and 3xl/4xl corners",
-              all(not prim[m]["miss"] and not prim[m]["off"] and prim[m]["info"] for m in ("light", "dark")) and prim["radius"] == [24, 32] and not errors,
+        check("primitives: red, amber, green and sky scales, white, alpha steps that match their solid steps, and 3xl/4xl corners",
+              all(not prim[m]["miss"] and not prim[m]["off"] for m in ("light", "dark")) and prim["radius"] == [24, 32] and not errors,
               {**prim, "errors": errors[:2]})
         await pg.close()
 
-        # 3.0 UI element tokens (30 Dec): element-role-relevance; each points at a step that exists, or is subdued colour copy
+        # UI element tokens: element-role-relevance; each points at a step that exists, or is subdued colour copy
         # (step 11 see-through) that still reads at 4.6:1 on the page; coloured copy only for neutral, main-action and destructive
         pg, errors = await open_page(browser, 1440, 900)
         ui = await pg.evaluate("""(()=>{const out={};for(const m of ['light','dark']){S={...DEFAULTS,accent:'hue',fam:'blue',support:'hue'};const c=derive(m),ks=Object.keys(c).filter(k=>/^(copy|icon|area|border)-/.test(k)),bad=[],low=[];
           const lum=h=>{const x=toRGB(h).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*x[0]+.7152*x[1]+.0722*x[2]};
           for(const k of ks){if(k==='area-surface'||k.endsWith('-contrasted'))continue;const v=c[k],r=v.match(/^var\\(--([\\w-]+)\\)$/);if(r){if(!(r[1] in c))bad.push(k);continue}
-            const h=v.slice(1),a=parseInt(h.slice(6,8),16)/255,t=toRGB(v.slice(0,7)),b=toRGB(c.background),mix=t.map((x,i)=>x*a+b[i]*(1-a));
-            const y=lum(hx(mix)),yb=lum(c.background),cr=(Math.max(y,yb)+.05)/(Math.min(y,yb)+.05);if(cr<4.59)low.push(k+' '+cr.toFixed(2))}
+            const h=v.slice(1),a=parseInt(h.slice(6,8),16)/255,t=toRGB(v.slice(0,7)),b=toRGB(valueOf(c,'area-page')),mix=t.map((x,i)=>x*a+b[i]*(1-a));
+            const y=lum(hx(mix)),yb=lum(valueOf(c,'area-page')),cr=(Math.max(y,yb)+.05)/(Math.min(y,yb)+.05);if(cr<4.59)low.push(k+' '+cr.toFixed(2))}
           out[m]={n:ks.length,bad,low,extra:ks.filter(k=>/^copy-(warning|success|info|secondary-action)-/.test(k)||/^icon-secondary-action-/.test(k)),page:c['area-page'],card:c['area-surface']}}return out})()""")
-        check("3.0 UI element tokens: every one points at a step that exists or is subdued copy at 4.6:1, and coloured copy only where decided",
+        check("UI element tokens: every one points at a step that exists or is subdued copy at 4.6:1, and coloured copy only where decided",
               all(ui[m]["n"] == 92 and not ui[m]["bad"] and not ui[m]["low"] and not ui[m]["extra"] and ui[m]["page"] == {"light": "var(--gray-2)", "dark": "var(--gray-1)"}[m] and (ui[m]["card"] == "var(--white)" if m == "light" else True) for m in ("light", "dark")) and not errors,
               {**ui, "errors": errors[:2]})
         await pg.close()
 
-        # 3.0 component tokens (30 Dec): every reference exists; white labels read at 4.5:1 on every solid button state of every
+        # component tokens: every reference exists; white labels read at 4.5:1 on every solid button state of every
         # Tailwind family (at full and low intensity) and on destructive; scrim is black 70% and disabled is 45%
         pg, errors = await open_page(browser, 1440, 900)
         cmp = await pg.evaluate("""(()=>{const lum=h=>{const x=toRGB(h).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*x[0]+.7152*x[1]+.0722*x[2]},cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
@@ -1322,18 +1314,18 @@ async def main():
           S={...DEFAULTS,accent:'hue',fam:'blue'};const c=derive('light'),ks=Object.keys(c).filter(k=>/^(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim)-/.test(k));out.n=ks.length;
           for(const k of ks){const r=String(c[k]).match(/^var\\(--([\\w-]+)\\)$/);if(r&&!(r[1] in c))out.bad.push(k)}
           out.scrim=c['scrim-area-neutral-enabled'];{const t=tokens('light'),b=base({light:t.light||{},...t});out.corners=['button','field','menu-item','checkbox','badge','card','dialog'].map(k=>b['radius-'+k]);out.icons=Object.keys(c).filter(k=>/^snackbar-icon-/.test(k)).length;out.popover=(coreCSS('shadcn').match(/--popover: ([^;]+)/)||[])[1]}out.op=c['opacity-disabled'];S={...DEFAULTS};out.black=derive('dark')['button-area-main-action-enabled'];return out})()""")
-        check("3.0 component tokens: references exist, labels read at 4.5:1 on every solid button state of every family (bright amber, yellow, lime: dark labels on 400–600), scrim 70%, disabled 45%",
+        check("component tokens: references exist, labels read at 4.5:1 on every solid button state of every family (bright amber, yellow, lime: dark labels on 400–600), scrim 70%, disabled 45%",
               cmp["n"] == 50 and not cmp["bad"] and not cmp["low"] and sorted(k for k, v in cmp["bright"].items() if v) == ["amber", "lime", "yellow"] and cmp["scrim"] == "oklch(0 0 0 / 0.7)" and cmp["op"] == "0.45" and cmp["black"] == "var(--accent-9)" and cmp["icons"] == 5 and cmp["popover"] == "var(--overlay-area-neutral-enabled)"
               and cmp["corners"] == ["var(--radius-lg)", "var(--radius-lg)", "var(--radius-md)", "var(--radius-xs)", "var(--radius-pill)", "var(--radius-xl)", "var(--radius-2xl)"] and not errors,
               {**cmp, "errors": errors[:2]})
         await pg.close()
 
-        # 3.2: Plain CSS holds none of the older names, and every var() in it points at a name it defines
+        # Plain CSS: every var() in it points at a name it defines
         pg, errors = await open_page(browser, 1440, 900)
         pc = await pg.evaluate("""(()=>{const out={};for(const set of [{accent:'hue',fam:'blue'},{accent:'black'},{accent:'hue',fam:'amber',support:'harmony'}]){S={...DEFAULTS,...set};const css=coreCSS('css'),def=new Set([...css.matchAll(/(--[\\w-]+)\\s*:/g)].map(m=>m[1])),
-          refs=[...new Set([...css.matchAll(/var\\((--[\\w-]+)/g)].map(m=>m[1]))].filter(n=>!def.has(n)),olds=TOKEN_RENAMES.filter(r=>r.removedIn).map(r=>'--'+r.from).filter(n=>def.has(n));out[set.fam||set.accent]={refs,olds}}return out})()""")
-        check("3.2: Plain CSS has none of the older names, and no var() points at a name it doesn't define",
-              all(not v["refs"] and not v["olds"] for v in pc.values()) and not errors, {**pc, "errors": errors[:2]})
+          refs=[...new Set([...css.matchAll(/var\\((--[\\w-]+)/g)].map(m=>m[1]))].filter(n=>!def.has(n));out[set.fam||set.accent]={refs}}return out})()""")
+        check("Plain CSS: no var() points at a name it doesn't define",
+              all(not v["refs"] for v in pc.values()) and not errors, {**pc, "errors": errors[:2]})
         await pg.close()
 
         await browser.close()
@@ -1350,9 +1342,8 @@ async def main():
     offered = set(re.findall(r'data-f="(\w+)"', page)) | set(re.findall(r'data-t="(\w+)"', page))
     check("every export format is offered by the Export view or is a package target", fmts and fmts <= offered, sorted(fmts - offered))
 
-    # 12. Every released version's packages keep opening and upgrade unchanged (CLAUDE.md): each fixture in
-    # tests/fixtures (v<framework>-<library>, saved when that version shipped) is upgraded with export.py, and no token
-    # value, setting or app token may change. Add the current version's packages before the next FRAMEWORK bump.
+    # 12. Saved packages (tests/fixtures, one per library) open and upgrade with export.py: no token value, setting or app
+    # token may change (CLAUDE.md, "Rules that keep apps safe").
     import shutil, subprocess, tempfile
     def tokens_of(css):
         return dict(re.findall(r"^\s*(--[\w-]+):\s*(.+?);\s*$", css, re.M))
@@ -1385,34 +1376,21 @@ async def main():
             y = re.sub(r"var\((--[\w-]+)\)", lambda w: get(m, w.group(1), d + 1) or w.group(0), x)
             return hexof(y)
         return {f"{m} {k}": get(m, k) for m in ("light", "dark") for k in set(mode["light"]) | set(mode[m])}
-    fixtures = sorted((root / "tests" / "fixtures").glob("v*-*"))
-    check("fixtures: saved packages for Plain CSS, shadcn and Radix from 2.0 (v8) and 3.0 (v9)", all({f.name.split("-", 1)[1] for f in fixtures if f.name.startswith(v + "-")} == {"css", "shadcn", "radix"} for v in ("v8", "v9")), [f.name for f in fixtures])
+    fixtures = sorted((root / "tests" / "fixtures").glob("*"))
+    check("fixtures: a saved package for Plain CSS, shadcn and Radix", [f.name for f in fixtures] == ["css", "radix", "shadcn"], [f.name for f in fixtures])
     for fx in fixtures:
         with tempfile.TemporaryDirectory() as tmp:
             app = Path(tmp) / fx.name
             shutil.copytree(fx, app)
             r = subprocess.run([sys.executable, str(root / "export.py"), str(app)], capture_output=True, text=True)
             before, after = values_of((fx / "stylist-theme.css").read_text()), values_of((app / "stylist-theme.css").read_text())
-            sec = re.split(r"\n(?:No other|Changed tokens:)", r.stdout.split("(CHANGELOG, Upgrading):", 1)[1], maxsplit=1)[0] if "(CHANGELOG, Upgrading):" in r.stdout else ""
-            purpose = set(re.findall(r"^  ((?:light|dark) --[\w-]+):", sec, re.M))
-            changed = sorted(k for k in before if after.get(k) != before[k] and k not in purpose)
+            changed = sorted(k for k in before if after.get(k) != before[k])
             sj0, sj1 = json.loads((fx / "stylist.json").read_text()), json.loads((app / "stylist.json").read_text())
-            sj0["settings"]["focus"]["str"] = 50  # on purpose in 4.0: the old default strength (100%) becomes 50%
             set_changed = sorted(k for k in sj0["settings"] if sj1["settings"].get(k) != sj0["settings"][k])
             # values, not text: headers name the version and may be reworded
             same_app = tokens_of((fx / "app-tokens.css").read_text()) == tokens_of((app / "app-tokens.css").read_text())
-            check(f"fixture {fx.name}: opens and upgrades with no value changed but the ones 3.0 changes on purpose", r.returncode == 0 and len(before) > 50 and len(sj0["settings"]) > 10 and not changed and not set_changed and same_app,
+            check(f"fixture {fx.name}: opens and upgrades with no value changed", r.returncode == 0 and len(before) > 50 and len(sj0["settings"]) > 10 and not changed and not set_changed and same_app,
                   {"exit": r.returncode, "tokens": changed[:5], "settings": set_changed, "app tokens same": same_app, "out": r.stdout[-200:] if r.returncode else ""})
-
-    # 3.0 dropped the --stylist- prefix in shadcn and Radix: export.py points at app code still using it, with the new name
-    with tempfile.TemporaryDirectory() as tmp:
-        app = Path(tmp) / "old-names"
-        shutil.copytree(root / "tests" / "fixtures" / "v8-shadcn", app)
-        (app / "src").mkdir()
-        (app / "src" / "app.css").write_text(".dim{background:var(--stylist-scrim)}\n.ok{color:var(--copy-neutral-awake)}\n")
-        r = subprocess.run([sys.executable, str(root / "export.py"), str(app)], capture_output=True, text=True)
-        hits = [l.strip() for l in r.stdout.splitlines() if "src/app.css" in l]
-        check("export.py lists --stylist- names left in a shadcn app's code, with their 3.0 name", r.returncode == 0 and hits == ["--stylist-scrim → --scrim-area-neutral-enabled (renamed in Stylist 3.0): src/app.css:1"], hits or r.stdout[-300:])
 
     failed = [n for n, ok, _ in RESULTS if not ok]
     print(f"\n{len(RESULTS) - len(failed)}/{len(RESULTS)} passed")

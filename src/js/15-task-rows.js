@@ -1,4 +1,4 @@
-// ---- Task rows: steps an agent works through over time (13 Dec 2026) ----
+// ---- Task rows: steps an agent works through over time ----
 // Rebuilt from "06 Task Rows" (beautifului.dev) in Stylist's own CSS (09-task-rows.css), Capsules look: one raised row
 // per step. taskRows(el, rows) draws the rows in el (an <ol>) and, called again, updates them in place, keeping each row
 // by its key so only what changed moves: rows fade in once, a mark pops when its status changes, a pill fades in when it
@@ -6,7 +6,7 @@
 // until the person opens or closes it themselves; then it stays as they left it.
 //   rows: [{key, label, amount, status:'done'|'running'|'turn'|'waiting'|'failed', step,
 //           pill:{text, tone:'success'|'warning'|'destructive', retry}, details:[{label, meta, ago}], content}]
-// 'turn' (14 Dec 2026): the step waits on the person, not the agent (a person mark, no spinner, a "Your turn" pill);
+// 'turn': the step waits on the person, not the agent (a person mark, no spinner, a "Your turn" pill);
 // it opens by itself like a running step. `content` is an element shown above the details (a line to copy, a
 // button): it is moved into the row, never rebuilt, so a focused control keeps its focus across updates; when the
 // row closes while focus is inside it, focus goes to the row's head.

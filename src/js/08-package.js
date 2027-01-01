@@ -4,7 +4,7 @@ let pTgt='css',pFile=0,pBuilt=null;
 const RECIPE_KEYS=['appStyle','accent','fam','sat','warm','support','tint','sh','motion','sup','supFam','ui','mono','radius','pill','dens','unit','h','focus','icons','track'];
 function recipeSettings(){return settingsToFile(Object.fromEntries(RECIPE_KEYS.map(k=>[k,k==='track'?{base:trackOf().base}:S[k]])))} // file names (SETTING_NAMES)
 function buildPackage(tg){const core=coreCSS(tg),snap=parseCSS(core);
-  const cj={stylist:SCHEMA,version:VERSION,framework:FRAMEWORK,app:APP.name,target:tg,exported:new Date().toISOString(),
+  const cj={stylist:VERSION,app:APP.name,target:tg,exported:new Date().toISOString(),
     settings:recipeSettings(),
     fontFiles:[S.ui,S.mono].filter(n=>custom[n]),brand:brandFiles().map(f=>f.name),snapshot:snap};
   return {snap,files:[

@@ -4,7 +4,7 @@ A visual editor for your app's look. Set colours, type, corners, shadows, spacin
 Use it at https://g-ab.github.io/stylist/: nothing to install.
 
 ## What it does
-Stylist doesn't replace your component library: it decides how it looks. It defines what can be styled (colour, type, letter spacing, corners, shadows, focus and control heights, spacing, icons, motion and brand assets) and writes it as design tokens: CSS variables your app reads. Change the style later and only the token values change; your app's code stays as it is.
+Stylist doesn't replace your component library: it decides how it looks. It defines what can be styled (colour, focus, type, letter spacing, corners, shadows, control heights, spacing, icons, motion and brand files) and writes it as design tokens: CSS variables your app reads. Change the style later and only the token values change; your app's code stays as it is.
 
 **What you need:** your app in a Git repo (on GitHub, Stylist opens it directly; a private repo needs a read-only token, which Stylist helps you make), and an AI assistant that can work in that repo and run commands (Claude, Codex, Cursor…). Without one, you can run the same steps yourself (see *Without an AI*).
 
@@ -19,7 +19,7 @@ Your app keeps its Stylist files in its own repo: `stylist.json` (your settings)
 The setup's first line asks the AI to apply it and links to [APPLY.md](APPLY.md), the steps any AI follows: it gets Stylist and runs `export.py`, which adds the Stylist files and a Stylist section to the app's `AGENTS.md` (so "restyle the app" and "upgrade Stylist" work later, with any AI). Then it connects the app's styles to the tokens one area at a time (colours, corners, shadows, spacing…) without changing the layout, and lists the app's own components in `components.json` so Stylist's **Custom** tab can show them. Logos you added in the Brand tab travel with it.
 
 ### Restyle an app
-1. Load its current style: on Stylist's start screen, **Open from GitHub**, type the repo (e.g. `g-ab/cast`) or paste its link, then **Open**. Already loaded earlier? The app menu (its name, top centre) → **Reload from GitHub**.
+1. Load its current style: on Stylist's start screen, **Open from GitHub**, type the repo (`owner/repo`) or paste its link, then **Open**. Already loaded earlier? The app menu (its name, top left) → **Reload from GitHub**.
 2. Change the style.
 3. **Send to agent**, then paste it in the app's AI chat (or attach the file and say **"apply this"**).
 
@@ -36,7 +36,7 @@ Stylist remembers the app, and the repo you typed. The app menu's **Copy link to
 ### Upgrade an app
 1. In the app's AI chat, say **"upgrade Stylist"**.
 
-The AI runs `export.py` with no new settings. For apps made with Stylist 2.0 or later (an older app: load it in Stylist and send it again instead), it reads which Stylist version made the app's files (Stylist's own version shows next to its name, top left), rewrites them for the latest one, and tells you what's new. Nothing the app already has changes, except what a major version changes on purpose (3.0: see [CHANGELOG](CHANGELOG.md), "Upgrading"), which the report lists apart: new settings start at values that keep the look, and renamed tokens keep their old names working, with a list of where the app's code still uses them. If the upgrade brings new tokens, the AI offers to connect them, separately.
+The AI runs `export.py` with no new settings: it rewrites the app's Stylist files with the current Stylist. Nothing the app already has changes. If the upgrade brings new tokens, the AI offers to connect them, separately.
 
 ### Without an AI
 Run the same thing yourself from a copy of this repo:
@@ -68,4 +68,4 @@ python3 export.py APP_DIR [SETUP]   # style, restyle or upgrade an app from "Sen
 ```
 `dist/index.html` is a single self-contained page; open it in a browser to try it locally.
 
-See `CLAUDE.md` for the rules (publishing, compatibility) and `docs/interface.md` for how Stylist works and what it exports.
+See `CLAUDE.md` for the rules (publishing, what must never change in an app), `docs/interface.md` for how Stylist works and what it exports, and `docs/colour-system.md` for the tokens and their names.

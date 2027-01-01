@@ -1,12 +1,12 @@
 // ---- the Custom view ----
 // its own icons are Stylist's (Phosphor Regular), whatever icon set the app uses
 const ownIcon=n=>`<svg class="ph" viewBox="0 0 256 256" aria-hidden="true">${ICONS.phosphor.regular[n]}</svg>`;
-function refOptions(sel){const c=derive('light'),role=CORE.filter(n=>n in c&&!renamedOld(n)),grp=(l,ns)=>ns.length?`<optgroup label="${l}">${ns.map(n=>`<option value="${n}"${n===sel?' selected':''}>${n}</option>`).join('')}</optgroup>`:'';
-  // 3.x: UI element tokens (element-role-relevance) and component tokens (component-element-role-state), as derive() makes them
+function refOptions(sel){const c=derive('light'),grp=(l,ns)=>ns.length?`<optgroup label="${l}">${ns.map(n=>`<option value="${n}"${n===sel?' selected':''}>${n}</option>`).join('')}</optgroup>`:'';
+  // UI element tokens (element-role-relevance) and component tokens (component-element-role-state), as derive() makes them
   const ui=Object.keys(c).filter(n=>/^(copy|icon|area|border)-/.test(n)),cmp=Object.keys(c).filter(n=>/^(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim)-/.test(n));
-  const st=p=>Array.from({length:12},(_,i)=>p+'-'+(i+1));return grp('UI elements',ui)+grp('Components',cmp)+grp('Roles',role)+grp('Gray',st('gray'))+grp('Accent',st('accent'))+grp('Support',st('support'))}
-// a component's brand spot (class bp-logo) shows the current logo for the mode, or the app's name; older saves had the name typed in
-function compBrand(h){h=h.replace(/<b>Blueprint<\/b>/g,'<b class="bp-logo"></b>');const a=brandOf('logo',mode);
+  const st=p=>Array.from({length:12},(_,i)=>p+'-'+(i+1));return grp('UI elements',ui)+grp('Components',cmp)+grp('Gray',st('gray'))+grp('Accent',st('accent'))+grp('Support',st('support'))}
+// a component's brand spot (class bp-logo) shows the current logo for the mode, or the app's name
+function compBrand(h){const a=brandOf('logo',mode);
   const inner=a?`<img src="${svgSrc(a.svg)}" alt="${escH(APP.name)}" style="height:18px;width:auto;display:block">`:escH(APP.name);
   return h.replace(/(<([a-z][a-z0-9]*)\b[^>]*class="[^"]*\bbp-logo\b[^"]*"[^>]*>)[\s\S]*?(<\/\2>)/g,(m,o,t,c)=>o+inner+c)}
 // the variables the exported files give the app (core + app tokens, current mode), as the app itself would see them
@@ -18,7 +18,7 @@ function themeVars(tg){const p=parseCSS(coreCSS(tg)+'\n'+appCSS(tg)),tv={...p.li
 function mountComp(host,c,tv){for(const k in tv)host.style.setProperty('--'+k,tv[k]);
   const sr=host.shadowRoot||host.attachShadow({mode:'open'});sr.innerHTML=`<style>:host{display:block;color:var(--copy-neutral-awake,var(--foreground));font:14px/1.45 var(--font-ui,var(--font-sans,system-ui))}${c.css}</style>${compBrand(c.html)}`}
 // app components sit in a wrapping row, whatever their CSS. One that can fit a column (its min-content width, the
-// narrowest it goes without spilling) keeps the width the old grid gave it (columns of at least 280px filling the
+// narrowest it goes without spilling) keeps a column's width (columns of at least 280px filling the
 // view); a wider one takes its natural width, at most the view's, so it gets a row of its own. Anything drawn outside
 // the component's box (a badge, an open dropdown, a negative margin) gets room around it; one still wider than the
 // view scrolls in its own box. Hosts contain layout, so a position:fixed overlay stays inside its component.

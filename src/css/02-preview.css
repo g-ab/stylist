@@ -1,5 +1,5 @@
 /* ---------- preview (themed by variables) ---------- */
-/* Who takes the user's style (1 Jan 2027). `.own`: a view's own parts (containers, titles, captions, fields), on Stylist's
+/* Who takes the user's style. `.own`: a view's own parts (containers, titles, captions, fields), on Stylist's
    sizes; outside a sample the colour, shadow and focus tokens are Stylist's own theme (:root), so the shared k- classes
    draw Stylist here. `.smp`: a sample inside a view, `#pvVars` gives it the user's tokens (`.pv` is a sample with a
    ground of its own). Nothing else may carry .pv or .smp. */

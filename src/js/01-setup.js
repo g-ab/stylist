@@ -166,10 +166,9 @@ const isBlack=()=>S.accent==='black';
 // a hue accent (the same steps, text on top, readable text and border) so they sit with the neutrals in light and dark.
 // They don't follow the accent's Muted–Vivid.
 const STATUS={destructive:'red',warning:'amber',success:'green',info:'sky'};
-function statusSet(D,g){const o={},sv=S;S={...S,sat:100};
+function statusSet(D,g){const o={steps:{},on:{}},sv=S;S={...S,sat:100};
   try{for(const [n,f] of Object.entries(STATUS)){const r=hueScale(f,D,g);
-    Object.assign(o,{[n]:r.css[8],[n+'-hover']:r.css[9],['on-'+n]:r.on,[n+'-soft']:r.css[2],[n+'-text']:r.css[10],[n+'-border']:r.line});
-    r.css.forEach((v,i)=>o[f+'-'+(i+1)]=v)}}finally{S=sv}  // and the family's 12 steps (red-1 … sky-12), primitives for semantic tokens
+    o.on[n]=r.on;r.css.forEach((v,i)=>o.steps[f+'-'+(i+1)]=v)}}finally{S=sv}  // the family's 12 steps (red-1 … sky-12), and what reads on its solid one
   return o}
 const accScale=(D,g)=>isBlack()?blackScale(D,g):hueScale(S.fam,D,g);
 // Stylist's starting value for every setting: what a new app, a closed app and a file missing a setting fall back to.

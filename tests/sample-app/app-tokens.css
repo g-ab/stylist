@@ -6,19 +6,19 @@
   --pencil: var(--gray-10);
   --fill: color-mix(in oklab, var(--copy-neutral-awake) 5%, transparent);
   --cut: #d9480f;
-  --clay: #d6b19a;
+  --shade: #d6b19a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --cut: #ff8a4c;
-    --clay: #a9806a;
+    --shade: #a9806a;
   }
 }
 
 :root[data-theme="dark"], [data-theme="inverse"] {
   --cut: #ff8a4c;
-  --clay: #a9806a;
+  --shade: #a9806a;
 }
 
 /* again inside an inverse section, where the core tokens have the other mode's values */
@@ -33,11 +33,11 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) [data-theme="inverse"] {
     --cut: #d9480f;
-    --clay: #d6b19a;
+    --shade: #d6b19a;
   }
 }
 
 :root[data-theme="dark"] [data-theme="inverse"] {
   --cut: #d9480f;
-  --clay: #d6b19a;
+  --shade: #d6b19a;
 }
