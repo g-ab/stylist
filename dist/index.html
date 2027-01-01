@@ -2029,8 +2029,8 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 .btn{flex:1}
 /* Send to agent with nothing to send (a loaded app, unchanged): still focusable, so its hover text and a click can say why */
 .btn.pri.idle,.btn.pri.idle:hover{background:var(--chrome-gray-4);border-color:var(--chrome-gray-4);color:var(--chrome-text-subdued);cursor:default}
-main{overflow:auto;min-width:0;background:var(--mainbg,var(--chrome-surface));transition:background var(--motion-moderate) var(--ease-moderate)}
-.mh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-6);padding:var(--space-4) var(--space-8);background:var(--mainbg,var(--chrome-surface))}
+main{overflow:auto;min-width:0;background:var(--mainbg,var(--chrome-background));transition:background var(--motion-moderate) var(--ease-moderate)}
+.mh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-6);padding:var(--space-4) var(--space-8);background:var(--mainbg,var(--chrome-background))}
 .mh .t{font-weight:var(--chrome-medium)}
 
 /* the views' top row sits on the preview background, which the user picks: its ink follows that background (.dk when it's
@@ -2196,7 +2196,7 @@ body:not(.noapp) .mh{padding:var(--space-8) var(--space-12) var(--space-4)}
 /* preview background swatches: the size of the panel's colour swatches */
 .bgpick{gap:var(--space-4)}
 .bgpick button,.bgpick label{width:var(--chrome-swatch);height:var(--chrome-swatch)}
-.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgb(var(--ink) / .2),0 0 0 2px var(--mainbg,var(--chrome-surface)),0 0 0 3px rgb(var(--ink) / .85)}
+.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgb(var(--ink) / .2),0 0 0 2px var(--mainbg,var(--chrome-background)),0 0 0 3px rgb(var(--ink) / .85)}
 
 /* ---------- start screen, in the editor's look: white ground, floating cards, 30px controls ---------- */
 body.noapp{display:block;background:var(--chrome-background)}
@@ -2612,7 +2612,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
   transition:opacity calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit),transform calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-dd.on{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
 .mot .m-dd div{padding:calc(var(--u,4px)*2) calc(4 * var(--u));border-radius:var(--r-md);font-size:calc(var(--fs) - 1px)}.mot .m-dd div:hover{background:var(--menu-item-area-neutral-hovered)}
-.mot .m-stage{position:relative;height:360px;border-radius:var(--radius-lg);background:var(--chrome-background);overflow:hidden;display:grid;place-items:center}
+.mot .m-stage{position:relative;height:360px;border-radius:var(--radius-lg);background:var(--chrome-background);border:1px solid var(--chrome-border);overflow:hidden;display:grid;place-items:center}
 .mot .m-scrim{position:absolute;inset:0;background:var(--scrim-area-neutral-enabled);opacity:0;pointer-events:none;transition:opacity calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit)}
 /* centred whatever its height (its padding follows the user's spacing) */
 .mot .m-dlg{position:absolute;left:50%;top:50%;width:260px;max-width:calc(100% - 32px);translate:-50% -50%;background:var(--overlay-area-neutral-enabled);border-radius:var(--r-xl);box-shadow:var(--shadow-overlay);padding:calc(8 * var(--u));font-size:calc(var(--fs) - 1px);
@@ -3099,7 +3099,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 <main>
   <div class="mh"><span class="sp"></span>
     <div class="bgpick" id="bgpick" role="group" aria-label="Preview background"><span>Background</span>
-      <button data-b="white" title="Stylist’s own ground: white, dark in Dark" aria-label="White"></button>
+      <button data-b="white" title="Same as Stylist’s panel" aria-label="Same as Stylist’s panel"></button>
       <button data-b="paper" title="Your app’s page background" aria-label="Your app’s page background"></button>
       <label data-b="custom" title="Pick a colour" aria-label="Custom colour"><input type="color" id="bgColor" value="#f3efe8"></label>
     </div>
@@ -3764,10 +3764,10 @@ function apply(){
   document.documentElement.dataset.theme=mode;
   const c=derive(mode),r=radiusScale(),d=densOf(),hp=effHpx(),fo=effFocus();
   // white is Stylist's own ground (it used to follow your Neutrals in dark); the second swatch is the app's page
-  const bg=BG.mode==='paper'?c.background:BG.mode==='custom'?BG.color:'var(--chrome-surface)';
+  const bg=BG.mode==='paper'?c.background:BG.mode==='custom'?BG.color:'var(--chrome-background)';
   const mn=document.querySelector('main');mn.style.setProperty('--mainbg',bg);
   mn.classList.toggle('dk',BG.mode==='custom'?isDarkHex(BG.color):mode==='dark');
-  const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background='var(--chrome-surface)';bp.querySelector('[data-b=paper]').style.background=c.background;
+  const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background='var(--chrome-background)';bp.querySelector('[data-b=paper]').style.background=c.background;
   bp.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===BG.mode));
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
   const pv=Object.fromEntries(Object.entries(c).filter(([k])=>!renamedOld(k)));  // 3.2: the preview gets the same names as the exports, none of the older ones
