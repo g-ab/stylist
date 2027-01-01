@@ -54,7 +54,7 @@ $('fShape').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.
 [['fW','w',1,6],['fOff','off',0,6],['fStr','str',10,100]].forEach(([id,k,lo,hi])=>{$(id).oninput=e=>{const v=Math.round(+e.target.value);if(!isFinite(v))return;S.focus={...focusOf(),[k]:Math.max(lo,Math.min(hi,v))};apply()};$(id).onchange=()=>{$(id).value=focusOf()[k]}});
 // ---- alignment guides: one row of controls per size, dashed lines at that height ----
 function renderHeightGuides(){const el=$('kHeights');if(!el)return;const hp=effHpx(),chev=iconSVG('chevron');
-  const row=(k,inner,lab)=>`<div class="k-hcard"><div class="k-hrow" style="--ctl:var(--ctl-${k})">${inner}</div><div class="k-hlab">${lab}</div></div>`;
+  const row=(k,inner,lab)=>`<div class="k-hcard"><div class="k-hrow smp" style="--ctl:var(--ctl-${k})">${inner}</div><div class="k-hlab">${lab}</div></div>`;
   const set=`<button class="k-btn pri">Save changes</button><button class="k-btn">Cancel</button><input class="k-input" placeholder="Search projects"><span class="k-sel"><select class="k-input"><option>Choose a plan</option></select>${chev}</span><div class="k-seg"><button aria-pressed="true">B</button><button aria-pressed="false">I</button><button aria-pressed="false">U</button></div>`;
   el.innerHTML=`<h3>Heights</h3><p>One height per size. Every control at that size uses it, so a button and a field next to each other always line up.</p>`+
     HK.map(k=>row(k,set,`${k} · ${hp[k]}px · ${LIBN[APP.target]}: ${lensText('h-'+k)}`)).join('')+

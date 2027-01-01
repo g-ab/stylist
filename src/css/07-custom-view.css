@@ -1,5 +1,5 @@
 /* ---------- Custom view: the app's own layer ---------- */
-.pv.cus{padding:var(--space-2) 0 28px;display:grid;gap:20px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.cus{padding:var(--space-2) 0 28px;display:grid;gap:20px}
 .cus .c-card{display:grid;gap:var(--space-6);padding:20px;max-width:none}
 .cus .c-card>.blk-h p{max-width:640px}
 .cus code{font:12px var(--font-mono);color:var(--copy-neutral-awake)}

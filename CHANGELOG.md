@@ -1,5 +1,10 @@
 # Changelog
 
+## 1 Jan 2027 · Your style only in the samples, in every view
+- **Tokens, Brand, Custom and Heights:** the containers, titles, captions and fields no longer follow Radius, Shadows, Colour, Typeface or Spacing while you edit. Only the samples do: components, type and shadow examples, your app's own components. As in Motion since 16 Dec; its dialog stage stays put now too.
+- **Custom:** its own icons stay Stylist's when you pick another icon set.
+- **Tokens:** a tall bar no longer runs over its label, and a big shadow stays in its tray.
+
 ## 1 Jan 2027 · Stylist's interface is compact again
 - **Proportions:** back on its own compact Style (2px spacing unit, 30px controls, 8px corners, 13px text). The Soft Style, applied on 12 Dec, had doubled every gap and padding. The colours stay.
 - **Number fields** show their whole value again (Motion's 80 ms read "8(") and look editable: white with a thin border.

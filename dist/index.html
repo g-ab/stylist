@@ -1552,6 +1552,14 @@ body.noapp>.start{height:100%;padding:84px var(--space-12) 48px}
 :root[data-theme="dark"] .brandmark.bm-dark{display:block}
 :root[data-theme="dark"] .brandmark.bm-auto path{fill:currentColor}
 /* ---------- preview (themed by variables) ---------- */
+/* Who takes the user's style (1 Jan 2027). `.own`: a view's own parts (containers, titles, captions, fields), on Stylist's
+   sizes; outside a sample the colour, shadow and focus tokens are Stylist's own theme (:root), so the shared k- classes
+   draw Stylist here. `.smp`: a sample inside a view, `#pvVars` gives it the user's tokens (`.pv` is a sample with a
+   ground of its own). Nothing else may carry .pv or .smp. */
+.own{--r-xs:var(--radius-xs);--r-sm:var(--radius-sm);--r-md:var(--radius-md);--r-lg:var(--radius-lg);--r-xl:var(--radius-xl);--r-2xl:var(--radius-2xl);--r-round:0px;
+  --ctl-xs:var(--control-xs);--ctl-sm:var(--control-sm);--ctl:var(--control-md);--ctl-lg:var(--control-lg);--fs:14px;--u:4px;--pad:20px;--font-mono:var(--chrome-mono);
+  color:var(--chrome-text);font-family:var(--chrome-sans);letter-spacing:var(--chrome-tracking)}
+.smp{color:var(--copy-neutral-awake);font-family:var(--font-ui);letter-spacing:var(--tracking-normal,0em)}
 .pv{letter-spacing:var(--tracking-normal,0em);--icon-stroke:2;--ctl-xs:24px;--ctl-sm:28px;--ctl-lg:44px;--focus-width:2px;--focus-offset:2px;--focus-ring:0 0 #0000;--focus-outline:none;--r-xs:3px;--r-2xl:16px;--r-round:0px;--r-sm:4px;--r-md:6px;--r-lg:8px;--r-xl:12px;--bar-height:44px;--ctl:36px;--bar-inset:4px;--bar-gap:8px;--fs:14px;
   background:var(--area-page);color:var(--copy-neutral-awake);font:var(--fs)/1.45 var(--font-ui);border-radius:10px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 .pv svg{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
@@ -1702,7 +1710,7 @@ body.noapp>.start{height:100%;padding:84px var(--space-12) 48px}
 .ghsafe{font-size:var(--text-base);color:var(--chrome-text-subdued)}
 .sendact .ghforget{margin-right:auto}
 /* ---------- component gallery (themed by the same variables) ---------- */
-.pv.gal{padding:var(--space-2) 0 28px;display:grid;gap:34px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.pv.gal{padding:var(--space-2) 0 0;display:grid;gap:34px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
 .gal .k-sec{display:grid;gap:12px}
 .gal .k-sec>h3{margin:0}
 .gal .k-row{display:flex;flex-wrap:wrap;gap:calc(var(--u,4px)*3);align-items:center}
@@ -1754,7 +1762,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .pv :where(button,a,input,select,textarea,label,tr,[role="button"],[role="tab"],[tabindex],.b,.mb,.it,.k-li,.mseg span,.card,.pc,.k-link,.k-chip,.k-tag){transition-property:background-color,color,border-color,box-shadow,opacity,outline-color,outline-offset,text-decoration-color,stroke,stroke-width,fill,transform;transition-duration:var(--motion-fast,.15s);transition-timing-function:var(--ease-fast,ease)}
 .pv .k-switch,.pv .k-switch::after{transition-property:background-color,transform,box-shadow;transition-duration:var(--motion-moderate,.2s);transition-timing-function:var(--ease-moderate,ease)}
 /* press: a small squash that springs back, so the Fast bounce is visible */
-.pv:not(.toks) :is(.k-btn,.b,.mb):active{transform:scale(calc(1 - .03 * var(--motion-move,1)))}
+.pv :is(.k-btn,.b,.mb):active{transform:scale(calc(1 - .03 * var(--motion-move,1)))}
 .k-switch{appearance:none;-webkit-appearance:none;margin:0;width:34px;height:20px;border-radius:999px;background:var(--gray-8);position:relative;cursor:pointer;transition:background var(--motion-moderate,.2s) var(--ease-moderate,ease)}
 .k-switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--area-surface);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform var(--motion-moderate,.2s) var(--ease-moderate,ease)}
 .k-switch:checked{background:var(--button-area-main-action-enabled)}
@@ -1824,8 +1832,8 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .k-panel.inverse .k-btn{background:var(--area-surface);border-color:var(--area-surface);color:var(--copy-neutral-awake)}
 .k-panel.inverse .k-btn.ghost{background:transparent;border-color:transparent;color:var(--area-surface)}
 /* composed blocks */
-.k-heights{display:grid;gap:14px;margin-top:14px}
-.k-heights>h3{margin:0}
+.k-heights{display:grid;gap:14px;padding:var(--space-12) 0 28px}
+.k-heights>h3{margin:0;font:580 13px var(--chrome-sans)}
 .k-heights>p{margin:-6px 0 2px;font-size:12px;color:var(--copy-neutral-subdued);max-width:520px}
 .k-hcard{background:var(--area-surface);border-radius:var(--r-xl);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-raised);overflow:hidden}
 .k-hrow{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:22px 16px}
@@ -1910,7 +1918,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .k-canvas .cv-j{fill:var(--area-surface);stroke:var(--button-area-main-action-enabled);stroke-width:1.5}
 .k-menu.ctx{position:absolute;right:14px;top:34px;width:164px}
 /* tokens view */
-.pv.toks{padding:var(--space-2) 0 28px;display:grid;gap:20px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.toks{padding:var(--space-2) 0 28px;display:grid;gap:20px}
 .toks .t-card{display:grid;gap:12px;padding:20px;max-width:none}
 .toks .t-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 .toks .t-cols.three{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -2005,7 +2013,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
   transition:opacity calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit),transform calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-dd.on{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
 .mot .m-dd div{padding:7px calc(4 * var(--u));border-radius:var(--r-md);font-size:calc(var(--fs) - 1px)}.mot .m-dd div:hover{background:var(--area-neutral-subdued)}
-.mot .m-stage{position:relative;height:360px;border-radius:var(--r-lg);background:var(--area-page);overflow:hidden;display:grid;place-items:center}
+.mot .m-stage{position:relative;height:360px;border-radius:var(--radius-lg);background:var(--chrome-background);overflow:hidden;display:grid;place-items:center}
 .mot .m-scrim{position:absolute;inset:0;background:var(--scrim-area-neutral-enabled);opacity:0;pointer-events:none;transition:opacity calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit)}
 /* centred whatever its height (its padding follows the user's spacing) */
 .mot .m-dlg{position:absolute;left:50%;top:50%;width:260px;max-width:calc(100% - 32px);translate:-50% -50%;background:var(--area-surface);border-radius:var(--r-xl);box-shadow:var(--shadow-overlay);padding:calc(8 * var(--u));font-size:calc(var(--fs) - 1px);
@@ -2037,9 +2045,10 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .k-tag{display:inline-flex;align-items:center;height:22px;padding:0 var(--space-4);border-radius:var(--r-sm);font:500 12px var(--font-ui);background:var(--area-secondary-action-soft);color:var(--support-11)}
 .k-badge.sup{background:var(--area-secondary-action-soft);color:var(--support-11);box-shadow:none}
 .k-glz{width:32px;height:32px;flex:none;border-radius:50%}
-.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:var(--space-6);background:var(--area-page);border-radius:var(--r-lg)}
+/* the tray keeps a big shadow from falling on the next card */
+.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:var(--space-12);background:var(--area-page);border-radius:var(--r-lg);overflow:hidden}
 .toks .t-sh{display:grid;gap:var(--space-1);min-width:0}
-.toks .t-sh span{height:72px;border-radius:var(--r-lg);background:var(--area-surface);margin-bottom:10px}
+.toks .t-sh span{height:72px;border-radius:var(--radius-lg);background:var(--chrome-surface);margin-bottom:10px}
 .toks .t-sh b{font-size:13px;font-weight:500}
 .toks .t-sh small{font-size:12px;color:var(--copy-neutral-subdued)}
 
@@ -2051,9 +2060,10 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .toks .t-use em.cu{color:var(--copy-main-action-awake)}
 .toks [data-name]:not([data-copy]){border-radius:var(--radius-md);outline:none}
 .toks [data-name]:not([data-copy]):focus-visible{box-shadow:0 0 0 2px var(--button-area-main-action-enabled)}
-.pv.mot{background:transparent;box-shadow:none;border-radius:0;overflow:visible}
 /* ---------- Brand view ---------- */
-.pv.brv{padding:var(--space-2) 0 28px;display:grid;gap:14px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.brv{padding:var(--space-2) 0 28px;display:grid;gap:14px}
+/* a piece of the app's own page, inside one of Stylist's containers */
+.brv .b-mock{background:var(--area-surface)}
 .brv>h3{margin:var(--space-6) 0 0;font:580 13px var(--chrome-sans);letter-spacing:var(--chrome-tracking);text-transform:none;color:var(--chrome-text)}
 .brv>h3:first-child{margin-top:0}
 .brv>p{margin:-6px 0 var(--space-1);font-size:12px;color:var(--copy-neutral-subdued);max-width:520px}
@@ -2115,7 +2125,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .brv .b-sizes span{display:grid;place-items:center;border-radius:var(--radius-sm);box-shadow:inset 0 0 0 1px var(--border-neutral-soft);background:repeating-conic-gradient(var(--area-page) 0 25%,var(--area-surface) 0 50%) 0 0/8px 8px}
 
 /* ---------- Custom view: the app's own layer ---------- */
-.pv.cus{padding:var(--space-2) 0 28px;display:grid;gap:20px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.cus{padding:var(--space-2) 0 28px;display:grid;gap:20px}
 .cus .c-card{display:grid;gap:var(--space-6);padding:20px;max-width:none}
 .cus .c-card>.blk-h p{max-width:640px}
 .cus code{font:12px var(--font-mono);color:var(--copy-neutral-awake)}
@@ -2634,14 +2644,14 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       </div>
 
     </div>
-    <div class="k-heights" id="kHeights"></div>
   </div>
+  <div class="own k-heights" id="kHeights"></div>
   </div></div>
   </div>
-  <div class="view-pane" id="vCus" hidden><div class="frames"><div class="frame wide"><div class="pv cus" id="cusBody"></div></div></div><input type="file" id="appFiles" multiple accept=".json,.css,.svg" hidden></div>
+  <div class="view-pane" id="vCus" hidden><div class="frames"><div class="frame wide"><div class="own cus" id="cusBody"></div></div></div><input type="file" id="appFiles" multiple accept=".json,.css,.svg" hidden></div>
   <div class="view-pane" id="vMot" hidden><div class="frames"><div class="frame wide"><div class="mot" id="motBody"></div></div></div></div>
-  <div class="view-pane" id="vBrand" hidden><div class="frames"><div class="frame wide"><div class="pv brv" id="brBody"></div></div></div></div>
-  <div class="view-pane" id="vTok" hidden><div class="frames"><div class="frame wide"><div class="pv toks" id="tokBody"></div></div></div></div>
+  <div class="view-pane" id="vBrand" hidden><div class="frames"><div class="frame wide"><div class="own brv" id="brBody"></div></div></div></div>
+  <div class="view-pane" id="vTok" hidden><div class="frames"><div class="frame wide"><div class="own toks" id="tokBody"></div></div></div></div>
 </main>
 <div class="fpop" id="fpop" hidden role="dialog" aria-label="Choose a font"><input id="fq" placeholder="Search Google Fonts" autocomplete="off" spellcheck="false"><div class="flist" id="flist" role="listbox"></div><label class="fup"><svg viewBox="0 0 16 16"><path d="M8 11V2.5M4.5 6L8 2.5 11.5 6M2.5 11v2.5h11V11"/></svg>Upload a font file (.woff2, .ttf, .otf)<input type="file" id="ffile" accept=".woff2,.woff,.ttf,.otf" hidden></label></div>
 <div class="xmod" id="xmod" hidden role="dialog" aria-modal="true" aria-labelledby="xTitle">
@@ -3155,8 +3165,8 @@ function apply(){
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
   const pv=Object.fromEntries(Object.entries(c).filter(([k])=>!renamedOld(k)));  // 3.2: the preview gets the same names as the exports, none of the older ones
   const appNames=Object.keys(APP.tokens);
-  // the user's style: worked out on one detached element, then written as a single `.pv{…}` rule, so every sample
-  // (.pv) gets it, including ones a view builds later; Stylist's own parts never carry .pv
+  // the user's style: worked out on one detached element, then written as a single `.pv,.smp{…}` rule, so every sample
+  // gets it, including ones a view builds later; Stylist's own parts never carry either class (.own in 02-preview.css)
   [PV_VARS].forEach(el=>{
     for(const k in pv)el.style.setProperty('--'+k,pv[k]);
     (el._app||[]).forEach(n=>{if(!APP.tokens[n])el.style.removeProperty('--'+n)});el._app=appNames;
@@ -3167,7 +3177,7 @@ function apply(){
     el.style.setProperty('--bar-height',effBar()+'px');el.style.setProperty('--ctl',hp.md+'px');for(const k of HK)el.style.setProperty('--ctl-'+k,hp[k]+'px');el.style.setProperty('--icon-stroke',iconOf().stroke);{const tr=trackOf();for(const k of TK)el.style.setProperty('--tracking-'+k,tr[k]+'em')}el.style.setProperty('--focus-width',fo.w+'px');el.style.setProperty('--focus-offset',fo.off+'px');el.style.setProperty('--focus-ring',fo.shape==='ring'?'0 0 0 var(--focus-offset) var(--area-surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000');el.style.setProperty('--focus-outline',fo.shape==='outline'?'var(--focus-width) solid var(--focus)':'none');
     el.style.setProperty('--bar-inset',d.inset+'px');el.style.setProperty('--bar-gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
   });
-  PV_RULE.textContent='.pv{'+PV_VARS.style.cssText+'}';
+  PV_RULE.textContent='.pv,.smp{'+PV_VARS.style.cssText+'}';
   $('sat').value=S.sat;$('warm').value=S.warm;
   document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(isBlack()?'black':S.fam)));
   renderBlackCtl();
@@ -3361,10 +3371,10 @@ function renderTokens(){
     const app=bySoft(Object.entries(APP.tokens).map(([n,d])=>({n,d,v:resolveApp(d,m,t[m])})),m).map(({n,d,v})=>cell(n,LABEL[n]||n,v,d.ref?d.ref.replace(/-(\d+)$/,' $1')+((d.pct??100)<100?' · '+d.pct+'%':''):'fixed',t[m].surface)).join('');
     return `<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${core}${app?crow('Your app',app):''}</div>`}).join('');
   const modes=`<div class="k-card t-card"><div class="blk-h"><div><h4>Colours in use</h4></div></div><div class="t-scls">${cols}</div>${USE_FOOT('colour')}</div>`;
-  const type=t.type.map(s=>`<div class="t-ty"><span class="t-tn"><b>${s.name}</b><small>${s.size}px · ${s.weight}${s.mono?' · mono':''}</small></span><span class="t-ts" style="font:${s.weight} ${s.size}px/1.4 var(${s.mono?'--font-mono':'--font-ui'});${s.upper?'text-transform:uppercase;letter-spacing:.08em;':''}">${s.sample}</span></div>`).join('');
+  const type=t.type.map(s=>`<div class="t-ty"><span class="t-tn"><b>${s.name}</b><small>${s.size}px · ${s.weight}${s.mono?' · mono':''}</small></span><span class="t-ts smp" style="font:${s.weight} ${s.size}px/1.4 var(${s.mono?'--font-mono':'--font-ui'});${s.upper?'text-transform:uppercase;letter-spacing:.08em;':''}">${s.sample}</span></div>`).join('');
   const sp=Object.entries(t.space).map(([k,v])=>`<div class="t-sp" data-name="--space-${k}" data-label="Space ${k}" data-src="${v}px" tabindex="0"><code>space-${k}</code><small>${v}px</small><span class="t-bar" style="width:${v}px"></span></div>`).join('');
   const rd=[...Object.entries(t.radius).map(([k,v])=>[k,v+'px',v+'px']),...Object.entries(t.nest).map(([k,v])=>[k,v>=9999?'999px':v+'px',v>=9999?'pill':NEST[k].label.split(' · ')[1]+' = '+v+'px']),['round',t.round==='0px'?'0px':'999px',S.pill?'controls: pill':'controls: off']].map(([k,v,l])=>`<div class="t-rd"${k==='round'?'':` data-name="--radius-${k}" data-label="Radius ${k}" data-src="${l}" tabindex="0"`}><span style="border-radius:${v}"></span><code>radius-${k}</code><small>${l}</small></div>`).join('');
-  const vis={'bar-height':v=>`<span class="t-szv" style="height:${v}px;width:${v*2.4}px"></span>`,control:v=>`<span class="t-szv" style="height:${v}px;width:${v*2.4}px"></span>`,
+  const vis={'bar-height':v=>`<span class="t-szv" style="height:${v}px;width:${Math.min(132,v*2.4)}px"></span>`,control:v=>`<span class="t-szv" style="height:${v}px;width:${Math.min(132,v*2.4)}px"></span>`,
     'bar-inset':v=>`<span class="t-inset" style="padding:${v}px"><i></i></span>`,'bar-gap':v=>`<span class="t-gap" style="gap:${v}px"><i></i><i></i></span>`};
   const sz=[['bar-height','Bar height',t.size['bar-height']],['bar-inset','Inset inside a bar',t.size.inset],['bar-gap','Gap between bars',t.size.gap]].map(([k,l,v])=>`<div class="t-sz">${vis[k](v)}<code>${k}</code><small>${l} · ${v}px</small></div>`).join('');
   const strip=(m,name,label)=>`<div class="t-strip"><span class="t-sn">${label}</span>${Array.from({length:12},(_,i)=>`<span class="t-st" data-copy="${t[m][name+'-'+(i+1)]}" data-name="--${name}-${i+1}" data-label="${label} ${i+1}" data-src="${STEP_JOB[i]}" tabindex="0" role="button" title="--${name}-${i+1} · ${STEP_JOB[i]}${SRC[name]&&m===mode?' · '+SRC[name][i]:''} · click to copy the hex" style="background:${t[m][name+'-'+(i+1)]}"></span>`).join('')}</div>`;
@@ -3393,12 +3403,12 @@ function renderTokens(){
   ${cmpCard}
   ${modes}
    <div class="k-card t-card"><div class="blk-h"><div><h4>Typography</h4></div></div>
-     <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>
+     <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa smp" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa smp" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>
      <div class="t-tys">${type}</div>
      <div class="t-sub" style="margin-top:14px">Letter spacing · Tracking ${t.track.base}em on all text · the steps follow it</div>
-     ${USE_FOOT('font')}<div class="t-trs">${TK.map(k=>`<div class="t-tr"><span class="t-tn"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>--tracking-${k} · ${t.track[k]}em</small></span><span style="letter-spacing:var(--tracking-${k});font:600 ${densOf().fs+5}px/1.3 var(--font-ui)">Spring campaign</span><span style="letter-spacing:var(--tracking-${k});font:600 11px var(--font-mono);text-transform:uppercase;color:var(--copy-neutral-subdued)">Front W × H</span></div>`).join('')}</div></div>
+     ${USE_FOOT('font')}<div class="t-trs">${TK.map(k=>`<div class="t-tr"><span class="t-tn"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>--tracking-${k} · ${t.track[k]}em</small></span><span class="smp" style="letter-spacing:var(--tracking-${k});font:600 ${densOf().fs+5}px/1.3 var(--font-ui)">Spring campaign</span><span class="smp" style="letter-spacing:var(--tracking-${k});font:600 11px var(--font-mono);text-transform:uppercase;color:var(--copy-neutral-subdued)">Front W × H</span></div>`).join('')}</div></div>
    <div class="k-card t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
-     <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
+     <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span class="smp" style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
    <div class="t-cols three">
      <div class="k-card t-card"><div class="blk-h"><div><h4>Spacing</h4><p>Steps of ${t.space[1]}px</p></div></div><div class="t-sps">${sp}</div>${USE_FOOT('step')}</div>
      <div class="k-card t-card"><div class="blk-h"><div><h4>Radius</h4><p>${cornerName()} · one choice sets every step</p></div></div><div class="t-rds">${rd}</div>${USE_FOOT('step')}</div>
@@ -3786,6 +3796,8 @@ function heightStatus(c){const css=c.css||'',html=c.html||'';
   const m=css.match(/(?:^|[;{\s])(?:min-)?height\s*:\s*(\d+(?:\.\d+)?px)/);const px=m?parseFloat(m[1]):0;return px>=16&&px<=64?{f:0,v:m[1]}:null} // only heights in the control range: panels and canvases are not controls
 function compUses(c,tg){const s=new Set(c.tokens||[]);for(const v of (c.html+' '+c.css).matchAll(/var\(--([\w-]+)/g))s.add(inName(tg,v[1])||v[1]);return [...s]}
 // ---- the Custom view ----
+// its own icons are Stylist's (Phosphor Regular), whatever icon set the app uses
+const ownIcon=n=>`<svg class="ph" viewBox="0 0 256 256" aria-hidden="true">${ICONS.phosphor.regular[n]}</svg>`;
 function refOptions(sel){const c=derive('light'),role=CORE.filter(n=>n in c&&!renamedOld(n)),grp=(l,ns)=>ns.length?`<optgroup label="${l}">${ns.map(n=>`<option value="${n}"${n===sel?' selected':''}>${n}</option>`).join('')}</optgroup>`:'';
   // 3.x: UI element tokens (element-role-relevance) and component tokens (component-element-role-state), as derive() makes them
   const ui=Object.keys(c).filter(n=>/^(copy|icon|area|border)-/.test(n)),cmp=Object.keys(c).filter(n=>/^(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim)-/.test(n));
@@ -3850,16 +3862,16 @@ function renderCustom(){
     h+='</div>'}
   // app tokens
   const rows=Object.entries(T).map(([n,d])=>{const L=resolveApp(d,'light',t.light),D=resolveApp(d,'dark',t.dark);
-    const ctl=d.ref?`<span class="k-sel"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed">Fixed value</option>${refOptions(d.ref)}</select>${iconSVG('chevron')}</span><input class="k-input pct" type="number" min="1" max="100" data-pct="${escH(n)}" value="${d.pct??100}" title="Strength, %" aria-label="Strength in percent">`
-      :`<span class="k-sel" style="flex:none;width:130px"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed" selected>Fixed value</option>${refOptions('')}</select>${iconSVG('chevron')}</span><input class="k-input raw" data-raw="${escH(n)}|light" value="${escH(d.light)}" aria-label="Light value"><input class="k-input raw" data-raw="${escH(n)}|dark" value="${escH(d.dark)}" aria-label="Dark value">`;
-    return `<div class="c-tok"><code>--${escH(n)}</code><span class="c-chip" style="background:${escH(L)}" title="Light"></span><span class="c-chip" style="background:${escH(D)}" title="Dark"></span><div class="c-ctl">${ctl}</div><button class="k-btn ghost icon sm" data-del="${escH(n)}" aria-label="Remove --${escH(n)}" title="Remove">${iconSVG('close')}</button></div>`}).join('');
+    const ctl=d.ref?`<span class="k-sel"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed">Fixed value</option>${refOptions(d.ref)}</select>${ownIcon('chevron')}</span><input class="k-input pct" type="number" min="1" max="100" data-pct="${escH(n)}" value="${d.pct??100}" title="Strength, %" aria-label="Strength in percent">`
+      :`<span class="k-sel" style="flex:none;width:130px"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed" selected>Fixed value</option>${refOptions('')}</select>${ownIcon('chevron')}</span><input class="k-input raw" data-raw="${escH(n)}|light" value="${escH(d.light)}" aria-label="Light value"><input class="k-input raw" data-raw="${escH(n)}|dark" value="${escH(d.dark)}" aria-label="Dark value">`;
+    return `<div class="c-tok"><code>--${escH(n)}</code><span class="c-chip" style="background:${escH(L)}" title="Light"></span><span class="c-chip" style="background:${escH(D)}" title="Dark"></span><div class="c-ctl">${ctl}</div><button class="k-btn ghost icon sm" data-del="${escH(n)}" aria-label="Remove --${escH(n)}" title="Remove">${ownIcon('close')}</button></div>`}).join('');
   h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom tokens</h4><p>Owned by the app. Point each one at a core token so it follows every restyle, or give it a fixed value.</p></div><span class="k-badge">${Object.keys(T).length}</span></div>
     ${rows?`<div class="c-tok head"><span>Token</span><span>Light</span><span>Dark</span><span>Points to</span><span></span></div>${rows}`:'<p class="c-empty">No app tokens yet.</p>'}
     <div class="c-add"><input class="k-input" id="newTok" placeholder="New token, e.g. warning-soft"><button class="k-btn" data-act="addtok">Add token</button></div></div>`;
   // components
   const comps=APP.components.map(c=>({c,uses:compUses(c,tg),hs:heightStatus(c)}));
   h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom components</h4><p>Rendered with the variables Stylist exports for ${TGT[tg]}, so a change here is what the app gets.</p></div><span class="k-badge">${comps.length}</span></div>
-    ${comps.length?`<div class="c-comps">${comps.map(({c,uses,hs},i)=>`<div class="c-comp"><div class="k-row sb"><b>${escH(c.name)}</b>${hs?` <span class="k-badge${hs.f?" acc":""}" title="${hs.f?"Uses the control height tokens":"Hard-coded height: won’t follow Stylist’s heights"}">${hs.f?"Follows heights":"Fixed "+escH(hs.v)}</span>`:""}<span class="k-mut">${uses.length} tokens</span></div><div class="c-host" data-ci="${i}"></div><div class="c-toks">${uses.map(u=>`<span class="k-badge${T[u]?' acc':''}">--${escH(u)}</span>`).join('')}</div></div>`).join('')}</div>`
+    ${comps.length?`<div class="c-comps">${comps.map(({c,uses,hs},i)=>`<div class="c-comp"><div class="k-row sb"><b>${escH(c.name)}</b>${hs?` <span class="k-badge${hs.f?" acc":""}" title="${hs.f?"Uses the control height tokens":"Hard-coded height: won’t follow Stylist’s heights"}">${hs.f?"Follows heights":"Fixed "+escH(hs.v)}</span>`:""}<span class="k-mut">${uses.length} tokens</span></div><div class="c-host smp" data-ci="${i}"></div><div class="c-toks">${uses.map(u=>`<span class="k-badge${T[u]?' acc':''}">--${escH(u)}</span>`).join('')}</div></div>`).join('')}</div>`
     :'<p class="c-empty">No components.json yet. Add one to preview the app’s custom components here.</p>'}</div>`;
   el.innerHTML=h;
   // mount components in their own shadow roots, themed exactly as the exported files would theme the app
@@ -3941,7 +3953,7 @@ $('fShape').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.
 [['fW','w',1,6],['fOff','off',0,6],['fStr','str',10,100]].forEach(([id,k,lo,hi])=>{$(id).oninput=e=>{const v=Math.round(+e.target.value);if(!isFinite(v))return;S.focus={...focusOf(),[k]:Math.max(lo,Math.min(hi,v))};apply()};$(id).onchange=()=>{$(id).value=focusOf()[k]}});
 // ---- alignment guides: one row of controls per size, dashed lines at that height ----
 function renderHeightGuides(){const el=$('kHeights');if(!el)return;const hp=effHpx(),chev=iconSVG('chevron');
-  const row=(k,inner,lab)=>`<div class="k-hcard"><div class="k-hrow" style="--ctl:var(--ctl-${k})">${inner}</div><div class="k-hlab">${lab}</div></div>`;
+  const row=(k,inner,lab)=>`<div class="k-hcard"><div class="k-hrow smp" style="--ctl:var(--ctl-${k})">${inner}</div><div class="k-hlab">${lab}</div></div>`;
   const set=`<button class="k-btn pri">Save changes</button><button class="k-btn">Cancel</button><input class="k-input" placeholder="Search projects"><span class="k-sel"><select class="k-input"><option>Choose a plan</option></select>${chev}</span><div class="k-seg"><button aria-pressed="true">B</button><button aria-pressed="false">I</button><button aria-pressed="false">U</button></div>`;
   el.innerHTML=`<h3>Heights</h3><p>One height per size. Every control at that size uses it, so a button and a field next to each other always line up.</p>`+
     HK.map(k=>row(k,set,`${k} · ${hp[k]}px · ${LIBN[APP.target]}: ${lensText('h-'+k)}`)).join('')+
@@ -4089,16 +4101,16 @@ function renderBrand(){renderBrandSlots();
   <h3>Fits your components</h3>
   <div class="b-card"><div class="b-rows">
     <div class="b-row"><div class="b-rl"><b>Icon buttons</b><small>The symbol inside a button, like an app switcher or home button</small></div>
-      <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="slot" style="width:${z}px;height:${z}px">${mark(mFull()?z-8:Math.round(z*.56))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
+      <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="slot smp" style="width:${z}px;height:${z}px">${mark(mFull()?z-8:Math.round(z*.56))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
     <div class="b-row"><div class="b-rl"><b>Avatars</b><small>The symbol as the app’s avatar, in lists and menus</small></div>
-      <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="av${mFull()?'':' sym'}" style="width:${z}px;height:${z}px">${mark(mFull()?z:Math.round(z*.62))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
+      <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="av smp${mFull()?'':' sym'}" style="width:${z}px;height:${z}px">${mark(mFull()?z:Math.round(z*.62))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
     <div class="b-row"><div class="b-rl"><b>Header bar</b><small>The logo in the title bar: ${Math.round(effHpx().sm*.7)}px tall in a ${effBar()}px bar</small></div>
-      <div class="b-rv"><span class="hbar" style="height:${effBar()}px">${logo(Math.round(effHpx().sm*.7))}<span class="hnav"><b>Overview</b><span>Projects</span><span>Settings</span></span></span></div></div>
+      <div class="b-rv"><span class="hbar smp" style="height:${effBar()}px">${logo(Math.round(effHpx().sm*.7))}<span class="hnav"><b>Overview</b><span>Projects</span><span>Settings</span></span></span></div></div>
   </div>${brandFitNote()?`<div class="b-lab">${brandFitNote().replace(/^ · /,'')}</div>`:''}</div>
   <h3>In context</h3>
-  <div class="b-card"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
-    <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div><div class="b-lab">Header</div></div>
-  <div class="b-card"><div class="b-sign"><div class="k-card"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>
+  <div class="b-card"><div class="smp b-mock"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
+    <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div></div><div class="b-lab">Header</div></div>
+  <div class="b-card"><div class="b-sign"><div class="k-card smp"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>
     <label class="k-field" style="width:auto">Email<input class="k-input" value="gab@studio.com"></label><button class="k-btn pri">Sign in</button></div></div><div class="b-lab">Sign in</div></div>
   <div class="b-card"><div class="b-tabs"><span class="b-tab on"><span class="fv">${img('favicon')||'<i></i>'}</span>${escH(APP.name)}: Overview</span><span class="b-tab"><span class="fv"><i></i></span>Docs</span></div>
     <div class="b-sizes">${[16,32,64].map(z=>`<div><span style="width:${z+8}px;height:${z+8}px">${fav(z)}</span>${z}px</div>`).join('')}</div><div class="b-lab">Favicon</div></div>`}

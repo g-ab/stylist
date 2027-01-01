@@ -1,5 +1,7 @@
 /* ---------- Brand view ---------- */
-.pv.brv{padding:var(--space-2) 0 28px;display:grid;gap:14px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.brv{padding:var(--space-2) 0 28px;display:grid;gap:14px}
+/* a piece of the app's own page, inside one of Stylist's containers */
+.brv .b-mock{background:var(--area-surface)}
 .brv>h3{margin:var(--space-6) 0 0;font:580 13px var(--chrome-sans);letter-spacing:var(--chrome-tracking);text-transform:none;color:var(--chrome-text)}
 .brv>h3:first-child{margin-top:0}
 .brv>p{margin:-6px 0 var(--space-1);font-size:12px;color:var(--copy-neutral-subdued);max-width:520px}

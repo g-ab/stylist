@@ -41,7 +41,7 @@
   transition:opacity calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit),transform calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-dd.on{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
 .mot .m-dd div{padding:7px calc(4 * var(--u));border-radius:var(--r-md);font-size:calc(var(--fs) - 1px)}.mot .m-dd div:hover{background:var(--area-neutral-subdued)}
-.mot .m-stage{position:relative;height:360px;border-radius:var(--r-lg);background:var(--area-page);overflow:hidden;display:grid;place-items:center}
+.mot .m-stage{position:relative;height:360px;border-radius:var(--radius-lg);background:var(--chrome-background);overflow:hidden;display:grid;place-items:center}
 .mot .m-scrim{position:absolute;inset:0;background:var(--scrim-area-neutral-enabled);opacity:0;pointer-events:none;transition:opacity calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit)}
 /* centred whatever its height (its padding follows the user's spacing) */
 .mot .m-dlg{position:absolute;left:50%;top:50%;width:260px;max-width:calc(100% - 32px);translate:-50% -50%;background:var(--area-surface);border-radius:var(--r-xl);box-shadow:var(--shadow-overlay);padding:calc(8 * var(--u));font-size:calc(var(--fs) - 1px);
@@ -73,9 +73,10 @@
 .k-tag{display:inline-flex;align-items:center;height:22px;padding:0 var(--space-4);border-radius:var(--r-sm);font:500 12px var(--font-ui);background:var(--area-secondary-action-soft);color:var(--support-11)}
 .k-badge.sup{background:var(--area-secondary-action-soft);color:var(--support-11);box-shadow:none}
 .k-glz{width:32px;height:32px;flex:none;border-radius:50%}
-.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:var(--space-6);background:var(--area-page);border-radius:var(--r-lg)}
+/* the tray keeps a big shadow from falling on the next card */
+.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:var(--space-12);background:var(--area-page);border-radius:var(--r-lg);overflow:hidden}
 .toks .t-sh{display:grid;gap:var(--space-1);min-width:0}
-.toks .t-sh span{height:72px;border-radius:var(--r-lg);background:var(--area-surface);margin-bottom:10px}
+.toks .t-sh span{height:72px;border-radius:var(--radius-lg);background:var(--chrome-surface);margin-bottom:10px}
 .toks .t-sh b{font-size:13px;font-weight:500}
 .toks .t-sh small{font-size:12px;color:var(--copy-neutral-subdued)}
 
@@ -87,4 +88,3 @@
 .toks .t-use em.cu{color:var(--copy-main-action-awake)}
 .toks [data-name]:not([data-copy]){border-radius:var(--radius-md);outline:none}
 .toks [data-name]:not([data-copy]):focus-visible{box-shadow:0 0 0 2px var(--button-area-main-action-enabled)}
-.pv.mot{background:transparent;box-shadow:none;border-radius:0;overflow:visible}

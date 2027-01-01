@@ -871,6 +871,28 @@ async def main():
               {"own_changed": [own0[i] + " → " + own1[i] for i in moved][:3], "demo_same": [a for a, b in zip(demo0, demo1) if a == b][:3], "errors": errors[:2]})
         await pg.close()
 
+        # Every view (1 Jan 2027): only samples (.pv, .smp) take the user's style. Everything else keeps its look with every
+        # control at an extreme; the few elements that show a value (swatches, size examples) are named here
+        pg, errors = await open_page(browser, 1440, 900)
+        sapp = [[f.name, f.read_text(encoding="utf-8")] for f in sorted((Path(__file__).resolve().parent / "sample-app").iterdir()) if f.is_file()]
+        vw = await pg.evaluate("""async files=>{await openFiles(files.map(([n,t])=>new File([t],n)));
+            document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'*{transition:none!important;animation:none!important}'}));
+            const P=['borderTopLeftRadius','boxShadow','backgroundColor','borderTopColor','color','fontFamily','fontSize','letterSpacing','paddingTop','paddingLeft','rowGap'],
+              values='.t-st,.t-rd>span,.t-szv,.t-inset,.t-inset *,.t-gap,.t-gap *,.c-chip,.c-sw',look=e=>{const s=getComputedStyle(e);return P.map(p=>s[p])},
+              base=JSON.stringify(S),moved=[],still=[],n={};
+            for(const m of ['light','dark'])for(const [v,q] of [['tok','#tokBody'],['brand','#brBody'],['cus','#cusBody'],['mot','#motBody'],['comp','#kHeights']]){
+              mode=m;S=JSON.parse(base);apply();showView(v);
+              const get=()=>[...document.querySelectorAll(q+','+q+' *')],own=e=>!e.closest('.pv,.smp,svg')&&!e.matches(values),
+                a=get(),A=a.map(look),ai=document.querySelectorAll(q+' svg.ic').length;
+              Object.assign(S,{radius:16,pill:true,unit:6,accent:'hue',fam:'rose',sat:100,warm:0,tint:100,ui:'Georgia',mono:'Courier New',track:{base:.1},sh:{...SH_DEFAULT,op:45,blur:24,y:10},icons:{...iconOf(),set:'tabler'}});apply();
+              const b=get();if(a.length!==b.length)moved.push(v+': rows');
+              b.forEach((e,i)=>{const B=look(e),d=P.filter((_,k)=>A[i][k]!==B[k]);if(own(e)&&d.length)moved.push(m+' '+v+' '+e.tagName+'.'+e.className+' '+d)});
+              const smp=b.map((e,i)=>[e,i]).filter(([e])=>e.matches('.smp,.pv'));n[v]=smp.length;
+              if(!smp.some(([e,i])=>String(look(e))!==String(A[i])))still.push(m+' '+v)}
+            mode='light';S=JSON.parse(base);apply();showView('comp');return {moved:moved.slice(0,6),count:moved.length,still,n}}""", sapp)
+        check("views: only samples take the user's style, in light and dark (Tokens, Brand, Custom, Motion, Heights)", vw["count"] == 0 and not vw["still"] and all(vw["n"].values()) and not errors, {**vw, "errors": errors[:2]})
+        await pg.close()
+
         # 6d. Undo: ⌘Z / Ctrl+Z takes back style edits one step at a time (a slider drag is one step, a Style switch is one
         # step with no dialog), ⇧⌘Z redoes; typing in a text field keeps its own undo; loading another app starts afresh
         pg, errors = await open_page(browser, 1440, 900)

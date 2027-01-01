@@ -1,5 +1,5 @@
 /* ---------- component gallery (themed by the same variables) ---------- */
-.pv.gal{padding:var(--space-2) 0 28px;display:grid;gap:34px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.pv.gal{padding:var(--space-2) 0 0;display:grid;gap:34px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
 .gal .k-sec{display:grid;gap:12px}
 .gal .k-sec>h3{margin:0}
 .gal .k-row{display:flex;flex-wrap:wrap;gap:calc(var(--u,4px)*3);align-items:center}
@@ -51,7 +51,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .pv :where(button,a,input,select,textarea,label,tr,[role="button"],[role="tab"],[tabindex],.b,.mb,.it,.k-li,.mseg span,.card,.pc,.k-link,.k-chip,.k-tag){transition-property:background-color,color,border-color,box-shadow,opacity,outline-color,outline-offset,text-decoration-color,stroke,stroke-width,fill,transform;transition-duration:var(--motion-fast,.15s);transition-timing-function:var(--ease-fast,ease)}
 .pv .k-switch,.pv .k-switch::after{transition-property:background-color,transform,box-shadow;transition-duration:var(--motion-moderate,.2s);transition-timing-function:var(--ease-moderate,ease)}
 /* press: a small squash that springs back, so the Fast bounce is visible */
-.pv:not(.toks) :is(.k-btn,.b,.mb):active{transform:scale(calc(1 - .03 * var(--motion-move,1)))}
+.pv :is(.k-btn,.b,.mb):active{transform:scale(calc(1 - .03 * var(--motion-move,1)))}
 .k-switch{appearance:none;-webkit-appearance:none;margin:0;width:34px;height:20px;border-radius:999px;background:var(--gray-8);position:relative;cursor:pointer;transition:background var(--motion-moderate,.2s) var(--ease-moderate,ease)}
 .k-switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--area-surface);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform var(--motion-moderate,.2s) var(--ease-moderate,ease)}
 .k-switch:checked{background:var(--button-area-main-action-enabled)}
@@ -121,8 +121,8 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .k-panel.inverse .k-btn{background:var(--area-surface);border-color:var(--area-surface);color:var(--copy-neutral-awake)}
 .k-panel.inverse .k-btn.ghost{background:transparent;border-color:transparent;color:var(--area-surface)}
 /* composed blocks */
-.k-heights{display:grid;gap:14px;margin-top:14px}
-.k-heights>h3{margin:0}
+.k-heights{display:grid;gap:14px;padding:var(--space-12) 0 28px}
+.k-heights>h3{margin:0;font:580 13px var(--chrome-sans)}
 .k-heights>p{margin:-6px 0 2px;font-size:12px;color:var(--copy-neutral-subdued);max-width:520px}
 .k-hcard{background:var(--area-surface);border-radius:var(--r-xl);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-raised);overflow:hidden}
 .k-hrow{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:22px 16px}
@@ -207,7 +207,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .k-canvas .cv-j{fill:var(--area-surface);stroke:var(--button-area-main-action-enabled);stroke-width:1.5}
 .k-menu.ctx{position:absolute;right:14px;top:34px;width:164px}
 /* tokens view */
-.pv.toks{padding:var(--space-2) 0 28px;display:grid;gap:20px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.toks{padding:var(--space-2) 0 28px;display:grid;gap:20px}
 .toks .t-card{display:grid;gap:12px;padding:20px;max-width:none}
 .toks .t-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 .toks .t-cols.three{grid-template-columns:repeat(3,minmax(0,1fr))}
