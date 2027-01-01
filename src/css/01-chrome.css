@@ -258,7 +258,7 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 .sect{flex:none;margin:var(--space-4) var(--space-4) 0}
 /* the categories: squares as tall as the Theme | Brand tabs, spread over the panel's width */
 .ptabs{display:flex;justify-content:space-between;margin:calc(var(--space-6) + var(--space-1)) var(--space-8) 0}.ptabs[hidden]{display:none}
-.ptabs button{flex:none;width:var(--control-sm);height:var(--control-sm)}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--lift-control)}
+.ptabs button{flex:none;width:var(--control-sm);height:var(--control-sm);border-radius:var(--radius-menu-item)}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--lift-control)}
 .ptabs svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
 /* view tabs: as tall as the buttons */
 /* swatches: smaller */
@@ -318,7 +318,7 @@ body:not(.noapp)>aside{position:fixed;left:var(--space-6);top:var(--space-6);bot
 .ainfo a{color:inherit;text-underline-offset:2px}
 /* the panel's first row: the symbol, the app and its branch, and the button that folds the panel down to this row */
 aside>.tb-l{align-items:center;gap:var(--space-2);padding:var(--space-4) var(--space-4) 0 var(--space-8)}aside>.tb-l #panelBtn{margin-left:auto}
-aside .appbtn{height:auto;padding:var(--space-2) var(--space-4);background:none}aside .appbtn:hover{background:var(--ghost-area-neutral-hovered)}
+aside .appbtn{height:calc(var(--control-lg) + var(--space-2));padding:0 var(--space-4);background:none}aside .appbtn:hover{background:var(--ghost-area-neutral-hovered)}
 .appbtn small{display:flex;align-items:center;font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued);white-space:nowrap}.appbtn small[hidden],.appbtn small [hidden]{display:none}.appbtn #appBranchNm{overflow:hidden;text-overflow:ellipsis}.appbtn #appBranchSt{white-space:pre}
 .br-dot{display:none;flex:none;width:var(--space-3);height:var(--space-3);margin-right:var(--space-2);border-radius:50%;background:var(--amber-9)}.rev .br-dot{display:block}
 body.nopanel>aside{width:auto;bottom:auto;padding-bottom:var(--space-4)}body.nopanel>aside>:not(.tb-l){display:none}body.nopanel>aside>.tb-l{padding-left:var(--space-6)}
