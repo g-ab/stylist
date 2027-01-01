@@ -192,8 +192,7 @@ main.dk{--ink:255 255 255}
 
 .btn.brdl{display:block;width:100%;margin-top:var(--space-6);flex:none}
 .btn.brdl:disabled{opacity:var(--opacity-disabled);cursor:default}
-.pfoot{flex:none;padding:var(--space-6) var(--space-8) var(--space-6)}
-.ver{font:var(--chrome-medium) var(--chrome-size-small)/1 var(--chrome-mono);color:var(--chrome-text-subdued);letter-spacing:.02em}/* ---------- top bar: Stylist, the app being styled, Export and Send ---------- */
+.ver{margin:0;padding:var(--space-3) var(--space-4);font:var(--chrome-medium) var(--chrome-size-small)/1 var(--chrome-mono);color:var(--chrome-text-subdued);letter-spacing:.02em}/* ---------- top bar: Stylist, the app being styled, Export and Send ---------- */
 .topbar{grid-column:1/-1;grid-template-columns:1fr auto 1fr;padding:0 var(--space-6) 0 var(--space-8);min-width:0}
 .tb-l{display:flex;align-items:baseline;min-width:0}
 .tb-l h1{margin:0;font-size:var(--chrome-size-title);font-weight:var(--chrome-strong)}
@@ -316,6 +315,7 @@ body:not(.noapp)>.topbar>*{pointer-events:auto;display:flex;align-items:center;g
 body:not(.noapp)>.topbar>.tb-r{padding-left:var(--space-6)}
 body:not(.noapp)>aside{position:fixed;left:var(--space-6);top:var(--space-6);bottom:var(--space-6);width:var(--panel-w);z-index:20;border-radius:var(--radius-xl);box-shadow:var(--float)}
 .ainfo a{color:inherit;text-underline-offset:2px}
+aside>.ctl{border-radius:0 0 var(--radius-xl) var(--radius-xl)}
 /* the panel's first row: the symbol, the app and its branch, and the button that folds the panel down to this row */
 aside>.tb-l{align-items:center;gap:var(--space-2);padding:var(--space-4) var(--space-4) 0 var(--space-8)}aside>.tb-l #panelBtn{margin-left:auto}
 aside .appbtn{height:calc(var(--control-lg) + var(--space-2));padding:0 var(--space-4);background:none}aside .appbtn:hover{background:var(--ghost-area-neutral-hovered)}
