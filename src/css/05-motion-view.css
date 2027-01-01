@@ -52,14 +52,13 @@
 .mot .m-dlg b{display:block;margin-bottom:calc(2 * var(--u))}.mot .m-dlg p{margin:0 0 calc(6 * var(--u));color:var(--copy-neutral-subdued)}
 .mot .chk{display:inline-flex;align-items:center;gap:var(--space-4);font-size:13px;color:var(--chrome-text-subdued);cursor:pointer}.mot .chk input{margin:0;accent-color:var(--chrome-accent)}
 @media (max-width:1100px){.mot .m-curves{grid-template-columns:1fr}}
-.toks .t-crow{display:grid;grid-template-columns:64px 1fr;gap:var(--space-2);align-items:start;padding-top:10px}
-.toks .t-crow .t-sn{padding-top:9px}
 .toks .t-cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-4) var(--space-2)}
 .toks .t-cc{display:grid;gap:var(--space-1);min-width:0}
 .toks .t-cc .t-st{margin-bottom:3px}
 .toks .t-cc b{font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toks .t-cc small{font:10px var(--font-mono);color:var(--copy-neutral-subdued);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toks .t-nums span{font:11px var(--font-mono);color:var(--copy-neutral-subdued);text-align:center}
+.toks .t-nums .t-sn{text-align:left}
 .toks .t-jobs span{font:11px var(--font-ui);color:var(--copy-neutral-subdued);text-align:center;border-top:1.5px solid var(--border-neutral-soft);padding-top:5px}
 .toks .t-jobs .t-sn{border:0}
 @media (max-width:1100px){.toks .t-scls{grid-template-columns:1fr}}

@@ -170,10 +170,9 @@ const isBlack=()=>S.accent==='black';
 // Status colours: destructive (red), warning (amber), success (green), info (sky), each from its Tailwind family at full strength, built like
 // a hue accent (the same steps, text on top, readable text and border) so they sit with the neutrals in light and dark.
 // They don't follow the accent's Muted–Vivid.
-const STATUS={destructive:'red',warning:'amber',success:'green',info:'sky'},STATUS_SRC={light:{},dark:{}}; // value → palette step, for the Tokens view
+const STATUS={destructive:'red',warning:'amber',success:'green',info:'sky'};
 function statusSet(D,g){const o={},sv=S;S={...S,sat:100};
   try{for(const [n,f] of Object.entries(STATUS)){const r=hueScale(f,D,g);
-    const src=STATUS_SRC[D?'dark':'light'];[8,9,2,10].forEach(i=>src[r.css[i]]=r.src[i].replace('-',' '));
     Object.assign(o,{[n]:r.css[8],[n+'-hover']:r.css[9],['on-'+n]:r.on,[n+'-soft']:r.css[2],[n+'-text']:r.css[10],[n+'-border']:r.line});
     r.css.forEach((v,i)=>o[f+'-'+(i+1)]=v)}}finally{S=sv}  // and the family's 12 steps (red-1 … sky-12), primitives for semantic tokens
   return o}

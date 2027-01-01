@@ -891,6 +891,13 @@ async def main():
               if(!smp.some(([e,i])=>String(look(e))!==String(A[i])))still.push(m+' '+v)}
             mode='light';S=JSON.parse(base);apply();showView('comp');return {moved:moved.slice(0,6),count:moved.length,still,n}}""", sapp)
         check("views: only samples take the user's style, in light and dark (Tokens, Brand, Custom, Motion, Heights)", vw["count"] == 0 and not vw["still"] and all(vw["n"].values()) and not errors, {**vw, "errors": errors[:2]})
+        # 1 Jan 2027: the Tokens view shows each token once ("Colours in use" repeated the grids); the app's own tokens have
+        # a card only when there are some
+        tv = await pg.evaluate("""()=>{const look=()=>{mode='light';apply();showView('tok');const ns=[...document.querySelectorAll('#tokBody .t-scl.light [data-name],#tokBody [data-name]')].filter(e=>!e.closest('.t-scl.dark')).map(e=>e.dataset.name);
+              return {twice:ns.filter((n,i)=>ns.indexOf(n)!==i),names:ns,h:[...document.querySelectorAll('#tokBody h4')].map(x=>x.textContent)}};
+            const a=look(),keep=APP.tokens;APP.tokens={};const b=look();APP.tokens=keep;apply();showView('comp');
+            return {twice:a.twice,missing:['--area-page','--area-surface','--white','--gray-1','--button-area-main-action-enabled','--scrim-area-neutral-enabled',...Object.keys(keep).map(n=>'--'+n)].filter(n=>!a.names.includes(n)),card:[a.h.includes('Your app’s tokens'),b.h.includes('Your app’s tokens')],n:a.names.length}}""")
+        check("Tokens: each token shows once, the app's own in their card", not tv["twice"] and not tv["missing"] and tv["card"] == [True, False] and tv["n"] > 150, tv)
         await pg.close()
 
         # 6d. Undo: ⌘Z / Ctrl+Z takes back style edits one step at a time (a slider drag is one step, a Style switch is one

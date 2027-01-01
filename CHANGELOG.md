@@ -1,5 +1,10 @@
 # Changelog
 
+## 1 Jan 2027 · Tokens: each colour once
+- **"Colours in use" is gone** from the Tokens view: it showed the same tokens as the grids above it, with their names cut off. Page and surface moved to the UI element tokens, white to the scales.
+- **Field, hovered** names its own token when you point at it (it said the enabled one).
+- **Your app's tokens** have their own card there, shown only when the app has some.
+
 ## 1 Jan 2027 · Your style only in the samples, in every view
 - **Tokens, Brand, Custom and Heights:** the containers, titles, captions and fields no longer follow Radius, Shadows, Colour, Typeface or Spacing while you edit. Only the samples do: components, type and shadow examples, your app's own components. As in Motion since 16 Dec; its dialog stage stays put now too.
 - **Custom:** its own icons stay Stylist's when you pick another icon set.
