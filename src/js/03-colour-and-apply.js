@@ -121,10 +121,11 @@ function apply(){
   // Stylist's own interface follows the light/dark switch too: its --chrome-* tokens read the theme's dark values
   document.documentElement.dataset.theme=mode;
   const c=derive(mode),r=radiusScale(),d=densOf(),hp=effHpx(),fo=effFocus();
-  const bg=BG.mode==='paper'?c.background:BG.mode==='custom'?BG.color:(mode==='dark'?c.surface:'#ffffff');
+  // white is Stylist's own ground (it used to follow your Neutrals in dark); the second swatch is the app's page
+  const bg=BG.mode==='paper'?c.background:BG.mode==='custom'?BG.color:'var(--chrome-surface)';
   const mn=document.querySelector('main');mn.style.setProperty('--mainbg',bg);
   mn.classList.toggle('dk',BG.mode==='custom'?isDarkHex(BG.color):mode==='dark');
-  const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background=mode==='dark'?c.surface:'#ffffff';bp.querySelector('[data-b=paper]').style.background=c.background;
+  const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background='var(--chrome-surface)';bp.querySelector('[data-b=paper]').style.background=c.background;
   bp.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===BG.mode));
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
   const pv=Object.fromEntries(Object.entries(c).filter(([k])=>!renamedOld(k)));  // 3.2: the preview gets the same names as the exports, none of the older ones

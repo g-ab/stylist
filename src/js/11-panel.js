@@ -58,7 +58,7 @@ function renderHeightGuides(){const el=$('kHeights');if(!el)return;const hp=effH
   const set=`<button class="k-btn pri">Save changes</button><button class="k-btn">Cancel</button><input class="k-input" placeholder="Search projects"><span class="k-sel"><select class="k-input"><option>Choose a plan</option></select>${chev}</span><div class="k-seg"><button aria-pressed="true">B</button><button aria-pressed="false">I</button><button aria-pressed="false">U</button></div>`;
   el.innerHTML=`<h3>Heights</h3><p>One height per size. Every control at that size uses it, so a button and a field next to each other always line up.</p>`+
     HK.map(k=>row(k,set,`${k} · ${hp[k]}px · ${LIBN[APP.target]}: ${lensText('h-'+k)}`)).join('')+
-    `<h3 style="margin-top:14px">In a row</h3><p>A form row at md. The guides mark the md height, so a custom control that doesn’t fit shows at a glance. The field shows the focus style.</p>`+
+    `<h3 style="margin-top:var(--space-6)">In a row</h3><p>A form row at md. The guides mark the md height, so a custom control that doesn’t fit shows at a glance. The field shows the focus style.</p>`+
     row('md',`<input class="k-input is-focus" placeholder="Project name"><span class="k-sel"><select class="k-input"><option>Choose a plan</option></select>${chev}</span><button class="k-btn pri">Create project</button>`,`Input · Select · Button · ${hp.md}px`)}
 // ---- icons tab ----
 const IC_GROUPS=[['Navigation',['home','menu','search','arrange','more']],['Actions',['plus','edit','trash','copy','download']],['Status',['ok','alert','info','error','loader']],['Files',['file','page','folder','folder-open','image']],['Arrows',['left','right','up','down','chevron']]];

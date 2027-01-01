@@ -75,6 +75,28 @@ async def main():
             const lefts={};for(const [v,q] of [['comp','#vComp .k-card'],['tok','#tokBody>*'],['brand','#brBody>*'],['mot','#motBody>*'],['cus','#cusBody>*']]){showView(v);lefts[v]=document.querySelector(q).getBoundingClientRect().left}
             lefts.tabs=$('views').getBoundingClientRect().left;showView('comp');if(keep)keep.click();
             return {cut,seen:seen.length,hs:Object.fromEntries(Object.entries(hs).map(([k,v])=>[k,[...v]])),md:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--control-md')),tabs:[last.right<=sl.right+.5,sl.right],lefts}}""")
+        # 1 Jan 2027: the interface is built from Stylist's own tokens. No size is typed by hand in its CSS (lines up to 2px, the
+        # rings and layout widths are), and its buttons, fields, menus and dialogs take the component tokens every app gets
+        typed = []
+        for f in sorted((Path(__file__).resolve().parent.parent / "src" / "css").glob("*.css")):
+            if f.name[:2] not in ("00", "01", "03", "04", "05", "07", "08", "09"):
+                continue
+            css = re.sub(r"/\*.*?\*/", "", f.read_text(encoding="utf-8"), flags=re.S)
+            for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+                if f.name[:2] in ("04", "05", "07") and not re.match(r"\s*\.(toks|cus) ", sel):
+                    continue  # the samples' own parts
+                for d in body.split(";"):
+                    k, _, v = d.partition(":")
+                    if re.match(r"(padding|margin|gap|row-gap|column-gap|font|font-size|border-radius)", k.strip()) and re.search(r"(?<![\w.-])-?([2-9]|\d{2,})(\.\d+)?px", v):
+                        typed.append(f"{f.name}: {sel.strip()} {d.strip()}"[:110])
+        check("interface: no size typed by hand, spacing, text and corners come from tokens", not typed, typed[:12])
+        own = await pg.evaluate("""()=>{const r=document.documentElement,P={'--button-border-neutral-enabled':['borderTopColor','.btn:not(.pri):not(.danger),.ctiles button:not([aria-pressed="true"]),.wtiles button:not([aria-pressed="true"]),.rv-nav,.tb-mode'],
+            '--button-area-main-action-enabled':['backgroundColor','.btn.pri:not(.idle)'],'--button-area-destructive-enabled':['backgroundColor','.btn.danger'],'--field-border-neutral-enabled':['borderTopColor','.unitf,.fbtn,.libbtn,.bbtn,.fpop input,.st-in,.st-f input,.ghsteps input'],
+            '--overlay-area-neutral-enabled':['backgroundColor','.amlist,.fpop,.xcard'],'--radius-button':['borderTopLeftRadius','.btn,.modebtn'],'--radius-field':['borderTopLeftRadius','.unitf,.fbtn,.libbtn,.bbtn,.st-in'],'--radius-dialog':['borderTopLeftRadius','.xcard'],'--control-md':['height','.btn,.unitf,.fbtn,.libbtn,.bbtn,.st-in,.modebtn']};
+            const out=[];let n=0;for(const [t,[p,q]] of Object.entries(P)){const want=/radius|control/.test(t)?'37px':'rgb(1, 2, 3)';r.style.setProperty(t,want);
+              document.querySelectorAll(q).forEach(e=>{if(e.closest('.pv,.smp'))return;n++;e.style.transition='none';const v=getComputedStyle(e)[p];if(v!==want)out.push(t+' '+(e.id||e.className)+' '+v);e.style.transition=''});r.style.removeProperty(t)}
+            return {n,out}}""")
+        check("interface: buttons, fields, menus and dialogs follow the component tokens", own["n"] > 100 and not own["out"], [own["n"], own["out"][:12]])
         check("interface: every number field shows its whole value", pr["seen"] >= 15 and not pr["cut"], pr["cut"])
         check("interface: buttons, fields, switches and dialogs share one control height", pr["md"] == 30 and all(h == pr["md"] for v in pr["hs"].values() for h in v), pr["hs"])
         check("interface: icon tabs stay inside the panel, every view starts under the view tabs", pr["tabs"][0] and max(pr["lefts"].values()) - min(pr["lefts"].values()) < 1, [pr["tabs"], pr["lefts"]])

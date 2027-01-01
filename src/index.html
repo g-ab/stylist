@@ -111,26 +111,26 @@
       </div>
     <div class="grp" data-tab="col">
       <h2 id="hueH">Accent</h2>
-      <div class="swatches" id="swatches" style="margin:0 0 4px"></div>
+      <div class="swatches" id="swatches" style="margin:0 0 var(--space-2)"></div>
       <div class="sub"><span>Muted</span><span>Vivid</span></div>
       <input type="range" id="sat" min="10" max="100" aria-label="Accent strength">
     </div>
     <div class="grp" data-tab="col">
       <h2 id="warmH">Neutrals</h2>
       <div class="warm"></div><input type="range" id="warm" min="0" max="100" aria-label="Cool to warm greys">
-      <div class="sub" style="margin-top:4px"><span>Cool</span><span>Grey</span><span>Warm</span></div>
+      <div class="sub" style="margin-top:var(--space-2)"><span>Cool</span><span>Grey</span><span>Warm</span></div>
     </div>
     <div class="grp" data-tab="col">
       <h2 id="supH">Support</h2>
       <div class="segs" id="supFrom" role="group" aria-label="Where support comes from"><button data-v="neutrals">From neutrals</button><button data-v="harmony">Harmony</button></div>
-      <div id="supHarm" style="margin-top:10px"><div class="chips" id="supMode" role="group" aria-label="How support relates to the accent"></div>
-      <div class="swatches" id="supSw" style="margin-top:10px"></div></div>
+      <div id="supHarm" style="margin-top:var(--space-4)"><div class="chips" id="supMode" role="group" aria-label="How support relates to the accent"></div>
+      <div class="swatches" id="supSw" style="margin-top:var(--space-4)"></div></div>
       <div class="supn" id="supN" hidden></div>
     </div>
     <div class="grp" data-tab="col">
       <h2 id="tintH">Containers</h2>
       <input type="range" id="tint" min="0" max="100" aria-label="Container tint, white to tinted">
-      <div class="sub" style="margin-top:4px"><span>White</span><span>Tinted</span></div>
+      <div class="sub" style="margin-top:var(--space-2)"><span>White</span><span>Tinted</span></div>
       <p class="hint">Cards, panels and menus. The tint takes the Neutrals direction; the page background keeps following Neutrals.</p>
     </div>
     <div class="grp" data-tab="sh">
@@ -156,7 +156,7 @@
       <div class="segs" id="icSet"><button data-v="lucide">Lucide</button><button data-v="tabler">Tabler</button><button data-v="phosphor">Phosphor</button></div></div>
     <div class="grp" data-tab="ico" data-ic="stroke"><h2 id="icStrokeH">Stroke</h2>
       <input type="range" id="icStroke" min="1" max="3" step="0.25" aria-label="Icon stroke width">
-      <div class="sub" style="margin-top:4px"><span>Thin</span><span>Heavy</span></div></div>
+      <div class="sub" style="margin-top:var(--space-2)"><span>Thin</span><span>Heavy</span></div></div>
     <div class="grp" data-tab="ico" data-ic="weight"><h2>Weight</h2><div class="wtiles" id="icWeight"></div></div>
     <div class="grp" data-tab="ico"><h2>Preview</h2><div class="icstrip" id="icStrip"></div></div>
     <div class="grp" data-tab="brand"><h2 id="brH">Brand</h2>
@@ -178,7 +178,7 @@
       <p class="hint">Bigger things move slower. Components use these three, never their own timing.</p></div>
     <div class="grp" data-tab="motion"><h2 id="mExH">Exit</h2>
       <input type="range" id="mExit" min="40" max="100" step="5" aria-label="Exit speed, as a share of the enter time">
-      <div class="sub" style="margin-top:4px"><span>Quicker</span><span>Same as enter</span></div>
+      <div class="sub" style="margin-top:var(--space-2)"><span>Quicker</span><span>Same as enter</span></div>
       <p class="hint">Closing is a plain ease-in without bounce, a bit quicker than opening.</p></div>
     <div class="grp" data-tab="motion"><h2>Reduced motion</h2>
       <div class="segs" id="mRed"><button data-v="fade">Fades only</button><button data-v="none">No animation</button></div>
@@ -192,8 +192,8 @@
 <main>
   <div class="mh"><div class="segs views" id="views"><button data-v="comp" aria-pressed="true">Components</button><button data-v="tok" aria-pressed="false">Tokens</button><button data-v="brand" aria-pressed="false">Brand</button><button data-v="mot" aria-pressed="false">Motion</button><button data-v="cus" aria-pressed="false">Custom</button></div><span class="sp"></span>
     <div class="bgpick" id="bgpick" role="group" aria-label="Preview background"><span>Background</span>
-      <button data-b="white" title="White (dark surface in Dark)" aria-label="White"></button>
-      <button data-b="paper" title="Theme background" aria-label="Theme background"></button>
+      <button data-b="white" title="Stylist’s own ground: white, dark in Dark" aria-label="White"></button>
+      <button data-b="paper" title="Your app’s page background" aria-label="Your app’s page background"></button>
       <label data-b="custom" title="Pick a colour" aria-label="Custom colour"><input type="color" id="bgColor" value="#f3efe8"></label>
     </div>
     <button class="modebtn" id="mode" type="button" aria-label="Switch to dark" title="Switch to dark"><svg class="ph i-sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg><svg class="ph i-moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg></button>

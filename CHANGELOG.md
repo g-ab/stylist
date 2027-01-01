@@ -1,5 +1,12 @@
 # Changelog
 
+## 1 Jan 2027 · Stylist's interface is built from its own components
+- **Buttons, fields, menus, dialogs, tiles and switches** each have one definition (`src/css/00-components.css`) on the component tokens every app gets. They had separate styles in about 90 places. What you'll notice: fields and buttons have the same darker edge as in the samples, buttons react to hover and press, one focus ring everywhere, and red buttons have a hover.
+- **No size typed by hand:** spacing, text sizes, corners, icons and controls come from tokens (about 1,000 were typed). Text comes in six sizes instead of twelve. Two checks keep it that way.
+- **Fixed on the way:** the grey avatar in Components is round again (leftover styles had stretched it), the "To review" branch label has a proper edge in dark, and Typography's "Point at a font" line is at the end of its card.
+- **The workspace background** is Stylist's own in dark mode too. It followed your Neutrals. The second swatch still shows your app's page background.
+- Apps receive the same values as before.
+
 ## 1 Jan 2027 · Leftover styles removed
 - About 10 KB of the interface's CSS is gone: rules nothing uses any more, and older values a later rule replaced. Nothing looks different (every element on every screen compared, light and dark).
 
