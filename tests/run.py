@@ -46,6 +46,23 @@ async def main():
         browser = await p.chromium.launch(args=["--no-sandbox"], **kw)
         pg, errors = await open_page(browser)
 
+        # 1 Jan 2027: the interface stays readable in dark mode, whatever preview background is picked: the selected view tab and
+        # the light/dark button follow that background, slider knobs and the selected tab stand out, no field is left white
+        dk = await pg.evaluate("""()=>{const cx=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true}),
+            on=(bg,...cs)=>{cx.fillStyle=bg;cx.fillRect(0,0,1,1);for(const c of cs){cx.fillStyle=c;cx.fillRect(0,0,1,1)}const d=cx.getImageData(0,0,1,1).data,f=i=>{const v=d[i]/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(0)+.7152*f(1)+.0722*f(2)},
+            ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),cs=(q,p)=>getComputedStyle(typeof q==='string'?document.querySelector(q):q)[p],o={},keep=[mode,{...BG}];
+            document.querySelectorAll('main,main *').forEach(e=>e.style.transition='none');
+            for(const m of ['light','dark'])for(const [bm,col] of [['white'],['paper'],['custom','#111111'],['custom','#f3efe8']]){mode=m;BG.mode=bm;if(col)BG.color=col;apply();
+              const bg=cs('main','backgroundColor'),tray=cs('#views','backgroundColor'),sel='#views [aria-pressed="true"]',off='#views [aria-pressed="false"]';
+              const t=[tray,cs(sel,'backgroundColor')],b=cs('#mode','backgroundColor');
+              o[m+' '+(col||bm)]=[ratio(on(bg,...t),on(bg,...t,cs(sel,'color'))),ratio(on(bg,tray),on(bg,tray,cs(off,'color'))),ratio(on(bg,b),on(bg,b,cs('#mode','color'))),ratio(on(bg),on(bg,cs('#bgpick','color')))].map(x=>+x.toFixed(1))}
+            mode='dark';apply();const v=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.querySelector('aside').append(e);const c=getComputedStyle(e).color;e.remove();return c},page=cs('aside','backgroundColor');
+            const r={text:o,knob:ratio(on(page),on(page,v('--knob'))),raised:on(page,v('--raised'))>on(page,v('--chrome-hover')),
+              fields:['#fq','#ghTokIn','#stRepo'].map(q=>on(cs(q,'backgroundColor'))<.1),scheme:cs(document.documentElement,'colorScheme')};
+            [mode]=keep;Object.assign(BG,keep[1]);document.querySelectorAll('main,main *').forEach(e=>e.style.transition='');apply();return r}""")
+        check("dark mode: view tabs, Background and the light/dark button read at 4.5:1 on any preview background", all(x >= 4.5 for v in dk["text"].values() for x in v), dk["text"])
+        check("dark mode: slider knobs and the selected tab stand out, no white fields, native controls dark", dk["knob"] >= 3 and dk["raised"] and all(dk["fields"]) and dk["scheme"] == "dark", dk)
+
         # 1. The page loads and is called Stylist everywhere
         r = await pg.evaluate("({title:document.title,h1:document.querySelector('h1').textContent})")
         check("loads as Stylist", r["title"] == "Stylist" and r["h1"] == "Stylist", r)

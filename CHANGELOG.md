@@ -1,5 +1,11 @@
 # Changelog
 
+## 1 Jan 2027 · Dark mode repaired in Stylist's own interface
+- **Readable again in dark:** the selected view tab, the light/dark button, the selected Background swatch's ring and the review's "Today" label were dark on dark. The views' top row now follows the preview background you pick, in either mode.
+- **Visible again in dark:** slider knobs, and the spacing unit's sample in the Style tab. The selected tab in a switch is lighter than its tray, as in light mode.
+- **No white fields in dark:** the font search, the GitHub token field and native checkboxes go dark.
+- **Close anyway** is the same red in both modes (it was pink in dark).
+
 ## 31 Dec 2026 · Tailwind palette off, see-through steps fixed (in 4.0)
 - **shadcn:** the `@theme inline` block switches off Tailwind's own palette (`--color-*: initial`), then declares shadcn's colour names again, with white and black for shadcn's components. `bg-red-500` and the rest draw nothing: apps write Stylist's tokens as classes, `bg-(--area-neutral-soft)`.
 - **shadcn's sidebar** names (`--sidebar`, `--sidebar-primary`…) are written now, pointing at Stylist's tokens. Stylist's `:root` replaced them before, so a sidebar lost its colours.

@@ -11,7 +11,7 @@
 .xhead svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
 .xfmt{display:flex;gap:var(--space-1);margin:var(--space-3) 18px 10px;padding:var(--space-1);background:var(--chrome-hover);border-radius:var(--radius-lg)}
 .xfmt button{flex:1;padding:var(--space-3) var(--space-4);border:0;border-radius:var(--radius-md);background:none;font:inherit;color:var(--chrome-text-subdued);cursor:pointer}
-.xfmt button[aria-pressed="true"]{background:var(--chrome-surface);color:var(--chrome-text);box-shadow:var(--chrome-shadow-raised)}
+.xfmt button[aria-pressed="true"]{background:var(--raised);color:var(--chrome-text);box-shadow:var(--chrome-shadow-raised)}
 .xcode{margin:0 18px;overflow:auto;background:var(--chrome-background);border-radius:var(--radius-lg);padding:var(--space-6) 14px;font:12px/1.55 var(--chrome-mono);color:var(--chrome-text);white-space:pre;tab-size:2}
 .xfoot{display:flex;align-items:center;gap:10px;padding:var(--space-6) 18px var(--space-8)}
 .xfoot p{margin:0;flex:1;color:var(--chrome-gray-10);font-size:12px}
@@ -56,7 +56,7 @@
 .xcard.closec{width:min(460px,92vw);height:auto;grid-template-rows:auto auto auto}
 .closetx{margin:0;padding:var(--space-2) 18px var(--space-2);font-size:13.5px;line-height:1.55;color:var(--chrome-text-subdued)}
 .closec .sendact{justify-content:flex-end}.closec .sendact .btn{flex:none;padding:var(--space-4) 13px}
-.btn.danger{background:var(--chrome-destructive-text);border-color:var(--chrome-destructive-text);color:var(--chrome-on-accent)}.btn.danger:hover{background:var(--chrome-destructive-text)}
+.btn.danger,.btn.danger:hover{background:var(--chrome-destructive);border-color:var(--chrome-destructive);color:var(--chrome-on-destructive)}
 /* Connecting a repo: the token for a private repo, and "Your app isn't on Stylist yet" */
 .xcard.ghc{width:min(480px,92vw);height:auto;grid-template-rows:auto auto auto}
 .xcard.ghc[hidden]{display:none}
@@ -66,7 +66,7 @@
 .ghsteps{margin:0;padding-left:18px;display:grid;gap:10px}
 .ghsteps a{color:var(--chrome-text);font-weight:580}
 .ghsteps label{display:block;margin-bottom:var(--space-3)}
-.ghsteps input{width:100%;box-sizing:border-box;height:var(--control-md);border:1px solid var(--chrome-border);border-radius:var(--radius-lg);padding:0 10px;font:12px var(--chrome-mono);color:var(--chrome-text)}
+.ghsteps input{width:100%;box-sizing:border-box;height:var(--control-md);border:1px solid var(--chrome-border);border-radius:var(--radius-lg);padding:0 10px;font:12px var(--chrome-mono);background:var(--chrome-surface);color:var(--chrome-text)}
 .ghsteps input:focus{outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:-1px}
 .ghrem{display:flex;align-items:center;gap:var(--space-4);color:var(--chrome-text)}
 .ghsafe{font-size:var(--text-base);color:var(--chrome-text-subdued)}

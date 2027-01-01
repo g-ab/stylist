@@ -4,6 +4,10 @@
 /* Stylist's own interface: Inter for everyone (the free font closest to San Francisco; its optical sizes on, and weights a step lighter, since Inter is a touch heavier), neutral greys, Phosphor Regular icons */
 svg.ph{fill:currentColor!important;stroke:none!important} /* Phosphor Regular (fill paths); the Corners icon draws its own stroke */
 html,body{height:100%;margin:0}
+/* dark mode: native controls (checkboxes, number fields, scrollbars) go dark too; what is white and raised in light (the
+   selected tab, slider knobs) is a lighter grey, since the dark surface is darker than the tray it sits on */
+:root{--raised:var(--chrome-surface);--knob:var(--chrome-surface);--knob-edge:rgba(0,0,0,.06)}
+:root[data-theme="dark"]{color-scheme:dark;--raised:var(--chrome-gray-6);--knob:var(--chrome-text);--knob-edge:var(--chrome-background)}
 body{font:var(--text-base)/1.45 var(--chrome-sans);letter-spacing:var(--chrome-tracking);-webkit-font-smoothing:antialiased;font-optical-sizing:auto;color:var(--chrome-text);background:var(--chrome-hover);display:grid;grid-template-columns:300px 1fr;overflow:hidden;grid-template-rows:56px minmax(0,1fr)}
 aside{background:var(--chrome-background);display:flex;flex-direction:column;min-height:0}
 .ah{padding:var(--space-6) var(--space-6) var(--space-3) 18px;display:flex;align-items:center;justify-content:space-between}
@@ -42,7 +46,7 @@ aside{background:var(--chrome-background);display:flex;flex-direction:column;min
 .frow.drop .fbtn{border-color:var(--chrome-accent-border);border-style:dashed;background:var(--chrome-background)}
 .fpop{position:fixed;z-index:30;width:300px;height:420px;display:grid;grid-template-rows:auto 1fr auto;background:var(--chrome-surface);border:1px solid var(--chrome-gray-5);border-radius:var(--radius-menu);box-shadow:var(--chrome-shadow-overlay);overflow:hidden}
 .fpop[hidden]{display:none}
-.fpop input{margin:var(--space-4);padding:7px 9px;border:1px solid var(--chrome-gray-5);border-radius:var(--radius-md);font:inherit;outline:none}
+.fpop input{margin:var(--space-4);background:var(--chrome-surface);color:var(--chrome-text);padding:7px 9px;border:1px solid var(--chrome-gray-5);border-radius:var(--radius-md);font:inherit;outline:none}
 .fpop input:focus{border-color:var(--chrome-accent-border)}
 .flist{overflow:auto;padding:0 var(--space-3) var(--space-3);min-height:0}
 .flist h4{margin:var(--space-4) var(--space-3) var(--space-2);font:580 11.5px var(--chrome-sans);color:var(--chrome-gray-9)}
@@ -55,7 +59,7 @@ aside{background:var(--chrome-background);display:flex;flex-direction:column;min
 .fup svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4}
 .segs{display:flex;gap:var(--space-1);padding:var(--space-1);background:var(--chrome-hover);border-radius:var(--radius-lg)}
 .segs button{flex:1;padding:var(--space-3) var(--space-2);border:0;border-radius:var(--radius-md);background:none;font:inherit;color:var(--chrome-text-subdued);cursor:pointer}
-.segs button[aria-pressed="true"]{background:var(--chrome-surface);color:var(--chrome-text);box-shadow:var(--chrome-shadow-raised)}
+.segs button[aria-pressed="true"]{background:var(--raised);color:var(--chrome-text);box-shadow:var(--chrome-shadow-raised)}
 input[type=range]{width:100%;margin:0;accent-color:var(--chrome-accent-border)}
 .hue{height:10px;border-radius:var(--radius-md);margin-bottom:var(--space-3);background:linear-gradient(90deg,oklch(.6 .17 0),oklch(.6 .17 60),oklch(.6 .17 120),oklch(.6 .17 180),oklch(.6 .17 240),oklch(.6 .17 300),oklch(.6 .17 360))}
 .warm{height:10px;border-radius:var(--radius-md);margin-bottom:var(--space-3);background:linear-gradient(90deg,oklch(.9 .03 250),oklch(.9 0 0),oklch(.9 .03 75))}
@@ -84,6 +88,7 @@ input[type=range]{width:100%;margin:0;accent-color:var(--chrome-accent-border)}
 .dspec>div{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--chrome-gray-3)}
 .dspec .vis{display:grid;place-items:center;height:30px}
 .dspec .vis i{display:block;background:var(--chrome-gray-4);border:1px solid var(--chrome-border);border-radius:var(--radius-sm)}
+.dspec .vis i.u{height:8px;border:0;border-radius:2px;background:var(--chrome-text)}
 .dspec .vis .in{display:flex;background:var(--chrome-gray-4);border:1px dashed var(--chrome-gray-8);border-radius:var(--radius-md)}
 .dspec .vis .in i{width:14px;height:10px;background:var(--chrome-surface);border-color:var(--chrome-border)}
 .dspec .vis .gp{display:flex}
@@ -226,22 +231,20 @@ main{overflow:auto;min-width:0;background:var(--mainbg,var(--chrome-surface));tr
 .mh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-6);padding:10px 20px;background:var(--mainbg,var(--chrome-surface))}
 .mh .t{font-weight:480}
 
-main.dk .mh .segs{background:rgba(255,255,255,.08)}
-main.dk .mh .segs button{color:rgba(255,255,255,.7)}
-main.dk .mh .segs button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:var(--chrome-on-accent);box-shadow:none}
-.bgpick{display:flex;align-items:center;gap:var(--space-4);margin-right:var(--space-3);font-size:12px;color:var(--chrome-gray-10)}
-.bgpick button,.bgpick label{width:22px;height:22px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);position:relative;overflow:hidden;display:block}
-.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 0 0 2px var(--mainbg,var(--chrome-surface)),0 0 0 3.5px var(--chrome-accent-border)}
-main.dk .bgpick{color:rgba(255,255,255,.7)}
-main.dk .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 2px var(--mainbg),0 0 0 3.5px var(--chrome-surface)}
+/* the views' top row sits on the preview background, which the user picks: its ink follows that background (.dk when it's
+   dark), not the interface's mode */
+main{--ink:0 0 0;--lift:rgb(255 255 255 / .85)}
+main.dk{--ink:255 255 255;--lift:rgb(255 255 255 / .18)}
+.bgpick{display:flex;align-items:center;gap:var(--space-4);margin-right:var(--space-3);font-size:12px;color:rgb(var(--ink) / .65)}
+.bgpick button,.bgpick label{width:22px;height:22px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgb(var(--ink) / .2);position:relative;overflow:hidden;display:block}
 .bgpick label{background:conic-gradient(#e66,#ec6,#6c6,#6ce,#66e,#e6e,#e66)}
 .bgpick label.set{background:var(--bgc)}
 .bgpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .mh .note{color:var(--chrome-gray-10);font-size:12px}
 .mh .sp{flex:1}
-.mh .segs{width:180px;background:rgba(0,0,0,.06)}
-.mh .segs button{color:rgba(0,0,0,.6)}
-.mh .segs button[aria-pressed="true"]{background:rgba(255,255,255,.85);color:var(--chrome-text);box-shadow:var(--chrome-shadow-raised)}
+.mh .segs{width:180px;background:rgb(var(--ink) / .06)}
+.mh .segs button{color:rgb(var(--ink) / .65)}
+.mh .segs button[aria-pressed="true"]{background:var(--lift);color:rgb(var(--ink) / .9);box-shadow:var(--chrome-shadow-raised)}
 .frames{padding:20px;display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .frame{display:grid;gap:var(--space-3);min-width:0}
 .frame.wide{grid-column:1/-1}
@@ -274,7 +277,7 @@ main.dk .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,25
 .applist .ainfo{display:grid;gap:3px;padding:var(--space-4) 10px var(--space-3);font-size:12.5px;color:var(--chrome-text-subdued)}
 .applist .ainfo .ai-n{font-size:14px;font-weight:580;color:var(--chrome-text)}
 .applist .ainfo code{font:11.5px var(--chrome-mono)}
-.applist .ai-ren{display:grid;gap:var(--space-2)}.applist .ai-ren input{height:var(--control-lg);padding:0 9px;border:1px solid var(--chrome-accent-border);border-radius:var(--radius-lg);font:inherit;font-size:13.5px;color:var(--chrome-text)}
+.applist .ai-ren{display:grid;gap:var(--space-2)}.applist .ai-ren input{height:var(--control-lg);padding:0 9px;border:1px solid var(--chrome-accent-border);border-radius:var(--radius-lg);font:inherit;font-size:13.5px;background:var(--chrome-surface);color:var(--chrome-text)}
 .applist .lh{padding:var(--space-3) 10px var(--space-2);font:580 12px var(--chrome-sans);color:var(--chrome-gray-10)}
 .applist .dest button{display:grid;gap:1px;padding:7px 10px 7px 30px;position:relative}
 .applist .dest button b{font-weight:480}.applist .dest button small{color:var(--chrome-gray-10);font-size:11.5px}
@@ -339,7 +342,7 @@ body.noapp .tb-what{display:inline}
 .ptabs button{flex:0 0 auto;width:27px;height:27px;border-radius:var(--radius-lg)}
 .ptabs{justify-content:space-between}
 .ptabs button:hover{background:var(--chrome-hover)}
-.ptabs button[aria-selected="true"]{background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised),0 0 0 1px rgba(0,0,0,.04)}
+.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--chrome-shadow-raised),0 0 0 1px rgba(0,0,0,.04)}
 .ptabs svg{width:17px;height:17px}
 /* view tabs: as tall as the buttons */
 .mh .segs.views{padding:var(--space-1);border-radius:var(--radius-lg)}
@@ -372,7 +375,8 @@ aside input[type=range].blk::-moz-range-track{background:var(--trk);box-shadow:i
 .modebtn svg{width:16px;height:16px}
 .modebtn .i-moon,.modebtn.dark .i-sun{display:none}
 .modebtn.dark .i-moon{display:block}
-main.dk .modebtn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:var(--chrome-on-accent)}
+.mh .modebtn{background:var(--lift);border-color:rgb(var(--ink) / .14);color:rgb(var(--ink) / .9)}
+.mh .modebtn:hover{background:rgb(var(--ink) / .1)}
 /* top bar: same background as the panel; the app button sits next to Stylist's name */
 .topbar{display:flex;align-items:center;gap:0;background:var(--chrome-background)}
 .tb-l{flex:none}
@@ -390,8 +394,8 @@ main.dk .modebtn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.
 aside input[type=range]{-webkit-appearance:none;appearance:none;height:18px;background:none;cursor:pointer}
 aside input[type=range]::-webkit-slider-runnable-track{height:4px;border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
 aside input[type=range]::-moz-range-track{height:4px;border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
-aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border:0;border-radius:50%;background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised),0 0 0 1px rgba(0,0,0,.06)}
-aside input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised),0 0 0 1px rgba(0,0,0,.06)}
+aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
+aside input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
 aside input[type=range]:focus-visible{outline:none}
 aside input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 4px var(--chrome-focus)}
 aside input[type=range]:disabled{cursor:not-allowed;opacity:.5}
@@ -428,8 +432,7 @@ body:not(.noapp) .mh{padding:18px 20px 10px}
 /* preview background swatches: the size of the panel's colour swatches */
 .bgpick{gap:7px}
 .bgpick button,.bgpick label{width:18px;height:18px}
-.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 0 0 2px var(--mainbg,var(--chrome-surface)),0 0 0 3px var(--chrome-accent-border)}
-main.dk .bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 2px var(--mainbg),0 0 0 3px var(--chrome-surface)}
+.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgb(var(--ink) / .2),0 0 0 2px var(--mainbg,var(--chrome-surface)),0 0 0 3px rgb(var(--ink) / .85)}
 
 /* ---------- start screen, in the editor's look: white ground, floating cards, 30px controls ---------- */
 body.noapp{display:block;background:var(--chrome-background)}
