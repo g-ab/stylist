@@ -38,7 +38,8 @@
 
 /* ghost controls: icon tabs, chips, icon buttons, the app button */
 .ptabs button,.chips button,.xhead button,.appbtn{border:0;border-radius:var(--radius-button);background:none;color:var(--chrome-text-subdued);font:inherit;cursor:pointer}
-.ptabs button:hover,.chips button:hover,.xhead button:hover,.appbtn:hover{background:var(--ghost-area-neutral-hovered);color:var(--ghost-copy-neutral-enabled)}
+.ghostbtn,.zoombtn{border:0;border-radius:var(--radius-button);background:none;color:var(--chrome-text);font:inherit;cursor:pointer;height:var(--control-md)}.ghostbtn{display:grid;place-items:center;width:var(--control-md);padding:0}.ghostbtn svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}.zoombtn{padding:0 var(--space-4)}
+.ghostbtn:hover,.zoombtn:hover,.ptabs button:hover,.chips button:hover,.xhead button:hover,.appbtn:hover{background:var(--ghost-area-neutral-hovered);color:var(--ghost-copy-neutral-enabled)}
 .chips button[aria-pressed="true"],.appbtn[aria-expanded="true"]{background:var(--ghost-area-neutral-selected);color:var(--ghost-copy-neutral-enabled)}
 .chips button[aria-pressed="true"]:hover{background:var(--ghost-area-neutral-selected-hover)}
 

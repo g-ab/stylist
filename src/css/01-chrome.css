@@ -308,10 +308,23 @@ aside input[type=range]:disabled{cursor:not-allowed;opacity:var(--opacity-disabl
    No app loaded: the start screen, its actions floating as before. */
 
 body:not(.noapp){display:block}
-body:not(.noapp)>.topbar{position:fixed;top:0;left:0;right:0;height:var(--bar-h);z-index:30;display:flex;align-items:center;gap:var(--space-6);padding:0 var(--space-8) 0 var(--space-8);background:var(--chrome-background);box-sizing:border-box}
-body:not(.noapp)>.topbar .tb-l{display:flex;align-items:center;gap:var(--space-4);min-width:0}
-body:not(.noapp)>aside{position:fixed;left:0;top:var(--bar-h);bottom:0;width:var(--panel-w);z-index:20}
-body:not(.noapp)>main{position:fixed;top:var(--bar-h);left:var(--panel-w);right:0;bottom:0}
+body{--float-h:calc(var(--control-md) + 2*var(--space-3))}
+/* the canvas fills the window; the app card, the panel and the actions float over it */
+body:not(.noapp)>main{position:fixed;inset:0;overflow:hidden;touch-action:none}
+body:not(.noapp)>.topbar{position:fixed;inset:var(--space-6) var(--space-6) auto;height:auto;z-index:30;display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-6);padding:0;background:none;pointer-events:none}
+body:not(.noapp)>.topbar>*{pointer-events:auto;display:flex;align-items:center;gap:var(--space-4);height:var(--float-h);padding:0 var(--space-3);border-radius:var(--radius-xl);background:var(--chrome-background);box-shadow:var(--float)}
+body:not(.noapp)>.topbar>.tb-l{min-width:var(--panel-w);padding-left:var(--space-6)}
+body:not(.noapp)>.topbar>.tb-r{padding-left:var(--space-6)}
+.tb-l #panelBtn{margin-left:auto}
+body:not(.noapp)>aside{position:fixed;left:var(--space-6);top:calc(var(--space-6) + var(--float-h) + var(--space-4));bottom:var(--space-6);width:var(--panel-w);z-index:20;padding-top:var(--space-4);border-radius:var(--radius-xl);box-shadow:var(--float);overflow:hidden}
+body.nopanel>aside{display:none}body.nopanel>.topbar>.tb-l{min-width:0}
+.world{position:absolute;left:0;top:0;display:flex;align-items:flex-start;gap:calc(var(--space-16)*5);transform-origin:0 0;user-select:none}
+.world.moving{will-change:transform}
+.world>.view-pane{width:1040px;flex:none}.world>.view-pane>.frames{padding:var(--space-8) 0 0}
+.world .vh2,.world #vComp>.vh2{padding:0;transform:scale(calc(1/var(--z,1)));transform-origin:0 100%;white-space:nowrap}
+.cv-pan main{cursor:grab}.cv-pan .world{pointer-events:none}.cv-drag main,.cv-drag main *{cursor:grabbing}
+.zoombtn{display:flex;align-items:center;gap:var(--space-2);min-width:calc(var(--space-12)*2 + var(--space-8));justify-content:center}.zoombtn .chev{width:var(--chrome-icon-xs);height:var(--chrome-icon-xs)}
+.zoomdd .amlist kbd{margin-left:auto;font:inherit;color:var(--chrome-text-subdued)}
 .tb-r{margin-left:auto;gap:var(--space-3)}
 /* a narrow window: the view tabs scroll sideways, Background and the mode button stay on the row */
 /* the app menu */

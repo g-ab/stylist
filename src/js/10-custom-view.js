@@ -27,13 +27,13 @@ const FIT_RO={};
 function compInk(h){const r=h.getBoundingClientRect();let l=0,t=0,R=0,B=0;
   for(const x of h.shadowRoot?h.shadowRoot.querySelectorAll('*'):[]){if(x.tagName==='STYLE')continue;const q=x.getBoundingClientRect();if(!q.width&&!q.height)continue;
     l=Math.max(l,r.left-q.left);R=Math.max(R,q.right-r.right);t=Math.max(t,r.top-q.top);B=Math.max(B,q.bottom-r.bottom)}
-  return [t,R,B,l].map(Math.ceil)}
+  return [t,R,B,l].map(v=>Math.ceil(v/CV.k-.01))}  // measured on the zoomed canvas
 function fitComps(grid,key){if(!grid)return;let runs=0,since=0;
   const run=()=>{if(!grid.isConnected||!grid.clientWidth)return;
     const W=grid.clientWidth,gap=parseFloat(getComputedStyle(grid).columnGap)||0,cols=Math.max(1,Math.floor((W+gap)/(280+gap))),col=(W-(cols-1)*gap)/cols;
     const its=[...grid.children].map(it=>{const h=it.querySelector('[data-ci]');if(!h)return null;const o=[h.style.width,h.style.maxWidth];
       h.classList.remove('comp-scroll');h.style.padding='';h.style.maxWidth='none';
-      h.style.width='min-content';const mn=Math.ceil(h.getBoundingClientRect().width);h.style.width='max-content';const mx=Math.ceil(h.getBoundingClientRect().width);
+      h.style.width='min-content';const mn=Math.ceil(h.getBoundingClientRect().width/CV.k-.01);h.style.width='max-content';const mx=Math.ceil(h.getBoundingClientRect().width/CV.k-.01);
       [h.style.width,h.style.maxWidth]=o;
       if(mn<=col){it.style.flex=`0 0 ${col}px`;it.style.minWidth=''}else{it.style.flex=`1 1 ${Math.min(Math.max(mn,mx),W)}px`;it.style.minWidth=`min(${mn}px, 100%)`}
       return [it,h,mn]}).filter(Boolean);

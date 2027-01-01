@@ -1841,7 +1841,8 @@
 
 /* ghost controls: icon tabs, chips, icon buttons, the app button */
 .ptabs button,.chips button,.xhead button,.appbtn{border:0;border-radius:var(--radius-button);background:none;color:var(--chrome-text-subdued);font:inherit;cursor:pointer}
-.ptabs button:hover,.chips button:hover,.xhead button:hover,.appbtn:hover{background:var(--ghost-area-neutral-hovered);color:var(--ghost-copy-neutral-enabled)}
+.ghostbtn,.zoombtn{border:0;border-radius:var(--radius-button);background:none;color:var(--chrome-text);font:inherit;cursor:pointer;height:var(--control-md)}.ghostbtn{display:grid;place-items:center;width:var(--control-md);padding:0}.ghostbtn svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}.zoombtn{padding:0 var(--space-4)}
+.ghostbtn:hover,.zoombtn:hover,.ptabs button:hover,.chips button:hover,.xhead button:hover,.appbtn:hover{background:var(--ghost-area-neutral-hovered);color:var(--ghost-copy-neutral-enabled)}
 .chips button[aria-pressed="true"],.appbtn[aria-expanded="true"]{background:var(--ghost-area-neutral-selected);color:var(--ghost-copy-neutral-enabled)}
 .chips button[aria-pressed="true"]:hover{background:var(--ghost-area-neutral-selected-hover)}
 
@@ -2172,10 +2173,23 @@ aside input[type=range]:disabled{cursor:not-allowed;opacity:var(--opacity-disabl
    No app loaded: the start screen, its actions floating as before. */
 
 body:not(.noapp){display:block}
-body:not(.noapp)>.topbar{position:fixed;top:0;left:0;right:0;height:var(--bar-h);z-index:30;display:flex;align-items:center;gap:var(--space-6);padding:0 var(--space-8) 0 var(--space-8);background:var(--chrome-background);box-sizing:border-box}
-body:not(.noapp)>.topbar .tb-l{display:flex;align-items:center;gap:var(--space-4);min-width:0}
-body:not(.noapp)>aside{position:fixed;left:0;top:var(--bar-h);bottom:0;width:var(--panel-w);z-index:20}
-body:not(.noapp)>main{position:fixed;top:var(--bar-h);left:var(--panel-w);right:0;bottom:0}
+body{--float-h:calc(var(--control-md) + 2*var(--space-3))}
+/* the canvas fills the window; the app card, the panel and the actions float over it */
+body:not(.noapp)>main{position:fixed;inset:0;overflow:hidden;touch-action:none}
+body:not(.noapp)>.topbar{position:fixed;inset:var(--space-6) var(--space-6) auto;height:auto;z-index:30;display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-6);padding:0;background:none;pointer-events:none}
+body:not(.noapp)>.topbar>*{pointer-events:auto;display:flex;align-items:center;gap:var(--space-4);height:var(--float-h);padding:0 var(--space-3);border-radius:var(--radius-xl);background:var(--chrome-background);box-shadow:var(--float)}
+body:not(.noapp)>.topbar>.tb-l{min-width:var(--panel-w);padding-left:var(--space-6)}
+body:not(.noapp)>.topbar>.tb-r{padding-left:var(--space-6)}
+.tb-l #panelBtn{margin-left:auto}
+body:not(.noapp)>aside{position:fixed;left:var(--space-6);top:calc(var(--space-6) + var(--float-h) + var(--space-4));bottom:var(--space-6);width:var(--panel-w);z-index:20;padding-top:var(--space-4);border-radius:var(--radius-xl);box-shadow:var(--float);overflow:hidden}
+body.nopanel>aside{display:none}body.nopanel>.topbar>.tb-l{min-width:0}
+.world{position:absolute;left:0;top:0;display:flex;align-items:flex-start;gap:calc(var(--space-16)*5);transform-origin:0 0;user-select:none}
+.world.moving{will-change:transform}
+.world>.view-pane{width:1040px;flex:none}.world>.view-pane>.frames{padding:var(--space-8) 0 0}
+.world .vh2,.world #vComp>.vh2{padding:0;transform:scale(calc(1/var(--z,1)));transform-origin:0 100%;white-space:nowrap}
+.cv-pan main{cursor:grab}.cv-pan .world{pointer-events:none}.cv-drag main,.cv-drag main *{cursor:grabbing}
+.zoombtn{display:flex;align-items:center;gap:var(--space-2);min-width:calc(var(--space-12)*2 + var(--space-8));justify-content:center}.zoombtn .chev{width:var(--chrome-icon-xs);height:var(--chrome-icon-xs)}
+.zoomdd .amlist kbd{margin-left:auto;font:inherit;color:var(--chrome-text-subdued)}
 .tb-r{margin-left:auto;gap:var(--space-3)}
 /* a narrow window: the view tabs scroll sideways, Background and the mode button stay on the row */
 /* the app menu */
@@ -2937,7 +2951,8 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <button role="menuitem" id="mClose"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/></svg>Close app…</button>
     </div>
   </div>
-    <p class="brchip" id="appBranch" hidden><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></svg><code id="appBranchNm"></code><span class="br-st" id="appBranchSt">Not merged</span><a id="appBranchPr" target="_blank" rel="noopener" hidden></a></p></div>
+    <p class="brchip" id="appBranch" hidden><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></svg><code id="appBranchNm"></code><span class="br-st" id="appBranchSt">Not merged</span><a id="appBranchPr" target="_blank" rel="noopener" hidden></a></p>  <button class="ghostbtn" id="panelBtn" type="button" aria-pressed="true" aria-label="Hide the panel (⌘\)" title="Hide the panel (⌘\)"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,56H80V200H40ZM216,200H96V56H216V200Z"/></svg></button>
+  </div>
   <div class="tb-r"><a class="tb-what" href="https://github.com/g-ab/stylist#readme" target="_blank" rel="noopener">What is Stylist?</a><button class="modebtn tb-mode" id="stMode" type="button" aria-label="Switch to dark" title="Switch to dark"><svg class="ph i-sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg><svg class="ph i-moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg></button>
     <div class="canv">
     <div class="bgpick" id="bgpick" role="group" aria-label="Preview background"><span>Background</span>
@@ -2946,6 +2961,8 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
     </div>
     <button class="modebtn" id="mode" type="button" aria-label="Switch to dark" title="Switch to dark"><svg class="ph i-sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg><svg class="ph i-moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg></button>
   </div>
+    <div class="amenu zoomdd"><button class="zoombtn" id="zoomBtn" type="button" aria-haspopup="menu" aria-expanded="false" title="Zoom"><span id="zoomPct">100%</span><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button>
+      <div class="amlist" id="zoomList" hidden role="menu"><button role="menuitem" data-z="in">Zoom in<kbd>⌘ +</kbd></button><button role="menuitem" data-z="out">Zoom out<kbd>⌘ −</kbd></button><button role="menuitem" data-z="100">Zoom to 100%<kbd>⌘ 0</kbd></button><button role="menuitem" data-z="fit">Fit everything<kbd>⇧ 1</kbd></button><hr><button role="menuitem" data-go="vComp">Components</button><button role="menuitem" data-go="vTok">Tokens</button><button role="menuitem" data-go="vMot">Motion</button><button role="menuitem" data-go="vCus">Custom</button></div></div>
     <div class="amenu split"><button class="btn pri" id="copy">Send to agent</button><button class="btn pri" id="amBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Export tokens or package" title="Export"><svg class="ph chev" viewBox="0 0 256 256" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button>
       <div class="amlist" id="amList" hidden role="menu">
         <button role="menuitem" id="export"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z"/></svg>Export tokens…</button>
@@ -3096,6 +3113,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
   <div class="pfoot"><span class="ver" id="ver" title="Stylist’s version: written into every app’s files"></span></div>
 </aside>
 <main>
+  <div class="world" id="world">
   <div class="view-pane" id="vComp"><h2 class="vh2">Components</h2>
   <div class="frames"><div class="frame wide">
   <div class="pv gal">
@@ -3235,6 +3253,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
   <div class="view-pane" id="vMot"><h2 class="vh2">Motion</h2><div class="frames"><div class="frame wide"><div class="mot" id="motBody"></div></div></div></div>
   <div class="view-pane" id="vCus"><h2 class="vh2">Custom</h2><div class="frames"><div class="frame wide"><div class="own cus" id="cusBody"></div></div></div><input type="file" id="appFiles" multiple accept=".json,.css,.svg" hidden></div>
   <div class="view-pane" id="vBrand" hidden><div class="frames"><div class="frame wide"><div class="own brv" id="brBody"></div></div></div></div>
+  </div>
 </main>
 <div class="fpop" id="fpop" hidden role="dialog" aria-label="Choose a font"><input id="fq" placeholder="Search Google Fonts" autocomplete="off" spellcheck="false"><div class="flist" id="flist" role="listbox"></div><label class="fup"><svg viewBox="0 0 16 16"><path d="M8 11V2.5M4.5 6L8 2.5 11.5 6M2.5 11v2.5h11V11"/></svg>Upload a font file (.woff2, .ttf, .otf)<input type="file" id="ffile" accept=".woff2,.woff,.ttf,.otf" hidden></label></div>
 <div class="xmod" id="xmod" hidden role="dialog" aria-modal="true" aria-labelledby="xTitle">
@@ -3870,24 +3889,78 @@ try{const m=localStorage.getItem(MODE_KEY);if(m==='dark'||m==='light')mode=m}cat
 const renderMode=()=>{const d=mode==='dark',l=d?'Switch to light':'Switch to dark';
   for(const b of [$('mode'),$('stMode')]){b.classList.toggle('dark',d);b.setAttribute('aria-label',l);b.title=l}};
 $('mode').onclick=$('stMode').onclick=()=>{mode=mode==='dark'?'light':'dark';try{localStorage.setItem(MODE_KEY,mode)}catch(e){}renderMode();apply()};renderMode();
+// ---- the canvas: Theme and Brand are laid out on a ground you move through, like a design file. Nothing is edited on it. ----
+// Space and drag (or the middle button, or the empty ground) moves it; two fingers or the wheel scroll it; pinch, or ⌘ with
+// the wheel, zooms at the pointer. Each of the two keeps its own place.
+const CV={x:0,y:0,k:1,at:'theme',kept:{},kb:false,key:false,drag:null,t:0,a:0},CV_MIN=.1,CV_MAX=4;
+const cvMain=()=>document.querySelector('main'),cvPanes=()=>[...$('world').children].filter(p=>p.classList.contains('view-pane')&&!p.hidden);
+function cvPaint(){const w=$('world');w.style.transform=`translate(${CV.x}px,${CV.y}px) scale(${CV.k})`;w.style.setProperty('--z',Math.min(1,CV.k));$('zoomPct').textContent=Math.round(CV.k*100)+'%';
+  w.classList.add('moving');clearTimeout(CV.t);CV.t=setTimeout(()=>{w.classList.remove('moving');cvSeen()},140)}
+// parts that came into view draw what they missed (waits() in 05-views-and-tokens.js)
+function cvSeen(){for(const id of [...vStale])if(!waits(id))V_DRAW[id]()}
+// never lose the page: a strip of it always stays on screen
+function cvMove(x,y){const m=cvMain().getBoundingClientRect(),w=$('world'),W=w.offsetWidth*CV.k,H=w.offsetHeight*CV.k,s=120;
+  CV.x=Math.min(m.width-s,Math.max(s-W,x));CV.y=Math.min(m.height-s,Math.max(s-H,y));cvPaint()}
+function cvZoom(k,px,py){const m=cvMain().getBoundingClientRect();if(px==null){const r=cvRoom();px=r.x+r.w/2;py=r.y+r.h/2}else{px-=m.left;py-=m.top}
+  k=Math.max(CV_MIN,Math.min(CV_MAX,k));const f=k/CV.k;CV.k=k;cvMove(px-(px-CV.x)*f,py-(py-CV.y)*f)}
+// the part of the canvas no floating panel covers
+function cvRoom(){const m=cvMain().getBoundingClientRect(),a=document.querySelector('aside').getBoundingClientRect(),l=a.width?a.right-m.left:0,t=document.querySelector('.topbar .tb-r').getBoundingClientRect().bottom-m.top,g=24;
+  return {x:l+g,y:t+g,w:Math.max(200,m.width-l-2*g),h:Math.max(200,m.height-t-2*g)}}
+function cvGlide(x,y,k){cancelAnimationFrame(CV.a);const s={x:CV.x,y:CV.y,k:CV.k},t0=performance.now(),d=matchMedia('(prefers-reduced-motion:reduce)').matches?0:260;
+  const step=t=>{const p=d?Math.min(1,(t-t0)/d):1,e=1-(1-p)**3;CV.x=s.x+(x-s.x)*e;CV.y=s.y+(y-s.y)*e;CV.k=s.k+(k-s.k)*e;cvPaint();if(p<1)CV.a=requestAnimationFrame(step)};d?CV.a=requestAnimationFrame(step):step(t0)}
+// a part at the top of the free room, at 100% (smaller only when it doesn't fit across)
+function cvGo(id,glide){const p=$(id),r=cvRoom(),k=Math.max(.5,Math.min(1,r.w/p.offsetWidth)),x=r.x-p.offsetLeft*k,y=r.y-p.offsetTop*k;
+  if(glide)cvGlide(x,y,k);else{cancelAnimationFrame(CV.a);CV.k=k;CV.x=x;CV.y=y;cvPaint()}}
+function cvFit(){const r=cvRoom(),w=$('world'),k=Math.max(CV_MIN,Math.min(1,r.w/w.offsetWidth,r.h/w.offsetHeight));cvGlide(r.x+(r.w-w.offsetWidth*k)/2,r.y,k)}
+// Theme and Brand each come back where you left them; pressing the one you're in goes to its start
+function cvSwitch(at){const same=CV.at===at,k=CV.kept[at];if(!same)CV.kept[CV.at]={x:CV.x,y:CV.y,k:CV.k};CV.at=at;
+  if(!same&&k){cancelAnimationFrame(CV.a);Object.assign(CV,k);cvPaint()}else cvGo(at==='brand'?'vBrand':'vComp',same&&CV.ready);CV.ready=true}
+{const m=cvMain(),body=document.body,typing=e=>{const t=e.composedPath()[0];return t&&t.closest&&t.closest('textarea,[contenteditable],input:not([type=number],[type=range],[type=checkbox],[type=radio],[type=color],[type=file])')};
+  const off=()=>body.classList.contains('noapp')||body.classList.contains('reviewing')||!!document.querySelector('.xmod:not([hidden])');
+  const grab=()=>{body.classList.toggle('cv-pan',CV.key);body.classList.toggle('cv-drag',!!CV.drag)};
+  m.addEventListener('wheel',e=>{if(off())return;e.preventDefault();cancelAnimationFrame(CV.a);const u=e.deltaMode===1?16:e.deltaMode===2?400:1;let dx=e.deltaX*u,dy=e.deltaY*u;
+    if(e.ctrlKey||e.metaKey){cvZoom(CV.k*Math.exp(-Math.max(-60,Math.min(60,dy))*(e.ctrlKey?.01:.005)),e.clientX,e.clientY);return}
+    if(e.shiftKey&&!dx){dx=dy;dy=0}cvMove(CV.x-dx,CV.y-dy)},{passive:false});
+  // Safari's pinch
+  let g0=1;m.addEventListener('gesturestart',e=>{e.preventDefault();g0=CV.k});m.addEventListener('gesturechange',e=>{e.preventDefault();cvZoom(g0*e.scale,e.clientX,e.clientY)});
+  const live='button,a,input,select,textarea,label,summary,[role=button],[data-copy],[data-name],[data-ci],.m-list,.k-menu';
+  m.addEventListener('pointerdown',e=>{if(off())return;const mid=e.button===1,ground=e.button===0&&!e.target.closest(live);if(!(mid||ground||(CV.key&&e.button===0)))return;if(mid||CV.key)e.preventDefault();
+    cancelAnimationFrame(CV.a);CV.drag={id:e.pointerId,x:e.clientX-CV.x,y:e.clientY-CV.y};m.setPointerCapture(e.pointerId);grab()});
+  m.addEventListener('pointermove',e=>{if(CV.drag&&CV.drag.id===e.pointerId)cvMove(e.clientX-CV.drag.x,e.clientY-CV.drag.y)});
+  for(const t of ['pointerup','pointercancel'])m.addEventListener(t,()=>{CV.drag=null;grab()});
+  // tabbing to something out of sight makes the browser scroll: turned into a move, so it comes into view
+  m.addEventListener('scroll',()=>{if(m.scrollLeft||m.scrollTop){const x=m.scrollLeft,y=m.scrollTop;m.scrollLeft=m.scrollTop=0;cvMove(CV.x-x,CV.y-y)}});
+  addEventListener('pointerdown',()=>CV.kb=false,true);
+  addEventListener('keydown',e=>{if(e.key==='Tab')CV.kb=true;if(off())return;const cmd=e.metaKey||e.ctrlKey;
+    if(e.code==='Space'&&!cmd&&!typing(e)&&!(CV.kb&&document.activeElement!==document.body)){e.preventDefault();if(!CV.key){CV.key=true;grab()}return}  // reached with Tab: Space presses it
+    if(cmd&&(e.key==='='||e.key==='+')){e.preventDefault();cvZoom(CV.k*1.25)}else if(cmd&&e.key==='-'){e.preventDefault();cvZoom(CV.k/1.25)}
+    else if(cmd&&e.key==='0'){e.preventDefault();cvZoom(1)}else if(cmd&&e.key==='\\'){e.preventDefault();$('panelBtn').click()}
+    else if(e.shiftKey&&e.code==='Digit1'&&!cmd&&!typing(e)){e.preventDefault();cvFit()}},true);
+  addEventListener('keyup',e=>{if(e.code==='Space'&&CV.key){e.preventDefault();CV.key=false;grab()}},true);
+  addEventListener('blur',()=>{CV.key=false;CV.drag=null;grab()});
+  $('panelBtn').onclick=()=>{const h=body.classList.toggle('nopanel');$('panelBtn').setAttribute('aria-pressed',String(!h));$('panelBtn').title=$('panelBtn').ariaLabel=(h?'Show':'Hide')+' the panel (⌘\\)'};
+  const zl=$('zoomList'),zb=$('zoomBtn'),close=()=>{zl.hidden=true;zb.setAttribute('aria-expanded','false')};
+  zb.onclick=()=>{const o=zl.hidden;amClose();appClose();zl.hidden=!o;zb.setAttribute('aria-expanded',String(o));zl.querySelectorAll('[data-go],hr').forEach(x=>x.hidden=CV.at==='brand')};
+  zl.onclick=e=>{const b=e.target.closest('button');if(!b)return;close();const z=b.dataset.z;if(b.dataset.go)cvGo(b.dataset.go,true);else if(z==='in')cvZoom(CV.k*1.25);else if(z==='out')cvZoom(CV.k/1.25);else if(z==='100')cvZoom(1);else cvFit()};
+  document.addEventListener('mousedown',e=>{if(!e.target.closest('.zoomdd'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
 // ---- views ----
 // Theme shows its four parts under each other; Brand has the canvas to itself. A part's name (comp, tok, cus, mot) opens Theme there.
 const V_PART={comp:'vComp',tok:'vTok',cus:'vCus',mot:'vMot'};
 function showView(v){const brand=v==='brand';
   $('sect').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.s==='brand')===brand));
   Object.values(V_PART).forEach(id=>$(id).hidden=brand);$('vBrand').hidden=!brand;showTab(PTAB);
-  vAll=true;renderTokens();renderCustom();renderMotion();vAll=false;vStale.clear();renderBrand();goPart(v);requestAnimationFrame(()=>placeInds(true))}
+  vAll=true;renderTokens();renderCustom();renderMotion();vAll=false;vStale.clear();renderBrand();cvSwitch(brand?'brand':'theme');if(V_PART[v]&&v!=='comp')goPart(v);requestAnimationFrame(()=>placeInds(true))}
 // a part out of sight waits: a change redraws only what you see, the rest follows when you scroll near it
-const V_DRAW={vTok:()=>renderTokens(),vCus:()=>renderCustom(),vMot:()=>renderMotion()},vStale=new Set();let vAll=false;
+const V_DRAW={vTok:()=>renderTokens(),vCus:()=>renderCustom(),vMot:()=>renderMotion()},vStale=new Set();vLast={};let vAll=false,vT=0;
 function waits(id){const p=$(id);if(p.hidden)return true;if(vAll)return false;
-  const r=p.getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.bottom>m.top-300&&r.top<m.bottom+300){vStale.delete(id);return false}vStale.add(id);return true}
-document.querySelector('main').addEventListener('scroll',()=>{for(const id of [...vStale])if(!waits(id))V_DRAW[id]()},{passive:true});
-function goPart(v){const m=document.querySelector('main'),p=V_PART[v]&&v!=='comp'?$(V_PART[v]):null;
-  m.scrollTo({top:p?p.offsetTop:0})}
+  const r=p.getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.bottom>m.top-300&&r.top<m.bottom+300&&r.right>m.left-300&&r.left<m.right+300){
+    if(CV.k<.6&&performance.now()-(vLast[id]||0)<150){vStale.add(id);clearTimeout(vT);vT=setTimeout(cvSeen,160);return true}  // zoomed out, everything shows: redraw once a drag pauses
+    vLast[id]=performance.now();vStale.delete(id);return false}vStale.add(id);return true}
+const goPart=(v,glide)=>cvGo(V_PART[v]||'vBrand',glide);
 $('sect').onclick=e=>{const b=e.target.closest('button');if(b)showView(b.dataset.s)};
 // the motion controls sit in the Style panel: using one brings its examples into view
 document.querySelector('.ctl').addEventListener('focusin',e=>{const g=e.target.closest('[data-go]');if(!g||e.target.closest('.hlp'))return;
-  const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200)goPart(g.dataset.go)});
+  const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200||r.left>m.right-200||r.right<m.left+400)goPart(g.dataset.go,true)});
 // gallery: tabs and segmented controls respond to clicks
 function slideInd(c,instant){const ind=c.querySelector(':scope>.seg-ind,:scope>.tab-ind'),b=c.querySelector(':scope>[aria-pressed="true"],:scope>[aria-selected="true"]');if(!ind)return;
   if(!b||!b.offsetWidth){ind.style.opacity=0;return}if(instant){ind.style.transition='none'}ind.style.opacity=1;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`;if(instant){ind.offsetWidth;ind.style.transition=''}}
@@ -4380,13 +4453,13 @@ const FIT_RO={};
 function compInk(h){const r=h.getBoundingClientRect();let l=0,t=0,R=0,B=0;
   for(const x of h.shadowRoot?h.shadowRoot.querySelectorAll('*'):[]){if(x.tagName==='STYLE')continue;const q=x.getBoundingClientRect();if(!q.width&&!q.height)continue;
     l=Math.max(l,r.left-q.left);R=Math.max(R,q.right-r.right);t=Math.max(t,r.top-q.top);B=Math.max(B,q.bottom-r.bottom)}
-  return [t,R,B,l].map(Math.ceil)}
+  return [t,R,B,l].map(v=>Math.ceil(v/CV.k-.01))}  // measured on the zoomed canvas
 function fitComps(grid,key){if(!grid)return;let runs=0,since=0;
   const run=()=>{if(!grid.isConnected||!grid.clientWidth)return;
     const W=grid.clientWidth,gap=parseFloat(getComputedStyle(grid).columnGap)||0,cols=Math.max(1,Math.floor((W+gap)/(280+gap))),col=(W-(cols-1)*gap)/cols;
     const its=[...grid.children].map(it=>{const h=it.querySelector('[data-ci]');if(!h)return null;const o=[h.style.width,h.style.maxWidth];
       h.classList.remove('comp-scroll');h.style.padding='';h.style.maxWidth='none';
-      h.style.width='min-content';const mn=Math.ceil(h.getBoundingClientRect().width);h.style.width='max-content';const mx=Math.ceil(h.getBoundingClientRect().width);
+      h.style.width='min-content';const mn=Math.ceil(h.getBoundingClientRect().width/CV.k-.01);h.style.width='max-content';const mx=Math.ceil(h.getBoundingClientRect().width/CV.k-.01);
       [h.style.width,h.style.maxWidth]=o;
       if(mn<=col){it.style.flex=`0 0 ${col}px`;it.style.minWidth=''}else{it.style.flex=`1 1 ${Math.min(Math.max(mn,mx),W)}px`;it.style.minWidth=`min(${mn}px, 100%)`}
       return [it,h,mn]}).filter(Boolean);
