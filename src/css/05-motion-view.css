@@ -52,7 +52,7 @@
 .mot .m-dlg b{display:block;margin-bottom:calc(2 * var(--u))}.mot .m-dlg p{margin:0 0 calc(6 * var(--u));color:var(--copy-neutral-subdued)}
 .mot .chk{display:inline-flex;align-items:center;gap:var(--space-4);font-size:var(--text-base);color:var(--chrome-text-subdued);cursor:pointer}.mot .chk input{margin:0;accent-color:var(--chrome-accent)}
 @media (max-width:1100px){.mot .m-curves{grid-template-columns:1fr}}
-.toks .t-cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-4) var(--space-2)}
+.toks .t-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:var(--space-4) var(--space-2)}
 .toks .t-cc{display:grid;gap:var(--space-1);min-width:0}
 .toks .t-cc .t-st{margin-bottom:var(--space-2)}
 .toks .t-cc b{font-size:var(--chrome-size-small);font-weight:var(--chrome-medium);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -2028,20 +2028,18 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 /* Send to agent with nothing to send (a loaded app, unchanged): still focusable, so its hover text and a click can say why */
 .btn.pri.idle,.btn.pri.idle:hover{background:var(--chrome-gray-4);border-color:var(--chrome-gray-4);color:var(--chrome-text-subdued);cursor:default}
 main{overflow:auto;min-width:0;background:var(--mainbg,var(--chrome-background));transition:background var(--motion-moderate) var(--ease-moderate)}
-.mh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-6);padding:var(--space-4) var(--space-8);background:var(--mainbg,var(--chrome-background))}
-.mh .t{font-weight:var(--chrome-medium)}
+/* the background and light/dark controls float over the canvas; on their own surface, so they read on any background */
+.mh{position:fixed;top:calc(var(--bar-h) + var(--space-4));right:var(--space-12);z-index:5;display:flex;align-items:center;gap:var(--space-4);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-6);background:var(--overlay-area-neutral-enabled);border:1px solid var(--overlay-border-neutral-enabled);border-radius:var(--radius-xl);box-shadow:var(--chrome-shadow-floating)}
 
 /* the views' top row sits on the preview background, which the user picks: its ink follows that background (.dk when it's
    dark), not the interface's mode */
-main{--ink:0 0 0;--lift:rgb(255 255 255 / .85)}
-main.dk{--ink:255 255 255;--lift:rgb(255 255 255 / .18)}
-.bgpick{display:flex;align-items:center;margin-right:var(--space-3);font-size:var(--chrome-size-caption);color:rgb(var(--ink) / .65)}
-.bgpick button,.bgpick label{border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgb(var(--ink) / .2);position:relative;overflow:hidden;display:block}
+main{--ink:0 0 0}
+main.dk{--ink:255 255 255}
+.bgpick{display:flex;align-items:center;font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued)}
+.bgpick button,.bgpick label{border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px var(--edge);position:relative;overflow:hidden;display:block}
 .bgpick label{background:conic-gradient(#e66,#ec6,#6c6,#6ce,#66e,#e6e,#e66)}
 .bgpick label.set{background:var(--bgc)}
 .bgpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.mh .note{color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption)}
-.mh .sp{flex:1}
 .frames{padding:var(--space-8) var(--space-12) var(--space-12);display:grid;gap:var(--space-8);grid-template-columns:repeat(2,minmax(0,1fr))}
 .frame{display:grid;gap:var(--space-3);min-width:0}
 .frame.wide{grid-column:1/-1}
@@ -2147,8 +2145,8 @@ aside input[type=range].blk::-moz-range-track{background:var(--trk);box-shadow:i
 .modebtn svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
 .modebtn .i-moon,.modebtn.dark .i-sun{display:none}
 .modebtn.dark .i-moon{display:block}
-.mh .modebtn{background:var(--lift);border-color:rgb(var(--ink) / .14);color:rgb(var(--ink) / .9)}
-.mh .modebtn:hover{background:rgb(var(--ink) / .1)}
+.mh .modebtn{border-color:transparent;background:none}
+.mh .modebtn:hover{background:var(--ghost-area-neutral-hovered)}
 /* top bar: same background as the panel; the app button sits next to Stylist's name */
 .topbar{display:flex;align-items:center;gap:0;background:var(--chrome-background)}
 .tb-l{flex:none}
@@ -2173,9 +2171,7 @@ body:not(.noapp)>.topbar .tb-l{display:flex;align-items:center;gap:var(--space-4
 body:not(.noapp)>aside{position:fixed;left:0;top:var(--bar-h);bottom:0;width:var(--panel-w);z-index:20}
 body:not(.noapp)>main{position:fixed;top:var(--bar-h);left:var(--panel-w);right:0;bottom:0}
 .tb-r{margin-left:auto;gap:var(--space-3)}
-body:not(.noapp) .mh{padding:var(--space-8) var(--space-12) var(--space-4)}
 /* a narrow window: the view tabs scroll sideways, Background and the mode button stay on the row */
-.mh .sp{min-width:var(--space-4)}.mh .bgpick,.mh .modebtn{flex:none}
 /* the app menu */
 .appdd{min-width:0}
 .appbtn{height:var(--control-md);max-width:260px;gap:var(--space-4);padding:0 var(--space-4);background:var(--chrome-hover);color:var(--ghost-copy-neutral-enabled)}
@@ -2194,7 +2190,7 @@ body:not(.noapp) .mh{padding:var(--space-8) var(--space-12) var(--space-4)}
 /* preview background swatches: the size of the panel's colour swatches */
 .bgpick{gap:var(--space-4)}
 .bgpick button,.bgpick label{width:var(--chrome-swatch);height:var(--chrome-swatch)}
-.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgb(var(--ink) / .2),0 0 0 2px var(--mainbg,var(--chrome-background)),0 0 0 3px rgb(var(--ink) / .85)}
+.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--edge),0 0 0 2px var(--overlay-area-neutral-enabled),0 0 0 3px var(--chrome-text)}
 
 /* ---------- start screen, in the editor's look: white ground, floating cards, 30px controls ---------- */
 body.noapp{display:block;background:var(--chrome-background)}
@@ -2243,7 +2239,7 @@ body.noapp>.start{height:100%;padding:calc(var(--space-12)*3) var(--space-12) ca
 .pv .scrim{position:absolute;inset:0;background:var(--scrim-area-neutral-enabled)}/* ---------- view switch + export (chrome) ---------- */
 /* titles on the canvas, the same in Theme and Brand: a section, then a part of it */
 .vh2,.brv>h2{margin:0;font:var(--chrome-strong) var(--chrome-size-heading)/1.3 var(--chrome-sans);letter-spacing:var(--chrome-tracking);color:rgb(var(--ink) / .9)}
-.vh2{padding:calc(var(--space-16)*2) var(--space-12) 0}#vComp>.vh2{padding-top:var(--space-8)}
+.vh2{padding:calc(var(--space-16)*2) var(--space-12) 0}#vComp>.vh2{padding-top:var(--space-12)}#vBrand .frames{padding-top:var(--space-12)}
 /* flat (1 Jan 2027, gab): the canvas has no cards of its own; only the component samples are. On a ground picked against the
    mode (dark in light mode, or the other way) its text and lines follow the ground, like the titles */
 main.odd .own,main.odd .mot,main.odd .k-heights{--copy-neutral-awake:rgb(var(--ink) / .9);--copy-neutral-subdued:rgb(var(--ink) / .7);--copy-main-action-awake:rgb(var(--ink) / .9);--border-neutral-soft:rgb(var(--ink) / .2);--chrome-text:rgb(var(--ink) / .9);--chrome-text-subdued:rgb(var(--ink) / .7);--chrome-border:rgb(var(--ink) / .2);--chrome-accent:rgb(var(--ink) / .9);--area-neutral-light:transparent}main.odd .own .k-badge{background:none}
@@ -2629,7 +2625,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .mot .m-dlg b{display:block;margin-bottom:calc(2 * var(--u))}.mot .m-dlg p{margin:0 0 calc(6 * var(--u));color:var(--copy-neutral-subdued)}
 .mot .chk{display:inline-flex;align-items:center;gap:var(--space-4);font-size:var(--text-base);color:var(--chrome-text-subdued);cursor:pointer}.mot .chk input{margin:0;accent-color:var(--chrome-accent)}
 @media (max-width:1100px){.mot .m-curves{grid-template-columns:1fr}}
-.toks .t-cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-4) var(--space-2)}
+.toks .t-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:var(--space-4) var(--space-2)}
 .toks .t-cc{display:grid;gap:var(--space-1);min-width:0}
 .toks .t-cc .t-st{margin-bottom:var(--space-2)}
 .toks .t-cc b{font-size:var(--chrome-size-small);font-weight:var(--chrome-medium);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3099,7 +3095,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
   <div class="pfoot"><span class="ver" id="ver" title="Stylist’s version: written into every app’s files"></span></div>
 </aside>
 <main>
-  <div class="mh"><span class="sp"></span>
+  <div class="mh">
     <div class="bgpick" id="bgpick" role="group" aria-label="Preview background"><span>Background</span>
       <button data-b="white" title="Same as Stylist’s panel" aria-label="Same as Stylist’s panel"></button>
       <button data-b="paper" title="Your app’s page background" aria-label="Your app’s page background"></button>
@@ -3957,7 +3953,7 @@ function waits(id){const p=$(id);if(p.hidden)return true;if(vAll)return false;
   const r=p.getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.bottom>m.top-300&&r.top<m.bottom+300){vStale.delete(id);return false}vStale.add(id);return true}
 document.querySelector('main').addEventListener('scroll',()=>{for(const id of [...vStale])if(!waits(id))V_DRAW[id]()},{passive:true});
 function goPart(v){const m=document.querySelector('main'),p=V_PART[v]&&v!=='comp'?$(V_PART[v]):null;
-  m.scrollTo({top:p?p.offsetTop-m.querySelector('.mh').offsetHeight:0})}
+  m.scrollTo({top:p?p.offsetTop:0})}
 $('sect').onclick=e=>{const b=e.target.closest('button');if(b)showView(b.dataset.s)};
 // the motion controls sit in the Style panel: using one brings its examples into view
 document.querySelector('.ctl').addEventListener('focusin',e=>{const g=e.target.closest('[data-go]');if(!g)return;
@@ -3989,7 +3985,7 @@ function renderTokens(){
   const bySoft=(list,m)=>list.map(x=>[x,lumOn(x.v,t[m].surface)]).sort((p,q)=>m==='light'?q[1]-p[1]:p[1]-q[1]).map(p=>p[0]);
   // the app's own colour tokens, when it has any; every token of Stylist's is in the grids above
   const appCells=m=>bySoft(Object.entries(APP.tokens).map(([n,d])=>({n,d,v:resolveApp(d,m,t[m])})),m).map(({n,d,v})=>cell(n,n,v,d.ref?d.ref.replace(/-(\d+)$/,' $1')+((d.pct??100)<100?' · '+d.pct+'%':''):'fixed',t[m].surface)).join('');
-  const appCard=Object.keys(APP.tokens).length?`<div class="t-card"><div class="blk-h"><div><h4>Your app’s tokens</h4><p>Added by ${escH(APP.name)}, edited in Custom</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div><div class="t-cells">${appCells(m)}</div></div>`).join('')}</div>${USE_FOOT('colour')}</div>`:'';
+  const appCard=Object.keys(APP.tokens).length?`<div class="t-card"><div class="blk-h"><div><h4>Your app’s tokens</h4><p>Added by ${escH(APP.name)}, edited in Custom</p></div></div><div class="t-cells">${appCells(mode)}</div>${USE_FOOT('colour')}</div>`:'';
   const type=t.type.map(s=>`<div class="t-ty"><span class="t-tn"><b>${s.name}</b><small>${s.size}px · ${s.weight}${s.mono?' · mono':''}</small></span><span class="t-ts smp" style="font:${s.weight} ${s.size}px/1.4 var(${s.mono?'--font-mono':'--font-ui'});${s.upper?'text-transform:uppercase;letter-spacing:.08em;':''}">${s.sample}</span></div>`).join('');
   const sp=Object.entries(t.space).map(([k,v])=>`<div class="t-sp" data-name="--space-${k}" data-label="Space ${k}" data-src="${v}px" tabindex="0"><code>space-${k}</code><small>${v}px</small><span class="t-bar" style="width:${v}px"></span></div>`).join('');
   const rd=[...Object.entries(t.radius).map(([k,v])=>[k,v+'px',v+'px']),...Object.entries(t.nest).map(([k,v])=>[k,v>=9999?'999px':v+'px',v>=9999?'pill':NEST[k].label.split(' · ')[1]+' = '+v+'px']),['round',t.round==='0px'?'0px':'999px',S.pill?'controls: pill':'controls: off']].map(([k,v,l])=>`<div class="t-rd"${k==='round'?'':` data-name="--radius-${k}" data-label="Radius ${k}" data-src="${l}" tabindex="0"`}><span style="border-radius:${v}"></span><code>radius-${k}</code><small>${l}</small></div>`).join('');
@@ -4004,22 +4000,23 @@ function renderTokens(){
   const uiEls=[['copy','Copy',['subdued','awake','contrasted']],['icon','Icon',['subdued','awake','contrasted']],['area','Area',UI_AREA],['border','Border',UI_BORDER]];
   // the grounds everything sits on, and white: one token each, no roles
   const solo=(m,n,lab,cls)=>`<div class="t-strip${cls}"><span class="t-sn">${lab}</span><span class="t-st" data-copy="${rv(m,t[m][n])}" data-name="--${n}" data-label="${n}" data-src="${/^var/.test(t[m][n])?t[m][n].slice(6,-1).replace(/-(\d+)$/,' $1'):'fixed'}" tabindex="0" role="button" title="--${n} · click to copy" style="background:${rv(m,t[m][n])}"></span></div>`;
-  const uiGrid=m=>`<div class="t-strip t-nums t-ui t-uh"><span class="t-sn">Ground</span></div>`+solo(m,'area-page','page',' t-ui')+solo(m,'area-surface','surface',' t-ui')+uiEls.map(([el,lab,rels])=>`<div class="t-strip t-nums t-ui t-uh"><span class="t-sn">${lab}</span>${Object.keys(UI_ROLES).map(r=>`<span>${UI_ABBR[r]}</span>`).join('')}</div>`+rels.map(k=>`<div class="t-strip t-ui"><span class="t-sn">${k}</span>${Object.keys(UI_ROLES).map(r=>{const n=`${el}-${r}-${k}`,v=t[m][n];if(!v)return '<span></span>';const x=rv(m,v);
+  const uiGrid=m=>`<div class="t-scl"><div class="t-strip t-nums t-ui t-uh"><span class="t-sn">Ground</span></div>`+solo(m,'area-page','page',' t-ui')+solo(m,'area-surface','surface',' t-ui')+uiPart(m,uiEls.slice(0,2))+`</div><div class="t-scl">${uiPart(m,uiEls.slice(2))}</div>`;
+  const uiPart=(m,els)=>els.map(([el,lab,rels])=>`<div class="t-strip t-nums t-ui t-uh"><span class="t-sn">${lab}</span>${Object.keys(UI_ROLES).map(r=>`<span>${UI_ABBR[r]}</span>`).join('')}</div>`+rels.map(k=>`<div class="t-strip t-ui"><span class="t-sn">${k}</span>${Object.keys(UI_ROLES).map(r=>{const n=`${el}-${r}-${k}`,v=t[m][n];if(!v)return '<span></span>';const x=rv(m,v);
     return `<span class="t-st" data-copy="${x}" data-name="--${n}" data-label="${n}" data-src="${/^var/.test(v)?v.slice(6,-1).replace(/-(a?\d+)$/,' $1'):'see-through, 4.6:1'}" tabindex="0" role="button" title="--${n} · ${escH(v)} · click to copy" style="${el==='copy'||el==='icon'?`background:${k==='contrasted'?rv(m,'var(--'+(r==='neutral'?'gray-12':UI_ON[r].slice(3)==='accent'?'accent':UI_ON[r].slice(3))+')'):t[m].background};color:${x};display:grid;place-items:center;font:600 13px var(--font-ui)`:`background:linear-gradient(${x},${x}),${t[m].background}`}">${el==='copy'||el==='icon'?'Aa':''}</span>`}).join('')}</div>`).join('')).join('');
   // component tokens (3.0): one row per component and role, states across; each sample uses that state's area, border and copy
   const CMP=[['button','main-action','Main action'],['button','destructive','Destructive'],['button','neutral','Neutral'],['ghost','neutral','Ghost'],['outlined','neutral','Outlined'],['menu-item','neutral','Menu item'],['field','neutral','Field'],['field','destructive','Field error'],['checkbox','neutral','Checkbox'],['overlay','neutral','Overlay'],['snackbar','neutral','Snackbar'],['scrim','neutral','Scrim']];
   const CST=['enabled','hovered','selected','selected-hover'];
-  const cmpGrid=m=>`<div class="t-strip t-nums t-cmp"><span class="t-sn"></span>${CST.map(s=>`<span>${s}</span>`).join('')}</div>`+CMP.map(([cp,r,lab])=>`<div class="t-strip t-cmp"><span class="t-sn">${lab}</span>${CST.map(s=>{
+  const cmpGrid=(m,list)=>`<div class="t-scl"><div class="t-strip t-nums t-cmp"><span class="t-sn"></span>${CST.map(s=>`<span>${s}</span>`).join('')}</div>`+list.map(([cp,r,lab])=>`<div class="t-strip t-cmp"><span class="t-sn">${lab}</span>${CST.map(s=>{
     const get=el=>{for(const st of [s,'enabled']){const n=`${cp}-${el}-${r}-${st}`;if(t[m][n])return [n,rv(m,t[m][n])]}return [null,null]};
     const [an,a]=get('area'),[,b]=get('border'),[,tx]=get('copy');if(s!=='enabled'&&!t[m][`${cp}-area-${r}-${s}`]&&!t[m][`${cp}-border-${r}-${s}`])return '<span></span>';
     const n=[`${cp}-area-${r}-${s}`,`${cp}-border-${r}-${s}`,`${cp}-copy-${r}-${s}`].find(x=>t[m][x])||an,bg=t[m].background;
-    return `<span class="t-st" data-name="--${n}" data-label="${lab} · ${s}" data-src="${escH(t[m][n]||'')}" tabindex="0" title="--${n}" style="background:linear-gradient(${a||'transparent'},${a||'transparent'}),${bg};box-shadow:${b?`inset 0 0 0 1px ${b}`:'none'};color:${tx||t[m].text};display:grid;place-items:center;font:600 12px var(--font-ui)">${['scrim','overlay','checkbox'].includes(cp)?'':'Aa'}</span>`}).join('')}</div>`).join('');
-  const cmpCard=`<div class="t-card"><div class="blk-h"><div><h4>Component tokens</h4><p>component-element-role-state, pointing straight at a step · disabled: the whole component at ${t.light['opacity-disabled']*100}%</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${cmpGrid(m)}</div>`).join('')}</div>${USE_FOOT('token')}</div>`;
-  const uiCard=`<div class="t-card"><div class="blk-h"><div><h4>UI element tokens</h4><p>element-role-relevance, each pointing at a step</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${uiGrid(m)}</div>`).join('')}</div>${USE_FOOT('token')}</div>`;
+    return `<span class="t-st" data-name="--${n}" data-label="${lab} · ${s}" data-src="${escH(t[m][n]||'')}" tabindex="0" title="--${n}" style="background:linear-gradient(${a||'transparent'},${a||'transparent'}),${bg};box-shadow:${b?`inset 0 0 0 1px ${b}`:'none'};color:${tx||t[m].text};display:grid;place-items:center;font:600 12px var(--font-ui)">${['scrim','overlay','checkbox'].includes(cp)?'':'Aa'}</span>`}).join('')}</div>`).join('')+'</div>';
+  const cmpCard=`<div class="t-card"><div class="blk-h"><div><h4>Component tokens</h4><p>component-element-role-state, pointing straight at a step · disabled: the whole component at ${t.light['opacity-disabled']*100}%</p></div></div><div class="t-scls">${cmpGrid(mode,CMP.slice(0,6))}${cmpGrid(mode,CMP.slice(6))}</div>${USE_FOOT('token')}</div>`;
+  const uiCard=`<div class="t-card"><div class="blk-h"><div><h4>UI element tokens</h4><p>element-role-relevance, each pointing at a step</p></div></div><div class="t-scls">${uiGrid(mode)}</div>${USE_FOOT('token')}</div>`;
   const nums=`<div class="t-strip t-nums"><span class="t-sn"></span>${Array.from({length:12},(_,i)=>`<span>${i+1}</span>`).join('')}</div>`;
   const jobs=`<div class="t-strip t-jobs"><span class="t-sn"></span><span style="grid-column:span 2">Backgrounds</span><span style="grid-column:span 3">Elements</span><span style="grid-column:span 3">Borders</span><span style="grid-column:span 2">Solid</span><span style="grid-column:span 2">Text</span></div>`;
-  const scl=['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${nums}${strip(m,'accent','Accent')}${strip(m,'support','Support')}${strip(m,'gray','Gray')}${astrip(m,'gray','Gray alpha')}${strip(m,'red','Red')}${strip(m,'amber','Amber')}${strip(m,'green','Green')}${strip(m,'sky','Sky')}${jobs}${solo(m,'white','White','')}</div>`).join('');
-  el.innerHTML=`<div class="t-card"><div class="blk-h"><div><h4>Scales</h4></div><span class="k-badge">${isBlack()?'Black from neutrals + '+(fromNeutrals()?'neutrals':'Tailwind '+supFam()):`Tailwind ${S.fam} + ${fromNeutrals()?'neutrals':supFam()}`}</span></div><div class="t-scls">${scl}</div>${USE_FOOT('step')}</div>
+  const m=mode,scl=`<div class="t-scl">${nums}${strip(m,'accent','Accent')}${strip(m,'support','Support')}${strip(m,'gray','Gray')}${astrip(m,'gray','Gray alpha')}${strip(m,'red','Red')}${strip(m,'amber','Amber')}${strip(m,'green','Green')}${strip(m,'sky','Sky')}${jobs}${solo(m,'white','White','')}</div>`;
+  el.innerHTML=`<div class="t-card"><div class="blk-h"><div><h4>Scales</h4></div></div>${scl}${USE_FOOT('step')}</div>
   ${uiCard}
   ${cmpCard}
    <div class="t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>

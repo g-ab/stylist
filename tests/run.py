@@ -46,15 +46,15 @@ async def main():
         browser = await p.chromium.launch(args=["--no-sandbox"], **kw)
         pg, errors = await open_page(browser)
 
-        # 1 Jan 2027: the interface stays readable in dark mode, whatever preview background is picked: the section titles and
-        # the light/dark button follow that background, slider knobs and the selected tab stand out, no field is left white
+        # 1 Jan 2027: the interface stays readable in dark mode, whatever preview background is picked: the section titles
+        # follow that background, the floating controls have a surface of their own, slider knobs and the selected tab stand out, no field is left white
         dk = await pg.evaluate("""()=>{const cx=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true}),
             on=(bg,...cs)=>{cx.fillStyle=bg;cx.fillRect(0,0,1,1);for(const c of cs){cx.fillStyle=c;cx.fillRect(0,0,1,1)}const d=cx.getImageData(0,0,1,1).data,f=i=>{const v=d[i]/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(0)+.7152*f(1)+.0722*f(2)},
             ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),cs=(q,p)=>getComputedStyle(typeof q==='string'?document.querySelector(q):q)[p],o={},keep=[mode,{...BG}];
             document.querySelectorAll('main,main *').forEach(e=>e.style.transition='none');
             for(const m of ['light','dark'])for(const [bm,col] of [['white'],['paper'],['custom','#111111'],['custom','#f3efe8']]){mode=m;BG.mode=bm;if(col)BG.color=col;apply();
-              const bg=cs('main','backgroundColor'),b=cs('#mode','backgroundColor');
-              o[m+' '+(col||bm)]=[ratio(on(bg),on(bg,cs('.vh2','color'))),ratio(on(bg,b),on(bg,b,cs('#mode','color'))),ratio(on(bg),on(bg,cs('#bgpick','color')))].map(x=>+x.toFixed(1))}
+              const bg=cs('main','backgroundColor'),pill=cs('.mh','backgroundColor');
+              o[m+' '+(col||bm)]=[ratio(on(bg),on(bg,cs('.vh2','color'))),ratio(on(bg,pill),on(bg,pill,cs('#mode','color'))),ratio(on(bg,pill),on(bg,pill,cs('#bgpick','color')))].map(x=>+x.toFixed(1))}
             mode='dark';apply();const v=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.querySelector('aside').append(e);const c=getComputedStyle(e).color;e.remove();return c},page=cs('aside','backgroundColor');
             const r={text:o,knob:ratio(on(page),on(page,v('--knob'))),raised:on(page,v('--raised'))>on(page,v('--chrome-hover')),
               fields:['#fq','#ghTokIn','#stRepo'].map(q=>on(cs(q,'backgroundColor'))<.1),scheme:cs(document.documentElement,'colorScheme')};
@@ -976,7 +976,7 @@ async def main():
         check("tokens: contrasted copy and icons read at 4.5:1 on solid fills, every accent, light and dark", not onf, onf[:6])
         # 1 Jan 2027: the Tokens view shows each token once ("Colours in use" repeated the grids); the app's own tokens have
         # a card only when there are some
-        tv = await pg.evaluate("""()=>{const look=()=>{mode='light';apply();showView('tok');const ns=[...document.querySelectorAll('#tokBody .t-scl.light [data-name],#tokBody [data-name]')].filter(e=>!e.closest('.t-scl.dark')).map(e=>e.dataset.name);
+        tv = await pg.evaluate("""()=>{const look=()=>{mode='light';apply();showView('tok');const ns=[...document.querySelectorAll('#tokBody [data-name]')].map(e=>e.dataset.name);
               return {twice:ns.filter((n,i)=>ns.indexOf(n)!==i),names:ns,h:[...document.querySelectorAll('#tokBody h4')].map(x=>x.textContent)}};
             const a=look(),keep=APP.tokens;APP.tokens={};const b=look();APP.tokens=keep;apply();showView('comp');
             return {twice:a.twice,unknown:a.names.filter(n=>/^--(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim|copy|icon|area|border)-/.test(n)&&!(n.slice(2) in derive('light'))),missing:['--area-page','--area-surface','--white','--gray-1','--button-area-main-action-enabled','--scrim-area-neutral-enabled',...Object.keys(keep).map(n=>'--'+n)].filter(n=>!a.names.includes(n)),card:[a.h.includes('Your app’s tokens'),b.h.includes('Your app’s tokens')],n:a.names.length}}""")

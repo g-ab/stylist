@@ -168,20 +168,18 @@ svg.ic.ic-fl,.pv svg.ic.ic-fl{fill:currentColor;stroke:none}
 /* Send to agent with nothing to send (a loaded app, unchanged): still focusable, so its hover text and a click can say why */
 .btn.pri.idle,.btn.pri.idle:hover{background:var(--chrome-gray-4);border-color:var(--chrome-gray-4);color:var(--chrome-text-subdued);cursor:default}
 main{overflow:auto;min-width:0;background:var(--mainbg,var(--chrome-background));transition:background var(--motion-moderate) var(--ease-moderate)}
-.mh{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-6);padding:var(--space-4) var(--space-8);background:var(--mainbg,var(--chrome-background))}
-.mh .t{font-weight:var(--chrome-medium)}
+/* the background and light/dark controls float over the canvas; on their own surface, so they read on any background */
+.mh{position:fixed;top:calc(var(--bar-h) + var(--space-4));right:var(--space-12);z-index:5;display:flex;align-items:center;gap:var(--space-4);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-6);background:var(--overlay-area-neutral-enabled);border:1px solid var(--overlay-border-neutral-enabled);border-radius:var(--radius-xl);box-shadow:var(--chrome-shadow-floating)}
 
 /* the views' top row sits on the preview background, which the user picks: its ink follows that background (.dk when it's
    dark), not the interface's mode */
-main{--ink:0 0 0;--lift:rgb(255 255 255 / .85)}
-main.dk{--ink:255 255 255;--lift:rgb(255 255 255 / .18)}
-.bgpick{display:flex;align-items:center;margin-right:var(--space-3);font-size:var(--chrome-size-caption);color:rgb(var(--ink) / .65)}
-.bgpick button,.bgpick label{border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgb(var(--ink) / .2);position:relative;overflow:hidden;display:block}
+main{--ink:0 0 0}
+main.dk{--ink:255 255 255}
+.bgpick{display:flex;align-items:center;font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued)}
+.bgpick button,.bgpick label{border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px var(--edge);position:relative;overflow:hidden;display:block}
 .bgpick label{background:conic-gradient(#e66,#ec6,#6c6,#6ce,#66e,#e6e,#e66)}
 .bgpick label.set{background:var(--bgc)}
 .bgpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.mh .note{color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption)}
-.mh .sp{flex:1}
 .frames{padding:var(--space-8) var(--space-12) var(--space-12);display:grid;gap:var(--space-8);grid-template-columns:repeat(2,minmax(0,1fr))}
 .frame{display:grid;gap:var(--space-3);min-width:0}
 .frame.wide{grid-column:1/-1}
@@ -287,8 +285,8 @@ aside input[type=range].blk::-moz-range-track{background:var(--trk);box-shadow:i
 .modebtn svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
 .modebtn .i-moon,.modebtn.dark .i-sun{display:none}
 .modebtn.dark .i-moon{display:block}
-.mh .modebtn{background:var(--lift);border-color:rgb(var(--ink) / .14);color:rgb(var(--ink) / .9)}
-.mh .modebtn:hover{background:rgb(var(--ink) / .1)}
+.mh .modebtn{border-color:transparent;background:none}
+.mh .modebtn:hover{background:var(--ghost-area-neutral-hovered)}
 /* top bar: same background as the panel; the app button sits next to Stylist's name */
 .topbar{display:flex;align-items:center;gap:0;background:var(--chrome-background)}
 .tb-l{flex:none}
@@ -313,9 +311,7 @@ body:not(.noapp)>.topbar .tb-l{display:flex;align-items:center;gap:var(--space-4
 body:not(.noapp)>aside{position:fixed;left:0;top:var(--bar-h);bottom:0;width:var(--panel-w);z-index:20}
 body:not(.noapp)>main{position:fixed;top:var(--bar-h);left:var(--panel-w);right:0;bottom:0}
 .tb-r{margin-left:auto;gap:var(--space-3)}
-body:not(.noapp) .mh{padding:var(--space-8) var(--space-12) var(--space-4)}
 /* a narrow window: the view tabs scroll sideways, Background and the mode button stay on the row */
-.mh .sp{min-width:var(--space-4)}.mh .bgpick,.mh .modebtn{flex:none}
 /* the app menu */
 .appdd{min-width:0}
 .appbtn{height:var(--control-md);max-width:260px;gap:var(--space-4);padding:0 var(--space-4);background:var(--chrome-hover);color:var(--ghost-copy-neutral-enabled)}
@@ -334,7 +330,7 @@ body:not(.noapp) .mh{padding:var(--space-8) var(--space-12) var(--space-4)}
 /* preview background swatches: the size of the panel's colour swatches */
 .bgpick{gap:var(--space-4)}
 .bgpick button,.bgpick label{width:var(--chrome-swatch);height:var(--chrome-swatch)}
-.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgb(var(--ink) / .2),0 0 0 2px var(--mainbg,var(--chrome-background)),0 0 0 3px rgb(var(--ink) / .85)}
+.bgpick [aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--edge),0 0 0 2px var(--overlay-area-neutral-enabled),0 0 0 3px var(--chrome-text)}
 
 /* ---------- start screen, in the editor's look: white ground, floating cards, 30px controls ---------- */
 body.noapp{display:block;background:var(--chrome-background)}
