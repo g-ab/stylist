@@ -13,7 +13,7 @@ function cvMove(x,y){const m=cvMain().getBoundingClientRect(),w=$('world'),W=w.o
 function cvZoom(k,px,py){const m=cvMain().getBoundingClientRect();if(px==null){const r=cvRoom();px=r.x+r.w/2;py=r.y+r.h/2}else{px-=m.left;py-=m.top}
   k=Math.max(CV_MIN,Math.min(CV_MAX,k));const f=k/CV.k;CV.k=k;cvMove(px-(px-CV.x)*f,py-(py-CV.y)*f)}
 // the part of the canvas no floating panel covers
-function cvRoom(){const m=cvMain().getBoundingClientRect(),a=document.querySelector('aside').getBoundingClientRect(),l=a.width?a.right-m.left:0,t=document.querySelector('.topbar .tb-r').getBoundingClientRect().bottom-m.top,g=24;
+function cvRoom(){const m=cvMain().getBoundingClientRect(),a=document.querySelector('aside').getBoundingClientRect(),l=document.body.classList.contains('nopanel')?0:a.right-m.left,t=document.querySelector('.topbar .tb-r').getBoundingClientRect().bottom-m.top,g=24;
   return {x:l+g,y:t+g,w:Math.max(200,m.width-l-2*g),h:Math.max(200,m.height-t-2*g)}}
 function cvGlide(x,y,k){cancelAnimationFrame(CV.a);const s={x:CV.x,y:CV.y,k:CV.k},t0=performance.now(),d=matchMedia('(prefers-reduced-motion:reduce)').matches?0:260;
   const step=t=>{const p=d?Math.min(1,(t-t0)/d):1,e=1-(1-p)**3;CV.x=s.x+(x-s.x)*e;CV.y=s.y+(y-s.y)*e;CV.k=s.k+(k-s.k)*e;cvPaint();if(p<1)CV.a=requestAnimationFrame(step)};d?CV.a=requestAnimationFrame(step):step(t0)}
