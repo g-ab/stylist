@@ -97,6 +97,29 @@ async def main():
               document.querySelectorAll(q).forEach(e=>{if(e.closest('.pv,.smp'))return;n++;e.style.transition='none';const v=getComputedStyle(e)[p];if(v!==want)out.push(t+' '+(e.id||e.className)+' '+v);e.style.transition=''});r.style.removeProperty(t)}
             return {n,out}}""")
         check("interface: buttons, fields, menus and dialogs follow the component tokens", own["n"] > 100 and not own["out"], [own["n"], own["out"][:12]])
+        # 1 Jan 2027: an inverse section has exactly the other mode's values, app tokens included, in every export; a page
+        # without one is untouched, and only the one sample card is marked
+        bad, seen = [], 0
+        for l, css in (await pg.evaluate("()=>Object.fromEntries(['css','shadcn','radix'].map(l=>[l,coreCSS(l)+'\\n'+appCSS(l)]))")).items():
+            names = sorted(set(re.findall(r"^\s*(--[\w-]+)\s*:", css, re.M)))
+            css = re.sub(r"@import[^;]*;|@custom-variant[^;]*;", "", css).replace("@theme inline", ".x")
+            async def read(attr, body, scheme="light"):
+                q = await browser.new_page(color_scheme=scheme)
+                await q.set_content(f"<!doctype html><html {attr}><style>{css}</style><body>{body}")
+                r = await q.evaluate("ns=>{const c=getComputedStyle(document.querySelector('#s'));return ns.map(n=>c.getPropertyValue(n).trim())}", names)
+                await q.close()
+                return r
+            at, g = "data-theme" if l == "css" else "class", "data-accent-color=gray"
+            page = {m: await read(f"{at}={m}", f'<div id=s {g} class="radix-themes">') for m in ("light", "dark")}
+            for m, other in (("light", "dark"), ("dark", "light")):
+                sec = f'<div {g} class="radix-themes"><div id=s {g} class="radix-themes {other}">' if l == "radix" else f"<div id=s {at}=inverse>"
+                runs = [await read(f"{at}={m}", sec)] + ([await read("", sec, m)] if l == "css" else [])
+                for r in runs:
+                    seen += 1
+                    bad += [f"{l} on {m}: {n}" for n, x, y in zip(names, r, page[other]) if x != y]
+            bad += [f"{l}: light and dark the same"] if page["light"] == page["dark"] else []
+        marked = await pg.evaluate("document.querySelectorAll('.inv,[data-theme=\"inverse\"],.inverse').length")
+        check("inverse sections: every token takes the other mode's value in Plain CSS, shadcn and Radix; only a marked section does", not bad and seen == 8 and marked == 1, [seen, marked, bad[:8]])
         # the samples' gaps and paddings follow Spacing (only the 2 and 4px insets that nested corners are worked out from are fixed)
         fixed = []
         for name in ("04-gallery.css", "05-motion-view.css", "06-brand-view.css"):
@@ -186,7 +209,7 @@ async def main():
         sx = await pg.evaluate("""async()=>{const set={...DEFAULTS,support:'neutrals',fam:'teal',sat:80,warm:70,radius:12,track:{base:0.01}};S={...set};apply();const l=derive('light'),d=derive('dark'),o={};
             const v=(css,sel,n)=>{const m=css.split(sel+' {')[1];return m&&(m.split('}')[0].match(new RegExp('--'+n+': ([^;]+);'))||[])[1]};
             const css=coreCSS('css'),sh=coreCSS('shadcn'),rx=coreCSS('radix'),{s:rn}=radixNames();
-            o.css=v(css,':root','support-9')===l.support&&v(css,':root','support-11')===l['support-text']&&v(css,':root','support')===undefined&&v(css,':root[data-theme="dark"]','support-9')===d.support;  // 4.0: the support roles are the steps
+            o.css=v(css,':root','support-9')===l.support&&v(css,':root','support-11')===l['support-text']&&v(css,':root','support')===undefined&&v(css,INV.css.dark,'support-9')===d.support;  // 4.0: the support roles are the steps
             o.shadcn=v(sh,':root','secondary')==='var(--support-5)'&&v(sh,':root','secondary-foreground')==='var(--support-11)'&&v(sh,':root','accent')==='var(--area-secondary-action-soft)'
               &&(r=>r.dark.secondary===hx(toRGB(d['support-5']))&&r.dark.accent===hx(toRGB(d['support-soft'])))(resolveSnap(parseCSS(sh)));
             o.radix=v(rx,RX_LIGHT,rn+'-9')===hx(toRGB(l.support))&&v(rx,RX_DARK,rn+'-9')===hx(toRGB(d.support))&&v(rx,RX_LIGHT,rn+'-contrast')==='#ffffff'&&/Support from neutrals/.test(FMT.radix.note);
@@ -1339,6 +1362,7 @@ async def main():
         css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
         mode = {"light": {}, "dark": {}}
         for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+            sel = sel.split(";")[-1]  # a line such as @custom-variant before the block isn't part of its selector
             m = "dark" if ("dark" in sel or 'not([data-theme="light"])' in sel) else "light"
             for k, v in re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", body):
                 mode[m][k] = v.strip()

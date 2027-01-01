@@ -95,10 +95,19 @@ const outName=(tg,n)=>tg==='shadcn'?(SHAD[n]||n):tg==='radix'?rxOut(n):n;
 const RX={red:'red',orange:'orange',amber:'amber',yellow:'yellow',lime:'lime',green:'green',emerald:'jade',teal:'teal',cyan:'cyan',sky:'sky',blue:'blue',indigo:'indigo',violet:'violet',purple:'purple',fuchsia:'plum',pink:'pink',rose:'ruby'};
 // black: Radix's own no-hue accent, gray (radixCSS writes the black steps onto that Theme's --accent-*, never onto --gray-*)
 function radixNames(){const a=isBlack()?'gray':RX[S.fam]||'indigo';let p=RX[supFam()]||'iris';if(p===a)p=a==='iris'?'mint':'iris';return {a,s:p}}
-const RX_LIGHT=':root, .light, .light-theme',RX_DARK='.dark, .dark-theme',RT='.radix-themes',RT_DARK='.dark .radix-themes, .dark-theme .radix-themes, .radix-themes.dark, .radix-themes.dark-theme';
+const RX_LIGHT=':root, .light, .light-theme',RX_DARK='.dark, .dark-theme',RT='.radix-themes',RT_DARK='.dark .radix-themes:not(.light, .light-theme), .dark-theme .radix-themes:not(.light, .light-theme), .radix-themes.dark, .radix-themes.dark-theme';
 // black accent in Radix: the Theme root with accentColor="gray" gets the black steps on --accent-* (beating Radix's own
 // [data-accent-color='gray'] → --gray-*). A component with color="gray" inside sets the attribute itself and stays plain gray.
-const RX_BLACK='.radix-themes[data-accent-color="gray"]',RX_BLACK_DARK='.dark .radix-themes[data-accent-color="gray"], .dark-theme .radix-themes[data-accent-color="gray"], .radix-themes.dark[data-accent-color="gray"], .radix-themes.dark-theme[data-accent-color="gray"]';
+const RX_BLACK='.radix-themes[data-accent-color="gray"]',RX_BLACK_DARK='.dark .radix-themes[data-accent-color="gray"]:not(.light, .light-theme), .dark-theme .radix-themes[data-accent-color="gray"]:not(.light, .light-theme), .radix-themes.dark[data-accent-color="gray"], .radix-themes.dark-theme[data-accent-color="gray"]';
+// An inverse section (1 Jan 2027): one part of a page in the opposite mode, with no tokens of its own. Only where the app
+// marks one (gab: cards and dialogs always follow the page). Plain CSS:
+// data-theme="inverse" on it; shadcn: class="inverse"; Radix: a nested <Theme appearance> set to the other mode.
+// dark = where the dark values go (the page in dark mode, a section of a light page); light = a section of a dark page.
+const INV={css:{sec:'[data-theme="inverse"]',dark:':root[data-theme="dark"], [data-theme="inverse"]',light:':root[data-theme="dark"] [data-theme="inverse"]',sys:':root:not([data-theme="light"]) [data-theme="inverse"]'},
+  shadcn:{sec:'.inverse',dark:'.dark, .inverse',light:'.dark .inverse'}};
+// how Radix's dark blocks were written before (a light section inside a dark page took the dark values): still read
+const OLD_RX_DARK=[RT_DARK,RX_BLACK_DARK].map(s=>s.replaceAll(':not(.light, .light-theme)',''));
+const darkMedia=css=>`@media (prefers-color-scheme: dark) {\n${css.replace(/^/gm,'  ')}\n}`;
 const RX_BACK={'color-background':'background','color-panel-solid':'surface','accent-contrast':'on-accent','default-font-family':'font-ui','code-font-family':'font-mono','radius-factor':'radius-factor','radius-full':'radius-round','default-letter-spacing':'tracking-normal'};
 function rxOut(n){if(/^(gray|accent)-a?\d+$/.test(n))return n;const m=n.match(/^support-(a?\d+)$/);if(m)return radixNames().s+'-'+m[1];
   return {background:'color-background',surface:'color-panel-solid','on-accent':'accent-contrast'}[n]||(RX_TAKEN(n)?'stylist-'+n:n)}

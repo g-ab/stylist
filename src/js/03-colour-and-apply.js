@@ -142,7 +142,9 @@ function apply(){
     el.style.setProperty('--bar-height',effBar()+'px');el.style.setProperty('--ctl',hp.md+'px');for(const k of HK)el.style.setProperty('--ctl-'+k,hp[k]+'px');el.style.setProperty('--icon-stroke',iconOf().stroke);{const tr=trackOf();for(const k of TK)el.style.setProperty('--tracking-'+k,tr[k]+'em')}el.style.setProperty('--focus-width',fo.w+'px');el.style.setProperty('--focus-offset',fo.off+'px');el.style.setProperty('--focus-ring',fo.shape==='ring'?'0 0 0 var(--focus-offset) var(--area-surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000');el.style.setProperty('--focus-outline',fo.shape==='outline'?'var(--focus-width) solid var(--focus)':'none');
     el.style.setProperty('--bar-inset',d.inset+'px');el.style.setProperty('--bar-gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
   });
-  PV_RULE.textContent='.pv,.smp{'+PV_VARS.style.cssText+'}';
+  // the inverse section in Components: the same names with the other mode's values
+  const om=mode==='dark'?'light':'dark',inv=Object.entries({...keepNew(derive(om)),...Object.fromEntries(appNames.map(n=>[n,appExpr(APP.tokens[n],om,'preview')])),'focus-ring':PV_VARS.style.getPropertyValue('--focus-ring')}).map(([k,v])=>`--${k}:${v}`).join(';');
+  PV_RULE.textContent='.pv,.smp{'+PV_VARS.style.cssText+'}.pv .inv{'+inv+'}';
   $('sat').value=S.sat;$('warm').value=S.warm;
   document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(isBlack()?'black':S.fam)));
   renderBlackCtl();

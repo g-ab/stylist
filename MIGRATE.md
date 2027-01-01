@@ -55,7 +55,8 @@ app keeps its Stylist files in a sub-folder).
    the first time it writes every Stylist file and a Stylist section in the app's `AGENTS.md`.
 7. **Connect the app to the tokens**, as in APPLY.md, "First time: connecting the app": load the files, then switch the
    app's styles to the tokens one area per commit, each hard-coded value to the nearest token. A value no token
-   should replace (a one-off brand colour) goes in `app-tokens.css` with its exact value, so it doesn't change. Fill
+   should replace (a one-off brand colour) goes in `app-tokens.css` with its exact value, so it doesn't change. A
+   part that's dark on a light page gets no colours of its own: mark it as an inverse section (APPLY.md). Fill
    `components.json`. Then `migrate.py progress $REVIEW mapped`, commit and push.
 8. **Capture with the changes and write the review:**
    `python3 <stylist>/migrate.py capture <app url> $REVIEW/screens.json $REVIEW --after`, then

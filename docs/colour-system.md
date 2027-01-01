@@ -52,6 +52,20 @@ A Tailwind family's 11 shades (50–950) map to the 12 steps (light: 1 = 50·whi
   light and gray-1 in dark, cards at `--white` in light (the Containers tint can move them) and gray-2 in dark.
 - Borders here are for decoration. A field's outline is a component token (below).
 
+## Inverse sections
+
+A card, hero or band in the opposite mode of its page (dark on a light page, light on a dark one) has no tokens of its own:
+it's marked, and every token inside it takes the other mode's value. It's optional and off unless an app marks a section;
+cards, dialogs and menus follow the page.
+
+| Export | Mark the section with |
+|---|---|
+| Plain CSS | `data-theme="inverse"` |
+| shadcn | `class="inverse"`; Tailwind's `dark:` classes follow (the theme replaces shadcn's `@custom-variant dark` line) |
+| Radix | a nested `<Theme>` with the other `appearance` |
+
+App tokens and the brand's light and dark files follow too. The section sets its text colour; the app gives it a background.
+
 ## Component tokens
 
 `component-element-role-state`. States: `enabled`, `hovered`, `selected`, `selected-hover`; `disabled` is the whole

@@ -111,7 +111,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-card h4{margin:0;font-size:var(--fs);font-weight:600}
 .k-card p{margin:0 0 calc(var(--u,4px)*1.5);font-size:calc(var(--fs) - 1px);color:var(--copy-neutral-subdued)}
 .k-card .k-row{gap:calc(var(--u,4px)*2)}
-.k-badge{display:inline-flex;align-items:center;gap:calc(var(--u,4px)*1.5);height:22px;padding:0 calc(var(--u,4px)*2);border-radius:999px;font:500 12px var(--font-ui);background:var(--area-page);color:var(--copy-neutral-awake);box-shadow:inset 0 0 0 1px var(--border-neutral-soft)}
+.k-badge{display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:calc(var(--u,4px)*1.5);height:22px;padding:0 calc(var(--u,4px)*2);border-radius:999px;font:500 12px var(--font-ui);background:var(--area-page);color:var(--copy-neutral-awake);box-shadow:inset 0 0 0 1px var(--border-neutral-soft)}
 .k-badge.acc{background:var(--area-main-action-soft);color:var(--copy-main-action-awake);box-shadow:none}
 .k-badge.dng{background:var(--area-destructive-soft);color:var(--copy-destructive-awake);box-shadow:none}.k-badge.warn{background:var(--area-warning-soft);color:var(--copy-neutral-awake);box-shadow:none}.k-badge.warn i{background:var(--icon-warning-awake)}.k-badge.ok{background:var(--area-success-soft);color:var(--copy-neutral-awake);box-shadow:none}.k-badge.ok i{background:var(--icon-success-awake)}
 .k-badge.solid{background:var(--button-area-main-action-enabled);color:var(--button-copy-main-action-enabled);box-shadow:none}
@@ -131,6 +131,8 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-panel.tint{background:var(--area-main-action-soft);box-shadow:inset 3px 0 0 var(--button-area-main-action-enabled)}
 .k-panel.tint h4{color:var(--copy-main-action-awake)}
 .k-panel.tint p{color:var(--copy-neutral-awake)}
+/* an inverse section: #pvVars gives it the other mode's values; text that inherits its colour takes the section's */
+.pv .inv{color:var(--copy-neutral-awake)}
 /* composed blocks */
 .k-heights{display:grid;gap:var(--space-8);padding:var(--space-12) 0 var(--space-12)}
 .k-heights>h3{margin:0;font:var(--chrome-strong) var(--text-base) var(--chrome-sans)}

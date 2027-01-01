@@ -28,7 +28,11 @@ function appCSS(tg){
   for(const n in T){L[n]=appExpr(T[n],'light',tg);const d=appExpr(T[n],'dark',tg);if(d!==L[n])D[n]=d}
   const ser=(sel,o)=>`${sel} {\n${Object.entries(o).map(([k,v])=>`  --${k}: ${v};`).join('\n')}\n}`;
   let s=`/* Stylist app tokens · ${APP.name}. Owned by the app: add tokens here, built from core tokens. Stylist edits only where they point and fixed values. Load after the core file. */\n`+ser(tg==='radix'?RT:':root',L);
-  if(Object.keys(D).length)s+=tg==='css'?`\n\n@media (prefers-color-scheme: dark) {\n${ser(':root:not([data-theme="light"])',D).replace(/^/gm,'  ')}\n}\n\n`+ser(':root[data-theme="dark"]',D):'\n\n'+ser(tg==='radix'?RT_DARK:'.dark',D);
+  if(Object.keys(D).length)s+=tg==='css'?`\n\n${darkMedia(ser(':root:not([data-theme="light"])',D))}\n\n`+ser(INV.css.dark,D):'\n\n'+ser(tg==='radix'?RT_DARK:INV.shadcn.dark,D);
+  // an inverse section: tokens written the same for both modes but pointing at ones that change, and the light values back on a dark page
+  const I=INV[tg],same=Object.fromEntries(Object.entries(L).filter(([k,v])=>!(k in D)&&/var\(/.test(v))),back=Object.fromEntries(Object.keys(D).map(k=>[k,L[k]]));
+  if(I&&Object.keys(same).length)s+='\n\n/* again inside an inverse section, where the core tokens have the other mode\'s values */\n'+ser(I.sec,same);
+  if(I&&Object.keys(D).length)s+='\n\n'+(I.sys?darkMedia(ser(I.sys,back))+'\n\n':'')+ser(I.light,back);
   return s;
 }
 // ---- reading ----
@@ -38,7 +42,7 @@ function resolveSnap(s){const o={light:{},dark:{}},get=(m,k,d=0)=>{const x=(s[m]
   for(const m of ['light','dark'])for(const k of new Set([...Object.keys(s.light||{}),...Object.keys(s[m]||{})]))o[m][k]=get(m,k);return o}
 function parseCSS(s){const o={light:{},dark:{}};s=s.replace(/\/\*[\s\S]*?\*\//g,'');
   for(const m of s.matchAll(/([^{}]+)\{([^{}]*)\}/g)){const sel=m[1].split(';').pop().trim();
-    const role=[':root',RX_LIGHT,RT,RX_BLACK,'@theme','@theme inline'].includes(sel)?'light':[':root[data-theme="dark"]','.dark',RX_DARK,RT_DARK,RX_BLACK_DARK].includes(sel)?'dark':null;if(!role)continue;
+    const role=[':root',RX_LIGHT,RT,RX_BLACK,'@theme','@theme inline'].includes(sel)?'light':[':root[data-theme="dark"]','.dark',INV.css.dark,INV.shadcn.dark,RX_DARK,RT_DARK,RX_BLACK_DARK,...OLD_RX_DARK].includes(sel)?'dark':null;if(!role)continue;
     for(const v of m[2].matchAll(/--([\w-]+)\s*:\s*([^;]+);/g))o[role][v[1]]=v[2].trim()}
   return o}
 const detectTarget=s=>/--radius-factor/.test(s)?'radix':/--primary-foreground/.test(s)?'shadcn':'css';

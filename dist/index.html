@@ -699,7 +699,657 @@
   }
 }
 
-:root[data-theme="dark"] {
+/* Optional: a section in the opposite mode (dark on a light page, light on a dark one). Nothing changes unless you ask: cards and
+   dialogs follow the page. Put data-theme="inverse" on it and use the same tokens as everywhere else;
+   give it its own background (--area-page or --area-surface). */
+[data-theme="inverse"] { color-scheme: dark; color: var(--copy-neutral-awake); }
+[data-theme="inverse"] {
+  --focus-outline: var(--focus-width) solid var(--focus);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-theme="inverse"] {
+    --red-1: oklch(0.986 0.006 21.35);
+    --red-2: oklch(0.971 0.013 17.4);
+    --red-3: oklch(0.936 0.032 17.7);
+    --red-4: oklch(0.911 0.047 18);
+    --red-5: oklch(0.885 0.062 18.3);
+    --red-6: oklch(0.808 0.114 19.6);
+    --red-7: oklch(0.756 0.152 20.9);
+    --red-8: oklch(0.704 0.191 22.2);
+    --red-9: oklch(0.577 0.245 27.3);
+    --red-10: oklch(0.505 0.213 27.5);
+    --red-11: oklch(0.505 0.213 27.5);
+    --red-12: oklch(0.396 0.141 25.7);
+    --amber-1: oklch(0.994 0.011 82.7);
+    --amber-2: oklch(0.987 0.022 95.3);
+    --amber-3: oklch(0.962 0.059 95.6);
+    --amber-4: oklch(0.943 0.089 95.65);
+    --amber-5: oklch(0.924 0.120 95.7);
+    --amber-6: oklch(0.879 0.169 91.6);
+    --amber-7: oklch(0.853 0.179 88);
+    --amber-8: oklch(0.828 0.189 84.4);
+    --amber-9: oklch(0.828 0.189 84.4);
+    --amber-10: oklch(0.879 0.169 91.6);
+    --amber-11: oklch(0.555 0.163 49);
+    --amber-12: oklch(0.414 0.112 45.9);
+    --green-1: oklch(0.991 0.009 152.7);
+    --green-2: oklch(0.982 0.018 155.8);
+    --green-3: oklch(0.962 0.044 156.7);
+    --green-4: oklch(0.944 0.064 156.35);
+    --green-5: oklch(0.925 0.084 156);
+    --green-6: oklch(0.871 0.150 154.4);
+    --green-7: oklch(0.832 0.179 153.05);
+    --green-8: oklch(0.792 0.209 151.7);
+    --green-9: oklch(0.527 0.154 150.1);
+    --green-10: oklch(0.448 0.119 151.3);
+    --green-11: oklch(0.448 0.119 151.3);
+    --green-12: oklch(0.393 0.095 152.5);
+    --sky-1: oklch(0.988 0.006 236.95);
+    --sky-2: oklch(0.977 0.013 236.6);
+    --sky-3: oklch(0.951 0.026 236.8);
+    --sky-4: oklch(0.926 0.042 233.85);
+    --sky-5: oklch(0.901 0.058 230.9);
+    --sky-6: oklch(0.828 0.111 230.3);
+    --sky-7: oklch(0.787 0.136 231.5);
+    --sky-8: oklch(0.746 0.160 232.7);
+    --sky-9: oklch(0.500 0.134 242.7);
+    --sky-10: oklch(0.443 0.110 240.8);
+    --sky-11: oklch(0.500 0.134 242.7);
+    --sky-12: oklch(0.391 0.090 240.9);
+    --gray-1: oklch(0.993 0.002 75);
+    --accent-1: oklch(0.993 0.002 75);
+    --support-1: oklch(0.993 0.002 75);
+    --gray-2: oklch(0.962 0.003 75);
+    --accent-2: oklch(0.962 0.003 75);
+    --support-2: oklch(0.962 0.003 75);
+    --gray-3: oklch(0.938 0.004 75);
+    --accent-3: oklch(0.938 0.004 75);
+    --support-3: oklch(0.918 0.004 75);
+    --gray-4: oklch(0.918 0.004 75);
+    --accent-4: oklch(0.918 0.004 75);
+    --support-4: oklch(0.898 0.005 75);
+    --gray-5: oklch(0.898 0.005 75);
+    --accent-5: oklch(0.898 0.005 75);
+    --support-5: oklch(0.875 0.005 75);
+    --gray-6: oklch(0.875 0.005 75);
+    --accent-6: oklch(0.875 0.005 75);
+    --support-6: oklch(0.840 0.005 75);
+    --gray-7: oklch(0.840 0.005 75);
+    --accent-7: oklch(0.840 0.005 75);
+    --support-7: oklch(0.760 0.006 75);
+    --gray-8: oklch(0.760 0.006 75);
+    --accent-8: oklch(0.760 0.006 75);
+    --support-8: oklch(0.630 0.006 75);
+    --gray-9: oklch(0.630 0.006 75);
+    --accent-9: oklch(0.270 0.008 75);
+    --support-9: oklch(0.505 0.007 75);
+    --gray-10: oklch(0.580 0.006 75);
+    --accent-10: oklch(0.230 0.008 75);
+    --support-10: oklch(0.465 0.007 75);
+    --gray-11: oklch(0.505 0.007 75);
+    --accent-11: oklch(0.270 0.008 75);
+    --support-11: oklch(0.388 0.008 75);
+    --gray-12: oklch(0.270 0.008 75);
+    --accent-12: oklch(0.270 0.008 75);
+    --support-12: oklch(0.270 0.008 75);
+    --white: #ffffff;
+    --gray-a1: #fdfdfb00;
+    --gray-a2: #2a1f100c;
+    --gray-a3: #291c0c15;
+    --gray-a4: #1a10031b;
+    --gray-a5: #21160723;
+    --gray-a6: #180f022a;
+    --gray-a7: #150e0436;
+    --gray-a8: #110a0250;
+    --gray-a9: #0b060078;
+    --gray-a10: #0a060087;
+    --gray-a11: #0b07019e;
+    --gray-a12: #080501dd;
+    --accent-a1: #fdfdfb00;
+    --accent-a2: #2a1f100c;
+    --accent-a3: #291c0c15;
+    --accent-a4: #1a10031b;
+    --accent-a5: #21160723;
+    --accent-a6: #180f022a;
+    --accent-a7: #150e0436;
+    --accent-a8: #110a0250;
+    --accent-a9: #080501dd;
+    --accent-a10: #070400e6;
+    --accent-a11: #080501dd;
+    --accent-a12: #080501dd;
+    --support-a1: #fdfdfb00;
+    --support-a2: #2a1f100c;
+    --support-a3: #1a10031b;
+    --support-a4: #21160723;
+    --support-a5: #180f022a;
+    --support-a6: #150e0436;
+    --support-a7: #110a0250;
+    --support-a8: #0b060078;
+    --support-a9: #0b07019e;
+    --support-a10: #090601a9;
+    --support-a11: #0a0601bf;
+    --support-a12: #080501dd;
+    --red-a1: #ff155104;
+    --red-a2: #ff0c290b;
+    --red-a3: #ff010c1b;
+    --red-a4: #ff060d28;
+    --red-a5: #ff020734;
+    --red-a6: #ff01055c;
+    --red-a7: #ff02057a;
+    --red-a8: #ff01079b;
+    --red-a9: #e7000bff;
+    --red-a10: #c10007ff;
+    --red-a11: #c10007ff;
+    --red-a12: #760103e8;
+    --amber-a1: #ffff1707;
+    --amber-a2: #ffe70211;
+    --amber-a3: #ffd00136;
+    --amber-a4: #ffcd0055;
+    --amber-a5: #fecc0078;
+    --amber-a6: #ffc801cf;
+    --amber-a7: #ffc600ff;
+    --amber-a8: #ffb900ff;
+    --amber-a9: #ffb900ff;
+    --amber-a10: #ffc801cf;
+    --amber-a11: #bb4d00ff;
+    --amber-a12: #772e00f9;
+    --green-a1: #0cffa506;
+    --green-a2: #09ff780e;
+    --green-a3: #06f96523;
+    --green-a4: #04f15e34;
+    --green-a5: #04eb5a46;
+    --green-a6: #01e75984;
+    --green-a7: #01df59ab;
+    --green-a8: #00df70fa;
+    --green-a9: #008236ff;
+    --green-a10: #01662ffe;
+    --green-a11: #01662ffe;
+    --green-a12: #004b20f2;
+    --sky-a1: #eefbff63;
+    --sky-a2: #e0f5ff78;
+    --sky-a3: #9fdcff52;
+    --sky-a4: #85d4ff68;
+    --sky-a5: #01abff46;
+    --sky-a6: #00b2ff8b;
+    --sky-a7: #01b4ffb7;
+    --sky-a8: #00bcffff;
+    --sky-a9: #0069a8ff;
+    --sky-a10: #00598aff;
+    --sky-a11: #0069a8ff;
+    --sky-a12: #014970fe;
+    --area-page: var(--gray-2);
+    --area-surface: var(--white);
+    --area-neutral-light: var(--gray-2);
+    --area-neutral-soft: var(--gray-3);
+    --area-neutral-subdued: var(--gray-4);
+    --area-neutral-awake: var(--gray-5);
+    --area-neutral-heavy: var(--gray-6);
+    --border-neutral-light: var(--gray-5);
+    --border-neutral-soft: var(--gray-6);
+    --border-neutral-subdued: var(--gray-7);
+    --border-neutral-awake: var(--gray-8);
+    --copy-neutral-subdued: var(--gray-11);
+    --copy-neutral-awake: var(--gray-12);
+    --copy-neutral-contrasted: var(--gray-1);
+    --icon-neutral-subdued: var(--gray-11);
+    --icon-neutral-awake: var(--gray-12);
+    --icon-neutral-contrasted: var(--gray-1);
+    --area-main-action-light: var(--accent-2);
+    --area-main-action-soft: var(--accent-3);
+    --area-main-action-subdued: var(--accent-4);
+    --area-main-action-awake: var(--accent-5);
+    --area-main-action-heavy: var(--accent-6);
+    --border-main-action-light: var(--accent-5);
+    --border-main-action-soft: var(--accent-6);
+    --border-main-action-subdued: var(--accent-7);
+    --border-main-action-awake: var(--accent-8);
+    --copy-main-action-subdued: #292622a8;
+    --copy-main-action-awake: var(--accent-11);
+    --copy-main-action-contrasted: #ffffff;
+    --icon-main-action-subdued: #292622a8;
+    --icon-main-action-awake: var(--accent-11);
+    --icon-main-action-contrasted: #ffffff;
+    --area-secondary-action-light: var(--support-2);
+    --area-secondary-action-soft: var(--support-3);
+    --area-secondary-action-subdued: var(--support-4);
+    --area-secondary-action-awake: var(--support-5);
+    --area-secondary-action-heavy: var(--support-6);
+    --border-secondary-action-light: var(--support-5);
+    --border-secondary-action-soft: var(--support-6);
+    --border-secondary-action-subdued: var(--support-7);
+    --border-secondary-action-awake: var(--support-8);
+    --area-destructive-light: var(--red-2);
+    --area-destructive-soft: var(--red-3);
+    --area-destructive-subdued: var(--red-4);
+    --area-destructive-awake: var(--red-5);
+    --area-destructive-heavy: var(--red-6);
+    --border-destructive-light: var(--red-5);
+    --border-destructive-soft: var(--red-6);
+    --border-destructive-subdued: var(--red-7);
+    --border-destructive-awake: var(--red-8);
+    --copy-destructive-subdued: #c10007c9;
+    --copy-destructive-awake: var(--red-11);
+    --copy-destructive-contrasted: var(--white);
+    --icon-destructive-subdued: #c10007c9;
+    --icon-destructive-awake: var(--red-11);
+    --icon-destructive-contrasted: var(--white);
+    --area-warning-light: var(--amber-2);
+    --area-warning-soft: var(--amber-3);
+    --area-warning-subdued: var(--amber-4);
+    --area-warning-awake: var(--amber-5);
+    --area-warning-heavy: var(--amber-6);
+    --border-warning-light: var(--amber-5);
+    --border-warning-soft: var(--amber-6);
+    --border-warning-subdued: var(--amber-7);
+    --border-warning-awake: var(--amber-8);
+    --icon-warning-subdued: oklch(0.555 0.163 49);
+    --icon-warning-awake: var(--amber-11);
+    --icon-warning-contrasted: oklch(0.279 0.077 45.6);
+    --area-success-light: var(--green-2);
+    --area-success-soft: var(--green-3);
+    --area-success-subdued: var(--green-4);
+    --area-success-awake: var(--green-5);
+    --area-success-heavy: var(--green-6);
+    --border-success-light: var(--green-5);
+    --border-success-soft: var(--green-6);
+    --border-success-subdued: var(--green-7);
+    --border-success-awake: var(--green-8);
+    --icon-success-subdued: #026630d9;
+    --icon-success-awake: var(--green-11);
+    --icon-success-contrasted: #ffffff;
+    --area-info-light: var(--sky-2);
+    --area-info-soft: var(--sky-3);
+    --area-info-subdued: var(--sky-4);
+    --area-info-awake: var(--sky-5);
+    --area-info-heavy: var(--sky-6);
+    --border-info-light: var(--sky-5);
+    --border-info-soft: var(--sky-6);
+    --border-info-subdued: var(--sky-7);
+    --border-info-awake: var(--sky-8);
+    --icon-info-subdued: #0069a8ed;
+    --icon-info-awake: var(--sky-11);
+    --icon-info-contrasted: #ffffff;
+    --button-area-main-action-enabled: var(--accent-9);
+    --button-area-main-action-hovered: var(--accent-10);
+    --button-area-main-action-selected: var(--accent-10);
+    --button-area-main-action-selected-hover: var(--accent-11);
+    --button-copy-main-action-enabled: #ffffff;
+    --button-icon-main-action-enabled: #ffffff;
+    --button-area-destructive-enabled: oklch(0.505 0.213 27.5);
+    --button-area-destructive-hovered: oklch(0.475 0.195 27.2);
+    --button-area-destructive-selected: oklch(0.444 0.177 26.9);
+    --button-area-destructive-selected-hover: oklch(0.396 0.141 25.7);
+    --button-copy-destructive-enabled: var(--white);
+    --button-icon-destructive-enabled: var(--white);
+    --button-area-neutral-enabled: var(--white);
+    --button-area-neutral-hovered: var(--gray-3);
+    --button-area-neutral-selected: var(--gray-4);
+    --button-area-neutral-selected-hover: var(--gray-5);
+    --button-border-neutral-enabled: var(--gray-8);
+    --button-copy-neutral-enabled: var(--gray-12);
+    --button-icon-neutral-enabled: var(--gray-12);
+    --ghost-area-neutral-hovered: var(--gray-a2);
+    --ghost-area-neutral-selected: var(--gray-a3);
+    --ghost-area-neutral-selected-hover: var(--gray-a5);
+    --ghost-copy-neutral-enabled: var(--gray-12);
+    --outlined-area-neutral-hovered: var(--gray-a2);
+    --outlined-area-neutral-selected: var(--gray-a3);
+    --outlined-area-neutral-selected-hover: var(--gray-a5);
+    --outlined-copy-neutral-enabled: var(--gray-12);
+    --menu-item-area-neutral-hovered: var(--gray-a2);
+    --menu-item-area-neutral-selected: var(--gray-a3);
+    --menu-item-area-neutral-selected-hover: var(--gray-a5);
+    --menu-item-copy-neutral-enabled: var(--gray-12);
+    --outlined-border-neutral-enabled: var(--gray-8);
+    --field-area-neutral-enabled: var(--white);
+    --field-border-neutral-enabled: var(--gray-8);
+    --field-border-neutral-hovered: var(--gray-11);
+    --field-copy-neutral-enabled: var(--gray-12);
+    --field-border-destructive-enabled: var(--red-11);
+    --field-copy-destructive-enabled: var(--red-11);
+    --overlay-area-neutral-enabled: var(--white);
+    --overlay-border-neutral-enabled: var(--gray-6);
+    --snackbar-area-neutral-enabled: var(--gray-12);
+    --snackbar-copy-neutral-enabled: var(--gray-1);
+    --snackbar-copy-main-action-enabled: oklch(0.935 0.008 75);
+    --snackbar-area-main-action-hovered: oklch(1 0 0 / 0.12);
+    --snackbar-icon-neutral-enabled: var(--gray-1);
+    --snackbar-icon-destructive-enabled: oklch(0.808 0.114 19.6);
+    --snackbar-icon-warning-enabled: oklch(0.879 0.169 91.6);
+    --snackbar-icon-success-enabled: oklch(0.871 0.150 154.4);
+    --snackbar-icon-info-enabled: oklch(0.828 0.111 230.3);
+    --scrim-area-neutral-enabled: oklch(0 0 0 / 0.7);
+    --opacity-disabled: 0.45;
+    --shadow-inset: inset 0 0.7px 1.3px oklch(0.220 0.010 75 / 0.045);
+    --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
+    --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
+    --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
+    --focus: oklch(0.641 0.008 75);
+  }
+  :root:not([data-theme="light"]) [data-theme="inverse"] { color-scheme: light; }
+}
+:root[data-theme="dark"] [data-theme="inverse"] {
+  --red-1: oklch(0.986 0.006 21.35);
+  --red-2: oklch(0.971 0.013 17.4);
+  --red-3: oklch(0.936 0.032 17.7);
+  --red-4: oklch(0.911 0.047 18);
+  --red-5: oklch(0.885 0.062 18.3);
+  --red-6: oklch(0.808 0.114 19.6);
+  --red-7: oklch(0.756 0.152 20.9);
+  --red-8: oklch(0.704 0.191 22.2);
+  --red-9: oklch(0.577 0.245 27.3);
+  --red-10: oklch(0.505 0.213 27.5);
+  --red-11: oklch(0.505 0.213 27.5);
+  --red-12: oklch(0.396 0.141 25.7);
+  --amber-1: oklch(0.994 0.011 82.7);
+  --amber-2: oklch(0.987 0.022 95.3);
+  --amber-3: oklch(0.962 0.059 95.6);
+  --amber-4: oklch(0.943 0.089 95.65);
+  --amber-5: oklch(0.924 0.120 95.7);
+  --amber-6: oklch(0.879 0.169 91.6);
+  --amber-7: oklch(0.853 0.179 88);
+  --amber-8: oklch(0.828 0.189 84.4);
+  --amber-9: oklch(0.828 0.189 84.4);
+  --amber-10: oklch(0.879 0.169 91.6);
+  --amber-11: oklch(0.555 0.163 49);
+  --amber-12: oklch(0.414 0.112 45.9);
+  --green-1: oklch(0.991 0.009 152.7);
+  --green-2: oklch(0.982 0.018 155.8);
+  --green-3: oklch(0.962 0.044 156.7);
+  --green-4: oklch(0.944 0.064 156.35);
+  --green-5: oklch(0.925 0.084 156);
+  --green-6: oklch(0.871 0.150 154.4);
+  --green-7: oklch(0.832 0.179 153.05);
+  --green-8: oklch(0.792 0.209 151.7);
+  --green-9: oklch(0.527 0.154 150.1);
+  --green-10: oklch(0.448 0.119 151.3);
+  --green-11: oklch(0.448 0.119 151.3);
+  --green-12: oklch(0.393 0.095 152.5);
+  --sky-1: oklch(0.988 0.006 236.95);
+  --sky-2: oklch(0.977 0.013 236.6);
+  --sky-3: oklch(0.951 0.026 236.8);
+  --sky-4: oklch(0.926 0.042 233.85);
+  --sky-5: oklch(0.901 0.058 230.9);
+  --sky-6: oklch(0.828 0.111 230.3);
+  --sky-7: oklch(0.787 0.136 231.5);
+  --sky-8: oklch(0.746 0.160 232.7);
+  --sky-9: oklch(0.500 0.134 242.7);
+  --sky-10: oklch(0.443 0.110 240.8);
+  --sky-11: oklch(0.500 0.134 242.7);
+  --sky-12: oklch(0.391 0.090 240.9);
+  --gray-1: oklch(0.993 0.002 75);
+  --accent-1: oklch(0.993 0.002 75);
+  --support-1: oklch(0.993 0.002 75);
+  --gray-2: oklch(0.962 0.003 75);
+  --accent-2: oklch(0.962 0.003 75);
+  --support-2: oklch(0.962 0.003 75);
+  --gray-3: oklch(0.938 0.004 75);
+  --accent-3: oklch(0.938 0.004 75);
+  --support-3: oklch(0.918 0.004 75);
+  --gray-4: oklch(0.918 0.004 75);
+  --accent-4: oklch(0.918 0.004 75);
+  --support-4: oklch(0.898 0.005 75);
+  --gray-5: oklch(0.898 0.005 75);
+  --accent-5: oklch(0.898 0.005 75);
+  --support-5: oklch(0.875 0.005 75);
+  --gray-6: oklch(0.875 0.005 75);
+  --accent-6: oklch(0.875 0.005 75);
+  --support-6: oklch(0.840 0.005 75);
+  --gray-7: oklch(0.840 0.005 75);
+  --accent-7: oklch(0.840 0.005 75);
+  --support-7: oklch(0.760 0.006 75);
+  --gray-8: oklch(0.760 0.006 75);
+  --accent-8: oklch(0.760 0.006 75);
+  --support-8: oklch(0.630 0.006 75);
+  --gray-9: oklch(0.630 0.006 75);
+  --accent-9: oklch(0.270 0.008 75);
+  --support-9: oklch(0.505 0.007 75);
+  --gray-10: oklch(0.580 0.006 75);
+  --accent-10: oklch(0.230 0.008 75);
+  --support-10: oklch(0.465 0.007 75);
+  --gray-11: oklch(0.505 0.007 75);
+  --accent-11: oklch(0.270 0.008 75);
+  --support-11: oklch(0.388 0.008 75);
+  --gray-12: oklch(0.270 0.008 75);
+  --accent-12: oklch(0.270 0.008 75);
+  --support-12: oklch(0.270 0.008 75);
+  --white: #ffffff;
+  --gray-a1: #fdfdfb00;
+  --gray-a2: #2a1f100c;
+  --gray-a3: #291c0c15;
+  --gray-a4: #1a10031b;
+  --gray-a5: #21160723;
+  --gray-a6: #180f022a;
+  --gray-a7: #150e0436;
+  --gray-a8: #110a0250;
+  --gray-a9: #0b060078;
+  --gray-a10: #0a060087;
+  --gray-a11: #0b07019e;
+  --gray-a12: #080501dd;
+  --accent-a1: #fdfdfb00;
+  --accent-a2: #2a1f100c;
+  --accent-a3: #291c0c15;
+  --accent-a4: #1a10031b;
+  --accent-a5: #21160723;
+  --accent-a6: #180f022a;
+  --accent-a7: #150e0436;
+  --accent-a8: #110a0250;
+  --accent-a9: #080501dd;
+  --accent-a10: #070400e6;
+  --accent-a11: #080501dd;
+  --accent-a12: #080501dd;
+  --support-a1: #fdfdfb00;
+  --support-a2: #2a1f100c;
+  --support-a3: #1a10031b;
+  --support-a4: #21160723;
+  --support-a5: #180f022a;
+  --support-a6: #150e0436;
+  --support-a7: #110a0250;
+  --support-a8: #0b060078;
+  --support-a9: #0b07019e;
+  --support-a10: #090601a9;
+  --support-a11: #0a0601bf;
+  --support-a12: #080501dd;
+  --red-a1: #ff155104;
+  --red-a2: #ff0c290b;
+  --red-a3: #ff010c1b;
+  --red-a4: #ff060d28;
+  --red-a5: #ff020734;
+  --red-a6: #ff01055c;
+  --red-a7: #ff02057a;
+  --red-a8: #ff01079b;
+  --red-a9: #e7000bff;
+  --red-a10: #c10007ff;
+  --red-a11: #c10007ff;
+  --red-a12: #760103e8;
+  --amber-a1: #ffff1707;
+  --amber-a2: #ffe70211;
+  --amber-a3: #ffd00136;
+  --amber-a4: #ffcd0055;
+  --amber-a5: #fecc0078;
+  --amber-a6: #ffc801cf;
+  --amber-a7: #ffc600ff;
+  --amber-a8: #ffb900ff;
+  --amber-a9: #ffb900ff;
+  --amber-a10: #ffc801cf;
+  --amber-a11: #bb4d00ff;
+  --amber-a12: #772e00f9;
+  --green-a1: #0cffa506;
+  --green-a2: #09ff780e;
+  --green-a3: #06f96523;
+  --green-a4: #04f15e34;
+  --green-a5: #04eb5a46;
+  --green-a6: #01e75984;
+  --green-a7: #01df59ab;
+  --green-a8: #00df70fa;
+  --green-a9: #008236ff;
+  --green-a10: #01662ffe;
+  --green-a11: #01662ffe;
+  --green-a12: #004b20f2;
+  --sky-a1: #eefbff63;
+  --sky-a2: #e0f5ff78;
+  --sky-a3: #9fdcff52;
+  --sky-a4: #85d4ff68;
+  --sky-a5: #01abff46;
+  --sky-a6: #00b2ff8b;
+  --sky-a7: #01b4ffb7;
+  --sky-a8: #00bcffff;
+  --sky-a9: #0069a8ff;
+  --sky-a10: #00598aff;
+  --sky-a11: #0069a8ff;
+  --sky-a12: #014970fe;
+  --area-page: var(--gray-2);
+  --area-surface: var(--white);
+  --area-neutral-light: var(--gray-2);
+  --area-neutral-soft: var(--gray-3);
+  --area-neutral-subdued: var(--gray-4);
+  --area-neutral-awake: var(--gray-5);
+  --area-neutral-heavy: var(--gray-6);
+  --border-neutral-light: var(--gray-5);
+  --border-neutral-soft: var(--gray-6);
+  --border-neutral-subdued: var(--gray-7);
+  --border-neutral-awake: var(--gray-8);
+  --copy-neutral-subdued: var(--gray-11);
+  --copy-neutral-awake: var(--gray-12);
+  --copy-neutral-contrasted: var(--gray-1);
+  --icon-neutral-subdued: var(--gray-11);
+  --icon-neutral-awake: var(--gray-12);
+  --icon-neutral-contrasted: var(--gray-1);
+  --area-main-action-light: var(--accent-2);
+  --area-main-action-soft: var(--accent-3);
+  --area-main-action-subdued: var(--accent-4);
+  --area-main-action-awake: var(--accent-5);
+  --area-main-action-heavy: var(--accent-6);
+  --border-main-action-light: var(--accent-5);
+  --border-main-action-soft: var(--accent-6);
+  --border-main-action-subdued: var(--accent-7);
+  --border-main-action-awake: var(--accent-8);
+  --copy-main-action-subdued: #292622a8;
+  --copy-main-action-awake: var(--accent-11);
+  --copy-main-action-contrasted: #ffffff;
+  --icon-main-action-subdued: #292622a8;
+  --icon-main-action-awake: var(--accent-11);
+  --icon-main-action-contrasted: #ffffff;
+  --area-secondary-action-light: var(--support-2);
+  --area-secondary-action-soft: var(--support-3);
+  --area-secondary-action-subdued: var(--support-4);
+  --area-secondary-action-awake: var(--support-5);
+  --area-secondary-action-heavy: var(--support-6);
+  --border-secondary-action-light: var(--support-5);
+  --border-secondary-action-soft: var(--support-6);
+  --border-secondary-action-subdued: var(--support-7);
+  --border-secondary-action-awake: var(--support-8);
+  --area-destructive-light: var(--red-2);
+  --area-destructive-soft: var(--red-3);
+  --area-destructive-subdued: var(--red-4);
+  --area-destructive-awake: var(--red-5);
+  --area-destructive-heavy: var(--red-6);
+  --border-destructive-light: var(--red-5);
+  --border-destructive-soft: var(--red-6);
+  --border-destructive-subdued: var(--red-7);
+  --border-destructive-awake: var(--red-8);
+  --copy-destructive-subdued: #c10007c9;
+  --copy-destructive-awake: var(--red-11);
+  --copy-destructive-contrasted: var(--white);
+  --icon-destructive-subdued: #c10007c9;
+  --icon-destructive-awake: var(--red-11);
+  --icon-destructive-contrasted: var(--white);
+  --area-warning-light: var(--amber-2);
+  --area-warning-soft: var(--amber-3);
+  --area-warning-subdued: var(--amber-4);
+  --area-warning-awake: var(--amber-5);
+  --area-warning-heavy: var(--amber-6);
+  --border-warning-light: var(--amber-5);
+  --border-warning-soft: var(--amber-6);
+  --border-warning-subdued: var(--amber-7);
+  --border-warning-awake: var(--amber-8);
+  --icon-warning-subdued: oklch(0.555 0.163 49);
+  --icon-warning-awake: var(--amber-11);
+  --icon-warning-contrasted: oklch(0.279 0.077 45.6);
+  --area-success-light: var(--green-2);
+  --area-success-soft: var(--green-3);
+  --area-success-subdued: var(--green-4);
+  --area-success-awake: var(--green-5);
+  --area-success-heavy: var(--green-6);
+  --border-success-light: var(--green-5);
+  --border-success-soft: var(--green-6);
+  --border-success-subdued: var(--green-7);
+  --border-success-awake: var(--green-8);
+  --icon-success-subdued: #026630d9;
+  --icon-success-awake: var(--green-11);
+  --icon-success-contrasted: #ffffff;
+  --area-info-light: var(--sky-2);
+  --area-info-soft: var(--sky-3);
+  --area-info-subdued: var(--sky-4);
+  --area-info-awake: var(--sky-5);
+  --area-info-heavy: var(--sky-6);
+  --border-info-light: var(--sky-5);
+  --border-info-soft: var(--sky-6);
+  --border-info-subdued: var(--sky-7);
+  --border-info-awake: var(--sky-8);
+  --icon-info-subdued: #0069a8ed;
+  --icon-info-awake: var(--sky-11);
+  --icon-info-contrasted: #ffffff;
+  --button-area-main-action-enabled: var(--accent-9);
+  --button-area-main-action-hovered: var(--accent-10);
+  --button-area-main-action-selected: var(--accent-10);
+  --button-area-main-action-selected-hover: var(--accent-11);
+  --button-copy-main-action-enabled: #ffffff;
+  --button-icon-main-action-enabled: #ffffff;
+  --button-area-destructive-enabled: oklch(0.505 0.213 27.5);
+  --button-area-destructive-hovered: oklch(0.475 0.195 27.2);
+  --button-area-destructive-selected: oklch(0.444 0.177 26.9);
+  --button-area-destructive-selected-hover: oklch(0.396 0.141 25.7);
+  --button-copy-destructive-enabled: var(--white);
+  --button-icon-destructive-enabled: var(--white);
+  --button-area-neutral-enabled: var(--white);
+  --button-area-neutral-hovered: var(--gray-3);
+  --button-area-neutral-selected: var(--gray-4);
+  --button-area-neutral-selected-hover: var(--gray-5);
+  --button-border-neutral-enabled: var(--gray-8);
+  --button-copy-neutral-enabled: var(--gray-12);
+  --button-icon-neutral-enabled: var(--gray-12);
+  --ghost-area-neutral-hovered: var(--gray-a2);
+  --ghost-area-neutral-selected: var(--gray-a3);
+  --ghost-area-neutral-selected-hover: var(--gray-a5);
+  --ghost-copy-neutral-enabled: var(--gray-12);
+  --outlined-area-neutral-hovered: var(--gray-a2);
+  --outlined-area-neutral-selected: var(--gray-a3);
+  --outlined-area-neutral-selected-hover: var(--gray-a5);
+  --outlined-copy-neutral-enabled: var(--gray-12);
+  --menu-item-area-neutral-hovered: var(--gray-a2);
+  --menu-item-area-neutral-selected: var(--gray-a3);
+  --menu-item-area-neutral-selected-hover: var(--gray-a5);
+  --menu-item-copy-neutral-enabled: var(--gray-12);
+  --outlined-border-neutral-enabled: var(--gray-8);
+  --field-area-neutral-enabled: var(--white);
+  --field-border-neutral-enabled: var(--gray-8);
+  --field-border-neutral-hovered: var(--gray-11);
+  --field-copy-neutral-enabled: var(--gray-12);
+  --field-border-destructive-enabled: var(--red-11);
+  --field-copy-destructive-enabled: var(--red-11);
+  --overlay-area-neutral-enabled: var(--white);
+  --overlay-border-neutral-enabled: var(--gray-6);
+  --snackbar-area-neutral-enabled: var(--gray-12);
+  --snackbar-copy-neutral-enabled: var(--gray-1);
+  --snackbar-copy-main-action-enabled: oklch(0.935 0.008 75);
+  --snackbar-area-main-action-hovered: oklch(1 0 0 / 0.12);
+  --snackbar-icon-neutral-enabled: var(--gray-1);
+  --snackbar-icon-destructive-enabled: oklch(0.808 0.114 19.6);
+  --snackbar-icon-warning-enabled: oklch(0.879 0.169 91.6);
+  --snackbar-icon-success-enabled: oklch(0.871 0.150 154.4);
+  --snackbar-icon-info-enabled: oklch(0.828 0.111 230.3);
+  --scrim-area-neutral-enabled: oklch(0 0 0 / 0.7);
+  --opacity-disabled: 0.45;
+  --shadow-inset: inset 0 0.7px 1.3px oklch(0.220 0.010 75 / 0.045);
+  --shadow-raised: 0 1px 2px oklch(0.220 0.010 75 / 0.06), 0 4px 11px oklch(0.220 0.010 75 / 0.075);
+  --shadow-floating: 0 1.5px 2.9px oklch(0.220 0.010 75 / 0.06), 0 7.7px 20.8px oklch(0.220 0.010 75 / 0.117);
+  --shadow-overlay: 0 2px 4px oklch(0.220 0.010 75 / 0.06), 0 12px 32px oklch(0.220 0.010 75 / 0.165);
+  --focus: oklch(0.641 0.008 75);
+}
+:root[data-theme="dark"] [data-theme="inverse"] { color-scheme: light; }
+
+:root[data-theme="dark"], [data-theme="inverse"] {
   --red-1: oklch(0.200 0.029 25.51);
   --red-2: oklch(0.221 0.052 25.68);
   --red-3: oklch(0.258 0.092 26);
@@ -1097,6 +1747,55 @@
   --chrome-swatch: 18px;
   --chrome-sans: var(--font-ui);
   --chrome-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* again inside an inverse section, where the core tokens have the other mode's values */
+[data-theme="inverse"] {
+  --chrome-accent: var(--button-area-main-action-enabled);
+  --chrome-accent-border: var(--button-area-main-action-enabled);
+  --chrome-background: var(--area-page);
+  --chrome-border: var(--border-neutral-soft);
+  --chrome-destructive: var(--button-area-destructive-enabled);
+  --chrome-destructive-soft: var(--area-destructive-soft);
+  --chrome-destructive-text: var(--copy-destructive-awake);
+  --chrome-edge: var(--gray-a4);
+  --chrome-hairline: var(--gray-a3);
+  --chrome-focus: var(--focus);
+  --chrome-focus-offset: var(--focus-offset);
+  --chrome-focus-width: var(--focus-width);
+  --chrome-gray-1: var(--gray-1);
+  --chrome-gray-3: var(--gray-3);
+  --chrome-gray-4: var(--gray-4);
+  --chrome-gray-5: var(--gray-5);
+  --chrome-gray-6: var(--gray-6);
+  --chrome-gray-7: var(--gray-7);
+  --chrome-gray-8: var(--gray-8);
+  --chrome-gray-9: var(--gray-9);
+  --chrome-gray-10: var(--gray-10);
+  --chrome-hover: var(--area-neutral-subdued);
+  --chrome-on-accent: var(--button-copy-main-action-enabled);
+  --chrome-on-destructive: var(--button-copy-destructive-enabled);
+  --chrome-on-success: var(--icon-success-contrasted);
+  --chrome-scrim: color-mix(in oklab, var(--scrim-area-neutral-enabled) 50%, transparent);
+  --chrome-shadow-floating: var(--shadow-floating);
+  --chrome-shadow-overlay: var(--shadow-overlay);
+  --chrome-shadow-raised: var(--shadow-raised);
+  --chrome-success: var(--green-9);
+  --chrome-success-soft: var(--area-success-soft);
+  --chrome-success-text: var(--green-11);
+  --chrome-surface: var(--area-surface);
+  --chrome-text: var(--copy-neutral-awake);
+  --chrome-text-subdued: var(--copy-neutral-subdued);
+  --chrome-tracking: var(--tracking-normal);
+  --chrome-warning-border: var(--amber-11);
+  --chrome-warning-soft: var(--area-warning-soft);
+  --chrome-warning-text: var(--amber-11);
+  --chrome-size-small: calc(var(--text-base) - 2px);
+  --chrome-size-caption: calc(var(--text-base) - 1px);
+  --chrome-size-title: calc(var(--text-base) + 2px);
+  --chrome-size-heading: calc(var(--text-base) + 5px);
+  --chrome-size-display: calc(var(--text-base) + 15px);
+  --chrome-sans: var(--font-ui);
 }/* ---------- Stylist's own components (1 Jan 2027) ----------
    One definition per kind, on the component tokens every app gets (button, field, menu item, ghost, overlay, snackbar).
    The files after this one only place them: a button, field, menu or dialog never sets its own colours, edge, corners or
@@ -1717,7 +2416,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-card h4{margin:0;font-size:var(--fs);font-weight:600}
 .k-card p{margin:0 0 calc(var(--u,4px)*1.5);font-size:calc(var(--fs) - 1px);color:var(--copy-neutral-subdued)}
 .k-card .k-row{gap:calc(var(--u,4px)*2)}
-.k-badge{display:inline-flex;align-items:center;gap:calc(var(--u,4px)*1.5);height:22px;padding:0 calc(var(--u,4px)*2);border-radius:999px;font:500 12px var(--font-ui);background:var(--area-page);color:var(--copy-neutral-awake);box-shadow:inset 0 0 0 1px var(--border-neutral-soft)}
+.k-badge{display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:calc(var(--u,4px)*1.5);height:22px;padding:0 calc(var(--u,4px)*2);border-radius:999px;font:500 12px var(--font-ui);background:var(--area-page);color:var(--copy-neutral-awake);box-shadow:inset 0 0 0 1px var(--border-neutral-soft)}
 .k-badge.acc{background:var(--area-main-action-soft);color:var(--copy-main-action-awake);box-shadow:none}
 .k-badge.dng{background:var(--area-destructive-soft);color:var(--copy-destructive-awake);box-shadow:none}.k-badge.warn{background:var(--area-warning-soft);color:var(--copy-neutral-awake);box-shadow:none}.k-badge.warn i{background:var(--icon-warning-awake)}.k-badge.ok{background:var(--area-success-soft);color:var(--copy-neutral-awake);box-shadow:none}.k-badge.ok i{background:var(--icon-success-awake)}
 .k-badge.solid{background:var(--button-area-main-action-enabled);color:var(--button-copy-main-action-enabled);box-shadow:none}
@@ -1737,6 +2436,8 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-panel.tint{background:var(--area-main-action-soft);box-shadow:inset 3px 0 0 var(--button-area-main-action-enabled)}
 .k-panel.tint h4{color:var(--copy-main-action-awake)}
 .k-panel.tint p{color:var(--copy-neutral-awake)}
+/* an inverse section: #pvVars gives it the other mode's values; text that inherits its colour takes the section's */
+.pv .inv{color:var(--copy-neutral-awake)}
 /* composed blocks */
 .k-heights{display:grid;gap:var(--space-8);padding:var(--space-12) 0 var(--space-12)}
 .k-heights>h3{margin:0;font:var(--chrome-strong) var(--text-base) var(--chrome-sans)}
@@ -2521,6 +3222,12 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
         <div class="k-states"><span>Main action</span><button class="k-btn pri" aria-pressed="false"><svg class="ic" data-i="plus"></svg>Add</button><button class="k-btn pri" aria-pressed="true"><svg class="ic" data-i="plus"></svg>Add</button><span>Destructive</span><button class="k-btn dng solid" aria-pressed="false"><svg class="ic" data-i="trash"></svg>Delete</button><button class="k-btn dng solid" aria-pressed="true"><svg class="ic" data-i="trash"></svg>Delete</button><span>Neutral</span><button class="k-btn" aria-pressed="false"><svg class="ic" data-i="edit"></svg>Edit</button><button class="k-btn" aria-pressed="true"><svg class="ic" data-i="edit"></svg>Edit</button><span>Outlined</span><button class="k-btn out" aria-pressed="false">Grid</button><button class="k-btn out" aria-pressed="true">Grid</button><span>Ghost</span><button class="k-btn ghost" aria-pressed="false">Snap</button><button class="k-btn ghost" aria-pressed="true">Snap</button></div>
       </div>
 
+      <div class="k-card blk inv">
+        <div class="blk-h"><div><h4>Inverse section</h4><p>Optional, for the one part you mark. Cards and dialogs follow the page.</p></div><span class="k-badge ok"><i></i>Save 20%</span></div>
+        <div class="k-row nowrap"><input class="k-input" placeholder="Email" aria-label="Email"><button class="k-btn pri">Buy</button></div>
+        <div class="k-row sb"><button class="k-btn">Compare plans</button><button class="k-link">What you get</button></div>
+      </div>
+
       <div class="k-card blk">
         <div class="blk-h"><div><h4>Save changes?</h4><p>Latest changes are not saved. Saving will download your file.</p></div><button class="k-btn ghost icon sm" aria-label="Close"><svg class="ic" data-i="close"></svg></button></div>
         <div class="k-row end"><button class="k-btn dng">Discard</button><button class="k-btn pri">Save</button></div>
@@ -2892,10 +3599,19 @@ const outName=(tg,n)=>tg==='shadcn'?(SHAD[n]||n):tg==='radix'?rxOut(n):n;
 const RX={red:'red',orange:'orange',amber:'amber',yellow:'yellow',lime:'lime',green:'green',emerald:'jade',teal:'teal',cyan:'cyan',sky:'sky',blue:'blue',indigo:'indigo',violet:'violet',purple:'purple',fuchsia:'plum',pink:'pink',rose:'ruby'};
 // black: Radix's own no-hue accent, gray (radixCSS writes the black steps onto that Theme's --accent-*, never onto --gray-*)
 function radixNames(){const a=isBlack()?'gray':RX[S.fam]||'indigo';let p=RX[supFam()]||'iris';if(p===a)p=a==='iris'?'mint':'iris';return {a,s:p}}
-const RX_LIGHT=':root, .light, .light-theme',RX_DARK='.dark, .dark-theme',RT='.radix-themes',RT_DARK='.dark .radix-themes, .dark-theme .radix-themes, .radix-themes.dark, .radix-themes.dark-theme';
+const RX_LIGHT=':root, .light, .light-theme',RX_DARK='.dark, .dark-theme',RT='.radix-themes',RT_DARK='.dark .radix-themes:not(.light, .light-theme), .dark-theme .radix-themes:not(.light, .light-theme), .radix-themes.dark, .radix-themes.dark-theme';
 // black accent in Radix: the Theme root with accentColor="gray" gets the black steps on --accent-* (beating Radix's own
 // [data-accent-color='gray'] → --gray-*). A component with color="gray" inside sets the attribute itself and stays plain gray.
-const RX_BLACK='.radix-themes[data-accent-color="gray"]',RX_BLACK_DARK='.dark .radix-themes[data-accent-color="gray"], .dark-theme .radix-themes[data-accent-color="gray"], .radix-themes.dark[data-accent-color="gray"], .radix-themes.dark-theme[data-accent-color="gray"]';
+const RX_BLACK='.radix-themes[data-accent-color="gray"]',RX_BLACK_DARK='.dark .radix-themes[data-accent-color="gray"]:not(.light, .light-theme), .dark-theme .radix-themes[data-accent-color="gray"]:not(.light, .light-theme), .radix-themes.dark[data-accent-color="gray"], .radix-themes.dark-theme[data-accent-color="gray"]';
+// An inverse section (1 Jan 2027): one part of a page in the opposite mode, with no tokens of its own. Only where the app
+// marks one (gab: cards and dialogs always follow the page). Plain CSS:
+// data-theme="inverse" on it; shadcn: class="inverse"; Radix: a nested <Theme appearance> set to the other mode.
+// dark = where the dark values go (the page in dark mode, a section of a light page); light = a section of a dark page.
+const INV={css:{sec:'[data-theme="inverse"]',dark:':root[data-theme="dark"], [data-theme="inverse"]',light:':root[data-theme="dark"] [data-theme="inverse"]',sys:':root:not([data-theme="light"]) [data-theme="inverse"]'},
+  shadcn:{sec:'.inverse',dark:'.dark, .inverse',light:'.dark .inverse'}};
+// how Radix's dark blocks were written before (a light section inside a dark page took the dark values): still read
+const OLD_RX_DARK=[RT_DARK,RX_BLACK_DARK].map(s=>s.replaceAll(':not(.light, .light-theme)',''));
+const darkMedia=css=>`@media (prefers-color-scheme: dark) {\n${css.replace(/^/gm,'  ')}\n}`;
 const RX_BACK={'color-background':'background','color-panel-solid':'surface','accent-contrast':'on-accent','default-font-family':'font-ui','code-font-family':'font-mono','radius-factor':'radius-factor','radius-full':'radius-round','default-letter-spacing':'tracking-normal'};
 function rxOut(n){if(/^(gray|accent)-a?\d+$/.test(n))return n;const m=n.match(/^support-(a?\d+)$/);if(m)return radixNames().s+'-'+m[1];
   return {background:'color-background',surface:'color-panel-solid','on-accent':'accent-contrast'}[n]||(RX_TAKEN(n)?'stylist-'+n:n)}
@@ -3062,7 +3778,9 @@ function apply(){
     el.style.setProperty('--bar-height',effBar()+'px');el.style.setProperty('--ctl',hp.md+'px');for(const k of HK)el.style.setProperty('--ctl-'+k,hp[k]+'px');el.style.setProperty('--icon-stroke',iconOf().stroke);{const tr=trackOf();for(const k of TK)el.style.setProperty('--tracking-'+k,tr[k]+'em')}el.style.setProperty('--focus-width',fo.w+'px');el.style.setProperty('--focus-offset',fo.off+'px');el.style.setProperty('--focus-ring',fo.shape==='ring'?'0 0 0 var(--focus-offset) var(--area-surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000');el.style.setProperty('--focus-outline',fo.shape==='outline'?'var(--focus-width) solid var(--focus)':'none');
     el.style.setProperty('--bar-inset',d.inset+'px');el.style.setProperty('--bar-gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
   });
-  PV_RULE.textContent='.pv,.smp{'+PV_VARS.style.cssText+'}';
+  // the inverse section in Components: the same names with the other mode's values
+  const om=mode==='dark'?'light':'dark',inv=Object.entries({...keepNew(derive(om)),...Object.fromEntries(appNames.map(n=>[n,appExpr(APP.tokens[n],om,'preview')])),'focus-ring':PV_VARS.style.getPropertyValue('--focus-ring')}).map(([k,v])=>`--${k}:${v}`).join(';');
+  PV_RULE.textContent='.pv,.smp{'+PV_VARS.style.cssText+'}.pv .inv{'+inv+'}';
   $('sat').value=S.sat;$('warm').value=S.warm;
   document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(isBlack()?'black':S.fam)));
   renderBlackCtl();
@@ -3321,6 +4039,15 @@ function base(t){return keepNew({...keepNew(t.light),'font-ui':t.font.ui,'font-m
   'radius-badge':'var(--radius-pill)','radius-card':'var(--radius-xl)','radius-dialog':'var(--radius-2xl)',
   ...Object.fromEntries(Object.entries(t.size).map(([k,v])=>[{text:'text-base',inset:'bar-inset',gap:'bar-gap'}[k]||k,v+'px'])),'radius-pill':'999px',
   ...Object.fromEntries(Object.entries(t.space).map(([k,v])=>['space-'+k,v+'px'])),...ctlFocus(t)})}  // 4.0: the retired names leave every block
+// The blocks an inverse section needs next to the theme's own. L, D: the tokens in light and in dark. A token that points at
+// one that changes (the focus ring) is worked out where it's written, so the section repeats it. Written before the dark
+// block: the selectors decide, not the order.
+function inverseCSS(tg,L,D,text){const I=INV[tg],moves=v=>[...String(v).matchAll(/var\(--([\w-]+)\)/g)].some(m=>m[1] in D);
+  const again=Object.fromEntries(Object.entries(L).filter(([k,v])=>!(k in D)&&moves(v))),light=Object.fromEntries(Object.keys(D).filter(k=>k in L).map(k=>[k,L[k]]));
+  const mode=(sel,m)=>`${sel} { color-scheme: ${m}; }`;
+  return `/* Optional: a section in the opposite mode (dark on a light page, light on a dark one). Nothing changes unless you ask: cards and\n   dialogs follow the page. Put ${tg==='css'?'data-theme="inverse"':'class="inverse"'} on it and use the same tokens as everywhere else;\n   give it its own background (--area-page or --area-surface). */\n`
+    +`${I.sec} { color-scheme: dark; color: var(--${text}); }\n`+(Object.keys(again).length?block(I.sec,again)+'\n':'')
+    +(I.sys?darkMedia(block(I.sys,light)+'\n'+mode(I.sys,'light'))+'\n':'')+block(I.light,light)+'\n'+mode(I.light,'light')+'\n\n'}
 // Every Stylist token reaches every export (16 Dec 2026), used by the app or not: a library export writes the library's own
 // name where it has one, and every other Stylist token as --stylist-<name> in the same theme file (never in app-tokens.css).
 // `out` gives the name a Stylist token has in that export, so values that point at other tokens (the focus ring) follow.
@@ -3372,10 +4099,12 @@ const TW_COLOURS={'color-*':'initial',...Object.fromEntries(['background','foreg
   'secondary','secondary-foreground','muted','muted-foreground','accent','accent-foreground','destructive','border','input','ring',
   'chart-1','chart-2','chart-3','chart-4','chart-5','sidebar','sidebar-foreground','sidebar-primary','sidebar-primary-foreground','sidebar-accent',
   'sidebar-accent-foreground','sidebar-border','sidebar-ring'].map(n=>['color-'+n,`var(--${n})`])),'color-white':'#ffffff','color-black':'#000000'};
+// Tailwind's dark: classes follow an inverse section too. The last @custom-variant dark wins, so the app drops its own.
+const SH_DARK='\n\n/* dark: classes, inverse sections included. Remove the "@custom-variant dark" line from your globals.css: this one replaces it. */\n@custom-variant dark (&:is(.dark *:not(.inverse, .inverse *), :is(.inverse, .inverse *):not(.dark *)));';
 const FMT={
-  css:{note:'Plain CSS. Works anywhere: link the file and use var(--copy-neutral-awake) and so on. Dark mode follows the system, or set data-theme="dark" on <html>. Letter spacing: put letter-spacing: var(--tracking-normal) on body; --tracking-tight and the rest are for headings and labels. Nested corners: use --radius-bar, --radius-segmented and --radius-menu on a container whose items sit a few px inside it, so its corners run parallel to theirs.',
-    out:t=>fontNote()+block(':root',base(t))+'\n\n'+`@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"])',keepNew(t.dark),'dark').replace(/^/gm,'  ')}\n}\n\n`+block(':root[data-theme="dark"]',keepNew(t.dark),'dark')},
-  shadcn:{note:'shadcn/ui theme (Tailwind v4). Replace the :root and .dark blocks in globals.css. Your colours and shadows are mapped to shadcn’s names (shadow-2xs to shadow-2xl, inset-shadow-sm), so its components pick them up. The @theme inline block at the end switches off Tailwind’s own palette (bg-red-500 and the rest: use Stylist’s tokens, bg-(--area-neutral-soft)), declares shadcn’s colour names again with white and black, and writes Stylist’s exact radius sizes: keep it after shadcn’s own. Its --spacing is Stylist’s unit, so shadcn’s heights (h-9) and widths scale with it too. shadcn buttons stay rounded-md with Full: add rounded-full to them for pill controls. Letter spacing: the tracking-tighter…widest classes use Stylist’s scale; for the default, add tracking-(--tracking-normal) to body in @layer base. Nested corners: shadcn writes these radii into its components, so swap rounded-md for rounded-(--radius-menu) on DropdownMenuContent and similar popovers, and for rounded-(--radius-segmented) on TabsList.',
+  css:{note:'Plain CSS. Works anywhere: link the file and use var(--copy-neutral-awake) and so on. Dark mode follows the system, or set data-theme="dark" on <html>. A section in the opposite mode: data-theme="inverse" on it. Letter spacing: put letter-spacing: var(--tracking-normal) on body; --tracking-tight and the rest are for headings and labels. Nested corners: use --radius-bar, --radius-segmented and --radius-menu on a container whose items sit a few px inside it, so its corners run parallel to theirs.',
+    out:t=>fontNote()+block(':root',base(t))+'\n\n'+`@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"])',keepNew(t.dark),'dark').replace(/^/gm,'  ')}\n}\n\n`+inverseCSS('css',base(t),keepNew(t.dark),'copy-neutral-awake')+block(INV.css.dark,keepNew(t.dark))},
+  shadcn:{note:'shadcn/ui theme (Tailwind v4). Replace the :root and .dark blocks and the @custom-variant dark line in globals.css. A section in the opposite mode: class="inverse" on it. Your colours and shadows are mapped to shadcn’s names (shadow-2xs to shadow-2xl, inset-shadow-sm), so its components pick them up. The @theme inline block at the end switches off Tailwind’s own palette (bg-red-500 and the rest: use Stylist’s tokens, bg-(--area-neutral-soft)), declares shadcn’s colour names again with white and black, and writes Stylist’s exact radius sizes: keep it after shadcn’s own. Its --spacing is Stylist’s unit, so shadcn’s heights (h-9) and widths scale with it too. shadcn buttons stay rounded-md with Full: add rounded-full to them for pill controls. Letter spacing: the tracking-tighter…widest classes use Stylist’s scale; for the default, add tracking-(--tracking-normal) to body in @layer base. Nested corners: shadcn writes these radii into its components, so swap rounded-md for rounded-(--radius-menu) on DropdownMenuContent and similar popovers, and for rounded-(--radius-segmented) on TabsList.',
     out:t=>{const v=n=>`var(--${n})`,m=(c,M)=>({background:v('area-page'),foreground:v('copy-neutral-awake'),card:v('area-surface'),'card-foreground':v('copy-neutral-awake'),popover:v('overlay-area-neutral-enabled'),'popover-foreground':v('copy-neutral-awake'),
       primary:v('button-area-main-action-enabled'),'primary-foreground':v('button-copy-main-action-enabled'),secondary:v('area-page'),'secondary-foreground':v('copy-neutral-awake'),muted:v('area-page'),'muted-foreground':v('copy-neutral-subdued'),accent:v('area-neutral-subdued'),'accent-foreground':v('copy-neutral-awake'),
       // support from neutrals: secondary buttons and badges on the subtle shade with its text; hovered menu items on soft
@@ -3388,8 +4117,9 @@ const FMT={
       const same=k=>/^(radius-(xs|sm|md|lg|xl|2xl|3xl|4xl|bar|segmented|menu)|tracking(-\w+)?|icon-stroke)$/.test(k);
       const shName=n=>SHAD[n]||{focus:'ring','font-ui':'font-sans','font-mono':'font-mono'}[n]||n;
       const ex=(t,dark)=>extras(t,dark,k=>shName(k)!==k||same(k),shName);
-      return fontNote()+block(':root',{radius:t.radius.lg+'px',...m(t.light,'light'),'font-sans':t.font.ui,'font-mono':t.font.mono,...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),...ex(t,false)})+'\n\n'+block('.dark',{...m(t.dark,'dark'),...ex(t,true)},'dark')+'\n\n'+block('@theme inline',{...TW_COLOURS,...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),...nestVars(t),spacing:rem(t.unit),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))})}},
-  radix:{get note(){const {a,s:p}=radixNames();return `Radix Themes. Load after @radix-ui/themes/styles.css and use <Theme accentColor="${a}" grayColor="gray">.${isBlack()?' Black is Radix’s gray accent: Stylist writes its black steps onto that Theme’s accent scale, and components with color="gray" stay gray.':''} ${fromNeutrals()?` Support from neutrals: the ${p} scale holds stronger shades of the greys (use color="${p}" for it).`:''} Stylist rewrites the ${isBlack()?'':a+', '}${p} and gray scales (with alpha steps), backgrounds, fonts, shadows 1–6, space 1–9, letter spacing (the default and each text size’s step, shifted by Stylist’s Tracking) and the radius factor, so the Theme's radius prop no longer matters. Dark mode: Radix's .dark / .dark-theme classes. Nested corners: Radix works them out itself from the radius factor, so Stylist’s nested radii aren’t written here.`},
+      const L={radius:t.radius.lg+'px',...m(t.light,'light'),'font-sans':t.font.ui,'font-mono':t.font.mono,...(t.icons.set!=='phosphor'?{'icon-stroke':String(t.icons.stroke)}:{}),...ex(t,false)},D={...m(t.dark,'dark'),...ex(t,true)};
+      return fontNote()+block(':root',L)+'\n\n'+inverseCSS('shadcn',L,D,'foreground')+block(INV.shadcn.dark,D)+'\n\n'+'\n\n'+block('@theme inline',{...TW_COLOURS,...Object.fromEntries(Object.entries(t.radius).map(([k,v])=>['radius-'+k,v+'px'])),...nestVars(t),spacing:rem(t.unit),...Object.fromEntries(TK.map(k=>['tracking-'+k,emS(t.track[k])]))})+SH_DARK}},
+  radix:{get note(){const {a,s:p}=radixNames();return `Radix Themes. Load after @radix-ui/themes/styles.css and use <Theme accentColor="${a}" grayColor="gray">.${isBlack()?' Black is Radix’s gray accent: Stylist writes its black steps onto that Theme’s accent scale, and components with color="gray" stay gray.':''} ${fromNeutrals()?` Support from neutrals: the ${p} scale holds stronger shades of the greys (use color="${p}" for it).`:''} Stylist rewrites the ${isBlack()?'':a+', '}${p} and gray scales (with alpha steps), backgrounds, fonts, shadows 1–6, space 1–9, letter spacing (the default and each text size’s step, shifted by Stylist’s Tracking) and the radius factor, so the Theme's radius prop no longer matters. Dark mode: Radix's .dark / .dark-theme classes. A section in the opposite mode: a nested <Theme> whose appearance is the other one. Nested corners: Radix works them out itself from the radius factor, so Stylist’s nested radii aren’t written here.`},
     out:t=>radixCSS(t)},
   json:{note:'JSON with light and dark values side by side, for Figma variables or any other tool. App tokens are listed under "app".',
     out:t=>JSON.stringify({color:Object.fromEntries(Object.keys(t.light).filter(k=>!isShadow(k)).map(k=>[k,{light:t.light[k],dark:t.dark[k]}])),font:t.font,radius:t.radius,radiusNested:t.nest,motion:t.motion,size:t.size,controls:t.controls,focus:t.focus,icons:t.icons,tracking:t.track,shadow:Object.fromEntries(Object.keys(t.light).filter(isShadow).map(k=>[k.slice(7),{light:t.light[k],dark:t.dark[k]}])),
@@ -3434,7 +4164,11 @@ function appCSS(tg){
   for(const n in T){L[n]=appExpr(T[n],'light',tg);const d=appExpr(T[n],'dark',tg);if(d!==L[n])D[n]=d}
   const ser=(sel,o)=>`${sel} {\n${Object.entries(o).map(([k,v])=>`  --${k}: ${v};`).join('\n')}\n}`;
   let s=`/* Stylist app tokens · ${APP.name}. Owned by the app: add tokens here, built from core tokens. Stylist edits only where they point and fixed values. Load after the core file. */\n`+ser(tg==='radix'?RT:':root',L);
-  if(Object.keys(D).length)s+=tg==='css'?`\n\n@media (prefers-color-scheme: dark) {\n${ser(':root:not([data-theme="light"])',D).replace(/^/gm,'  ')}\n}\n\n`+ser(':root[data-theme="dark"]',D):'\n\n'+ser(tg==='radix'?RT_DARK:'.dark',D);
+  if(Object.keys(D).length)s+=tg==='css'?`\n\n${darkMedia(ser(':root:not([data-theme="light"])',D))}\n\n`+ser(INV.css.dark,D):'\n\n'+ser(tg==='radix'?RT_DARK:INV.shadcn.dark,D);
+  // an inverse section: tokens written the same for both modes but pointing at ones that change, and the light values back on a dark page
+  const I=INV[tg],same=Object.fromEntries(Object.entries(L).filter(([k,v])=>!(k in D)&&/var\(/.test(v))),back=Object.fromEntries(Object.keys(D).map(k=>[k,L[k]]));
+  if(I&&Object.keys(same).length)s+='\n\n/* again inside an inverse section, where the core tokens have the other mode\'s values */\n'+ser(I.sec,same);
+  if(I&&Object.keys(D).length)s+='\n\n'+(I.sys?darkMedia(ser(I.sys,back))+'\n\n':'')+ser(I.light,back);
   return s;
 }
 // ---- reading ----
@@ -3444,7 +4178,7 @@ function resolveSnap(s){const o={light:{},dark:{}},get=(m,k,d=0)=>{const x=(s[m]
   for(const m of ['light','dark'])for(const k of new Set([...Object.keys(s.light||{}),...Object.keys(s[m]||{})]))o[m][k]=get(m,k);return o}
 function parseCSS(s){const o={light:{},dark:{}};s=s.replace(/\/\*[\s\S]*?\*\//g,'');
   for(const m of s.matchAll(/([^{}]+)\{([^{}]*)\}/g)){const sel=m[1].split(';').pop().trim();
-    const role=[':root',RX_LIGHT,RT,RX_BLACK,'@theme','@theme inline'].includes(sel)?'light':[':root[data-theme="dark"]','.dark',RX_DARK,RT_DARK,RX_BLACK_DARK].includes(sel)?'dark':null;if(!role)continue;
+    const role=[':root',RX_LIGHT,RT,RX_BLACK,'@theme','@theme inline'].includes(sel)?'light':[':root[data-theme="dark"]','.dark',INV.css.dark,INV.shadcn.dark,RX_DARK,RT_DARK,RX_BLACK_DARK,...OLD_RX_DARK].includes(sel)?'dark':null;if(!role)continue;
     for(const v of m[2].matchAll(/--([\w-]+)\s*:\s*([^;]+);/g))o[role][v[1]]=v[2].trim()}
   return o}
 const detectTarget=s=>/--radius-factor/.test(s)?'radix':/--primary-foreground/.test(s)?'shadcn':'css';
@@ -3953,6 +4687,10 @@ brGrp.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();brGrp.q
   if(!fs.length)return;if(!b){toast('Drop the file on a slot');return}addBrandFiles(fs,[b.dataset.k,b.dataset.v])});
 // ---- export: the fitted files, one per slot, and the CSS that swaps light/dark files
 function splitAdaptive(t){const d=new DOMParser().parseFromString(t,'image/svg+xml'),g=c=>{const n=d.querySelector('svg.'+c);if(!n)return null;['class','x','y','width','height'].forEach(a=>n.removeAttribute(a));n.setAttribute('xmlns','http://www.w3.org/2000/svg');return new XMLSerializer().serializeToString(n)};return {light:g('cl'),dark:g('cd')}}
+// the swap inside an inverse section
+function invBrand(tg){const on=(s,show,hide)=>`${s} .brand-${hide} { display: none; }\n${s} .brand-${show} { display: revert; }`,I=INV[tg];
+  if(!I)return on('.dark .light','light','dark')+'\n';
+  return on(I.sec,'dark','light')+'\n'+on(I.light,'light','dark')+'\n'+(I.sys?darkMedia(on(I.sys,'light','dark'))+'\n':'')}
 function brandFiles(){const out=[],B=APP.brand||{},tg=APP.target;
   const dkOf=k=>{const d=brandOf(k,'dark');return d&&d!==brandOf(k,'light')?d:null}; // a dark file only when it differs from the light one
   for(const k of ['logo','mark','favicon']){const l=brandOf(k,'light'),d=dkOf(k);
@@ -3961,7 +4699,7 @@ function brandFiles(){const out=[],B=APP.brand||{},tg=APP.target;
   const fl=brandOf('favicon','light'),fd=dkOf('favicon');
   const dk=['logo','mark'].filter(k=>brandOf(k,'light')&&dkOf(k));
   if(dk.length){const D={css:[':root[data-theme="dark"]'],shadcn:['.dark'],radix:['.dark','.dark-theme']}[tg]||[':root[data-theme="dark"]'],sel=(s)=>D.map(d=>`${d} ${s}`).join(', ');
-    out.push({name:'brand/brand.css',type:'text/css',text:`/* Stylist brand · ${APP.name}. Shows the light or dark file to match the theme.\n   Use both files, side by side:\n   <img class="brand-light" src="/brand/logo.svg" alt="${APP.name}"><img class="brand-dark" src="/brand/logo-dark.svg" alt="${APP.name}">\n   Size them by height only (width: auto): Stylist trimmed every file to its drawing, so the height you set is the height you see. */\n.brand-dark { display: none; }\n${sel('.brand-light')} { display: none; }\n${sel('.brand-dark')} { display: revert; }\n`+(tg==='css'?`@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) .brand-light { display: none; }\n  :root:not([data-theme="light"]) .brand-dark { display: revert; }\n}\n`:''),
+    out.push({name:'brand/brand.css',type:'text/css',text:`/* Stylist brand · ${APP.name}. Shows the light or dark file to match the theme.\n   Use both files, side by side:\n   <img class="brand-light" src="/brand/logo.svg" alt="${APP.name}"><img class="brand-dark" src="/brand/logo-dark.svg" alt="${APP.name}">\n   Size them by height only (width: auto): Stylist trimmed every file to its drawing, so the height you set is the height you see. */\n.brand-dark { display: none; }\n${sel('.brand-light')} { display: none; }\n${sel('.brand-dark')} { display: revert; }\n`+invBrand(tg)+(tg==='css'?`@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) .brand-light { display: none; }\n  :root:not([data-theme="light"]) .brand-dark { display: revert; }\n}\n`:''),
       note:'Swaps light/dark brand files with the theme. Import once.'})}
   if(out.length)out.push({name:'brand/README.md',type:'text/markdown',text:`# ${APP.name} brand files\n\nGenerated by Stylist. Every file is trimmed to its drawing and has a viewBox; marks and the favicon are square. So set a height and keep width auto: it fits avatars, icon buttons, headers and tabs as is.\n\n${fl?'- Favicon: \`<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">\`'+(fd?', then \`<link rel="icon" type="image/svg+xml" href="/brand/favicon-dark.svg" media="(prefers-color-scheme: dark)">\` after it.\n':'.\n'):''}${dk.length?'- Light/dark: import `brand.css` once, then put both files side by side with the classes `brand-light` and `brand-dark`.\n':'- One file per asset: it’s used in both modes.\n'}${tg==='shadcn'?'- shadcn: put the mark in `<Avatar><AvatarImage src="/brand/mark.svg" /></Avatar>`, or in an icon `<Button size="icon">` as an `<img>` at `size-4`.\n':tg==='radix'?'- Radix: `<Avatar src="/brand/mark.svg" fallback="…" />` at any size 1–9; in an `<IconButton>` as an `<img>` at the icon size.\n':''}`,note:'How to use the brand files.'});
   return out}
