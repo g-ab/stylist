@@ -17,7 +17,7 @@
 .mot .m-cv code{font:var(--chrome-size-small) var(--chrome-mono);color:var(--chrome-text-subdued)}
 .mot .m-demo.wide{grid-column:1/-1}
 .mot .m-demos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--space-8);align-items:start}
-.mot .m-demo>b{display:block;font:var(--chrome-strong) var(--text-base) var(--chrome-sans)}.mot .m-demo>small{display:block;color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption);margin-bottom:var(--space-8)}
+.mot .m-demo>b{display:block;margin-bottom:var(--space-6);font:var(--chrome-strong) var(--text-base) var(--chrome-sans)}
 /* fluid hover list */
 .mot .m-list{position:relative;display:grid;gap:calc(1 * var(--u));margin:0 calc(var(--u,4px)*-2)}
 .mot .m-list .it{position:relative;z-index:1;padding:calc(4 * var(--u)) calc(var(--u,4px)*2);border-radius:var(--r-md);font-size:calc(var(--fs) - 1px);cursor:default}
