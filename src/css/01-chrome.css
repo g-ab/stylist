@@ -258,6 +258,8 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 .sect{flex:none;margin:var(--space-4) var(--space-4) 0}
 /* the categories share the width of the Theme | Brand tray, edge to edge: each a square as wide as its share */
 .ptabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:var(--space-4) calc(var(--space-4) + var(--space-1)) 0}.ptabs[hidden]{display:none}
+/* Theme | Brand are as tall as those squares: the panel's width less the margins, in eight */
+aside{--tab-h:calc((var(--panel-w) - 2*(var(--space-4) + var(--space-1))) / 8)}.sect button{height:var(--tab-h)}
 .ptabs button{aspect-ratio:1}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--lift-control)}
 .ptabs svg{width:var(--chrome-icon-lg);height:var(--chrome-icon-lg)}
 /* view tabs: as tall as the buttons */
