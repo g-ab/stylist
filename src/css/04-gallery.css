@@ -238,7 +238,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .toks .t-ts{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toks .t-sps{display:grid;gap:var(--space-4)}
 .toks .t-trs{display:grid}
-.toks .t-tr{display:grid;grid-template-columns:170px 1fr auto;gap:var(--space-8);align-items:baseline;padding:var(--space-4) 0;border-top:1px solid var(--border-neutral-soft)}
+.toks .t-tr{display:grid;grid-template-columns:170px 1fr;gap:var(--space-8);align-items:baseline;padding:var(--space-4) 0;border-top:1px solid var(--border-neutral-soft)}
 .toks .t-tr:first-child{border-top:0}
 .toks .t-sp{display:grid;grid-template-columns:var(--label-w) calc(var(--space-12)*2) 1fr;align-items:center;gap:var(--space-4)}
 .toks .t-sp small,.toks .t-rd small,.toks .t-sz small{font:var(--chrome-size-small) var(--font-mono);color:var(--copy-neutral-subdued)}

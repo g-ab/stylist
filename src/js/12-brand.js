@@ -70,8 +70,8 @@ function renderBrandSlots(){const B=APP.brand||{};let n=0;refitBrand();
     const nm=a?escH(a.name):!src?(v==='dark'?'Optional':k==='main'?'Choose SVG':'Optional'):s.from==='main'&&k!=='main'?(s.m===v?'Uses symbol':'Uses symbol light'):'Uses light';
     return `<div class="bslot"><span>${lab}</span><button class="bbtn${a?' set':''}${!a&&src?' auto':''}${v==='dark'?' dk':''}" data-k="${k}" data-v="${v}" title="${a?'Replace':'Choose an SVG, or drop one here'}"><span class="th">${src?`<img src="${svgSrc(src.svg)}" alt="">`:EMPTY_IC}</span><span class="nm">${nm}</span>${brSlotChanged(k,v)?`<span class="rdot" data-rs="1" role="button" tabindex="0" data-tip="Reset ${lab.toLowerCase()} ${k==='main'?'symbol':k} to the default (${brBaseOf(k,v)?escH(brBaseOf(k,v).name):'empty'})" aria-label="Reset to the default"></span>`:''}${a&&a.base?'<span class="x" data-rm="1" role="button" aria-label="Remove">×</span>':''}</button></div>`};
   const md=v=>v==='light'?'Light mode':'Dark mode';
-  $('brSlots').innerHTML=`<div class="bgrp"><h2>Symbol</h2><small>Avatars, icon buttons and sign-in. Also fills Logo and Favicon when they’re empty</small>${['light','dark'].map(v=>slot('main',v,md(v))).join('')}${mainWarns().map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`+
-  BR_SLOTS.map(([k,l,w,vs])=>{const ws=brandWarns(k);return `<div class="bgrp"><h2>${l}</h2><small>${w}</small>${vs.map(v=>slot(k,v,md(v))).join('')}${ws.map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`}).join('');
+  $('brSlots').innerHTML=`<div class="bgrp"><h2>Symbol</h2>${['light','dark'].map(v=>slot('main',v,md(v))).join('')}${mainWarns().map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`+
+  BR_SLOTS.map(([k,l,vs])=>{const ws=brandWarns(k);return `<div class="bgrp"><h2>${l}</h2>${vs.map(v=>slot(k,v,md(v))).join('')}${ws.map(x=>`<small class="bwarn">${escH(x)}</small>`).join('')}</div>`}).join('');
   $('brDl').disabled=!n}
 // just the brand files (logos, favicon, the light/dark switch, a README), without the whole package
 $('brDl').onclick=()=>{const fs=brandFiles();if(!fs.length){toast('Drop a symbol or logo first');return}

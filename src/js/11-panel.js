@@ -56,9 +56,9 @@ $('fShape').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.
 function renderHeightGuides(){const el=$('kHeights');if(!el)return;const hp=effHpx(),chev=iconSVG('chevron');
   const row=(k,inner,lab)=>`<div class="k-hcard"><div class="k-hrow smp" style="--ctl:var(--ctl-${k})">${inner}</div><div class="k-hlab">${lab}</div></div>`;
   const set=`<button class="k-btn pri">Save changes</button><button class="k-btn">Cancel</button><input class="k-input" placeholder="Search projects"><span class="k-sel"><select class="k-input"><option>Choose a plan</option></select>${chev}</span><div class="k-seg"><button aria-pressed="true">B</button><button aria-pressed="false">I</button><button aria-pressed="false">U</button></div>`;
-  el.innerHTML=`<h3>Heights</h3><p>One height per size. Every control at that size uses it, so a button and a field next to each other always line up.</p>`+
+  el.innerHTML=`<h3>Heights</h3>`+
     HK.map(k=>row(k,set,`${k} · ${hp[k]}px · ${LIBN[APP.target]}: ${lensText('h-'+k)}`)).join('')+
-    `<h3 style="margin-top:var(--space-6)">In a row</h3><p>A form row at md. The guides mark the md height, so a custom control that doesn’t fit shows at a glance. The field shows the focus style.</p>`+
+    `<h3 style="margin-top:var(--space-6)">In a row</h3>`+
     row('md',`<input class="k-input is-focus" placeholder="Project name"><span class="k-sel"><select class="k-input"><option>Choose a plan</option></select>${chev}</span><button class="k-btn pri">Create project</button>`,`Input · Select · Button · ${hp.md}px`)}
 // ---- icons tab ----
 const IC_GROUPS=[['Navigation',['home','menu','search','arrange','more']],['Actions',['plus','edit','trash','copy','download']],['Status',['ok','alert','info','error','loader']],['Files',['file','page','folder','folder-open','image']],['Arrows',['left','right','up','down','chevron']]];
@@ -75,7 +75,7 @@ $('icSet').onclick=e=>{const b=e.target.closest('button');if(b){S.icons={...icon
 $('icWeight').onclick=e=>{const b=e.target.closest('button');if(b){S.icons={...iconOf(),weight:b.dataset.v};apply()}};
 $('icStroke').oninput=e=>{S.icons={...iconOf(),stroke:+e.target.value};apply()};
 // =================== Brand: the app's logo, mark and favicon (SVG). App data, not style: kept in APP, shipped in the package. ===================
-const BR_SLOTS=[['logo','Logo','Full logo, for headers',['light','dark']],['favicon','Favicon','Browser tabs',['light','dark']]];
+const BR_SLOTS=[['logo','Logo',['light','dark']],['favicon','Favicon',['light','dark']]];
 const brFile=(k,v)=>`${k}${v==='dark'?'-dark':''}.svg`;
 const svgSrc=t=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t); // shown through <img>, so scripts inside an SVG never run
 const relLum=(r,g,b)=>{const f=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
