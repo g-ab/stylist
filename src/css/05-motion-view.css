@@ -1,9 +1,9 @@
 /* ---- Motion view ---- */
 /* the Motion view is Stylist's own (chrome tokens); only the demos (.m-play, a .pv sample) take the user's style */
-.mot{--slowmo:1;--motion-move:1;display:grid;gap:var(--space-12);padding:var(--space-2) 0 var(--space-12);color:var(--chrome-text);font-family:var(--chrome-sans)}
+.mot{--slowmo:1;--motion-move:1;display:grid;gap:var(--space-12);padding:var(--space-2) 0 0;color:var(--chrome-text);font-family:var(--chrome-sans)}
 .mot .m-play{color:var(--copy-neutral-awake);font-family:var(--font-ui);background:none;padding:0;border:0;box-shadow:none;outline:0;border-radius:0;min-height:0;overflow:visible}
 .mot .m-bar .btn{flex:none}
-.mot h3{margin:0 0 calc(var(--space-4) * -1);font:var(--chrome-strong) var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);text-transform:none;color:var(--chrome-text)}
+.mot h3{margin:var(--space-12) 0 calc(var(--space-4) * -1);color:var(--chrome-text)}.mot .m-bar+h3{margin-top:0}
 .mot .m-bar{display:flex;gap:var(--space-8);align-items:center;flex-wrap:wrap}
 .mot .m-bar .sp{flex:1}
 /* flat (16 Dec, gab): no card, shadow or corners around sections or demos */
@@ -73,14 +73,14 @@
 .k-badge.sup{background:var(--area-secondary-action-soft);color:var(--copy-neutral-awake);box-shadow:none}
 .k-glz{width:32px;height:32px;flex:none;border-radius:50%}
 /* the tray keeps a big shadow from falling on the next card */
-.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-12);padding:var(--space-12);background:var(--area-page);border-radius:var(--r-lg);overflow:hidden}
+.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-12)}
 .toks .t-sh{display:grid;gap:var(--space-1);min-width:0}
 .toks .t-sh span{height:72px;border-radius:var(--radius-lg);background:var(--chrome-surface);margin-bottom:var(--space-4)}
 .toks .t-sh b{font-size:var(--text-base);font-weight:var(--chrome-medium)}
 .toks .t-sh small{font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued)}
 
 /* tokens view: "used by" line at the foot of a card */
-.toks .t-use{display:grid;gap:var(--space-2);min-height:calc(var(--space-12)*2);padding-top:var(--space-6);border-top:1px solid var(--border-neutral-soft);font-size:var(--chrome-size-caption)}
+.toks .t-use{display:grid;gap:var(--space-2);min-height:calc(var(--space-16) + var(--space-3));font-size:var(--chrome-size-caption)}
 .toks .t-use code{font:var(--chrome-size-small) var(--font-mono)}
 .toks .t-use .t-ub{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4)}
 .toks .t-use em{font-style:normal;color:var(--copy-neutral-awake)}

@@ -117,24 +117,27 @@ function renderBrand(){renderBrandSlots();
   const set=(k)=>{const s=brandSrc(k,mode);if(!s.a)return '<em>placeholder</em>';const w=s.from==='main'?'symbol':'own';return s.m===mode?`<em>${w} ${mode} file</em>`:`<em>${w} light file, no dark version</em>`};
   el.innerHTML=`<h2>Brand assets</h2>
   <div class="b-assets">
-    <div class="b-card"><div class="b-stage">${logo(28)}</div><div class="b-lab">Logo${set('logo')}</div></div>
-    <div class="b-card"><div class="b-stage">${mark(56)}</div><div class="b-lab">Symbol${set('mark')}</div></div>
-    <div class="b-card"><div class="b-stage">${fav(48)}</div><div class="b-lab">Favicon${set('favicon')}</div></div></div>
+    <div><div class="b-stage">${logo(28)}</div><div class="b-lab">Logo${set('logo')}</div></div>
+    <div><div class="b-stage">${mark(56)}</div><div class="b-lab">Symbol${set('mark')}</div></div>
+    <div><div class="b-stage">${fav(48)}</div><div class="b-lab">Favicon${set('favicon')}</div></div></div>
   <h2>In app</h2>
-  <div class="b-card"><div class="b-rows">
+  <div class="b-rows">
     <div class="b-row"><div class="b-rl"><b>Icon buttons</b><small>The symbol inside a button, like an app switcher or home button</small></div>
       <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="slot smp" style="width:${z}px;height:${z}px">${mark(mFull()?z-8:Math.round(z*.56))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
     <div class="b-row"><div class="b-rl"><b>Avatars</b><small>The symbol as the app’s avatar, in lists and menus</small></div>
       <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="av smp${mFull()?'':' sym'}" style="width:${z}px;height:${z}px">${mark(mFull()?z:Math.round(z*.62))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
     <div class="b-row"><div class="b-rl"><b>Header bar</b><small>The logo in the title bar: ${Math.round(effHpx().sm*.7)}px tall in a ${effBar()}px bar</small></div>
       <div class="b-rv"><span class="hbar smp" style="height:${effBar()}px">${logo(Math.round(effHpx().sm*.7))}<span class="hnav"><b>Overview</b><span>Projects</span><span>Settings</span></span></span></div></div>
-  </div>${brandFitNote()?`<div class="b-lab">${brandFitNote().replace(/^ · /,'')}</div>`:''}</div>
-  <div class="b-card"><div class="smp b-mock"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
-    <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div></div><div class="b-lab">Header</div></div>
-  <div class="b-card"><div class="b-sign"><div class="k-card smp"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>
-    <label class="k-field" style="width:auto">Email<input class="k-input" value="gab@studio.com"></label><button class="k-btn pri">Sign in</button></div></div><div class="b-lab">Sign in</div></div>
-  <div class="b-card"><div class="b-tabs"><span class="b-tab on"><span class="fv">${img('favicon')||'<i></i>'}</span>${escH(APP.name)}: Overview</span><span class="b-tab"><span class="fv"><i></i></span>Docs</span></div>
-    <div class="b-sizes">${[16,32,64].map(z=>`<div><span style="width:${z+8}px;height:${z+8}px">${fav(z)}</span>${z}px</div>`).join('')}</div><div class="b-lab">Favicon</div></div>`}
+    <div class="b-row"><div class="b-rl"><b>Header</b><small>The logo on top, the symbol by a page title</small></div>
+      <div class="b-rv"><div class="smp b-mock"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
+        <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div></div></div></div>
+    <div class="b-row"><div class="b-rl"><b>Sign in</b><small>The symbol above the form</small></div>
+      <div class="b-rv"><div class="b-sign"><div class="k-card smp"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>
+        <label class="k-field" style="width:auto">Email<input class="k-input" value="gab@studio.com"></label><button class="k-btn pri">Sign in</button></div></div></div></div>
+    <div class="b-row"><div class="b-rl"><b>Favicon</b><small>In a browser tab, and at its usual sizes</small></div>
+      <div class="b-rv"><div class="b-fav"><div class="b-tabs smp"><span class="b-tab on"><span class="fv">${img('favicon')||'<i></i>'}</span>${escH(APP.name)}: Overview</span><span class="b-tab"><span class="fv"><i></i></span>Docs</span></div>
+        <div class="b-sizes">${[16,32,64].map(z=>`<div><span style="width:${z+8}px;height:${z+8}px">${fav(z)}</span>${z}px</div>`).join('')}</div></div></div></div>
+  </div>${brandFitNote()?`<div class="b-lab">${brandFitNote().replace(/^ · /,'')}</div>`:''}`}
 // any colour → hex (#rrggbb, or #rrggbbaa when translucent), via the browser's own colour parser
 function colorHex(c){const cv=document.createElement('canvas');cv.width=cv.height=1;const x=cv.getContext('2d',{willReadFrequently:true});x.clearRect(0,0,1,1);x.fillStyle='#000';x.fillStyle=c;x.fillRect(0,0,1,1);
   const d=x.getImageData(0,0,1,1).data,h=n=>n.toString(16).padStart(2,'0');return '#'+h(d[0])+h(d[1])+h(d[2])+(d[3]<255?h(d[3]):'')} // sRGB, as the screen shows it

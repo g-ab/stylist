@@ -2243,8 +2243,11 @@ body.noapp>.start{height:100%;padding:calc(var(--space-12)*3) var(--space-12) ca
 .pv .scrim{position:absolute;inset:0;background:var(--scrim-area-neutral-enabled)}/* ---------- view switch + export (chrome) ---------- */
 /* titles on the canvas, the same in Theme and Brand: a section, then a part of it */
 .vh2,.brv>h2{margin:0;font:var(--chrome-strong) var(--chrome-size-heading)/1.3 var(--chrome-sans);letter-spacing:var(--chrome-tracking);color:rgb(var(--ink) / .9)}
-.vh2{padding:var(--space-8) var(--space-12) 0}
-main .k-heights>h3,main .mot>h3,main .own .k-card>.blk-h h4{font:var(--chrome-strong) var(--chrome-size-title)/1.3 var(--chrome-sans);letter-spacing:var(--chrome-tracking)}
+.vh2{padding:calc(var(--space-16)*2) var(--space-12) 0}#vComp>.vh2{padding-top:var(--space-8)}
+/* flat (1 Jan 2027, gab): the canvas has no cards of its own; only the component samples are. On a ground picked against the
+   mode (dark in light mode, or the other way) its text and lines follow the ground, like the titles */
+main.odd .own,main.odd .mot,main.odd .k-heights{--copy-neutral-awake:rgb(var(--ink) / .9);--copy-neutral-subdued:rgb(var(--ink) / .7);--copy-main-action-awake:rgb(var(--ink) / .9);--border-neutral-soft:rgb(var(--ink) / .2);--chrome-text:rgb(var(--ink) / .9);--chrome-text-subdued:rgb(var(--ink) / .7);--chrome-border:rgb(var(--ink) / .2);--chrome-accent:rgb(var(--ink) / .9);--area-neutral-light:transparent}main.odd .own .k-badge{background:none}
+main .k-heights>h3,main .mot>h3,main .own .blk-h h4{font:var(--chrome-strong) var(--chrome-size-title)/1.3 var(--chrome-sans);letter-spacing:var(--chrome-tracking)}
 .view-pane[hidden]{display:none}
 .xmod{position:fixed;inset:0;z-index:40;display:grid;place-items:center}
 .xmod[hidden]{display:none}
@@ -2444,15 +2447,14 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-heights{display:grid;gap:var(--space-8);padding:var(--space-12) 0 var(--space-12)}
 .k-heights>h3{margin:0;font:var(--chrome-strong) var(--text-base) var(--chrome-sans)}
 .k-heights>p{margin:calc(var(--space-3) * -1) 0 var(--space-1);font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued);max-width:520px}
-.k-hcard{background:var(--area-surface);border-radius:var(--r-xl);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-raised);overflow:hidden}
-.k-hrow{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:calc(var(--u,4px)*2);padding:calc(var(--u,4px)*5.5) calc(var(--u,4px)*4)}
+.k-hrow{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u,4px)*2);padding:calc(var(--u,4px)*3) 0}
 .k-hrow::before,.k-hrow::after{content:"";position:absolute;left:0;right:0;border-top:1px dashed color-mix(in oklab,var(--button-area-main-action-enabled) 55%,transparent);pointer-events:none}
 .k-hrow::before{top:calc(50% - var(--ctl) / 2)}
 .k-hrow::after{top:calc(50% + var(--ctl) / 2 - 1px)}
 .k-hrow>.k-input{width:170px}
 .k-hrow .k-sel .k-input{width:100%}
 .k-hrow .k-sel{width:150px;flex:none}
-.k-hlab{padding:var(--space-4) var(--space-8);border-top:1px solid var(--border-neutral-soft);font:var(--chrome-size-caption) var(--font-mono);color:var(--copy-neutral-subdued)}
+.k-hlab{font:var(--chrome-size-caption) var(--font-mono);color:var(--copy-neutral-subdued)}
 .gal .k-mason{columns:3 300px;column-gap:calc(var(--u,4px)*5)}
 .gal .blk{break-inside:avoid;margin:0 0 calc(var(--u,4px)*5);width:100%;max-width:none;display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--u,4px)*3.5);padding:var(--pad,calc(var(--u,4px)*5))}
 .gal .blk-h{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(var(--u,4px)*3)}
@@ -2523,16 +2525,17 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-canvas .cv-j{fill:var(--area-surface);stroke:var(--button-area-main-action-enabled);stroke-width:1.5}
 .k-menu.ctx{position:absolute;right:14px;top:34px;width:164px}
 /* tokens view */
-.toks{padding:var(--space-2) 0 var(--space-12);display:grid;gap:var(--space-12)}
-.toks .t-card{display:grid;gap:var(--space-6);padding:var(--space-12);max-width:none}
+.toks{padding:var(--space-2) 0 0;display:grid;gap:calc(var(--space-12)*2)}
+.toks .t-card{display:grid;gap:var(--space-6)}
+.toks .blk-h{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-4)}.toks .blk-h h4{margin:0}.toks .blk-h p{margin:var(--space-2) 0 0;font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued)}
 /* Spacing with Sizes under it, Radius over the rest of the width; both columns end together */
-.toks .t-steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--space-12)}
-.toks .t-steps>div:first-child{display:grid;gap:var(--space-12);grid-template-rows:auto 1fr}
+.toks .t-steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:calc(var(--space-12)*2)}
+.toks .t-steps>div:first-child{display:grid;gap:calc(var(--space-12)*2);grid-template-rows:auto 1fr}
 .toks .t-steps .t-card{align-content:start}.toks .t-steps>.t-card{grid-template-rows:auto 1fr auto}
 .toks .t-sub{font:var(--chrome-strong) var(--chrome-size-caption) var(--chrome-sans);letter-spacing:var(--chrome-tracking);text-transform:none;color:var(--chrome-text-subdued);margin-top:var(--space-2)}
 .toks code{font:var(--chrome-size-small) var(--font-mono);color:var(--copy-neutral-subdued)}
 .toks .t-fams{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6)}
-.toks .t-fams>div{background:var(--area-page);border-radius:var(--r-lg);padding:var(--space-8);display:grid;gap:var(--space-1)}
+.toks .t-fams>div{display:grid;gap:var(--space-1)}
 .toks .t-aa{font-size:calc(var(--chrome-size-display) * 1.5);line-height:1.1;font-weight:500}
 .toks .t-fams b{font-weight:var(--chrome-strong)}
 .toks .t-fams small{font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued)}
@@ -2574,10 +2577,10 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .toks .t-st{height:var(--control-md);border-radius:var(--r-sm);box-shadow:inset 0 0 0 1px rgba(127,127,127,.18)}
 /* ---- Motion view ---- */
 /* the Motion view is Stylist's own (chrome tokens); only the demos (.m-play, a .pv sample) take the user's style */
-.mot{--slowmo:1;--motion-move:1;display:grid;gap:var(--space-12);padding:var(--space-2) 0 var(--space-12);color:var(--chrome-text);font-family:var(--chrome-sans)}
+.mot{--slowmo:1;--motion-move:1;display:grid;gap:var(--space-12);padding:var(--space-2) 0 0;color:var(--chrome-text);font-family:var(--chrome-sans)}
 .mot .m-play{color:var(--copy-neutral-awake);font-family:var(--font-ui);background:none;padding:0;border:0;box-shadow:none;outline:0;border-radius:0;min-height:0;overflow:visible}
 .mot .m-bar .btn{flex:none}
-.mot h3{margin:0 0 calc(var(--space-4) * -1);font:var(--chrome-strong) var(--text-base) var(--chrome-sans);letter-spacing:var(--chrome-tracking);text-transform:none;color:var(--chrome-text)}
+.mot h3{margin:var(--space-12) 0 calc(var(--space-4) * -1);color:var(--chrome-text)}.mot .m-bar+h3{margin-top:0}
 .mot .m-bar{display:flex;gap:var(--space-8);align-items:center;flex-wrap:wrap}
 .mot .m-bar .sp{flex:1}
 /* flat (16 Dec, gab): no card, shadow or corners around sections or demos */
@@ -2647,14 +2650,14 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-badge.sup{background:var(--area-secondary-action-soft);color:var(--copy-neutral-awake);box-shadow:none}
 .k-glz{width:32px;height:32px;flex:none;border-radius:50%}
 /* the tray keeps a big shadow from falling on the next card */
-.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-12);padding:var(--space-12);background:var(--area-page);border-radius:var(--r-lg);overflow:hidden}
+.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-12)}
 .toks .t-sh{display:grid;gap:var(--space-1);min-width:0}
 .toks .t-sh span{height:72px;border-radius:var(--radius-lg);background:var(--chrome-surface);margin-bottom:var(--space-4)}
 .toks .t-sh b{font-size:var(--text-base);font-weight:var(--chrome-medium)}
 .toks .t-sh small{font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued)}
 
 /* tokens view: "used by" line at the foot of a card */
-.toks .t-use{display:grid;gap:var(--space-2);min-height:calc(var(--space-12)*2);padding-top:var(--space-6);border-top:1px solid var(--border-neutral-soft);font-size:var(--chrome-size-caption)}
+.toks .t-use{display:grid;gap:var(--space-2);min-height:calc(var(--space-16) + var(--space-3));font-size:var(--chrome-size-caption)}
 .toks .t-use code{font:var(--chrome-size-small) var(--font-mono)}
 .toks .t-use .t-ub{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4)}
 .toks .t-use em{font-style:normal;color:var(--copy-neutral-awake)}
@@ -2664,13 +2667,12 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 /* ---------- Brand view ---------- */
 .brv{padding:var(--space-2) 0 var(--space-12);display:grid;gap:var(--space-8)}
 /* a piece of the app's own page, inside one of Stylist's containers */
-.brv .b-mock{background:var(--area-surface)}
-.brv>h2{margin:calc(var(--space-16) + var(--space-8)) 0 var(--space-2)}.brv>h2:first-child{margin-top:calc(var(--space-2) * -1)}
+.brv .b-mock{flex:1;background:var(--area-surface);border-radius:var(--r-xl);box-shadow:0 0 0 1px var(--border-neutral-soft);overflow:hidden}
+.brv>h2{margin:calc(var(--space-16) + var(--space-12)) 0 var(--space-2)}.brv>h2:first-child{margin-top:calc(var(--space-2) * -1)}
 .brv>p{margin:calc(var(--space-3) * -1) 0 var(--space-1);font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued);max-width:520px}
 .brv .b-assets{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-8)}
-.brv .b-card{background:var(--area-surface);border-radius:var(--r-xl);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-raised);overflow:hidden}
-.brv .b-stage{height:150px;display:grid;place-items:center;padding:var(--space-12)}
-.brv .b-lab{padding:var(--space-4) var(--space-8);border-top:1px solid var(--border-neutral-soft);font:var(--chrome-size-caption) var(--font-mono);color:var(--copy-neutral-subdued)}
+.brv .b-stage{height:calc(var(--space-16)*3);display:flex;align-items:center}
+.brv .b-lab{font:var(--chrome-size-caption) var(--font-mono);color:var(--copy-neutral-subdued)}
 .brv .b-lab em{font-style:normal;color:var(--copy-main-action-awake);margin-left:var(--space-3)}
 .brv img{display:block;max-width:100%;max-height:100%}
 .brv .ph-mark{width:44px;height:44px;border-radius:var(--r-lg);background:var(--copy-neutral-awake);display:grid;place-items:center}
@@ -2686,12 +2688,10 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .brv .b-hdr .sp{flex:1}
 .brv .b-page{display:flex;align-items:center;gap:calc(var(--u,4px)*3.5);padding:calc(var(--u,4px)*5.5) var(--space-8)}
 .brv .b-page h4{margin:0;font-size:calc(var(--fs) + 6px);font-weight:600}
-.brv .b-sign{display:grid;justify-items:center;padding:var(--space-12)}
 .brv .b-sign .k-card{width:320px;max-width:none;justify-items:stretch}
 .brv .b-sign h4{text-align:center;margin:var(--space-2) 0 var(--space-3)}
-.brv .b-sign .mk{justify-self:center}.b-rows{display:grid}
-.b-row{display:grid;grid-template-columns:170px 1fr;gap:var(--space-12);align-items:center;padding:var(--space-8)}
-.b-row+.b-row{border-top:1px solid var(--border-neutral-soft)}
+.brv .b-sign .mk{justify-self:center}.b-rows{display:grid;gap:calc(var(--space-12)*2)}
+.b-row{display:grid;grid-template-columns:170px 1fr;gap:var(--space-12);align-items:start}
 .b-rl b{display:block;font:var(--chrome-strong) var(--text-base) var(--font-ui);color:var(--copy-neutral-awake)}.b-rl small{display:block;margin-top:var(--space-1);font-size:var(--chrome-size-caption);line-height:1.4;color:var(--copy-neutral-subdued)}
 .b-rv{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-12)}
 .b-rv figure{margin:0;display:grid;justify-items:center;gap:var(--space-3)}
@@ -2712,8 +2712,8 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .brv .b-sizes span{display:grid;place-items:center;border-radius:var(--radius-sm);box-shadow:inset 0 0 0 1px var(--border-neutral-soft);background:repeating-conic-gradient(var(--area-page) 0 25%,var(--area-surface) 0 50%) 0 0/8px 8px}
 
 /* ---------- Custom view: the app's own layer ---------- */
-.cus{padding:var(--space-2) 0 var(--space-12);display:grid;gap:var(--space-12)}
-.cus .c-card{display:grid;gap:var(--space-6);padding:var(--space-12);max-width:none}
+.cus{padding:var(--space-2) 0 var(--space-12);display:grid;gap:calc(var(--space-12)*2)}
+.cus .c-card{display:grid;gap:var(--space-6)}
 .cus .c-card>.blk-h p{max-width:640px}
 .cus code{font:var(--chrome-size-caption) var(--font-mono);color:var(--copy-neutral-awake)}.cus .c-tok{display:grid;grid-template-columns:minmax(130px,1fr) 44px 44px minmax(220px,1.6fr) auto;gap:0 var(--space-6);align-items:center;padding:var(--space-4) 0;border-top:1px solid var(--border-neutral-soft)}
 .cus .c-tok.head{border-top:0;font:var(--chrome-medium) var(--chrome-size-caption) var(--chrome-sans);color:var(--chrome-text-subdued)}
@@ -3768,7 +3768,7 @@ function apply(){
   // white is Stylist's own ground (it used to follow your Neutrals in dark); the second swatch is the app's page
   const bg=BG.mode==='paper'?c.background:BG.mode==='custom'?BG.color:'var(--chrome-background)';
   const mn=document.querySelector('main');mn.style.setProperty('--mainbg',bg);
-  mn.classList.toggle('dk',BG.mode==='custom'?isDarkHex(BG.color):mode==='dark');
+  mn.classList.toggle('dk',BG.mode==='custom'?isDarkHex(BG.color):mode==='dark');mn.classList.toggle('odd',mn.classList.contains('dk')!==(mode==='dark'));
   const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background='var(--chrome-background)';bp.querySelector('[data-b=paper]').style.background=c.background;
   bp.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===BG.mode));
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
@@ -3989,7 +3989,7 @@ function renderTokens(){
   const bySoft=(list,m)=>list.map(x=>[x,lumOn(x.v,t[m].surface)]).sort((p,q)=>m==='light'?q[1]-p[1]:p[1]-q[1]).map(p=>p[0]);
   // the app's own colour tokens, when it has any; every token of Stylist's is in the grids above
   const appCells=m=>bySoft(Object.entries(APP.tokens).map(([n,d])=>({n,d,v:resolveApp(d,m,t[m])})),m).map(({n,d,v})=>cell(n,n,v,d.ref?d.ref.replace(/-(\d+)$/,' $1')+((d.pct??100)<100?' · '+d.pct+'%':''):'fixed',t[m].surface)).join('');
-  const appCard=Object.keys(APP.tokens).length?`<div class="k-card t-card"><div class="blk-h"><div><h4>Your app’s tokens</h4><p>Added by ${escH(APP.name)}, edited in Custom</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div><div class="t-cells">${appCells(m)}</div></div>`).join('')}</div>${USE_FOOT('colour')}</div>`:'';
+  const appCard=Object.keys(APP.tokens).length?`<div class="t-card"><div class="blk-h"><div><h4>Your app’s tokens</h4><p>Added by ${escH(APP.name)}, edited in Custom</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div><div class="t-cells">${appCells(m)}</div></div>`).join('')}</div>${USE_FOOT('colour')}</div>`:'';
   const type=t.type.map(s=>`<div class="t-ty"><span class="t-tn"><b>${s.name}</b><small>${s.size}px · ${s.weight}${s.mono?' · mono':''}</small></span><span class="t-ts smp" style="font:${s.weight} ${s.size}px/1.4 var(${s.mono?'--font-mono':'--font-ui'});${s.upper?'text-transform:uppercase;letter-spacing:.08em;':''}">${s.sample}</span></div>`).join('');
   const sp=Object.entries(t.space).map(([k,v])=>`<div class="t-sp" data-name="--space-${k}" data-label="Space ${k}" data-src="${v}px" tabindex="0"><code>space-${k}</code><small>${v}px</small><span class="t-bar" style="width:${v}px"></span></div>`).join('');
   const rd=[...Object.entries(t.radius).map(([k,v])=>[k,v+'px',v+'px']),...Object.entries(t.nest).map(([k,v])=>[k,v>=9999?'999px':v+'px',v>=9999?'pill':NEST[k].label.split(' · ')[1]+' = '+v+'px']),['round',t.round==='0px'?'0px':'999px',S.pill?'controls: pill':'controls: off']].map(([k,v,l])=>`<div class="t-rd"${k==='round'?'':` data-name="--radius-${k}" data-label="Radius ${k}" data-src="${l}" tabindex="0"`}><span style="border-radius:${v}"></span><code>radius-${k}</code><small>${l}</small></div>`).join('');
@@ -4014,25 +4014,25 @@ function renderTokens(){
     const [an,a]=get('area'),[,b]=get('border'),[,tx]=get('copy');if(s!=='enabled'&&!t[m][`${cp}-area-${r}-${s}`]&&!t[m][`${cp}-border-${r}-${s}`])return '<span></span>';
     const n=[`${cp}-area-${r}-${s}`,`${cp}-border-${r}-${s}`,`${cp}-copy-${r}-${s}`].find(x=>t[m][x])||an,bg=t[m].background;
     return `<span class="t-st" data-name="--${n}" data-label="${lab} · ${s}" data-src="${escH(t[m][n]||'')}" tabindex="0" title="--${n}" style="background:linear-gradient(${a||'transparent'},${a||'transparent'}),${bg};box-shadow:${b?`inset 0 0 0 1px ${b}`:'none'};color:${tx||t[m].text};display:grid;place-items:center;font:600 12px var(--font-ui)">${['scrim','overlay','checkbox'].includes(cp)?'':'Aa'}</span>`}).join('')}</div>`).join('');
-  const cmpCard=`<div class="k-card t-card"><div class="blk-h"><div><h4>Component tokens</h4><p>component-element-role-state, pointing straight at a step · disabled: the whole component at ${t.light['opacity-disabled']*100}%</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${cmpGrid(m)}</div>`).join('')}</div>${USE_FOOT('token')}</div>`;
-  const uiCard=`<div class="k-card t-card"><div class="blk-h"><div><h4>UI element tokens</h4><p>element-role-relevance, each pointing at a step</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${uiGrid(m)}</div>`).join('')}</div>${USE_FOOT('token')}</div>`;
+  const cmpCard=`<div class="t-card"><div class="blk-h"><div><h4>Component tokens</h4><p>component-element-role-state, pointing straight at a step · disabled: the whole component at ${t.light['opacity-disabled']*100}%</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${cmpGrid(m)}</div>`).join('')}</div>${USE_FOOT('token')}</div>`;
+  const uiCard=`<div class="t-card"><div class="blk-h"><div><h4>UI element tokens</h4><p>element-role-relevance, each pointing at a step</p></div></div><div class="t-scls">${['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${uiGrid(m)}</div>`).join('')}</div>${USE_FOOT('token')}</div>`;
   const nums=`<div class="t-strip t-nums"><span class="t-sn"></span>${Array.from({length:12},(_,i)=>`<span>${i+1}</span>`).join('')}</div>`;
   const jobs=`<div class="t-strip t-jobs"><span class="t-sn"></span><span style="grid-column:span 2">Backgrounds</span><span style="grid-column:span 3">Elements</span><span style="grid-column:span 3">Borders</span><span style="grid-column:span 2">Solid</span><span style="grid-column:span 2">Text</span></div>`;
   const scl=['light','dark'].map(m=>`<div class="t-scl ${m}"><div class="t-sub">${m==='light'?'Light':'Dark'}</div>${nums}${strip(m,'accent','Accent')}${strip(m,'support','Support')}${strip(m,'gray','Gray')}${astrip(m,'gray','Gray alpha')}${strip(m,'red','Red')}${strip(m,'amber','Amber')}${strip(m,'green','Green')}${strip(m,'sky','Sky')}${jobs}${solo(m,'white','White','')}</div>`).join('');
-  el.innerHTML=`<div class="k-card t-card"><div class="blk-h"><div><h4>Scales</h4></div><span class="k-badge">${isBlack()?'Black from neutrals + '+(fromNeutrals()?'neutrals':'Tailwind '+supFam()):`Tailwind ${S.fam} + ${fromNeutrals()?'neutrals':supFam()}`}</span></div><div class="t-scls">${scl}</div>${USE_FOOT('step')}</div>
+  el.innerHTML=`<div class="t-card"><div class="blk-h"><div><h4>Scales</h4></div><span class="k-badge">${isBlack()?'Black from neutrals + '+(fromNeutrals()?'neutrals':'Tailwind '+supFam()):`Tailwind ${S.fam} + ${fromNeutrals()?'neutrals':supFam()}`}</span></div><div class="t-scls">${scl}</div>${USE_FOOT('step')}</div>
   ${uiCard}
   ${cmpCard}
-   <div class="k-card t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
+   <div class="t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
      <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span class="smp" style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
    <div class="t-steps">
      <div>
-     <div class="k-card t-card"><div class="blk-h"><div><h4>Spacing</h4><p>Steps of ${t.space[1]}px</p></div></div><div class="t-sps">${sp}</div>${USE_FOOT('step')}</div>
-     <div class="k-card t-card"><div class="blk-h"><div><h4>Sizes</h4><p>${densCustom()?'Custom':densOf().name} density</p></div></div><div class="t-szs">${sz}</div></div>
+     <div class="t-card"><div class="blk-h"><div><h4>Spacing</h4><p>Steps of ${t.space[1]}px</p></div></div><div class="t-sps">${sp}</div>${USE_FOOT('step')}</div>
+     <div class="t-card"><div class="blk-h"><div><h4>Sizes</h4><p>${densCustom()?'Custom':densOf().name} density</p></div></div><div class="t-szs">${sz}</div></div>
      </div>
-     <div class="k-card t-card"><div class="blk-h"><div><h4>Radius</h4><p>${cornerName()} · one choice sets every step</p></div></div><div class="t-rds">${rd}</div>${USE_FOOT('step')}</div>
+     <div class="t-card"><div class="blk-h"><div><h4>Radius</h4><p>${cornerName()} · one choice sets every step</p></div></div><div class="t-rds">${rd}</div>${USE_FOOT('step')}</div>
    </div>
   ${appCard}
-   <div class="k-card t-card"><div class="blk-h"><div><h4>Typography</h4></div></div>
+   <div class="t-card"><div class="blk-h"><div><h4>Typography</h4></div></div>
      <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa smp" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa smp" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>
      <div class="t-tys">${type}</div>
      <div class="t-sub t-gap-top">Letter spacing · Tracking ${t.track.base}em on all text · the steps follow it</div>
@@ -4489,7 +4489,7 @@ function renderCustom(){
   // changes made by hand to the core files: Stylist keeps no hand edits (its palettes guarantee contrast), so each is
   // matched with the controls, reverted, or for a value the app added, moved to its own tokens
   if(R.length){
-    h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Changes in the core files</h4><p>${R.length?`${R.length} value${R.length>1?'s differ':' differs'} from what Stylist last exported, edited outside Stylist. Match it with Stylist’s controls or revert to Stylist’s value: Stylist doesn’t keep hand edits, so its palettes keep their contrast.`:'Nothing left to review.'} ${escH(APP.reviewNote||'')}</p></div>
+    h+=`<div class="c-card"><div class="blk-h"><div><h4>Changes in the core files</h4><p>${R.length?`${R.length} value${R.length>1?'s differ':' differs'} from what Stylist last exported, edited outside Stylist. Match it with Stylist’s controls or revert to Stylist’s value: Stylist doesn’t keep hand edits, so its palettes keep their contrast.`:'Nothing left to review.'} ${escH(APP.reviewNote||'')}</p></div>
       ${R.length?'<div class="k-row" style="gap:6px;flex-wrap:nowrap"><button class="k-btn sm ghost" data-act="allrev">Revert all</button></div>':''}</div>`;
     for(const r of R){const lab={changed:'Changed',added:'Added',removed:'Removed'}[r.kind],cls={changed:'acc',added:'sup',removed:'dng'}[r.kind];
       const acts=r.kind==='changed'?`${absorbName(tg,r.v)?`<button class="k-btn sm" data-rv="match" data-id="${r.id}">Match with controls</button>`:''}<button class="k-btn sm ghost" data-rv="revert" data-id="${r.id}">Revert</button>`
@@ -4504,12 +4504,12 @@ function renderCustom(){
     const ctl=d.ref?`<span class="k-sel"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed">Fixed value</option>${refOptions(d.ref)}</select>${ownIcon('chevron')}</span><input class="k-input pct" type="number" min="1" max="100" data-pct="${escH(n)}" value="${d.pct??100}" title="Strength, %" aria-label="Strength in percent">`
       :`<span class="k-sel narrow"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed" selected>Fixed value</option>${refOptions('')}</select>${ownIcon('chevron')}</span><input class="k-input raw" data-raw="${escH(n)}|light" value="${escH(d.light)}" aria-label="Light value"><input class="k-input raw" data-raw="${escH(n)}|dark" value="${escH(d.dark)}" aria-label="Dark value">`;
     return `<div class="c-tok"><code>--${escH(n)}</code><span class="c-chip" style="background:${escH(L)}" title="Light"></span><span class="c-chip" style="background:${escH(D)}" title="Dark"></span><div class="c-ctl">${ctl}</div><button class="k-btn ghost icon sm" data-del="${escH(n)}" aria-label="Remove --${escH(n)}" title="Remove">${ownIcon('close')}</button></div>`}).join('');
-  h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom tokens</h4><p>Owned by the app. Point each one at a core token so it follows every restyle, or give it a fixed value.</p></div><span class="k-badge">${Object.keys(T).length}</span></div>
+  h+=`<div class="c-card"><div class="blk-h"><div><h4>Custom tokens</h4><p>Owned by the app. Point each one at a core token so it follows every restyle, or give it a fixed value.</p></div><span class="k-badge">${Object.keys(T).length}</span></div>
     ${rows?`<div class="c-rows"><div class="c-tok head"><span>Token</span><span>Light</span><span>Dark</span><span>Points to</span><span></span></div>${rows}</div>`:'<p class="c-empty">No app tokens yet.</p>'}
     <div class="c-add"><input class="k-input" id="newTok" placeholder="New token, e.g. warning-soft"><button class="k-btn" data-act="addtok">Add token</button></div></div>`;
   // components
   const comps=APP.components.map(c=>({c,uses:compUses(c,tg),hs:heightStatus(c)}));
-  h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom components</h4><p>Rendered with the variables Stylist exports for ${TGT[tg]}, so a change here is what the app gets.</p></div><span class="k-badge">${comps.length}</span></div>
+  h+=`<div class="c-card"><div class="blk-h"><div><h4>Custom components</h4><p>Rendered with the variables Stylist exports for ${TGT[tg]}, so a change here is what the app gets.</p></div><span class="k-badge">${comps.length}</span></div>
     ${comps.length?`<div class="c-comps">${comps.map(({c,uses,hs},i)=>`<div class="c-comp"><div class="k-row sb"><b>${escH(c.name)}</b>${hs?` <span class="k-badge${hs.f?" acc":""}" title="${hs.f?"Uses the control height tokens":"Hard-coded height: won’t follow Stylist’s heights"}">${hs.f?"Follows heights":"Fixed "+escH(hs.v)}</span>`:""}<span class="k-mut">${uses.length} tokens</span></div><div class="c-host smp" data-ci="${i}"></div><div class="c-toks">${uses.map(u=>`<span class="k-badge${T[u]?' acc':''}">--${escH(u)}</span>`).join('')}</div></div>`).join('')}</div>`
     :'<p class="c-empty">No components.json yet. Add one to preview the app’s custom components here.</p>'}</div>`;
   el.innerHTML=h;
@@ -4738,24 +4738,27 @@ function renderBrand(){renderBrandSlots();
   const set=(k)=>{const s=brandSrc(k,mode);if(!s.a)return '<em>placeholder</em>';const w=s.from==='main'?'symbol':'own';return s.m===mode?`<em>${w} ${mode} file</em>`:`<em>${w} light file, no dark version</em>`};
   el.innerHTML=`<h2>Brand assets</h2>
   <div class="b-assets">
-    <div class="b-card"><div class="b-stage">${logo(28)}</div><div class="b-lab">Logo${set('logo')}</div></div>
-    <div class="b-card"><div class="b-stage">${mark(56)}</div><div class="b-lab">Symbol${set('mark')}</div></div>
-    <div class="b-card"><div class="b-stage">${fav(48)}</div><div class="b-lab">Favicon${set('favicon')}</div></div></div>
+    <div><div class="b-stage">${logo(28)}</div><div class="b-lab">Logo${set('logo')}</div></div>
+    <div><div class="b-stage">${mark(56)}</div><div class="b-lab">Symbol${set('mark')}</div></div>
+    <div><div class="b-stage">${fav(48)}</div><div class="b-lab">Favicon${set('favicon')}</div></div></div>
   <h2>In app</h2>
-  <div class="b-card"><div class="b-rows">
+  <div class="b-rows">
     <div class="b-row"><div class="b-rl"><b>Icon buttons</b><small>The symbol inside a button, like an app switcher or home button</small></div>
       <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="slot smp" style="width:${z}px;height:${z}px">${mark(mFull()?z-8:Math.round(z*.56))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
     <div class="b-row"><div class="b-rl"><b>Avatars</b><small>The symbol as the app’s avatar, in lists and menus</small></div>
       <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="av smp${mFull()?'':' sym'}" style="width:${z}px;height:${z}px">${mark(mFull()?z:Math.round(z*.62))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
     <div class="b-row"><div class="b-rl"><b>Header bar</b><small>The logo in the title bar: ${Math.round(effHpx().sm*.7)}px tall in a ${effBar()}px bar</small></div>
       <div class="b-rv"><span class="hbar smp" style="height:${effBar()}px">${logo(Math.round(effHpx().sm*.7))}<span class="hnav"><b>Overview</b><span>Projects</span><span>Settings</span></span></span></div></div>
-  </div>${brandFitNote()?`<div class="b-lab">${brandFitNote().replace(/^ · /,'')}</div>`:''}</div>
-  <div class="b-card"><div class="smp b-mock"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
-    <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div></div><div class="b-lab">Header</div></div>
-  <div class="b-card"><div class="b-sign"><div class="k-card smp"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>
-    <label class="k-field" style="width:auto">Email<input class="k-input" value="gab@studio.com"></label><button class="k-btn pri">Sign in</button></div></div><div class="b-lab">Sign in</div></div>
-  <div class="b-card"><div class="b-tabs"><span class="b-tab on"><span class="fv">${img('favicon')||'<i></i>'}</span>${escH(APP.name)}: Overview</span><span class="b-tab"><span class="fv"><i></i></span>Docs</span></div>
-    <div class="b-sizes">${[16,32,64].map(z=>`<div><span style="width:${z+8}px;height:${z+8}px">${fav(z)}</span>${z}px</div>`).join('')}</div><div class="b-lab">Favicon</div></div>`}
+    <div class="b-row"><div class="b-rl"><b>Header</b><small>The logo on top, the symbol by a page title</small></div>
+      <div class="b-rv"><div class="smp b-mock"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
+        <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div></div></div></div>
+    <div class="b-row"><div class="b-rl"><b>Sign in</b><small>The symbol above the form</small></div>
+      <div class="b-rv"><div class="b-sign"><div class="k-card smp"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>
+        <label class="k-field" style="width:auto">Email<input class="k-input" value="gab@studio.com"></label><button class="k-btn pri">Sign in</button></div></div></div></div>
+    <div class="b-row"><div class="b-rl"><b>Favicon</b><small>In a browser tab, and at its usual sizes</small></div>
+      <div class="b-rv"><div class="b-fav"><div class="b-tabs smp"><span class="b-tab on"><span class="fv">${img('favicon')||'<i></i>'}</span>${escH(APP.name)}: Overview</span><span class="b-tab"><span class="fv"><i></i></span>Docs</span></div>
+        <div class="b-sizes">${[16,32,64].map(z=>`<div><span style="width:${z+8}px;height:${z+8}px">${fav(z)}</span>${z}px</div>`).join('')}</div></div></div></div>
+  </div>${brandFitNote()?`<div class="b-lab">${brandFitNote().replace(/^ · /,'')}</div>`:''}`}
 // any colour → hex (#rrggbb, or #rrggbbaa when translucent), via the browser's own colour parser
 function colorHex(c){const cv=document.createElement('canvas');cv.width=cv.height=1;const x=cv.getContext('2d',{willReadFrequently:true});x.clearRect(0,0,1,1);x.fillStyle='#000';x.fillStyle=c;x.fillRect(0,0,1,1);
   const d=x.getImageData(0,0,1,1).data,h=n=>n.toString(16).padStart(2,'0');return '#'+h(d[0])+h(d[1])+h(d[2])+(d[3]<255?h(d[3]):'')} // sRGB, as the screen shows it
