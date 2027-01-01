@@ -16,7 +16,28 @@
   }
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"], [data-theme="inverse"] {
   --cut: #ff8a4c;
   --clay: #a9806a;
+}
+
+/* again inside an inverse section, where the core tokens have the other mode's values */
+[data-theme="inverse"] {
+  --grid: var(--gray-3);
+  --grid-major: var(--gray-5);
+  --axis: var(--gray-8);
+  --pencil: var(--gray-10);
+  --fill: color-mix(in oklab, var(--copy-neutral-awake) 5%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-theme="inverse"] {
+    --cut: #d9480f;
+    --clay: #d6b19a;
+  }
+}
+
+:root[data-theme="dark"] [data-theme="inverse"] {
+  --cut: #d9480f;
+  --clay: #d6b19a;
 }
