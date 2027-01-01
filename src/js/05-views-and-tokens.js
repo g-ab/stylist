@@ -76,17 +76,17 @@ function renderTokens(){
   el.innerHTML=`<div class="k-card t-card"><div class="blk-h"><div><h4>Scales</h4></div><span class="k-badge">${isBlack()?'Black from neutrals + '+(fromNeutrals()?'neutrals':'Tailwind '+supFam()):`Tailwind ${S.fam} + ${fromNeutrals()?'neutrals':supFam()}`}</span></div><div class="t-scls">${scl}</div>${USE_FOOT('step')}</div>
   ${uiCard}
   ${cmpCard}
-  ${appCard}
-   <div class="k-card t-card"><div class="blk-h"><div><h4>Typography</h4></div></div>
-     <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa smp" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa smp" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>
-     <div class="t-tys">${type}</div>
-     <div class="t-sub t-gap-top">Letter spacing · Tracking ${t.track.base}em on all text · the steps follow it</div>
-     <div class="t-trs">${TK.map(k=>`<div class="t-tr"><span class="t-tn"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>--tracking-${k} · ${t.track[k]}em</small></span><span class="smp" style="letter-spacing:var(--tracking-${k});font:600 ${densOf().fs+5}px/1.3 var(--font-ui)">Spring campaign</span><span class="smp" style="letter-spacing:var(--tracking-${k});font:600 11px var(--font-mono);text-transform:uppercase;color:var(--copy-neutral-subdued)">Front W × H</span></div>`).join('')}</div>${USE_FOOT('font')}</div>
    <div class="k-card t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
      <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span class="smp" style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
    <div class="t-cols three">
      <div class="k-card t-card"><div class="blk-h"><div><h4>Spacing</h4><p>Steps of ${t.space[1]}px</p></div></div><div class="t-sps">${sp}</div>${USE_FOOT('step')}</div>
      <div class="k-card t-card"><div class="blk-h"><div><h4>Radius</h4><p>${cornerName()} · one choice sets every step</p></div></div><div class="t-rds">${rd}</div>${USE_FOOT('step')}</div>
      <div class="k-card t-card"><div class="blk-h"><div><h4>Sizes</h4><p>${densCustom()?'Custom':densOf().name} density</p></div></div><div class="t-szs">${sz}</div></div>
-   </div>`;
+   </div>
+  ${appCard}
+   <div class="k-card t-card"><div class="blk-h"><div><h4>Typography</h4></div></div>
+     <div class="t-fams"><div data-name="--font-ui" data-label="Interface" data-src="${S.ui}" tabindex="0"><span class="t-aa smp" style="font-family:var(--font-ui)">Aa</span><b>${S.ui}</b><small>Interface · --font-ui</small></div><div data-name="--font-mono" data-label="Numbers &amp; labels" data-src="${S.mono}" tabindex="0"><span class="t-aa smp" style="font-family:var(--font-mono)">01</span><b>${S.mono}</b><small>Numbers &amp; labels · --font-mono</small></div></div>
+     <div class="t-tys">${type}</div>
+     <div class="t-sub t-gap-top">Letter spacing · Tracking ${t.track.base}em on all text · the steps follow it</div>
+     <div class="t-trs">${TK.map(k=>`<div class="t-tr"><span class="t-tn"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>--tracking-${k} · ${t.track[k]}em</small></span><span class="smp" style="letter-spacing:var(--tracking-${k});font:600 ${densOf().fs+5}px/1.3 var(--font-ui)">Spring campaign</span><span class="smp" style="letter-spacing:var(--tracking-${k});font:600 11px var(--font-mono);text-transform:uppercase;color:var(--copy-neutral-subdued)">Front W × H</span></div>`).join('')}</div>${USE_FOOT('font')}</div>`;
 }
