@@ -46,6 +46,39 @@ async def main():
         browser = await p.chromium.launch(args=["--no-sandbox"], **kw)
         pg, errors = await open_page(browser)
 
+        # 1 Jan 2027: the interface stays readable in dark mode, whatever preview background is picked: the selected view tab and
+        # the light/dark button follow that background, slider knobs and the selected tab stand out, no field is left white
+        dk = await pg.evaluate("""()=>{const cx=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true}),
+            on=(bg,...cs)=>{cx.fillStyle=bg;cx.fillRect(0,0,1,1);for(const c of cs){cx.fillStyle=c;cx.fillRect(0,0,1,1)}const d=cx.getImageData(0,0,1,1).data,f=i=>{const v=d[i]/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(0)+.7152*f(1)+.0722*f(2)},
+            ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),cs=(q,p)=>getComputedStyle(typeof q==='string'?document.querySelector(q):q)[p],o={},keep=[mode,{...BG}];
+            document.querySelectorAll('main,main *').forEach(e=>e.style.transition='none');
+            for(const m of ['light','dark'])for(const [bm,col] of [['white'],['paper'],['custom','#111111'],['custom','#f3efe8']]){mode=m;BG.mode=bm;if(col)BG.color=col;apply();
+              const bg=cs('main','backgroundColor'),tray=cs('#views','backgroundColor'),sel='#views [aria-pressed="true"]',off='#views [aria-pressed="false"]';
+              const t=[tray,cs(sel,'backgroundColor')],b=cs('#mode','backgroundColor');
+              o[m+' '+(col||bm)]=[ratio(on(bg,...t),on(bg,...t,cs(sel,'color'))),ratio(on(bg,tray),on(bg,tray,cs(off,'color'))),ratio(on(bg,b),on(bg,b,cs('#mode','color'))),ratio(on(bg),on(bg,cs('#bgpick','color')))].map(x=>+x.toFixed(1))}
+            mode='dark';apply();const v=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.querySelector('aside').append(e);const c=getComputedStyle(e).color;e.remove();return c},page=cs('aside','backgroundColor');
+            const r={text:o,knob:ratio(on(page),on(page,v('--knob'))),raised:on(page,v('--raised'))>on(page,v('--chrome-hover')),
+              fields:['#fq','#ghTokIn','#stRepo'].map(q=>on(cs(q,'backgroundColor'))<.1),scheme:cs(document.documentElement,'colorScheme')};
+            [mode]=keep;Object.assign(BG,keep[1]);document.querySelectorAll('main,main *').forEach(e=>e.style.transition='');apply();return r}""")
+        check("dark mode: view tabs, Background and the light/dark button read at 4.5:1 on any preview background", all(x >= 4.5 for v in dk["text"].values() for x in v), dk["text"])
+        check("dark mode: slider knobs and the selected tab stand out, no white fields, native controls dark", dk["knob"] >= 3 and dk["raised"] and all(dk["fields"]) and dk["scheme"] == "dark", dk)
+
+        # 1 Jan 2027: the interface's proportions. A restyle with a doubled spacing unit had cut off the number fields and made
+        # buttons, fields and switches 30 to 56px tall: every value fits its field, and controls share one height
+        pr = await pg.evaluate("""()=>{const keep=[...document.querySelectorAll('#ptabs [aria-selected="true"]')][0],cut=[],hs={},seen=[];
+            const H=(k,e)=>{const h=e.getBoundingClientRect().height;if(h)(hs[k]??=new Set()).add(h)};
+            for(const t of document.querySelectorAll('#ptabs button')){t.click();const c=document.querySelector('.ctl').getBoundingClientRect();
+              document.querySelectorAll('aside .unitf input').forEach(e=>{if(!e.offsetWidth)return;seen.push(1);if(e.scrollWidth>e.clientWidth)cut.push(e.getAttribute('aria-label')+' '+e.value)});
+              document.querySelectorAll('aside .unitf,aside .segs,aside .fbtn,aside .libbtn,aside .bbtn,aside .btn').forEach(e=>H(e.className.split(' ')[0],e))}
+            const tabs=[...document.querySelectorAll('#ptabs button')],sl=document.querySelector('.ptabs').getBoundingClientRect(),last=tabs.at(-1).getBoundingClientRect();
+            for(const m of ['xmod','pmod','sendmod','closemod','ghmod']){$(m).hidden=false;$(m).querySelectorAll('.btn,.xfmt').forEach(e=>H(m,e));$(m).hidden=true}
+            const lefts={};for(const [v,q] of [['comp','#vComp .k-card'],['tok','#tokBody>*'],['brand','#brBody>*'],['mot','#motBody>*'],['cus','#cusBody>*']]){showView(v);lefts[v]=document.querySelector(q).getBoundingClientRect().left}
+            lefts.tabs=$('views').getBoundingClientRect().left;showView('comp');if(keep)keep.click();
+            return {cut,seen:seen.length,hs:Object.fromEntries(Object.entries(hs).map(([k,v])=>[k,[...v]])),md:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--control-md')),tabs:[last.right<=sl.right+.5,sl.right],lefts}}""")
+        check("interface: every number field shows its whole value", pr["seen"] >= 15 and not pr["cut"], pr["cut"])
+        check("interface: buttons, fields, switches and dialogs share one control height", pr["md"] == 30 and all(h == pr["md"] for v in pr["hs"].values() for h in v), pr["hs"])
+        check("interface: icon tabs stay inside the panel, every view starts under the view tabs", pr["tabs"][0] and max(pr["lefts"].values()) - min(pr["lefts"].values()) < 1, [pr["tabs"], pr["lefts"]])
+
         # 1. The page loads and is called Stylist everywhere
         r = await pg.evaluate("({title:document.title,h1:document.querySelector('h1').textContent})")
         check("loads as Stylist", r["title"] == "Stylist" and r["h1"] == "Stylist", r)
@@ -836,6 +869,48 @@ async def main():
         check("Motion: the tabs' indicator sits exactly on the selected tab (extreme settings)", ali == [0, 0, 0], ali)
         check("Motion: Stylist's own parts ignore the user's style, the demos follow it", len(own0) >= 12 and not moved and len(demo0) == len(demo1) and all(a != b for a, b in zip(demo0, demo1)) and not errors,
               {"own_changed": [own0[i] + " → " + own1[i] for i in moved][:3], "demo_same": [a for a, b in zip(demo0, demo1) if a == b][:3], "errors": errors[:2]})
+        await pg.close()
+
+        # Every view (1 Jan 2027): only samples (.pv, .smp) take the user's style. Everything else keeps its look with every
+        # control at an extreme; the few elements that show a value (swatches, size examples) are named here
+        pg, errors = await open_page(browser, 1440, 900)
+        sapp = [[f.name, f.read_text(encoding="utf-8")] for f in sorted((Path(__file__).resolve().parent / "sample-app").iterdir()) if f.is_file()]
+        vw = await pg.evaluate("""async files=>{await openFiles(files.map(([n,t])=>new File([t],n)));
+            document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'*{transition:none!important;animation:none!important}'}));
+            const P=['borderTopLeftRadius','boxShadow','backgroundColor','borderTopColor','color','fontFamily','fontSize','letterSpacing','paddingTop','paddingLeft','rowGap'],
+              values='.t-st,.t-rd>span,.t-szv,.t-inset,.t-inset *,.t-gap,.t-gap *,.c-chip,.c-sw',look=e=>{const s=getComputedStyle(e);return P.map(p=>s[p])},
+              base=JSON.stringify(S),moved=[],still=[],n={};
+            for(const m of ['light','dark'])for(const [v,q] of [['tok','#tokBody'],['brand','#brBody'],['cus','#cusBody'],['mot','#motBody'],['comp','#kHeights']]){
+              mode=m;S=JSON.parse(base);apply();showView(v);
+              const get=()=>[...document.querySelectorAll(q+','+q+' *')],own=e=>!e.closest('.pv,.smp,svg')&&!e.matches(values),
+                a=get(),A=a.map(look),ai=document.querySelectorAll(q+' svg.ic').length;
+              Object.assign(S,{radius:16,pill:true,unit:6,accent:'hue',fam:'rose',sat:100,warm:0,tint:100,ui:'Georgia',mono:'Courier New',track:{base:.1},sh:{...SH_DEFAULT,op:45,blur:24,y:10},icons:{...iconOf(),set:'tabler'}});apply();
+              const b=get();if(a.length!==b.length)moved.push(v+': rows');
+              b.forEach((e,i)=>{const B=look(e),d=P.filter((_,k)=>A[i][k]!==B[k]);if(own(e)&&d.length)moved.push(m+' '+v+' '+e.tagName+'.'+e.className+' '+d)});
+              const smp=b.map((e,i)=>[e,i]).filter(([e])=>e.matches('.smp,.pv'));n[v]=smp.length;
+              if(!smp.some(([e,i])=>String(look(e))!==String(A[i])))still.push(m+' '+v)}
+            mode='light';S=JSON.parse(base);apply();showView('comp');return {moved:moved.slice(0,6),count:moved.length,still,n}}""", sapp)
+        check("views: only samples take the user's style, in light and dark (Tokens, Brand, Custom, Motion, Heights)", vw["count"] == 0 and not vw["still"] and all(vw["n"].values()) and not errors, {**vw, "errors": errors[:2]})
+        # 1 Jan 2027: the samples keep the rule apps are given: named tokens, never a colour step (or white) straight
+        root0 = Path(__file__).resolve().parent.parent
+        raw = [f"{f.name}: {m}" for f in [*sorted((root0 / "src/css").glob("*.css")), root0 / "src/index.html"]
+               for m in re.findall(r"var\(--(?:(?:gray|accent|support|red|amber|green|sky)-a?\d+|white)\)", f.read_text(encoding="utf-8"))]
+        check("samples: named tokens only, no colour steps", not raw, raw[:5])
+        # copy and icons on solid red read at 4.5:1, for every accent, in light and dark. Main-action has the same gap in dark
+        # with most accents (2.0 to 3.0; black, yellow, amber and lime are fine): gab to decide, then add it here
+        onf = await pg.evaluate("""()=>{const keep=S,bad=[],L=h=>relLum(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))),rv=(t,x)=>{for(let n=0;n<5&&/^var\\(--/.test(x);n++)x=t[x.slice(6,-1)];return x};
+            for(const fam of ['black',...[...document.querySelectorAll('#swatches button')].map(b=>b.dataset.f).filter(f=>f!=='black')]){S={...DEFAULTS,...(fam==='black'?{accent:'black'}:{accent:'hue',fam})};
+              for(const m of ['light','dark']){const t=derive(m);for(const [r,bg] of [['destructive','button-area-destructive-enabled']])for(const el of ['copy','icon']){
+                const a=L(colorHex(rv(t,t[`${el}-${r}-contrasted`]))),b=L(colorHex(rv(t,t[bg]))),c=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(c<4.5)bad.push([fam,m,el,r,c.toFixed(2)].join(' '))}}}
+            S=keep;return bad}""")
+        check("tokens: destructive contrasted copy and icons read at 4.5:1 on solid red, light and dark", not onf, onf[:6])
+        # 1 Jan 2027: the Tokens view shows each token once ("Colours in use" repeated the grids); the app's own tokens have
+        # a card only when there are some
+        tv = await pg.evaluate("""()=>{const look=()=>{mode='light';apply();showView('tok');const ns=[...document.querySelectorAll('#tokBody .t-scl.light [data-name],#tokBody [data-name]')].filter(e=>!e.closest('.t-scl.dark')).map(e=>e.dataset.name);
+              return {twice:ns.filter((n,i)=>ns.indexOf(n)!==i),names:ns,h:[...document.querySelectorAll('#tokBody h4')].map(x=>x.textContent)}};
+            const a=look(),keep=APP.tokens;APP.tokens={};const b=look();APP.tokens=keep;apply();showView('comp');
+            return {twice:a.twice,unknown:a.names.filter(n=>/^--(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim|copy|icon|area|border)-/.test(n)&&!(n.slice(2) in derive('light'))),missing:['--area-page','--area-surface','--white','--gray-1','--button-area-main-action-enabled','--scrim-area-neutral-enabled',...Object.keys(keep).map(n=>'--'+n)].filter(n=>!a.names.includes(n)),card:[a.h.includes('Your app’s tokens'),b.h.includes('Your app’s tokens')],n:a.names.length}}""")
+        check("Tokens: each token shows once, the app's own in their card", not tv["twice"] and not tv["unknown"] and not tv["missing"] and tv["card"] == [True, False] and tv["n"] > 150, tv)
         await pg.close()
 
         # 6d. Undo: ⌘Z / Ctrl+Z takes back style edits one step at a time (a slider drag is one step, a Style switch is one

@@ -79,7 +79,7 @@ function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':onScale(c,c.backgro
     UI_BORDER.forEach((k,i)=>o[`border-${r}-${k}`]=v(f+'-'+(i+5)));
     for(const el of ['copy','icon'])if(UI_TEXT[el].includes(r)){
       if(r==='neutral')Object.assign(o,{[el+'-neutral-subdued']:v('gray-11'),[el+'-neutral-awake']:v('gray-12'),[el+'-neutral-contrasted']:v('gray-1')});
-      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:c[UI_ON[r]]})}}
+      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:r==='destructive'?v('white'):c[UI_ON[r]]})}}  // on solid red: white in both modes, as the red button's label
   return o}
 // Component tokens (3.0, 30 Dec 2026): component-element-role-state, pointing straight at primitives so each component can
 // be tuned on its own. Solid buttons (main-action, destructive) use the family's Tailwind shades in both modes with white
@@ -127,8 +127,8 @@ function apply(){
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
   const pv=Object.fromEntries(Object.entries(c).filter(([k])=>!renamedOld(k)));  // 3.2: the preview gets the same names as the exports, none of the older ones
   const appNames=Object.keys(APP.tokens);
-  // the user's style: worked out on one detached element, then written as a single `.pv{…}` rule, so every sample
-  // (.pv) gets it, including ones a view builds later; Stylist's own parts never carry .pv
+  // the user's style: worked out on one detached element, then written as a single `.pv,.smp{…}` rule, so every sample
+  // gets it, including ones a view builds later; Stylist's own parts never carry either class (.own in 02-preview.css)
   [PV_VARS].forEach(el=>{
     for(const k in pv)el.style.setProperty('--'+k,pv[k]);
     (el._app||[]).forEach(n=>{if(!APP.tokens[n])el.style.removeProperty('--'+n)});el._app=appNames;
@@ -139,7 +139,7 @@ function apply(){
     el.style.setProperty('--bar-height',effBar()+'px');el.style.setProperty('--ctl',hp.md+'px');for(const k of HK)el.style.setProperty('--ctl-'+k,hp[k]+'px');el.style.setProperty('--icon-stroke',iconOf().stroke);{const tr=trackOf();for(const k of TK)el.style.setProperty('--tracking-'+k,tr[k]+'em')}el.style.setProperty('--focus-width',fo.w+'px');el.style.setProperty('--focus-offset',fo.off+'px');el.style.setProperty('--focus-ring',fo.shape==='ring'?'0 0 0 var(--focus-offset) var(--area-surface), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus)':'0 0 #0000');el.style.setProperty('--focus-outline',fo.shape==='outline'?'var(--focus-width) solid var(--focus)':'none');
     el.style.setProperty('--bar-inset',d.inset+'px');el.style.setProperty('--bar-gap',2*unitOf()+'px');el.style.setProperty('--u',unitOf()+'px');{const mt=motionTokens();for(const k of MK){el.style.setProperty('--motion-'+k,mt[k].duration+'ms');el.style.setProperty('--ease-'+k,mt[k].ease);el.style.setProperty('--motion-'+k+'-exit',mt[k].exit+'ms')}el.style.setProperty('--ease-exit',EXIT_EASE)}el.style.setProperty('--pad',stOf(S.dens).pad*unitOf()+'px');el.style.setProperty('--fs',d.fs+'px');
   });
-  PV_RULE.textContent='.pv{'+PV_VARS.style.cssText+'}';
+  PV_RULE.textContent='.pv,.smp{'+PV_VARS.style.cssText+'}';
   $('sat').value=S.sat;$('warm').value=S.warm;
   document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===(isBlack()?'black':S.fam)));
   renderBlackCtl();

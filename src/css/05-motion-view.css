@@ -1,10 +1,10 @@
 /* ---- Motion view ---- */
 /* the Motion view is Stylist's own (chrome tokens); only the demos (.m-play, a .pv sample) take the user's style */
-.mot{--slowmo:1;--motion-move:1;display:grid;gap:22px;padding:var(--space-4) var(--space-4) 28px;color:var(--chrome-text);font-family:var(--chrome-sans)}
+.mot{--slowmo:1;--motion-move:1;display:grid;gap:22px;padding:var(--space-2) 0 28px;color:var(--chrome-text);font-family:var(--chrome-sans)}
 .mot .m-play{color:var(--copy-neutral-awake);font-family:var(--font-ui);background:none;padding:0;border:0;box-shadow:none;outline:0;border-radius:0;min-height:0;overflow:visible}
-.mot .m-bar .btn{flex:none;padding:0 var(--space-4);height:var(--control-sm)}
-.mot h3{margin:0 0 -8px;font:600 11px var(--chrome-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--chrome-text-subdued)}
-.mot .m-bar{display:flex;gap:var(--space-4);align-items:center;flex-wrap:wrap}
+.mot .m-bar .btn{flex:none}
+.mot h3{margin:0 0 -8px;font:580 13px var(--chrome-sans);letter-spacing:var(--chrome-tracking);text-transform:none;color:var(--chrome-text)}
+.mot .m-bar{display:flex;gap:var(--space-8);align-items:center;flex-wrap:wrap}
 .mot .m-bar .sp{flex:1}
 /* flat (16 Dec, gab): no card, shadow or corners around sections or demos */
 .mot .m-card{background:none;border-radius:0;box-shadow:none;padding:0}
@@ -41,7 +41,7 @@
   transition:opacity calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit),transform calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-dd.on{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
 .mot .m-dd div{padding:7px calc(4 * var(--u));border-radius:var(--r-md);font-size:calc(var(--fs) - 1px)}.mot .m-dd div:hover{background:var(--area-neutral-subdued)}
-.mot .m-stage{position:relative;height:360px;border-radius:var(--r-lg);background:var(--area-page);overflow:hidden;display:grid;place-items:center}
+.mot .m-stage{position:relative;height:360px;border-radius:var(--radius-lg);background:var(--chrome-background);overflow:hidden;display:grid;place-items:center}
 .mot .m-scrim{position:absolute;inset:0;background:var(--scrim-area-neutral-enabled);opacity:0;pointer-events:none;transition:opacity calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit)}
 /* centred whatever its height (its padding follows the user's spacing) */
 .mot .m-dlg{position:absolute;left:50%;top:50%;width:260px;max-width:calc(100% - 32px);translate:-50% -50%;background:var(--area-surface);border-radius:var(--r-xl);box-shadow:var(--shadow-overlay);padding:calc(8 * var(--u));font-size:calc(var(--fs) - 1px);
@@ -50,33 +50,33 @@
 .mot .m-stage.on .m-scrim{opacity:1;pointer-events:auto;transition:opacity calc(var(--motion-slow) * var(--slowmo)) var(--ease-slow)}
 .mot .m-stage.on .m-dlg{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(var(--motion-slow) * var(--slowmo)) var(--ease-slow),transform calc(var(--motion-slow) * var(--slowmo)) var(--ease-slow)}
 .mot .m-dlg b{display:block;margin-bottom:calc(2 * var(--u))}.mot .m-dlg p{margin:0 0 calc(6 * var(--u));color:var(--copy-neutral-subdued)}
-.mot .chk{display:inline-flex;align-items:center;gap:var(--space-2);font-size:13px;color:var(--chrome-text-subdued);cursor:pointer}.mot .chk input{margin:0;accent-color:var(--chrome-accent)}
+.mot .chk{display:inline-flex;align-items:center;gap:var(--space-4);font-size:13px;color:var(--chrome-text-subdued);cursor:pointer}.mot .chk input{margin:0;accent-color:var(--chrome-accent)}
 @media (max-width:1100px){.mot .m-curves{grid-template-columns:1fr}}
-.toks .t-crow{display:grid;grid-template-columns:64px 1fr;gap:var(--space-2);align-items:start;padding-top:10px}
-.toks .t-crow .t-sn{padding-top:9px}
 .toks .t-cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-4) var(--space-2)}
 .toks .t-cc{display:grid;gap:var(--space-1);min-width:0}
 .toks .t-cc .t-st{margin-bottom:3px}
 .toks .t-cc b{font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toks .t-cc small{font:10px var(--font-mono);color:var(--copy-neutral-subdued);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.toks .t-nums span{font:10.5px var(--font-mono);color:var(--copy-neutral-subdued);text-align:center}
-.toks .t-jobs span{font:10.5px var(--font-ui);color:var(--copy-neutral-subdued);text-align:center;border-top:1.5px solid var(--border-neutral-soft);padding-top:5px}
+.toks .t-nums span{font:11px var(--font-mono);color:var(--copy-neutral-subdued);text-align:center}
+.toks .t-nums .t-sn{text-align:left}
+.toks .t-jobs span{font:11px var(--font-ui);color:var(--copy-neutral-subdued);text-align:center;border-top:1.5px solid var(--border-neutral-soft);padding-top:5px}
 .toks .t-jobs .t-sn{border:0}
 @media (max-width:1100px){.toks .t-scls{grid-template-columns:1fr}}
 
-.k-bars i.sup{background:var(--support-9)}
+.k-bars i.sup{background:var(--area-secondary-action-heavy);box-shadow:inset 0 0 0 1px var(--border-secondary-action-awake)}
 .k-leg{display:flex;gap:14px;font-size:12px;color:var(--copy-neutral-subdued)}
 .k-leg span{display:inline-flex;align-items:center;gap:var(--space-3)}
 .k-leg i{width:8px;height:8px;border-radius:var(--radius-xs);background:var(--button-area-main-action-enabled)}
-.k-leg .s i{background:var(--support-9)}
-.k-leg .w i{background:var(--amber-9)}
-.k-tag{display:inline-flex;align-items:center;height:22px;padding:0 var(--space-4);border-radius:var(--r-sm);font:500 12px var(--font-ui);background:var(--area-secondary-action-soft);color:var(--support-11)}
-.k-badge.sup{background:var(--area-secondary-action-soft);color:var(--support-11);box-shadow:none}
+.k-leg .s i{background:var(--area-secondary-action-heavy);box-shadow:inset 0 0 0 1px var(--border-secondary-action-awake)}
+.k-leg .w i{background:var(--icon-warning-awake)}
+.k-tag{display:inline-flex;align-items:center;height:22px;padding:0 var(--space-4);border-radius:var(--r-sm);font:500 12px var(--font-ui);background:var(--area-secondary-action-soft);color:var(--copy-neutral-awake)}
+.k-badge.sup{background:var(--area-secondary-action-soft);color:var(--copy-neutral-awake);box-shadow:none}
 .k-glz{width:32px;height:32px;flex:none;border-radius:50%}
-.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:var(--space-6);background:var(--area-page);border-radius:var(--r-lg)}
+/* the tray keeps a big shadow from falling on the next card */
+.toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:var(--space-12);background:var(--area-page);border-radius:var(--r-lg);overflow:hidden}
 .toks .t-sh{display:grid;gap:var(--space-1);min-width:0}
-.toks .t-sh span{height:72px;border-radius:var(--r-lg);background:var(--area-surface);margin-bottom:10px}
-.toks .t-sh b{font-size:12.5px;font-weight:500}
+.toks .t-sh span{height:72px;border-radius:var(--radius-lg);background:var(--chrome-surface);margin-bottom:10px}
+.toks .t-sh b{font-size:13px;font-weight:500}
 .toks .t-sh small{font-size:12px;color:var(--copy-neutral-subdued)}
 
 /* tokens view: "used by" line at the foot of a card */
@@ -87,4 +87,3 @@
 .toks .t-use em.cu{color:var(--copy-main-action-awake)}
 .toks [data-name]:not([data-copy]){border-radius:var(--radius-md);outline:none}
 .toks [data-name]:not([data-copy]):focus-visible{box-shadow:0 0 0 2px var(--button-area-main-action-enabled)}
-.pv.mot{background:transparent;box-shadow:none;border-radius:0;overflow:visible}

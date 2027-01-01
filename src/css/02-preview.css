@@ -1,4 +1,12 @@
 /* ---------- preview (themed by variables) ---------- */
+/* Who takes the user's style (1 Jan 2027). `.own`: a view's own parts (containers, titles, captions, fields), on Stylist's
+   sizes; outside a sample the colour, shadow and focus tokens are Stylist's own theme (:root), so the shared k- classes
+   draw Stylist here. `.smp`: a sample inside a view, `#pvVars` gives it the user's tokens (`.pv` is a sample with a
+   ground of its own). Nothing else may carry .pv or .smp. */
+.own{--r-xs:var(--radius-xs);--r-sm:var(--radius-sm);--r-md:var(--radius-md);--r-lg:var(--radius-lg);--r-xl:var(--radius-xl);--r-2xl:var(--radius-2xl);--r-round:0px;
+  --ctl-xs:var(--control-xs);--ctl-sm:var(--control-sm);--ctl:var(--control-md);--ctl-lg:var(--control-lg);--fs:14px;--u:4px;--pad:20px;--font-mono:var(--chrome-mono);
+  color:var(--chrome-text);font-family:var(--chrome-sans);letter-spacing:var(--chrome-tracking)}
+.smp{color:var(--copy-neutral-awake);font-family:var(--font-ui);letter-spacing:var(--tracking-normal,0em)}
 .pv{letter-spacing:var(--tracking-normal,0em);--icon-stroke:2;--ctl-xs:24px;--ctl-sm:28px;--ctl-lg:44px;--focus-width:2px;--focus-offset:2px;--focus-ring:0 0 #0000;--focus-outline:none;--r-xs:3px;--r-2xl:16px;--r-round:0px;--r-sm:4px;--r-md:6px;--r-lg:8px;--r-xl:12px;--bar-height:44px;--ctl:36px;--bar-inset:4px;--bar-gap:8px;--fs:14px;
   background:var(--area-page);color:var(--copy-neutral-awake);font:var(--fs)/1.45 var(--font-ui);border-radius:10px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 .pv svg{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}

@@ -1,5 +1,33 @@
 # Changelog
 
+## 1 Jan 2027 · Red labels readable in dark, samples on named tokens (in 4.0)
+- **`--copy-destructive-contrasted` and `--icon-destructive-contrasted`** are white in dark mode too, like the red button's label: they were dark red on red (2.5:1). Apps get this value; export.py lists it under **Changed on purpose in 4.0** (no app was on 4.0 yet).
+- **Components:** the samples use named tokens only, as apps are asked to. 16 spots read a colour step directly. What you'll notice: status badges have neutral text with a coloured dot (no status text since 4.0), fields use their own error and hover borders, a switch that's off is lighter with an edge, and support colours in the chart, glazes and tags are softer.
+
+## 1 Jan 2027 · Tokens: each colour once
+- **"Colours in use" is gone** from the Tokens view: it showed the same tokens as the grids above it, with their names cut off. Page and surface moved to the UI element tokens, white to the scales.
+- **Field, hovered** names its own token when you point at it (it said the enabled one).
+- **Your app's tokens** have their own card there, shown only when the app has some.
+
+## 1 Jan 2027 · Your style only in the samples, in every view
+- **Tokens, Brand, Custom and Heights:** the containers, titles, captions and fields no longer follow Radius, Shadows, Colour, Typeface or Spacing while you edit. Only the samples do: components, type and shadow examples, your app's own components. As in Motion since 16 Dec; its dialog stage stays put now too.
+- **Custom:** its own icons stay Stylist's when you pick another icon set.
+- **Tokens:** a tall bar no longer runs over its label, and a big shadow stays in its tray.
+
+## 1 Jan 2027 · Stylist's interface is compact again
+- **Proportions:** back on its own compact Style (2px spacing unit, 30px controls, 8px corners, 13px text). The Soft Style, applied on 12 Dec, had doubled every gap and padding. The colours stay.
+- **Number fields** show their whole value again (Motion's 80 ms read "8(") and look editable: white with a thin border.
+- **One height:** buttons, fields, switches and dropdowns are 30px everywhere, dialogs included (they went from 30 to 56px).
+- **Alignment:** the panel's icon tabs, the views and the Move steps line up with what's around them. Start new fits a laptop screen.
+- **Text:** captions read at 4.5:1 in light mode, whole-pixel sizes, section titles in sentence case.
+- **Shape grow** in the Components view fills its card.
+
+## 1 Jan 2027 · Dark mode repaired in Stylist's own interface
+- **Readable again in dark:** the selected view tab, the light/dark button, the selected Background swatch's ring and the review's "Today" label were dark on dark. The views' top row now follows the preview background you pick, in either mode.
+- **Visible again in dark:** slider knobs, and the spacing unit's sample in the Style tab. The selected tab in a switch is lighter than its tray, as in light mode.
+- **No white fields in dark:** the font search, the GitHub token field and native checkboxes go dark.
+- **Close anyway** is the same red in both modes (it was pink in dark).
+
 ## 31 Dec 2026 · Tailwind palette off, see-through steps fixed (in 4.0)
 - **shadcn:** the `@theme inline` block switches off Tailwind's own palette (`--color-*: initial`), then declares shadcn's colour names again, with white and black for shadcn's components. `bg-red-500` and the rest draw nothing: apps write Stylist's tokens as classes, `bg-(--area-neutral-soft)`.
 - **shadcn's sidebar** names (`--sidebar`, `--sidebar-primary`…) are written now, pointing at Stylist's tokens. Stylist's `:root` replaced them before, so a sidebar lost its colours.
