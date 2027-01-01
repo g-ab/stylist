@@ -97,6 +97,19 @@ async def main():
               document.querySelectorAll(q).forEach(e=>{if(e.closest('.pv,.smp'))return;n++;e.style.transition='none';const v=getComputedStyle(e)[p];if(v!==want)out.push(t+' '+(e.id||e.className)+' '+v);e.style.transition=''});r.style.removeProperty(t)}
             return {n,out}}""")
         check("interface: buttons, fields, menus and dialogs follow the component tokens", own["n"] > 100 and not own["out"], [own["n"], own["out"][:12]])
+        # the samples' gaps and paddings follow Spacing (only the 2 and 4px insets that nested corners are worked out from are fixed)
+        fixed = []
+        for name in ("04-gallery.css", "05-motion-view.css", "06-brand-view.css"):
+            css = re.sub(r"/\*.*?\*/", "", (Path(__file__).resolve().parent.parent / "src" / "css" / name).read_text(encoding="utf-8"), flags=re.S)
+            for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+                if sel.strip() in (".k-seg", ".k-menu", ".k-menu hr", ".k-tip::after", ".k-sel svg"):
+                    continue
+                for d in body.split(";"):
+                    if re.match(r"\s*(padding|margin|gap|row-gap|column-gap)[a-z-]*:", d) and re.search(r"(?<![\w.,-])-?([2-9]|\d{2,})px", re.sub(r"calc\((?:[^()]|\([^()]*\))*\)", "", d)):
+                        fixed.append(f"{name}: {sel.strip()} {d.strip()}"[:110])
+        lst = await pg.evaluate("""()=>{const keep=S.unit,out=[];showView('comp');for(const v of [2,4,6]){S.unit=v;apply();const l=document.querySelector('#vComp .k-list:not(.plain)'),m=parseFloat(getComputedStyle(l).marginLeft),p=parseFloat(getComputedStyle(l.querySelector('.k-li')).paddingLeft);
+              out.push([m+p,parseFloat(getComputedStyle(document.querySelector('#vComp .k-input')).paddingLeft)])}S.unit=keep;apply();return out}""")
+        check("samples: gaps and paddings follow Spacing, list rows stay in line with their card", not fixed and all(x[0] == 0 for x in lst) and lst[0][1] < lst[1][1] < lst[2][1], [fixed[:10], lst])
         check("interface: every number field shows its whole value", pr["seen"] >= 15 and not pr["cut"], pr["cut"])
         check("interface: buttons, fields, switches and dialogs share one control height", pr["md"] == 30 and all(h == pr["md"] for v in pr["hs"].values() for h in v), pr["hs"])
         check("interface: icon tabs stay inside the panel, every view starts under the view tabs", pr["tabs"][0] and max(pr["lefts"].values()) - min(pr["lefts"].values()) < 1, [pr["tabs"], pr["lefts"]])

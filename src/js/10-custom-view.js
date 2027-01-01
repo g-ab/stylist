@@ -69,7 +69,7 @@ function renderCustom(){
       :`<span class="k-sel narrow"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed" selected>Fixed value</option>${refOptions('')}</select>${ownIcon('chevron')}</span><input class="k-input raw" data-raw="${escH(n)}|light" value="${escH(d.light)}" aria-label="Light value"><input class="k-input raw" data-raw="${escH(n)}|dark" value="${escH(d.dark)}" aria-label="Dark value">`;
     return `<div class="c-tok"><code>--${escH(n)}</code><span class="c-chip" style="background:${escH(L)}" title="Light"></span><span class="c-chip" style="background:${escH(D)}" title="Dark"></span><div class="c-ctl">${ctl}</div><button class="k-btn ghost icon sm" data-del="${escH(n)}" aria-label="Remove --${escH(n)}" title="Remove">${ownIcon('close')}</button></div>`}).join('');
   h+=`<div class="k-card c-card"><div class="blk-h"><div><h4>Custom tokens</h4><p>Owned by the app. Point each one at a core token so it follows every restyle, or give it a fixed value.</p></div><span class="k-badge">${Object.keys(T).length}</span></div>
-    ${rows?`<div class="c-tok head"><span>Token</span><span>Light</span><span>Dark</span><span>Points to</span><span></span></div>${rows}`:'<p class="c-empty">No app tokens yet.</p>'}
+    ${rows?`<div class="c-rows"><div class="c-tok head"><span>Token</span><span>Light</span><span>Dark</span><span>Points to</span><span></span></div>${rows}</div>`:'<p class="c-empty">No app tokens yet.</p>'}
     <div class="c-add"><input class="k-input" id="newTok" placeholder="New token, e.g. warning-soft"><button class="k-btn" data-act="addtok">Add token</button></div></div>`;
   // components
   const comps=APP.components.map(c=>({c,uses:compUses(c,tg),hs:heightStatus(c)}));

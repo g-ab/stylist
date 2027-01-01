@@ -1,5 +1,11 @@
 # Changelog
 
+## 1 Jan 2027 · Samples follow Spacing everywhere
+- **Gaps and paddings inside the samples** (fields, menus, tables, tabs, lists, badges, the Motion and Brand demos) follow the Spacing unit. About 70 were fixed. At 4px they look the same as before. Only the 2 and 4px insets that nested corners are worked out from stay fixed.
+- **List rows** stay in line with their card at any unit, and labels in small switches are no longer cut off.
+- **Custom:** token rows are centred between their lines, and the New token field is as tall as its button.
+- Apps receive the same values as before.
+
 ## 1 Jan 2027 · Stylist's interface is built from its own components
 - **Buttons, fields, menus, dialogs, tiles and switches** each have one definition (`src/css/00-components.css`) on the component tokens every app gets. They had separate styles in about 90 places. What you'll notice: fields and buttons have the same darker edge as in the samples, buttons react to hover and press, one focus ring everywhere, and red buttons have a hover.
 - **No size typed by hand:** spacing, text sizes, corners, icons and controls come from tokens (about 1,000 were typed). Text comes in six sizes instead of twelve. Two checks keep it that way.
