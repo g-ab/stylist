@@ -84,11 +84,13 @@ optional, for mobile.
   keep their bright fill with a dark label (their 950 shade): enabled 400, hovered 300, selected 500, selected-hover
   600 (3.0.1; 700 turned amber into burnt orange). Not every rule fits every family. Main-action follows Muted–Vivid. The black accent keeps its own steps
   (9, 10, 10, 11) with its own label colour.
-- **Neutral and outlined buttons** have a gray-8 border (`--button-border-neutral-enabled`,
+- **Neutral and outlined buttons** have a gray-6 border (`--button-border-neutral-enabled`,
   `--outlined-border-neutral-enabled`), shared with fields.
 - **See-through states** (a2, a3, a5) blend over any surface. The fallback, if they feel too quiet: a2, a3, a4.
-- **Field:** `--field-border-neutral-enabled` gray-8 (2.1:1 light, 2.8:1 dark: under 3:1 by choice, the label shows
-  the field), hovered gray-11, error `--field-border-destructive-enabled` and `--field-copy-destructive-enabled` red-11.
+- **Field:** `--field-border-neutral-enabled` gray-6 (1.5:1 light and dark; gray-8 until 1 Jan 2027: under 3:1 by choice, the label shows
+  the field), hovered gray-9, error `--field-border-destructive-enabled` and `--field-copy-destructive-enabled` red-11.
+- **Checkboxes, radios and switches:** `--checkbox-border-neutral-enabled` gray-8 (2.2:1 light, 2.6:1 dark), stronger than
+  a field's: they're small and often empty.
 - **Overlay** (menus, popovers, dialogs): `--overlay-area-neutral-enabled` white (gray-2 in dark),
   `--overlay-border-neutral-enabled` gray-6, with a shadow.
 - **Snackbar:** the reverse of the page, `--snackbar-area-neutral-enabled` gray-12 and

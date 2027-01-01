@@ -1,5 +1,9 @@
 # Changelog
 
+## 1 Jan 2027 · Lighter outlines (in 4.0)
+- **Secondary and outlined buttons, fields and dropdowns** have a softer edge: gray-6, like a card's, instead of gray-8. A field you point at goes to gray-9 (was gray-11). Stylist's own panel too. Apps get these values (`--button-border-neutral-enabled`, `--outlined-border-neutral-enabled`, `--field-border-neutral-enabled`, `--field-border-neutral-hovered`); export.py lists them under **Changed on purpose in 4.0**.
+- **Checkboxes, radios and switches** keep gray-8, through a token of their own: `--checkbox-border-neutral-enabled`. At gray-6 an empty one fades. An app's own checkboxes move to it from `--field-border-neutral-enabled`.
+
 ## 1 Jan 2027 · Inverse sections (optional)
 - **One part of a page can be in the opposite mode**, like a highlighted card that's dark on a light page and light on a dark one. Only the section an app marks changes: cards, dialogs and menus follow the page as before.
 - **No new tokens:** mark the section (`data-theme="inverse"`, shadcn `class="inverse"`, Radix a nested `<Theme>`) and every token in it takes the other mode's value: text, buttons, fields, badges, the app's own tokens, the brand files.
