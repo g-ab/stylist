@@ -1,5 +1,9 @@
 # Changelog
 
+## 1 Jan 2027 · Red labels readable in dark, samples on named tokens (in 4.0)
+- **`--copy-destructive-contrasted` and `--icon-destructive-contrasted`** are white in dark mode too, like the red button's label: they were dark red on red (2.5:1). Apps get this value; export.py lists it under **Changed on purpose in 4.0** (no app was on 4.0 yet).
+- **Components:** the samples use named tokens only, as apps are asked to. 16 spots read a colour step directly. What you'll notice: status badges have neutral text with a coloured dot (no status text since 4.0), fields use their own error and hover borders, a switch that's off is lighter with an edge, and support colours in the chart, glazes and tags are softer.
+
 ## 1 Jan 2027 · Tokens: each colour once
 - **"Colours in use" is gone** from the Tokens view: it showed the same tokens as the grids above it, with their names cut off. Page and surface moved to the UI element tokens, white to the scales.
 - **Field, hovered** names its own token when you point at it (it said the enabled one).

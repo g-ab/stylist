@@ -79,7 +79,7 @@ function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':onScale(c,c.backgro
     UI_BORDER.forEach((k,i)=>o[`border-${r}-${k}`]=v(f+'-'+(i+5)));
     for(const el of ['copy','icon'])if(UI_TEXT[el].includes(r)){
       if(r==='neutral')Object.assign(o,{[el+'-neutral-subdued']:v('gray-11'),[el+'-neutral-awake']:v('gray-12'),[el+'-neutral-contrasted']:v('gray-1')});
-      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:c[UI_ON[r]]})}}
+      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:r==='destructive'?v('white'):c[UI_ON[r]]})}}  // on solid red: white in both modes, as the red button's label
   return o}
 // Component tokens (3.0, 30 Dec 2026): component-element-role-state, pointing straight at primitives so each component can
 // be tuned on its own. Solid buttons (main-action, destructive) use the family's Tailwind shades in both modes with white

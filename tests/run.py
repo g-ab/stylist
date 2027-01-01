@@ -891,6 +891,19 @@ async def main():
               if(!smp.some(([e,i])=>String(look(e))!==String(A[i])))still.push(m+' '+v)}
             mode='light';S=JSON.parse(base);apply();showView('comp');return {moved:moved.slice(0,6),count:moved.length,still,n}}""", sapp)
         check("views: only samples take the user's style, in light and dark (Tokens, Brand, Custom, Motion, Heights)", vw["count"] == 0 and not vw["still"] and all(vw["n"].values()) and not errors, {**vw, "errors": errors[:2]})
+        # 1 Jan 2027: the samples keep the rule apps are given: named tokens, never a colour step (or white) straight
+        root0 = Path(__file__).resolve().parent.parent
+        raw = [f"{f.name}: {m}" for f in [*sorted((root0 / "src/css").glob("*.css")), root0 / "src/index.html"]
+               for m in re.findall(r"var\(--(?:(?:gray|accent|support|red|amber|green|sky)-a?\d+|white)\)", f.read_text(encoding="utf-8"))]
+        check("samples: named tokens only, no colour steps", not raw, raw[:5])
+        # copy and icons on solid red read at 4.5:1, for every accent, in light and dark. Main-action has the same gap in dark
+        # with most accents (2.0 to 3.0; black, yellow, amber and lime are fine): gab to decide, then add it here
+        onf = await pg.evaluate("""()=>{const keep=S,bad=[],L=h=>relLum(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))),rv=(t,x)=>{for(let n=0;n<5&&/^var\\(--/.test(x);n++)x=t[x.slice(6,-1)];return x};
+            for(const fam of ['black',...[...document.querySelectorAll('#swatches button')].map(b=>b.dataset.f).filter(f=>f!=='black')]){S={...DEFAULTS,...(fam==='black'?{accent:'black'}:{accent:'hue',fam})};
+              for(const m of ['light','dark']){const t=derive(m);for(const [r,bg] of [['destructive','button-area-destructive-enabled']])for(const el of ['copy','icon']){
+                const a=L(colorHex(rv(t,t[`${el}-${r}-contrasted`]))),b=L(colorHex(rv(t,t[bg]))),c=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(c<4.5)bad.push([fam,m,el,r,c.toFixed(2)].join(' '))}}}
+            S=keep;return bad}""")
+        check("tokens: destructive contrasted copy and icons read at 4.5:1 on solid red, light and dark", not onf, onf[:6])
         # 1 Jan 2027: the Tokens view shows each token once ("Colours in use" repeated the grids); the app's own tokens have
         # a card only when there are some
         tv = await pg.evaluate("""()=>{const look=()=>{mode='light';apply();showView('tok');const ns=[...document.querySelectorAll('#tokBody .t-scl.light [data-name],#tokBody [data-name]')].filter(e=>!e.closest('.t-scl.dark')).map(e=>e.dataset.name);

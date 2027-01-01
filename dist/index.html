@@ -230,10 +230,10 @@
   --border-destructive-awake: var(--red-8);
   --copy-destructive-subdued: #c10007c9;
   --copy-destructive-awake: var(--red-11);
-  --copy-destructive-contrasted: #ffffff;
+  --copy-destructive-contrasted: var(--white);
   --icon-destructive-subdued: #c10007c9;
   --icon-destructive-awake: var(--red-11);
-  --icon-destructive-contrasted: #ffffff;
+  --icon-destructive-contrasted: var(--white);
   --area-warning-light: var(--amber-2);
   --area-warning-soft: var(--amber-3);
   --area-warning-subdued: var(--amber-4);
@@ -600,10 +600,10 @@
     --border-destructive-awake: var(--red-8);
     --copy-destructive-subdued: #ffa2a2a3;
     --copy-destructive-awake: var(--red-11);
-    --copy-destructive-contrasted: oklch(0.258 0.092 26);
+    --copy-destructive-contrasted: var(--white);
     --icon-destructive-subdued: #ffa2a2a3;
     --icon-destructive-awake: var(--red-11);
-    --icon-destructive-contrasted: oklch(0.258 0.092 26);
+    --icon-destructive-contrasted: var(--white);
     --area-warning-light: var(--amber-2);
     --area-warning-soft: var(--amber-3);
     --area-warning-subdued: var(--amber-4);
@@ -921,10 +921,10 @@
   --border-destructive-awake: var(--red-8);
   --copy-destructive-subdued: #ffa2a2a3;
   --copy-destructive-awake: var(--red-11);
-  --copy-destructive-contrasted: oklch(0.258 0.092 26);
+  --copy-destructive-contrasted: var(--white);
   --icon-destructive-subdued: #ffa2a2a3;
   --icon-destructive-awake: var(--red-11);
-  --icon-destructive-contrasted: oklch(0.258 0.092 26);
+  --icon-destructive-contrasted: var(--white);
   --area-warning-light: var(--amber-2);
   --area-warning-soft: var(--amber-3);
   --area-warning-subdued: var(--amber-4);
@@ -1740,9 +1740,9 @@ body.noapp>.start{height:100%;padding:84px var(--space-12) 48px}
 .k-input{height:var(--ctl);padding:0 10px;border:1px solid var(--border-neutral-soft);border-radius:max(var(--r-md),var(--r-round));background:var(--area-surface);color:var(--copy-neutral-awake);font:calc(var(--fs) - 1px) var(--font-ui);outline:none;width:100%;box-shadow:var(--shadow-inset);transition-property:border-color,box-shadow;transition-duration:var(--motion-fast,.15s);transition-timing-function:var(--ease-fast,ease)}
 textarea.k-input{border-radius:var(--r-md)}
 .k-input::placeholder{color:var(--copy-neutral-subdued)}
-.k-input:hover{border-color:var(--gray-8)}
+.k-input:hover{border-color:var(--field-border-neutral-hovered)}
 .k-input:focus,.k-input.is-focus{border-color:var(--button-area-main-action-enabled);outline:var(--focus-outline);outline-offset:var(--focus-offset);box-shadow:var(--focus-ring)}
-.k-input.err{border-color:var(--red-9)}
+.k-input.err{border-color:var(--field-border-destructive-enabled)}
 .k-input:disabled{background:var(--area-page);color:var(--copy-neutral-subdued);cursor:not-allowed}
 textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;line-height:1.45}
 .k-sel{position:relative}
@@ -1750,7 +1750,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .k-sel svg{position:absolute;right:10px;top:50%;width:10px;height:10px;margin-top:-5px;pointer-events:none;color:var(--copy-neutral-subdued)}
 /* choices */
 .k-opt{display:inline-flex;align-items:center;gap:8px;font-size:calc(var(--fs) - 1px);color:var(--copy-neutral-awake);cursor:pointer}
-.k-check,.k-radio{appearance:none;-webkit-appearance:none;margin:0;width:16px;height:16px;border:1.5px solid var(--gray-8);background:var(--area-surface);display:inline-grid;place-items:center;cursor:pointer;transition-property:background,border-color;transition-duration:var(--motion-fast,.15s);transition-timing-function:var(--ease-fast,ease)}
+.k-check,.k-radio{appearance:none;-webkit-appearance:none;margin:0;width:16px;height:16px;border:1.5px solid var(--field-border-neutral-enabled);background:var(--area-surface);display:inline-grid;place-items:center;cursor:pointer;transition-property:background,border-color;transition-duration:var(--motion-fast,.15s);transition-timing-function:var(--ease-fast,ease)}
 .k-check{border-radius:var(--r-sm)}
 .k-radio{border-radius:50%}
 .k-check:checked,.k-radio:checked{background:var(--button-area-main-action-enabled);border-color:var(--button-area-main-action-enabled)}
@@ -1763,9 +1763,9 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .pv .k-switch,.pv .k-switch::after{transition-property:background-color,transform,box-shadow;transition-duration:var(--motion-moderate,.2s);transition-timing-function:var(--ease-moderate,ease)}
 /* press: a small squash that springs back, so the Fast bounce is visible */
 .pv :is(.k-btn,.b,.mb):active{transform:scale(calc(1 - .03 * var(--motion-move,1)))}
-.k-switch{appearance:none;-webkit-appearance:none;margin:0;width:34px;height:20px;border-radius:999px;background:var(--gray-8);position:relative;cursor:pointer;transition:background var(--motion-moderate,.2s) var(--ease-moderate,ease)}
+.k-switch{appearance:none;-webkit-appearance:none;margin:0;width:34px;height:20px;border-radius:999px;background:var(--area-neutral-heavy);box-shadow:inset 0 0 0 1px var(--field-border-neutral-enabled);position:relative;cursor:pointer;transition:background var(--motion-moderate,.2s) var(--ease-moderate,ease)}
 .k-switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--area-surface);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform var(--motion-moderate,.2s) var(--ease-moderate,ease)}
-.k-switch:checked{background:var(--button-area-main-action-enabled)}
+.k-switch:checked{background:var(--button-area-main-action-enabled);box-shadow:none}
 .k-switch:checked::after{transform:translateX(14px)}
 .k-opt input:disabled,.k-opt input:disabled+span{opacity:.45;cursor:not-allowed}
 .gal .k-range{width:220px;accent-color:var(--button-area-main-action-enabled)}
@@ -1805,7 +1805,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .k-card .k-row{gap:8px}
 .k-badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font:500 12px var(--font-ui);background:var(--area-page);color:var(--copy-neutral-awake);box-shadow:inset 0 0 0 1px var(--border-neutral-soft)}
 .k-badge.acc{background:var(--area-main-action-soft);color:var(--copy-main-action-awake);box-shadow:none}
-.k-badge.dng{background:var(--area-destructive-soft);color:var(--copy-destructive-awake);box-shadow:none}.k-badge.warn{background:var(--area-warning-soft);color:var(--amber-11);box-shadow:none}.k-badge.ok{background:var(--area-success-soft);color:var(--green-11);box-shadow:none}
+.k-badge.dng{background:var(--area-destructive-soft);color:var(--copy-destructive-awake);box-shadow:none}.k-badge.warn{background:var(--area-warning-soft);color:var(--copy-neutral-awake);box-shadow:none}.k-badge.warn i{background:var(--icon-warning-awake)}.k-badge.ok{background:var(--area-success-soft);color:var(--copy-neutral-awake);box-shadow:none}.k-badge.ok i{background:var(--icon-success-awake)}
 .k-badge.solid{background:var(--button-area-main-action-enabled);color:var(--button-copy-main-action-enabled);box-shadow:none}
 .k-badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .k-table{width:100%;border-collapse:collapse;font-size:calc(var(--fs) - 1px)}
@@ -1871,7 +1871,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .k-lt small{font-size:12px;color:var(--copy-neutral-subdued)}
 .k-mut{font-size:12px;color:var(--copy-neutral-subdued)}
 .k-av{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 11px var(--font-ui);background:var(--area-main-action-soft);color:var(--copy-main-action-awake)}
-.k-av.b{background:var(--area-secondary-action-soft);color:var(--support-11)}
+.k-av.b{background:var(--area-secondary-action-soft);color:var(--copy-neutral-awake)}
 .k-av.c{background:var(--area-page);color:var(--copy-neutral-awake);box-shadow:inset 0 0 0 1px var(--border-neutral-soft)}
 .k-av.sm{width:24px;height:24px;font-size:10px}
 .k-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -1881,7 +1881,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .k-stats em{font:500 12px var(--font-mono);font-style:normal;color:var(--copy-neutral-subdued);margin-left:3px}
 .k-bars{display:flex;align-items:flex-end;gap:6px;height:70px;padding-top:4px}
 .k-bars i{flex:1;background:var(--button-area-main-action-enabled);border-radius:var(--r-sm) var(--r-sm) 0 0;opacity:.85}
-.k-bars i.warn{background:var(--amber-9)}
+.k-bars i.warn{background:var(--icon-warning-awake)}
 .k-bars-l{display:flex;gap:6px;margin-top:-8px}
 .k-bars-l span{flex:1;text-align:center;font:500 10px var(--font-mono);color:var(--copy-neutral-subdued)}
 .k-panel.sm{padding:12px 14px;gap:2px}
@@ -1913,7 +1913,7 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .gal .k-tip{align-self:center}
 .k-canvas{position:relative;height:200px;border-radius:var(--r-lg);overflow:hidden;box-shadow:inset 0 0 0 1px var(--border-neutral-soft);background-color:var(--area-surface);background-image:linear-gradient(var(--grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:50px 50px,50px 50px,10px 10px,10px 10px}
 .k-canvas>svg{position:absolute;inset:0;width:100%;height:100%}
-.k-canvas .cv-ax{stroke:var(--gray-8);stroke-width:1}
+.k-canvas .cv-ax{stroke:var(--border-neutral-awake);stroke-width:1}
 .k-canvas .cv-sel{fill:var(--area-main-action-soft);stroke:var(--button-area-main-action-enabled);stroke-width:1.5}
 .k-canvas .cv-j{fill:var(--area-surface);stroke:var(--button-area-main-action-enabled);stroke-width:1.5}
 .k-menu.ctx{position:absolute;right:14px;top:34px;width:164px}
@@ -2029,14 +2029,14 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .toks .t-jobs .t-sn{border:0}
 @media (max-width:1100px){.toks .t-scls{grid-template-columns:1fr}}
 
-.k-bars i.sup{background:var(--support-9)}
+.k-bars i.sup{background:var(--area-secondary-action-heavy);box-shadow:inset 0 0 0 1px var(--border-secondary-action-awake)}
 .k-leg{display:flex;gap:14px;font-size:12px;color:var(--copy-neutral-subdued)}
 .k-leg span{display:inline-flex;align-items:center;gap:var(--space-3)}
 .k-leg i{width:8px;height:8px;border-radius:var(--radius-xs);background:var(--button-area-main-action-enabled)}
-.k-leg .s i{background:var(--support-9)}
-.k-leg .w i{background:var(--amber-9)}
-.k-tag{display:inline-flex;align-items:center;height:22px;padding:0 var(--space-4);border-radius:var(--r-sm);font:500 12px var(--font-ui);background:var(--area-secondary-action-soft);color:var(--support-11)}
-.k-badge.sup{background:var(--area-secondary-action-soft);color:var(--support-11);box-shadow:none}
+.k-leg .s i{background:var(--area-secondary-action-heavy);box-shadow:inset 0 0 0 1px var(--border-secondary-action-awake)}
+.k-leg .w i{background:var(--icon-warning-awake)}
+.k-tag{display:inline-flex;align-items:center;height:22px;padding:0 var(--space-4);border-radius:var(--r-sm);font:500 12px var(--font-ui);background:var(--area-secondary-action-soft);color:var(--copy-neutral-awake)}
+.k-badge.sup{background:var(--area-secondary-action-soft);color:var(--copy-neutral-awake);box-shadow:none}
 .k-glz{width:32px;height:32px;flex:none;border-radius:50%}
 /* the tray keeps a big shadow from falling on the next card */
 .toks .t-shs{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:var(--space-12);background:var(--area-page);border-radius:var(--r-lg);overflow:hidden}
@@ -2614,8 +2614,8 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <div class="k-card blk">
         <div class="blk-h"><div><h4>Glazes</h4><p>Pick one for the inside</p></div><span class="k-badge sup">3 saved</span></div>
         <div class="k-list plain">
-          <div class="k-li"><span class="k-glz" style="background:var(--support-9)"></span><span class="k-lt"><b>Celadon</b><small>Gloss · cone 6</small></span><input type="radio" name="gz" class="k-radio" checked aria-label="Celadon"></div>
-          <div class="k-li"><span class="k-glz" style="background:var(--area-secondary-action-soft);box-shadow:inset 0 0 0 1px var(--support-9)"></span><span class="k-lt"><b>Shino</b><small>Satin · cone 10</small></span><input type="radio" name="gz" class="k-radio" aria-label="Shino"></div>
+          <div class="k-li"><span class="k-glz" style="background:var(--area-secondary-action-heavy);box-shadow:inset 0 0 0 1px var(--border-secondary-action-awake)"></span><span class="k-lt"><b>Celadon</b><small>Gloss · cone 6</small></span><input type="radio" name="gz" class="k-radio" checked aria-label="Celadon"></div>
+          <div class="k-li"><span class="k-glz" style="background:var(--area-secondary-action-soft);box-shadow:inset 0 0 0 1px var(--border-secondary-action-awake)"></span><span class="k-lt"><b>Shino</b><small>Satin · cone 10</small></span><input type="radio" name="gz" class="k-radio" aria-label="Shino"></div>
           <div class="k-li"><span class="k-glz" style="background:var(--button-area-main-action-enabled)"></span><span class="k-lt"><b>Cobalt wash</b><small>Matte · cone 6</small></span><input type="radio" name="gz" class="k-radio" aria-label="Cobalt wash"></div>
         </div>
         <button class="k-link" style="justify-self:start"><svg class="ic" data-i="plus"></svg>Add a tag</button>
@@ -2947,7 +2947,7 @@ const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // decided, instead of the card colour (they differ when the Containers tint is moved). A 'library:name' entry is that library's own name.
 // 4.0 also fixes the see-through steps (alphaHex): bright colours on a warm white no longer come out solid
 const ALPHA_4={fams:['gray','accent','support','red','amber','green','sky'],steps:Array.from({length:12},(_,i)=>'a'+(i+1))};
-const CHANGED_IN={'4.0':[...TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),...ALPHA_4.fams.flatMap(f=>ALPHA_4.steps.map(x=>f+'-'+x))],'3.2':TOKEN_RENAMES.filter(r=>r.removedIn==='3.2').map(r=>'css:'+r.from),'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
+const CHANGED_IN={'4.0':[...TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),...ALPHA_4.fams.flatMap(f=>ALPHA_4.steps.map(x=>f+'-'+x)),'copy-destructive-contrasted','icon-destructive-contrasted'],'3.2':TOKEN_RENAMES.filter(r=>r.removedIn==='3.2').map(r=>'css:'+r.from),'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
 const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
   radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
 function onPurpose(tg,from){const vt=s=>String(s||'0').split('.').map(Number),older=(a,b)=>{const x=vt(a),y=vt(b);return x[0]<y[0]||(x[0]===y[0]&&(x[1]||0)<(y[1]||0))},o=new Set();
@@ -3109,7 +3109,7 @@ function uiTokens(c){const v=n=>`var(--${n})`,o={'area-page':onScale(c,c.backgro
     UI_BORDER.forEach((k,i)=>o[`border-${r}-${k}`]=v(f+'-'+(i+5)));
     for(const el of ['copy','icon'])if(UI_TEXT[el].includes(r)){
       if(r==='neutral')Object.assign(o,{[el+'-neutral-subdued']:v('gray-11'),[el+'-neutral-awake']:v('gray-12'),[el+'-neutral-contrasted']:v('gray-1')});
-      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:c[UI_ON[r]]})}}
+      else Object.assign(o,{[`${el}-${r}-subdued`]:seeThrough(c[f+'-11'],c.background),[`${el}-${r}-awake`]:v(f+'-11'),[`${el}-${r}-contrasted`]:r==='destructive'?v('white'):c[UI_ON[r]]})}}  // on solid red: white in both modes, as the red button's label
   return o}
 // Component tokens (3.0, 30 Dec 2026): component-element-role-state, pointing straight at primitives so each component can
 // be tuned on its own. Solid buttons (main-action, destructive) use the family's Tailwind shades in both modes with white
