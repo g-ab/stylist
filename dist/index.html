@@ -302,7 +302,7 @@
   --menu-item-area-neutral-selected-hover: var(--gray-a5);
   --menu-item-copy-neutral-enabled: var(--gray-12);
   --outlined-border-neutral-enabled: var(--gray-8);
-  --field-area-neutral-enabled: var(--gray-2);
+  --field-area-neutral-enabled: var(--white);
   --field-border-neutral-enabled: var(--gray-8);
   --field-border-neutral-hovered: var(--gray-11);
   --field-copy-neutral-enabled: var(--gray-12);
@@ -2975,7 +2975,7 @@ const renamedOld=k=>TOKEN_RENAMES.some(r=>r.from===k);
 // decided, instead of the card colour (they differ when the Containers tint is moved). A 'library:name' entry is that library's own name.
 // 4.0 also fixes the see-through steps (alphaHex): bright colours on a warm white no longer come out solid
 const ALPHA_4={fams:['gray','accent','support','red','amber','green','sky'],steps:Array.from({length:12},(_,i)=>'a'+(i+1))};
-const CHANGED_IN={'4.0':[...TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),...ALPHA_4.fams.flatMap(f=>ALPHA_4.steps.map(x=>f+'-'+x)),'copy-destructive-contrasted','icon-destructive-contrasted','copy-main-action-contrasted','icon-main-action-contrasted'],'3.2':TOKEN_RENAMES.filter(r=>r.removedIn==='3.2').map(r=>'css:'+r.from),'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
+const CHANGED_IN={'4.0':[...TOKEN_RENAMES.filter(r=>r.removedIn==='4.0').map(r=>r.from),...ALPHA_4.fams.flatMap(f=>ALPHA_4.steps.map(x=>f+'-'+x)),'copy-destructive-contrasted','icon-destructive-contrasted','copy-main-action-contrasted','icon-main-action-contrasted','field-area-neutral-enabled'],'3.2':TOKEN_RENAMES.filter(r=>r.removedIn==='3.2').map(r=>'css:'+r.from),'3.1':['shadcn:popover'],'3.0':['hover','scrim','surface','focus','focus-ring','accent','accent-hover','on-accent','destructive','destructive-hover','on-destructive','radius-xs']};
 const LIB_OF={shadcn:{hover:['accent'],surface:['card','popover'],focus:['ring'],accent:['primary','sidebar-primary'],'on-accent':['primary-foreground','sidebar-primary-foreground'],'radius-xs':['radius-xs']},
   radix:{surface:['color-panel-solid','color-surface'],focus:['focus-8'],'on-accent':['accent-contrast']}};
 function onPurpose(tg,from){const vt=s=>String(s||'0').split('.').map(Number),older=(a,b)=>{const x=vt(a),y=vt(b);return x[0]<y[0]||(x[0]===y[0]&&(x[1]||0)<(y[1]||0))},o=new Set();
@@ -3165,7 +3165,7 @@ function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('w
     'button-border-neutral-enabled':v('gray-8'),'button-copy-neutral-enabled':v('gray-12'),'button-icon-neutral-enabled':v('gray-12')});
   for(const k of ['ghost','outlined','menu-item'])Object.assign(o,{[`${k}-area-neutral-hovered`]:v('gray-a2'),[`${k}-area-neutral-selected`]:v('gray-a3'),[`${k}-area-neutral-selected-hover`]:v('gray-a5'),[`${k}-copy-neutral-enabled`]:v('gray-12')});
   o['outlined-border-neutral-enabled']=v('gray-8');
-  Object.assign(o,{'field-area-neutral-enabled':onScale(c,c.background),'field-border-neutral-enabled':v('gray-8'),'field-border-neutral-hovered':v('gray-11'),'field-copy-neutral-enabled':v('gray-12'),
+  Object.assign(o,{'field-area-neutral-enabled':D?onScale(c,c.background):v('white'),'field-border-neutral-enabled':v('gray-8'),'field-border-neutral-hovered':v('gray-11'),'field-copy-neutral-enabled':v('gray-12'),
     'field-border-destructive-enabled':v('red-11'),'field-copy-destructive-enabled':v('red-11'),
     'overlay-area-neutral-enabled':card,'overlay-border-neutral-enabled':v('gray-6'),
     'snackbar-area-neutral-enabled':v('gray-12'),'snackbar-copy-neutral-enabled':v('gray-1'),'snackbar-copy-main-action-enabled':accScale(!D,grayScale(!D)).css[10],

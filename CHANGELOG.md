@@ -1,10 +1,13 @@
 # Changelog
 
+## 1 Jan 2027 · White fields in light mode (in 4.0)
+- **`--field-area-neutral-enabled`** is white in light mode, like the neutral button, with the same darker edge. It was the page's light grey, which looked disabled on a white card. Dark mode doesn't change. Apps get this value; export.py lists it under **Changed on purpose in 4.0**.
+
 ## 1 Jan 2027 · Text on the accent readable in dark (in 4.0)
 - **`--copy-main-action-contrasted` and `--icon-main-action-contrasted`** take the button label's colour: white, or dark on yellow, amber and lime. In dark mode they were a dark shade of the accent on the accent (2.0 to 3.0:1 with 14 accents). Black doesn't change. Apps get this value; export.py lists it under **Changed on purpose in 4.0**.
 
 ## 1 Jan 2027 · Components show every component token
-- **The samples use the component tokens** (button, outlined, ghost, menu item, field, overlay, snackbar): 40 of the 50 weren't used by any sample, so Components didn't show what an app gets. Fields now have the token's fill and a darker edge, neutral buttons a darker edge.
+- **The samples use the component tokens** (button, outlined, ghost, menu item, field, overlay, snackbar): 40 of the 50 weren't used by any sample, so Components didn't show what an app gets. Fields and neutral buttons have a darker edge.
 - **New samples:** snackbars with each status icon, and a Buttons card with every kind off and on. The menu has a selected item. Click them to switch.
 - These samples change no token: apps receive the same values.
 

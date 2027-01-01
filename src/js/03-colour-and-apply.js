@@ -107,7 +107,7 @@ function compTokens(c,D,g){const v=n=>`var(--${n})`,o={},card=D?v('gray-2'):v('w
     'button-border-neutral-enabled':v('gray-8'),'button-copy-neutral-enabled':v('gray-12'),'button-icon-neutral-enabled':v('gray-12')});
   for(const k of ['ghost','outlined','menu-item'])Object.assign(o,{[`${k}-area-neutral-hovered`]:v('gray-a2'),[`${k}-area-neutral-selected`]:v('gray-a3'),[`${k}-area-neutral-selected-hover`]:v('gray-a5'),[`${k}-copy-neutral-enabled`]:v('gray-12')});
   o['outlined-border-neutral-enabled']=v('gray-8');
-  Object.assign(o,{'field-area-neutral-enabled':onScale(c,c.background),'field-border-neutral-enabled':v('gray-8'),'field-border-neutral-hovered':v('gray-11'),'field-copy-neutral-enabled':v('gray-12'),
+  Object.assign(o,{'field-area-neutral-enabled':D?onScale(c,c.background):v('white'),'field-border-neutral-enabled':v('gray-8'),'field-border-neutral-hovered':v('gray-11'),'field-copy-neutral-enabled':v('gray-12'),
     'field-border-destructive-enabled':v('red-11'),'field-copy-destructive-enabled':v('red-11'),
     'overlay-area-neutral-enabled':card,'overlay-border-neutral-enabled':v('gray-6'),
     'snackbar-area-neutral-enabled':v('gray-12'),'snackbar-copy-neutral-enabled':v('gray-1'),'snackbar-copy-main-action-enabled':accScale(!D,grayScale(!D)).css[10],
