@@ -265,7 +265,6 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 .swatches{grid-template-columns:repeat(9,var(--chrome-swatch));row-gap:var(--space-4)}
 .swatches button{width:var(--chrome-swatch);height:var(--chrome-swatch)}
 .swatches button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 3px var(--chrome-accent-border)}
-.swatches button.linked[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chrome-surface),0 0 0 3px var(--chrome-gray-8)}
 /* Support from neutrals: the shades it uses, under the switch */
 .supn{display:flex;gap:var(--space-3);margin-top:var(--space-4)}
 .supn[hidden]{display:none}
