@@ -896,8 +896,8 @@ async def main():
         tv = await pg.evaluate("""()=>{const look=()=>{mode='light';apply();showView('tok');const ns=[...document.querySelectorAll('#tokBody .t-scl.light [data-name],#tokBody [data-name]')].filter(e=>!e.closest('.t-scl.dark')).map(e=>e.dataset.name);
               return {twice:ns.filter((n,i)=>ns.indexOf(n)!==i),names:ns,h:[...document.querySelectorAll('#tokBody h4')].map(x=>x.textContent)}};
             const a=look(),keep=APP.tokens;APP.tokens={};const b=look();APP.tokens=keep;apply();showView('comp');
-            return {twice:a.twice,missing:['--area-page','--area-surface','--white','--gray-1','--button-area-main-action-enabled','--scrim-area-neutral-enabled',...Object.keys(keep).map(n=>'--'+n)].filter(n=>!a.names.includes(n)),card:[a.h.includes('Your app’s tokens'),b.h.includes('Your app’s tokens')],n:a.names.length}}""")
-        check("Tokens: each token shows once, the app's own in their card", not tv["twice"] and not tv["missing"] and tv["card"] == [True, False] and tv["n"] > 150, tv)
+            return {twice:a.twice,unknown:a.names.filter(n=>/^--(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim|copy|icon|area|border)-/.test(n)&&!(n.slice(2) in derive('light'))),missing:['--area-page','--area-surface','--white','--gray-1','--button-area-main-action-enabled','--scrim-area-neutral-enabled',...Object.keys(keep).map(n=>'--'+n)].filter(n=>!a.names.includes(n)),card:[a.h.includes('Your app’s tokens'),b.h.includes('Your app’s tokens')],n:a.names.length}}""")
+        check("Tokens: each token shows once, the app's own in their card", not tv["twice"] and not tv["unknown"] and not tv["missing"] and tv["card"] == [True, False] and tv["n"] > 150, tv)
         await pg.close()
 
         # 6d. Undo: ⌘Z / Ctrl+Z takes back style edits one step at a time (a slider drag is one step, a Style switch is one
