@@ -1,9 +1,12 @@
 # Changelog
 
+## 1 Jan 2027 · Text on the accent readable in dark (in 4.0)
+- **`--copy-main-action-contrasted` and `--icon-main-action-contrasted`** take the button label's colour: white, or dark on yellow, amber and lime. In dark mode they were a dark shade of the accent on the accent (2.0 to 3.0:1 with 14 accents). Black doesn't change. Apps get this value; export.py lists it under **Changed on purpose in 4.0**.
+
 ## 1 Jan 2027 · Components show every component token
 - **The samples use the component tokens** (button, outlined, ghost, menu item, field, overlay, snackbar): 40 of the 50 weren't used by any sample, so Components didn't show what an app gets. Fields now have the token's fill and a darker edge, neutral buttons a darker edge.
 - **New samples:** snackbars with each status icon, and a Buttons card with every kind off and on. The menu has a selected item. Click them to switch.
-- No token changes: apps receive the same values.
+- These samples change no token: apps receive the same values.
 
 ## 1 Jan 2027 · Red labels readable in dark, samples on named tokens (in 4.0)
 - **`--copy-destructive-contrasted` and `--icon-destructive-contrasted`** are white in dark mode too, like the red button's label: they were dark red on red (2.5:1). Apps get this value; export.py lists it under **Changed on purpose in 4.0** (no app was on 4.0 yet).
