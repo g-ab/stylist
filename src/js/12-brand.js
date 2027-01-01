@@ -120,7 +120,7 @@ function renderBrand(){renderBrandSlots();
     <div class="b-card"><div class="b-stage">${logo(28)}</div><div class="b-lab">Logo${set('logo')}</div></div>
     <div class="b-card"><div class="b-stage">${mark(56)}</div><div class="b-lab">Symbol${set('mark')}</div></div>
     <div class="b-card"><div class="b-stage">${fav(48)}</div><div class="b-lab">Favicon${set('favicon')}</div></div></div>
-  <h2>Fits your components</h2>
+  <h2>In app</h2>
   <div class="b-card"><div class="b-rows">
     <div class="b-row"><div class="b-rl"><b>Icon buttons</b><small>The symbol inside a button, like an app switcher or home button</small></div>
       <div class="b-rv">${HK.map(k=>{const z=effHpx()[k];return `<figure><span class="slot smp" style="width:${z}px;height:${z}px">${mark(mFull()?z-8:Math.round(z*.56))}</span><figcaption>${k} · ${z}px</figcaption></figure>`}).join('')}</div></div>
@@ -129,7 +129,6 @@ function renderBrand(){renderBrandSlots();
     <div class="b-row"><div class="b-rl"><b>Header bar</b><small>The logo in the title bar: ${Math.round(effHpx().sm*.7)}px tall in a ${effBar()}px bar</small></div>
       <div class="b-rv"><span class="hbar smp" style="height:${effBar()}px">${logo(Math.round(effHpx().sm*.7))}<span class="hnav"><b>Overview</b><span>Projects</span><span>Settings</span></span></span></div></div>
   </div>${brandFitNote()?`<div class="b-lab">${brandFitNote().replace(/^ · /,'')}</div>`:''}</div>
-  <h2>In context</h2>
   <div class="b-card"><div class="smp b-mock"><div class="b-hdr"><span class="lg">${logo(20)}</span><nav><b>Overview</b><span>Projects</span><span>Reports</span><span>Settings</span></nav><span class="sp"></span><span class="k-av sm">GA</span></div>
     <div class="b-page">${mark(40)}<h4>Spring campaign</h4></div></div><div class="b-lab">Header</div></div>
   <div class="b-card"><div class="b-sign"><div class="k-card smp"><span class="mk">${mark(44)}</span><h4>Sign in to ${escH(APP.name)}</h4>
