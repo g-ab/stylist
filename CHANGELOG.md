@@ -1,5 +1,16 @@
 # Changelog
 
+## 1 Jan 2027 · Theme and Brand, on one canvas (in 4.0)
+- **Theme | Brand** sit at the top of the panel, and the tabs over the canvas are gone. Theme is one page: Components, Tokens, Motion, Custom. Brand has its own page: Brand assets and In app.
+- **A flat canvas:** no cards or shadows around the sections, only on the component samples. Titles are the same on both pages.
+- **Heading bar:** the background, Light / Dark, and one Send to agent button, with Export tokens and Export package behind its arrow. The background is your app's page colour or one you pick.
+- **Tokens** shows the mode you're in, in a new order. Sizes is now Density.
+- **Motion's controls** are at the end of the Style tab. **Focus** is in the Colour tab, under Containers.
+- **Fewer words:** most explanations under titles are gone. Brand and Motion speeds keep theirs behind a question mark.
+- **Colour tab:** the Neutrals colours are inside the slider, Muted and Vivid sit under theirs, and the selected support colour has the same ring as the accent.
+- **Focus ring, changed on purpose in 4.0:** it's the main action button's shade at 50% strength (was a full-strength shade of the accent, or a grey with black). Files from before 4.0 with the old 100% strength take 50%; in a file already on 4.0, set Strength to 50% yourself. In shadcn, `--ring` is written at twice the strength, since its components draw it at half. Stylist's own ring is 2px away from the edge again.
+- **Faster:** only the parts on screen redraw when you change something.
+
 ## 1 Jan 2027 · Lighter outlines (in 4.0)
 - **Secondary and outlined buttons, fields and dropdowns** have a softer edge: gray-6, like a card's, instead of gray-8. A field you point at goes to gray-9 (was gray-11). Stylist's own panel too. Apps get these values (`--button-border-neutral-enabled`, `--outlined-border-neutral-enabled`, `--field-border-neutral-enabled`, `--field-border-neutral-hovered`); export.py lists them under **Changed on purpose in 4.0**.
 - **Checkboxes, radios and switches** keep gray-8, through a token of their own: `--checkbox-border-neutral-enabled`. At gray-6 an empty one fades. An app's own checkboxes move to it from `--field-border-neutral-enabled`.
