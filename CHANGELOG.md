@@ -1,5 +1,8 @@
 # Changelog
 
+## 1 Jan 2027 · Leftover styles removed
+- About 10 KB of the interface's CSS is gone: rules nothing uses any more, and older values a later rule replaced. Nothing looks different (every element on every screen compared, light and dark).
+
 ## 1 Jan 2027 · White fields in light mode (in 4.0)
 - **`--field-area-neutral-enabled`** is white in light mode, like the neutral button, with the same darker edge. It was the page's light grey, which looked disabled on a white card. Dark mode doesn't change. Apps get this value; export.py lists it under **Changed on purpose in 4.0**.
 

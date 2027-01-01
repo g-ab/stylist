@@ -1,12 +1,5 @@
 /* ---------- component gallery (themed by the same variables) ---------- */
-.pv.gal{padding:var(--space-2) 0 0;display:grid;gap:34px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
-.gal .k-sec{display:grid;gap:12px}
-.gal .k-sec>h3{margin:0}
-.gal .k-row{display:flex;flex-wrap:wrap;gap:calc(var(--u,4px)*3);align-items:center}
-.gal .k-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;align-items:start}
-.gal .k-note{font-size:12px;color:var(--copy-neutral-subdued)}
-.gal .k-surface{background:var(--area-surface);border-radius:var(--r-xl);padding:20px;box-shadow:0 0 0 1px var(--border-neutral-soft)}
-/* button */
+.pv.gal{padding:var(--space-2) 0 0;display:grid;gap:34px;background:transparent;box-shadow:none;border-radius:0;overflow:visible}.gal .k-row{display:flex;flex-wrap:wrap;gap:calc(var(--u,4px)*3);align-items:center}/* button */
 .k-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--ctl);padding:0 calc(var(--ctl) * .38);border-radius:max(var(--r-lg),var(--r-round));border:1px solid var(--button-border-neutral-enabled);background:var(--button-area-neutral-enabled);color:var(--button-copy-neutral-enabled);font:500 calc(var(--fs) - 1px)/1 var(--font-ui);cursor:pointer;white-space:nowrap;transition-property:background,border-color,box-shadow,color;transition-duration:var(--motion-fast,.15s);transition-timing-function:var(--ease-fast,ease)}
 .k-btn svg{width:15px;height:15px;color:var(--button-icon-neutral-enabled)}
 /* every button reads its component tokens: a kind (neutral, main action, destructive, outlined, ghost) and a state (enabled,
@@ -130,14 +123,10 @@ textarea.k-input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;li
 .k-table .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right}
 .k-table th.num{text-align:right}
 
-/* surfaces: the components that carry their own background */
-.gal .k-surfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.k-panel{border-radius:var(--r-xl);padding:18px;display:grid;gap:6px;align-content:start}
+/* surfaces: the components that carry their own background */.k-panel{border-radius:var(--r-xl);padding:18px;display:grid;gap:6px;align-content:start}
 .k-panel h4{margin:0;font-size:calc(var(--fs) - 1px);font-weight:600}
 .k-panel p{margin:0 0 8px;font-size:calc(var(--fs) - 2px);color:var(--copy-neutral-subdued)}
-.k-panel .k-row{gap:8px}
-.k-panel.sunken{background:var(--area-page)}
-.k-panel.raised{background:var(--area-surface);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-raised)}
+.k-panel .k-row{gap:8px}.k-panel.raised{background:var(--area-surface);box-shadow:0 0 0 1px var(--border-neutral-soft),var(--shadow-raised)}
 .k-panel.tint{background:var(--area-main-action-soft);box-shadow:inset 3px 0 0 var(--button-area-main-action-enabled)}
 .k-panel.tint h4{color:var(--copy-main-action-awake)}
 .k-panel.tint p{color:var(--copy-neutral-awake)}
