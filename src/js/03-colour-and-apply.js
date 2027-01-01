@@ -38,7 +38,7 @@ function derive(m){
 function surface(D,g){const t=(S.tint??50)/50,h=Math.round(g.h);
   return D?ok(GD[1],g.C*GCF[1]*t,h):ok(1-(1-GL[0])*t,g.C*GCF[0]*t,h)}
 // shadows: Radix-style levels with roles, all built from strength + softness. e = elevation 0..1, so other libraries' scales can be filled in between.
-const SH_LEVELS={raised:.25,floating:.6,overlay:1};
+const SH_LEVELS={control:0,raised:.25,floating:.6,overlay:1};
 // the seed: one shadow you set (colour + opacity, blur, spread, offsets). It is the raised level; higher levels add a scaled copy of it.
 const SH_DEFAULT={color:null,op:8,blur:3,spread:0,x:0,y:1.5}; 
 const shOf=()=>({...SH_DEFAULT,...(S.sh||{})});

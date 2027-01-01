@@ -6,7 +6,7 @@
   /* layout: the few widths the interface is built on */
   --bar-h:56px;--panel-w:300px;--menu-w:230px;--label-w:78px;--value-w:74px;
   /* edges over any colour (swatches, samples of a colour), light and dark */
-  --edge:var(--chrome-edge);--float:0 0 0 1px var(--chrome-hairline),var(--chrome-shadow-floating)}
+  --edge:var(--chrome-edge);--lift-control:var(--chrome-shadow-control),0 0 0 1px var(--edge);--float:0 0 0 1px var(--chrome-hairline),var(--chrome-shadow-floating)}
 
 /* keyboard focus: the same ring on everything; a field shows it while you type in it too */
 :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:var(--focus-outline);outline-offset:var(--focus-offset)}
@@ -38,7 +38,8 @@
 
 /* ghost controls: icon tabs, chips, icon buttons, the app button */
 .ptabs button,.chips button,.xhead button,.appbtn{border:0;border-radius:var(--radius-button);background:none;color:var(--chrome-text-subdued);font:inherit;cursor:pointer}
-.ptabs button:hover,.chips button:hover,.xhead button:hover,.appbtn:hover{background:var(--ghost-area-neutral-hovered);color:var(--ghost-copy-neutral-enabled)}
+.ghostbtn,.zoombtn{border:0;border-radius:var(--radius-button);background:none;color:var(--chrome-text);font:inherit;cursor:pointer;height:var(--control-md)}.ghostbtn{display:grid;place-items:center;width:var(--control-md);padding:0}.ghostbtn svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}.zoombtn{padding:0 var(--space-4)}
+.ghostbtn:hover,.zoombtn:hover,.ptabs button:hover,.chips button:hover,.xhead button:hover,.appbtn:hover{background:var(--ghost-area-neutral-hovered);color:var(--ghost-copy-neutral-enabled)}
 .chips button[aria-pressed="true"],.appbtn[aria-expanded="true"]{background:var(--ghost-area-neutral-selected);color:var(--ghost-copy-neutral-enabled)}
 .chips button[aria-pressed="true"]:hover{background:var(--ghost-area-neutral-selected-hover)}
 
@@ -46,7 +47,7 @@
 .segs,.xfmt,.rv .seg{display:flex;gap:var(--space-1);padding:var(--space-1);border-radius:var(--radius-button);background:var(--chrome-hover)}
 .segs button,.xfmt button,.rv .seg button{flex:1;height:var(--control-sm);padding:0 var(--space-4);border:0;border-radius:var(--radius-menu-item);background:none;color:var(--chrome-text-subdued);font:inherit;white-space:nowrap;cursor:pointer}
 .segs button:hover,.xfmt button:hover,.rv .seg button:hover{color:var(--chrome-text)}
-.segs button[aria-pressed="true"],.xfmt button[aria-pressed="true"],.rv .seg button[aria-pressed="true"]{background:var(--raised);color:var(--chrome-text);box-shadow:var(--chrome-shadow-raised)}
+.segs button[aria-pressed="true"],.xfmt button[aria-pressed="true"],.rv .seg button[aria-pressed="true"]{background:var(--raised);color:var(--chrome-text);box-shadow:var(--lift-control)}
 
 /* menus, and lists that work like one */
 .amlist,.fpop,#rtip{border:1px solid var(--overlay-border-neutral-enabled);border-radius:var(--radius-menu);background:var(--overlay-area-neutral-enabled);box-shadow:var(--chrome-shadow-overlay)}

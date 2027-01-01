@@ -50,13 +50,13 @@ async def main():
         pg, errors = await open_page(browser)
 
         # The interface stays readable in dark mode, whatever preview background is picked: the section titles
-        # follow that background, the background and light/dark controls sit in the heading bar, slider knobs and the selected tab stand out, no field is left white
+        # follow that background, the background and light/dark controls sit in the right-hand card, slider knobs and the selected tab stand out, no field is left white
         dk = await pg.evaluate("""()=>{const cx=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true}),
             on=(bg,...cs)=>{cx.fillStyle=bg;cx.fillRect(0,0,1,1);for(const c of cs){cx.fillStyle=c;cx.fillRect(0,0,1,1)}const d=cx.getImageData(0,0,1,1).data,f=i=>{const v=d[i]/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(0)+.7152*f(1)+.0722*f(2)},
             ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),cs=(q,p)=>getComputedStyle(typeof q==='string'?document.querySelector(q):q)[p],o={},keep=[mode,{...BG}];
             document.querySelectorAll('main,main *').forEach(e=>e.style.transition='none');
             for(const m of ['light','dark'])for(const [bm,col] of [['paper'],['custom','#111111'],['custom','#f3efe8']]){mode=m;BG.mode=bm;if(col)BG.color=col;apply();
-              const bg=cs('main','backgroundColor'),pill=cs('.topbar','backgroundColor');
+              const bg=cs('main','backgroundColor'),pill=cs('.tb-r','backgroundColor');
               o[m+' '+(col||bm)]=[ratio(on(bg),on(bg,cs('.vh2','color'))),ratio(on(bg,pill),on(bg,pill,cs('#mode','color'))),ratio(on(bg,pill),on(bg,pill,cs('#bgpick','color')))].map(x=>+x.toFixed(1))}
             mode='dark';apply();const v=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.querySelector('aside').append(e);const c=getComputedStyle(e).color;e.remove();return c},page=cs('aside','backgroundColor');
             const r={text:o,knob:ratio(on(page),on(page,v('--knob'))),raised:on(page,v('--raised'))>on(page,v('--chrome-hover')),
@@ -74,13 +74,33 @@ async def main():
               document.querySelectorAll('aside .unitf,aside .segs,aside .fbtn,aside .libbtn,aside .bbtn,aside .btn').forEach(e=>H(e.className.split(' ')[0],e))}
             showView('comp');const tabs=[...document.querySelectorAll('#ptabs button')],sl=document.querySelector('.ptabs').getBoundingClientRect(),last=tabs.at(-1).getBoundingClientRect();
             for(const m of ['xmod','pmod','sendmod','closemod','ghmod']){$(m).hidden=false;$(m).querySelectorAll('.btn,.xfmt').forEach(e=>H(m,e));$(m).hidden=true}
-            const lefts={};for(const [v,q] of [['comp','#vComp .k-card'],['tok','#tokBody>*'],['brand','#brBody>*'],['mot','#motBody>*'],['cus','#cusBody>*']]){showView(v);lefts[v]=document.querySelector(q).getBoundingClientRect().left}
-            showView('comp');lefts.title=parseFloat(getComputedStyle(document.querySelector('.vh2')).paddingLeft)+$('vComp').getBoundingClientRect().left;if(keep)keep.click();
+            const lefts={};document.querySelector('.ctl').scrollTop=0;for(const [v,q] of [['comp','#vComp .k-card'],['tok','#tokBody>*'],['brand','#brBody>*'],['mot','#motBody>*'],['cus','#cusBody>*']]){showView(v);lefts[v]=document.querySelector(q).getBoundingClientRect().left}
+            showView('comp');lefts.title=document.querySelector('.vh2').getBoundingClientRect().left;if(keep)keep.click();
             return {cut,seen:seen.length,hs:Object.fromEntries(Object.entries(hs).map(([k,v])=>[k,[...v]])),md:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--control-md')),tabs:[last.right<=sl.right+.5,sl.right],lefts}}""")
         # Theme and Brand share one look: section titles of one size at one place, with the same space below
         st2 = await pg.evaluate("""()=>{const m=document.querySelector('main'),at=(t,n)=>{const c=getComputedStyle(t),r=t.getBoundingClientRect(),y=r.top+parseFloat(c.paddingTop);return [c.fontSize,c.fontWeight,c.color,Math.round(y),Math.round(r.left+parseFloat(c.paddingLeft)),Math.round(n.getBoundingClientRect().top-r.bottom)].join(' ')};
             showView('mot');showView('brand');const h=document.querySelector('.brv>h2'),b=at(h,h.nextElementSibling);showView('comp');const t=at(document.querySelector('.vh2'),document.querySelector('#vComp .k-card'));return [b,t]}""")
         check("Theme and Brand: section titles have one size, place and space below", st2[0] == st2[1], st2)
+        # The canvas: Space and drag moves it, zooming keeps the point under the pointer still, Fit shows every part, Theme and Brand
+        # keep their places, Space still types in a text field, and folding the panel moves nothing in its first row
+        cam = "[CV.x,CV.y,CV.k].map(v=>+v.toFixed(2))"
+        cv = {"start": await pg.evaluate("showView('comp')||" + cam)}
+        await pg.mouse.move(900, 500); await pg.keyboard.down("Space"); await pg.mouse.down(); await pg.mouse.move(700, 420, steps=4); await pg.mouse.up(); await pg.keyboard.up("Space")
+        cv["drag"] = await pg.evaluate(cam)
+        await pg.mouse.wheel(30, 50); await pg.wait_for_timeout(60); cv["wheel"] = await pg.evaluate(cam)
+        at = "((x,y)=>[(x-CV.x)/CV.k,(y-CV.y)/CV.k])(700,420)"
+        a0 = await pg.evaluate(at); await pg.keyboard.down("Control"); await pg.mouse.wheel(0, -40); await pg.keyboard.up("Control"); await pg.wait_for_timeout(60); a1 = await pg.evaluate(at)
+        cv["zoom"] = [await pg.evaluate("CV.k"), max(abs(x - y) for x, y in zip(a0, a1))]
+        kept = await pg.evaluate("showView('theme')||" + cam); await pg.wait_for_timeout(500); await pg.evaluate("cvMove(-500,-300)")
+        cv["kept"] = await pg.evaluate("(()=>{const a=JSON.stringify([CV.x,CV.y,CV.k]);showView('brand');showView('theme');return a===JSON.stringify([CV.x,CV.y,CV.k])})()")
+        await pg.evaluate("cvFit()"); await pg.wait_for_timeout(700)
+        cv["fit"] = await pg.evaluate("(()=>{const a=document.querySelector('aside').getBoundingClientRect().right;return cvPanes().length===4&&cvPanes().every(p=>{const r=p.getBoundingClientRect();return r.left>=a&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight+1})})()")
+        await pg.evaluate("showView('comp')"); await pg.click("#vComp .k-input[placeholder='Email']"); await pg.keyboard.type("a b"); cv["type"] = await pg.evaluate("document.activeElement.value")
+        row = "['.tb-l .logo','#appNm','#panelBtn'].map(q=>document.querySelector(q).getBoundingClientRect()).map(r=>[r.x,r.y]).join()"
+        r0 = await pg.evaluate(row); await pg.click("#panelBtn"); r1 = await pg.evaluate(row + "+document.querySelector('.ctl').checkVisibility()"); await pg.click("#panelBtn"); cv["fold"] = r1 == r0 + "false"
+        check("canvas: Space and drag, wheel, zoom at the pointer, fit, own place for Theme and Brand, Space types in a field, the panel folds without a jump",
+              cv["drag"] == [cv["start"][0] - 200, cv["start"][1] - 80, 1] and cv["wheel"] == [cv["drag"][0] - 30, cv["drag"][1] - 50, 1] and cv["zoom"][0] > 1 and cv["zoom"][1] < .01
+              and cv["kept"] and cv["fit"] and cv["type"] == "a b" and cv["fold"], cv)
         # A question mark beside a title shows its explanation, clear of the controls under it, and hides again
         hp = await pg.evaluate("""()=>[...document.querySelectorAll('aside .hlp')].map(b=>{showView(b.closest('.grp').dataset.tab==='brand'?'brand':'comp');if(!$('vBrand').hidden===false)showTab('style');
             b.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));const t=$('rtip'),on=!t.hidden&&t.textContent===b.dataset.tip,side=t.getBoundingClientRect().left>=b.getBoundingClientRect().right;
@@ -146,7 +166,7 @@ async def main():
         check("samples: gaps and paddings follow Spacing, list rows stay in line with their card", not fixed and all(x[0] == 0 for x in lst) and lst[0][1] < lst[1][1] < lst[2][1], [fixed[:10], lst])
         check("interface: every number field shows its whole value", pr["seen"] >= 15 and not pr["cut"], pr["cut"])
         check("interface: buttons, fields, switches and dialogs share one control height", pr["md"] == 30 and all(h == pr["md"] for v in pr["hs"].values() for h in v), pr["hs"])
-        check("interface: icon tabs stay inside the panel, every view starts under the view tabs", pr["tabs"][0] and max(pr["lefts"].values()) - min(pr["lefts"].values()) < 1, [pr["tabs"], pr["lefts"]])
+        check("interface: icon tabs stay inside the panel, every part opens at the same place beside it", pr["tabs"][0] and max(pr["lefts"].values()) - min(pr["lefts"].values()) < 1, [pr["tabs"], pr["lefts"]])
 
         # 1. The page loads and is called Stylist everywhere
         r = await pg.evaluate("({title:document.title,h1:document.querySelector('h1').textContent})")
@@ -467,7 +487,8 @@ async def main():
         await gh.wait_for_timeout(500)
         g1 = await gh.evaluate("({hidden:$('start').hidden&&getComputedStyle($('start')).display==='none'&&document.querySelector('aside').getBoundingClientRect().top<80,src:APP.source,review:APP.review.length,radius:S.radius,track:trackOf().base,last:localStorage.getItem('stylist.gh.v1')})")
         check("connect: Stylist files open the editor", g1["hidden"] and "g-ab/cast" in g1["src"] and g1["review"] == 0 and g1["radius"] == 12 and g1["track"] == 0.01 and "g-ab/cast" in (g1["last"] or ""), g1)
-        check("connect: a public repo is read without asking GitHub's API", not any("api.github.com" in u for u, _ in sent), sent[:3])
+        api = [(u, t) for u, t in sent if "api.github.com" in u]
+        check("connect: a public repo's files come without GitHub's API, which is asked once, after, for the default branch's name", len(api) <= 1 and all(u.endswith("/repos/g-ab/cast") and not t for u, t in api) and "raw.github" in sent[0][0], [api, sent[:2]])
 
         # 6d. Moving an app onto Stylist: g-ab/plain has no Stylist files → the Move onto Stylist screen, which reads
         # the assistant's progress on stylist-review, then review mode, then Done → the line → the editor.
@@ -576,10 +597,10 @@ async def main():
         push("progress.json", {"step": "applied", "pr": "https://github.com/g-ab/plain/pull/3"})
         await gh.click("#mvCheck")
         await gh.wait_for_timeout(1000)
-        r6 = await gh.evaluate("({pr:!$('appBranchPr').hidden&&[$('appBranchPr').textContent,$('appBranchPr').href],menuPr:(renderAppBar(),($('appInfo').querySelector('a')||{}).href||null),src:APP.source,from:APP.origin&&APP.origin.from,rv:document.body.classList.contains('reviewing'),review:$('review').hidden,mv:MV,ss:sessionStorage.getItem('stylist.move.v1'),start:$('start').hidden,info:(renderAppBar(),$('appInfo').textContent),bar:!$('appBranch').hidden&&$('appBranchNm').textContent,setup:setupText()})")
+        r6 = await gh.evaluate("({menuPr:(renderAppBar(),($('appInfo').querySelector('a')||{}).href||null),src:APP.source,from:APP.origin&&APP.origin.from,rv:document.body.classList.contains('reviewing'),review:$('review').hidden,mv:MV,ss:sessionStorage.getItem('stylist.move.v1'),start:$('start').hidden,info:(renderAppBar(),$('appInfo').textContent),bar:!$('appBranch').hidden&&$('appBranchNm').textContent,setup:setupText()})")
         check("move: kept values applied → the editor opens from stylist-review, not merged", r6["from"] == "github:g-ab/plain/tree/stylist-review" and "branch stylist-review" in (r6["src"] or "")
               and not r6["rv"] and r6["review"] and r6["mv"] is None and r6["ss"] is None and r6["start"] and "not merged yet" in r6["info"] and r6["bar"] == "stylist-review", {k: v for k, v in r6.items() if k != "setup"})
-        check("move: the branch chip and the app menu link to the pull request", r6["pr"] == ["Pull request #3 ↗", "https://github.com/g-ab/plain/pull/3"] and r6["menuPr"] == "https://github.com/g-ab/plain/pull/3", (r6["pr"], r6["menuPr"]))
+        check("move: the app menu links to the pull request", r6["menuPr"] == "https://github.com/g-ab/plain/pull/3", r6["menuPr"])
         check("move: a setup made before merging names the branch", r6["setup"].startswith("Apply this Stylist setup to ") and "on its stylist-review branch (not merged yet: check it out first)" in r6["setup"].split("\n")[0] and "plain/tree/stylist-review" in r6["setup"], r6["setup"][:200])
         # connecting the repo again before merging: the finished move opens from its branch (no new move)
         await gh.evaluate("closeApp()")
@@ -604,8 +625,8 @@ async def main():
         plain_on_stylist = True
         await gh.evaluate("$('mReload').click()")
         await gh.wait_for_timeout(1200)
-        c3 = await gh.evaluate("({from:APP.origin&&APP.origin.from,info:(renderAppBar(),$('appInfo').textContent),bar:!$('appBranch').hidden&&[$('appBranchNm').textContent,$('appBranch').classList.contains('rev'),$('appBranchSt').hidden,$('appBranchPr').hidden]})")
-        check("reload: merged and the branch deleted → reads the default branch, the chip says so", c3["from"] == "github:g-ab/plain" and "not merged" not in c3["info"] and c3["bar"] == ["default branch", False, True, True], c3)
+        c3 = await gh.evaluate("({from:APP.origin&&APP.origin.from,info:(renderAppBar(),$('appInfo').textContent),bar:!$('appBranch').hidden&&[$('appBranchNm').textContent,$('appBranch').classList.contains('rev'),$('appBranchSt').hidden]})")
+        check("reload: merged and the branch deleted → reads the default branch, the line under the app's name says so", c3["from"] == "github:g-ab/plain" and "not merged" not in c3["info"] and c3["bar"][0] in ("main", "Default branch") and c3["bar"][1:] == [False, True], c3)
         plain_on_stylist = False
         await gh.evaluate("closeApp()")
         m4 = await gh.evaluate("({home:!$('stHome').hidden,move:$('stMove').hidden})")

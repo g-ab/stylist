@@ -13,7 +13,7 @@ aside{background:var(--chrome-background);display:flex;flex-direction:column;min
 .amlist{position:absolute;right:0;top:calc(100% + var(--space-2));z-index:35;width:var(--menu-w);padding:var(--space-2)}
 .amlist[hidden]{display:none}
 .amlist button{display:flex;align-items:center;gap:var(--space-4)}.amlist button svg{color:var(--chrome-text-subdued)}
-.amlist hr{border:0;border-top:1px solid var(--chrome-gray-3);margin:var(--space-2)}.ptabs{display:flex}
+.amlist hr{border:0;border-top:1px solid var(--chrome-gray-3);margin:var(--space-2)}
 .ptabs button{min-width:0;padding:0;display:grid;place-items:center}
 .ptabs button[aria-selected="true"]{color:var(--chrome-text)}
 .ptabs svg{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
@@ -192,8 +192,7 @@ main.dk{--ink:255 255 255}
 
 .btn.brdl{display:block;width:100%;margin-top:var(--space-6);flex:none}
 .btn.brdl:disabled{opacity:var(--opacity-disabled);cursor:default}
-.pfoot{flex:none;padding:var(--space-6) var(--space-8) var(--space-6)}
-.ver{font:var(--chrome-medium) var(--chrome-size-small)/1 var(--chrome-mono);color:var(--chrome-text-subdued);letter-spacing:.02em}/* ---------- top bar: Stylist, the app being styled, Export and Send ---------- */
+.ver{margin:0;padding:var(--space-3) var(--space-4);font:var(--chrome-medium) var(--chrome-size-tiny)/1 var(--chrome-mono);color:var(--chrome-text-subdued);letter-spacing:.02em;text-align:right}/* ---------- top bar: Stylist, the app being styled, Export and Send ---------- */
 .topbar{grid-column:1/-1;grid-template-columns:1fr auto 1fr;padding:0 var(--space-6) 0 var(--space-8);min-width:0}
 .tb-l{display:flex;align-items:baseline;min-width:0}
 .tb-l h1{margin:0;font-size:var(--chrome-size-title);font-weight:var(--chrome-strong)}
@@ -256,9 +255,9 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 .topbar{border-bottom:0}
 /* panel icon tabs: no grey tray, square tabs */
 .sect{flex:none;margin:var(--space-4) var(--space-4) 0}
-.ptabs{background:none;padding:0;gap:0;margin:calc(var(--space-6) + var(--space-1)) var(--space-8) 0}.ptabs[hidden]{display:none}
-.ptabs button{flex:0 0 auto;width:var(--control-sm);height:var(--control-sm)}
-.ptabs{justify-content:space-between}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--edge)}
+/* the categories: squares as tall as the Theme | Brand tray, with its corners, spread over the panel's width */
+.ptabs{display:flex;justify-content:space-between;margin:calc(var(--space-6) + var(--space-1)) var(--space-8) 0}.ptabs[hidden]{display:none}
+.ptabs button{flex:none;width:var(--control-md);height:var(--control-md)}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--lift-control)}
 .ptabs svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
 /* view tabs: as tall as the buttons */
 /* swatches: smaller */
@@ -293,8 +292,8 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 aside input[type=range]{-webkit-appearance:none;appearance:none;height:var(--chrome-icon-lg);background:none;cursor:pointer}
 aside input[type=range]::-webkit-slider-runnable-track{height:var(--space-2);border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
 aside input[type=range]::-moz-range-track{height:var(--space-2);border:0;border-radius:var(--radius-xs);background:var(--chrome-gray-4)}
-aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--space-8);height:var(--space-8);margin-top:calc(var(--space-3) * -1);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
-aside input[type=range]::-moz-range-thumb{width:var(--space-8);height:var(--space-8);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--knob-edge)}
+aside input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--space-8);height:var(--space-8);margin-top:calc(var(--space-3) * -1);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-control),0 0 0 1px var(--knob-edge)}
+aside input[type=range]::-moz-range-thumb{width:var(--space-8);height:var(--space-8);border:0;border-radius:50%;background:var(--knob);box-shadow:var(--chrome-shadow-control),0 0 0 1px var(--knob-edge)}
 /* a slider whose track shows its colours: Neutrals from cool to warm; with black chosen, Muted–Vivid from the lightest grey that still carries the text to black */
 #warm{--trk:linear-gradient(90deg,oklch(.84 .06 250),oklch(.84 0 0),oklch(.84 .06 75))}
 aside input[type=range]:is(.trk,.blk)::-webkit-slider-runnable-track{background:var(--trk);box-shadow:inset 0 0 0 1px var(--edge)}
@@ -308,10 +307,28 @@ aside input[type=range]:disabled{cursor:not-allowed;opacity:var(--opacity-disabl
    No app loaded: the start screen, its actions floating as before. */
 
 body:not(.noapp){display:block}
-body:not(.noapp)>.topbar{position:fixed;top:0;left:0;right:0;height:var(--bar-h);z-index:30;display:flex;align-items:center;gap:var(--space-6);padding:0 var(--space-8) 0 var(--space-8);background:var(--chrome-background);box-sizing:border-box}
-body:not(.noapp)>.topbar .tb-l{display:flex;align-items:center;gap:var(--space-4);min-width:0}
-body:not(.noapp)>aside{position:fixed;left:0;top:var(--bar-h);bottom:0;width:var(--panel-w);z-index:20}
-body:not(.noapp)>main{position:fixed;top:var(--bar-h);left:var(--panel-w);right:0;bottom:0}
+body{--float-h:calc(var(--control-md) + 2*var(--space-3))}
+/* the canvas fills the window; the app card, the panel and the actions float over it */
+body:not(.noapp)>main{position:fixed;inset:0;overflow:hidden;touch-action:none}
+body:not(.noapp)>.topbar{position:fixed;inset:var(--space-6) var(--space-6) auto;height:auto;z-index:30;display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-6);padding:0;background:none;pointer-events:none}
+body:not(.noapp)>.topbar>*{pointer-events:auto;display:flex;align-items:center;gap:var(--space-4);height:var(--float-h);padding:0 var(--space-3);border-radius:var(--radius-xl);background:var(--chrome-background);box-shadow:var(--float)}
+body:not(.noapp)>.topbar>.tb-r{padding-left:var(--space-6)}
+body:not(.noapp)>aside{position:fixed;left:var(--space-6);top:var(--space-6);bottom:var(--space-6);width:var(--panel-w);z-index:20;border-radius:var(--radius-xl);box-shadow:var(--float)}
+.ainfo a{color:inherit;text-underline-offset:2px}
+aside>.ctl{border-radius:0 0 var(--radius-xl) var(--radius-xl)}
+/* the panel's first row: the symbol, the app and its branch, and the button that folds the panel down to this row */
+aside>.tb-l{align-items:center;gap:var(--space-2);padding:var(--space-4) var(--space-4) 0 var(--space-8)}aside>.tb-l #panelBtn{margin-left:auto}
+aside .appbtn{height:calc(var(--control-lg) + var(--space-2));padding:0 var(--space-4);background:none}aside .appbtn:hover{background:var(--ghost-area-neutral-hovered)}
+.appbtn small{display:flex;align-items:center;font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued);white-space:nowrap}.appbtn small[hidden],.appbtn small [hidden]{display:none}.appbtn #appBranchNm{overflow:hidden;text-overflow:ellipsis}.appbtn #appBranchSt{white-space:pre}
+.appbtn small svg{display:none;flex:none;width:var(--chrome-size-caption);height:var(--chrome-size-caption);margin-right:var(--space-2)}.appbtn .git svg{display:block}.appbtn .rev svg,.appbtn .rev #appBranchSt{color:var(--chrome-warning-text)}
+body.nopanel>aside{bottom:auto;padding-bottom:var(--space-4)}body.nopanel>aside>:not(.tb-l){display:none}  /* same width, so nothing in the row moves */
+.world{position:absolute;left:0;top:0;display:flex;align-items:flex-start;gap:calc(var(--space-16)*5);transform-origin:0 0;user-select:none}
+.world.moving{will-change:transform}
+.world>.view-pane{width:1040px;flex:none}.world>.view-pane>.frames{padding:var(--space-8) 0 0}.world>#vBrand>.frames{padding:0}
+.world .vh2,.world #vComp>.vh2{padding:0;transform:scale(calc(1/var(--z,1)));transform-origin:0 100%;white-space:nowrap}
+.cv-pan main{cursor:grab}.cv-pan .world{pointer-events:none}.cv-drag main,.cv-drag main *{cursor:grabbing}
+.zoombtn{display:flex;align-items:center;gap:var(--space-2);min-width:calc(var(--space-12)*2 + var(--space-8));justify-content:center}.zoombtn .chev{width:var(--chrome-icon-xs);height:var(--chrome-icon-xs)}
+.zoomdd .amlist kbd{margin-left:auto;font:inherit;color:var(--chrome-text-subdued)}
 .tb-r{margin-left:auto;gap:var(--space-3)}
 /* a narrow window: the view tabs scroll sideways, Background and the mode button stay on the row */
 /* the app menu */
@@ -321,14 +338,6 @@ body:not(.noapp)>main{position:fixed;top:var(--bar-h);left:var(--panel-w);right:
 .appbtn b{font-size:var(--text-base);font-weight:var(--chrome-strong)}
 .tb-l .applist{left:0;right:auto;transform:none}
 /* the branch chip */
-.brchip{display:inline-flex;align-items:center;gap:var(--space-4);height:var(--control-md);margin:0;padding:0 var(--space-4);border-radius:var(--radius-lg);box-sizing:border-box;white-space:nowrap;min-width:0;
-  font:var(--chrome-medium) var(--text-base) var(--chrome-sans);color:var(--chrome-text-subdued);box-shadow:inset 0 0 0 1px var(--chrome-gray-4)}
-.brchip[hidden]{display:none}
-.brchip svg{flex:none;width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:currentColor}
-.brchip code{font:var(--chrome-size-caption) var(--chrome-mono);overflow:hidden;text-overflow:ellipsis}
-.brchip.rev{color:var(--chrome-warning-text);background:var(--chrome-warning-soft);box-shadow:inset 0 0 0 1px var(--border-warning-soft)}
-.brchip .br-st{font-weight:var(--chrome-strong)}.brchip .br-st[hidden]{display:none}
-.brchip a{color:inherit;padding-left:var(--space-4);border-left:1px solid var(--border-warning-soft);text-underline-offset:2px}.brchip a[hidden]{display:none}
 /* preview background swatches: the size of the panel's colour swatches */
 .bgpick{gap:var(--space-4)}
 .bgpick button,.bgpick label{width:var(--chrome-swatch);height:var(--chrome-swatch)}

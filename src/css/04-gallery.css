@@ -74,12 +74,12 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .k-tabs button[aria-selected="true"]{color:var(--copy-neutral-awake);border-bottom-color:var(--button-area-main-action-enabled)}
 .k-seg{display:inline-flex;gap:2px;padding:2px;background:var(--area-page);border:1px solid var(--border-neutral-soft);border-radius:max(calc(var(--r-md) + 3px),var(--r-round))}
 .k-seg button{padding:0 calc(var(--u,4px)*3);height:calc(var(--ctl) - 6px);border:0;border-radius:max(var(--r-md),var(--r-round));background:none;font:calc(var(--fs) - 1px) var(--font-ui);color:var(--copy-neutral-awake);cursor:pointer;line-height:1}
-.k-seg button[aria-pressed="true"]{background:var(--area-surface);color:var(--copy-main-action-awake);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.k-seg button[aria-pressed="true"]{background:var(--area-surface);color:var(--copy-main-action-awake);box-shadow:var(--shadow-control)}
 /* sliding selection: one indicator per segmented control / tab row, moving with the Moderate spring */
 .k-seg.has-ind,.k-tabs.has-ind{position:relative}
 .k-seg.has-ind button{position:relative;z-index:1}
 .k-seg.has-ind button[aria-pressed="true"]{background:none;box-shadow:none}
-.k-seg .seg-ind{position:absolute;top:2px;left:0;height:calc(100% - 4px);border-radius:max(var(--r-md),var(--r-round));background:var(--area-surface);box-shadow:0 1px 2px rgba(0,0,0,.08);pointer-events:none}
+.k-seg .seg-ind{position:absolute;top:2px;left:0;height:calc(100% - 4px);border-radius:max(var(--r-md),var(--r-round));background:var(--area-surface);box-shadow:var(--shadow-control);pointer-events:none}
 .k-tabs.has-ind button[aria-selected="true"]{border-bottom-color:transparent}
 .k-tabs .tab-ind{position:absolute;bottom:-1px;left:0;height:2px;background:var(--button-area-main-action-enabled);pointer-events:none}
 .k-seg .seg-ind,.k-tabs .tab-ind{transition:transform var(--motion-moderate,.2s) var(--ease-moderate,ease),width var(--motion-moderate,.2s) var(--ease-moderate,ease)}

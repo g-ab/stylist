@@ -4,18 +4,18 @@ const V_PART={comp:'vComp',tok:'vTok',cus:'vCus',mot:'vMot'};
 function showView(v){const brand=v==='brand';
   $('sect').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.s==='brand')===brand));
   Object.values(V_PART).forEach(id=>$(id).hidden=brand);$('vBrand').hidden=!brand;showTab(PTAB);
-  vAll=true;renderTokens();renderCustom();renderMotion();vAll=false;vStale.clear();renderBrand();goPart(v);requestAnimationFrame(()=>placeInds(true))}
+  vAll=true;renderTokens();renderCustom();renderMotion();vAll=false;vStale.clear();renderBrand();cvSwitch(brand?'brand':'theme',v==='theme'||brand);if(V_PART[v])goPart(v);requestAnimationFrame(()=>placeInds(true))}
 // a part out of sight waits: a change redraws only what you see, the rest follows when you scroll near it
-const V_DRAW={vTok:()=>renderTokens(),vCus:()=>renderCustom(),vMot:()=>renderMotion()},vStale=new Set();let vAll=false;
+const V_DRAW={vTok:()=>renderTokens(),vCus:()=>renderCustom(),vMot:()=>renderMotion()},vStale=new Set();vLast={};let vAll=false,vT=0;
 function waits(id){const p=$(id);if(p.hidden)return true;if(vAll)return false;
-  const r=p.getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.bottom>m.top-300&&r.top<m.bottom+300){vStale.delete(id);return false}vStale.add(id);return true}
-document.querySelector('main').addEventListener('scroll',()=>{for(const id of [...vStale])if(!waits(id))V_DRAW[id]()},{passive:true});
-function goPart(v){const m=document.querySelector('main'),p=V_PART[v]&&v!=='comp'?$(V_PART[v]):null;
-  m.scrollTo({top:p?p.offsetTop:0})}
+  const r=p.getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.bottom>m.top-300&&r.top<m.bottom+300&&r.right>m.left-300&&r.left<m.right+300){
+    if(CV.k<.6&&performance.now()-(vLast[id]||0)<150){vStale.add(id);clearTimeout(vT);vT=setTimeout(cvSeen,160);return true}  // zoomed out, everything shows: redraw once a drag pauses
+    vLast[id]=performance.now();vStale.delete(id);return false}vStale.add(id);return true}
+const goPart=(v,glide)=>cvGo(V_PART[v]||'vBrand',glide);
 $('sect').onclick=e=>{const b=e.target.closest('button');if(b)showView(b.dataset.s)};
 // the motion controls sit in the Style panel: using one brings its examples into view
 document.querySelector('.ctl').addEventListener('focusin',e=>{const g=e.target.closest('[data-go]');if(!g||e.target.closest('.hlp'))return;
-  const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200)goPart(g.dataset.go)});
+  const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200||r.left>m.right-200||r.right<m.left+400)goPart(g.dataset.go,true)});
 // gallery: tabs and segmented controls respond to clicks
 function slideInd(c,instant){const ind=c.querySelector(':scope>.seg-ind,:scope>.tab-ind'),b=c.querySelector(':scope>[aria-pressed="true"],:scope>[aria-selected="true"]');if(!ind)return;
   if(!b||!b.offsetWidth){ind.style.opacity=0;return}if(instant){ind.style.transition='none'}ind.style.opacity=1;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`;if(instant){ind.offsetWidth;ind.style.transition=''}}
@@ -79,7 +79,7 @@ function renderTokens(){
   ${uiCard}
   ${cmpCard}
    <div class="t-card"><div class="blk-h"><div><h4>Shadows</h4></div></div>
-     <div class="t-shs">${[['inset','Inset','Inputs, wells'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span class="smp" style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
+     <div class="t-shs">${[['inset','Inset','Inputs, wells'],['control','Control','Selected tabs, switches'],['raised','Raised','Cards, bars, panels'],['floating','Floating','Menus, popovers, toasts'],['overlay','Overlay','Dialogs']].map(([k,l,j])=>`<div class="t-sh" data-name="--shadow-${k}" data-label="${l}" data-src="${j}" tabindex="0"><span class="smp" style="box-shadow:var(--shadow-${k})"></span><b>${l}</b><code>--shadow-${k}</code><small>${j}</small></div>`).join('')}</div>${USE_FOOT('shadow')}</div>
    <div class="t-steps">
      <div>
      <div class="t-card"><div class="blk-h"><div><h4>Spacing</h4></div></div><div class="t-sps">${sp}</div>${USE_FOOT('step')}</div>

@@ -26,6 +26,7 @@
   --chrome-on-destructive: var(--button-copy-destructive-enabled);
   --chrome-on-success: var(--icon-success-contrasted);
   --chrome-scrim: color-mix(in oklab, var(--scrim-area-neutral-enabled) 50%, transparent);
+  --chrome-shadow-control: var(--shadow-control);
   --chrome-shadow-floating: var(--shadow-floating);
   --chrome-shadow-overlay: var(--shadow-overlay);
   --chrome-shadow-raised: var(--shadow-raised);
@@ -41,6 +42,7 @@
   --chrome-warning-text: var(--amber-11);
   --chrome-size-small: calc(var(--text-base) - 2px);
   --chrome-size-caption: calc(var(--text-base) - 1px);
+  --chrome-size-tiny: calc(var(--text-base) - 3px);
   --chrome-size-title: calc(var(--text-base) + 2px);
   --chrome-size-heading: calc(var(--text-base) + 5px);
   --chrome-size-display: calc(var(--text-base) + 15px);
@@ -84,6 +86,7 @@
   --chrome-on-destructive: var(--button-copy-destructive-enabled);
   --chrome-on-success: var(--icon-success-contrasted);
   --chrome-scrim: color-mix(in oklab, var(--scrim-area-neutral-enabled) 50%, transparent);
+  --chrome-shadow-control: var(--shadow-control);
   --chrome-shadow-floating: var(--shadow-floating);
   --chrome-shadow-overlay: var(--shadow-overlay);
   --chrome-shadow-raised: var(--shadow-raised);
@@ -99,6 +102,7 @@
   --chrome-warning-text: var(--amber-11);
   --chrome-size-small: calc(var(--text-base) - 2px);
   --chrome-size-caption: calc(var(--text-base) - 1px);
+  --chrome-size-tiny: calc(var(--text-base) - 3px);
   --chrome-size-title: calc(var(--text-base) + 2px);
   --chrome-size-heading: calc(var(--text-base) + 5px);
   --chrome-size-display: calc(var(--text-base) + 15px);
