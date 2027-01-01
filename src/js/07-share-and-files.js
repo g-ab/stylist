@@ -112,6 +112,6 @@ async function openFiles(list){undoReset();
     APP.reviewNote=APP.snapshot?'':'There was no stylist.json, so the file is compared with what Stylist would export now.'}
   const missing=[!cj&&'stylist.json',!core&&'the theme CSS',!app&&'app-tokens.css',!comps&&'components.json'].filter(Boolean);
   APP.source=`Opened ${files.map(f=>f.name).join(', ')} · ${new Date().toLocaleDateString()}`+(missing.length?` · not included: ${missing.join(', ')}`:'')+(cj&&cj.migratedFrom!=null?' · stylist.json updated from an older version':'');
-  saveApp();apply();showView('cus');
+  saveApp();apply();showView(APP.review.length?'cus':'comp');
   toast(APP.review.length?`${APP.review.length} change${APP.review.length>1?'s':''} to review`:'App style opened');
 }

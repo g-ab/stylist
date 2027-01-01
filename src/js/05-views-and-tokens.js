@@ -1,8 +1,21 @@
 // ---- views ----
-$('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('views').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  showView(b.dataset.v)};
-function showView(v){$('views').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
-  $('vComp').hidden=v!=='comp';$('vTok').hidden=v!=='tok';$('vCus').hidden=v!=='cus';$('vBrand').hidden=v!=='brand';$('vMot').hidden=v!=='mot';renderTokens();renderCustom();renderBrand();renderMotion();requestAnimationFrame(()=>placeInds(true))}
+// Theme shows its four parts under each other; Brand has the canvas to itself. A part's name (comp, tok, cus, mot) opens Theme there.
+const V_PART={comp:'vComp',tok:'vTok',cus:'vCus',mot:'vMot'};
+function showView(v){const brand=v==='brand';
+  $('sect').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.s==='brand')===brand));
+  Object.values(V_PART).forEach(id=>$(id).hidden=brand);$('vBrand').hidden=!brand;showTab(PTAB);
+  vAll=true;renderTokens();renderCustom();renderMotion();vAll=false;vStale.clear();renderBrand();goPart(v);requestAnimationFrame(()=>placeInds(true))}
+// a part out of sight waits: a change redraws only what you see, the rest follows when you scroll near it
+const V_DRAW={vTok:()=>renderTokens(),vCus:()=>renderCustom(),vMot:()=>renderMotion()},vStale=new Set();let vAll=false;
+function waits(id){const p=$(id);if(p.hidden)return true;if(vAll)return false;
+  const r=p.getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.bottom>m.top-300&&r.top<m.bottom+300){vStale.delete(id);return false}vStale.add(id);return true}
+document.querySelector('main').addEventListener('scroll',()=>{for(const id of [...vStale])if(!waits(id))V_DRAW[id]()},{passive:true});
+function goPart(v,smooth){const m=document.querySelector('main'),p=V_PART[v]&&v!=='comp'?$(V_PART[v]):null;
+  m.scrollTo({top:p?p.offsetTop-m.querySelector('.mh').offsetHeight:0,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})}
+$('sect').onclick=e=>{const b=e.target.closest('button');if(b)showView(b.dataset.s)};
+// the motion controls sit in the Style panel: using one brings its examples into view
+document.querySelector('.ctl').addEventListener('focusin',e=>{const g=e.target.closest('[data-go]');if(!g)return;
+  const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200)goPart(g.dataset.go,true)});
 // gallery: tabs and segmented controls respond to clicks
 function slideInd(c,instant){const ind=c.querySelector(':scope>.seg-ind,:scope>.tab-ind'),b=c.querySelector(':scope>[aria-pressed="true"],:scope>[aria-selected="true"]');if(!ind)return;
   if(!b||!b.offsetWidth){ind.style.opacity=0;return}if(instant){ind.style.transition='none'}ind.style.opacity=1;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`;if(instant){ind.offsetWidth;ind.style.transition=''}}
@@ -23,7 +36,7 @@ function showUse(el){const f=el.closest('.t-card')?.querySelector('.t-use');if(!
   f.innerHTML=`<span class="t-uh">${lb?`<b>${escH(lb)}</b> · `:''}<code>--${escH(n)}</code>${src?` · <span class="k-mut">${escH(src)}</span>`:''}</span><span class="t-ub"><span class="k-mut">Used by</span>${who||'<span class="k-mut">nothing reads it directly</span>'}</span>`}
 for(const ev of ['mouseover','focusin'])document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('#tokBody [data-name]');if(el)showUse(el)});
 function renderTokens(){
-  const t=tokens(),el=$('tokBody');if(!el||$('vTok').hidden)return;
+  const t=tokens(),el=$('tokBody');if(!el||waits('vTok'))return;
   const cell=(n,label,v,src,bg)=>`<div class="t-cc"><span class="t-st" data-copy="${v}" data-name="--${escH(n)}" data-label="${escH(label)}" data-src="${escH(src)}" tabindex="0" role="button" title="${escH(label)} · --${escH(n)} · ${escH(short(v))} · click to copy" style="background:linear-gradient(${v},${v}),${bg}"></span><b>${escH(label)}</b><small>${escH(src)}</small></div>`;
   // soft to strong, as in the scales: lightest first in light mode, darkest first in dark mode (translucent ones measured over the surface)
   const lumOn=(v,bg)=>{const h=colorHex(v),b=colorHex(bg),c=i=>parseInt(h.slice(i,i+2),16),a=h.length>7?parseInt(h.slice(7,9),16)/255:1,mix=i=>a*c(i)+(1-a)*parseInt(b.slice(i,i+2),16);return relLum(mix(1),mix(3),mix(5))};

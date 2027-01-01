@@ -2044,9 +2044,6 @@ main.dk{--ink:255 255 255;--lift:rgb(255 255 255 / .18)}
 .bgpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .mh .note{color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption)}
 .mh .sp{flex:1}
-.mh .segs{width:180px;background:rgb(var(--ink) / .06)}
-.mh .segs button{color:rgb(var(--ink) / .65)}
-.mh .segs button[aria-pressed="true"]{background:var(--lift);color:rgb(var(--ink) / .9);box-shadow:var(--chrome-shadow-raised)}
 .frames{padding:var(--space-8) var(--space-12) var(--space-12);display:grid;gap:var(--space-8);grid-template-columns:repeat(2,minmax(0,1fr))}
 .frame{display:grid;gap:var(--space-3);min-width:0}
 .frame.wide{grid-column:1/-1}
@@ -2120,12 +2117,12 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 /* one control height across the interface: 30px */
 .topbar{border-bottom:0}
 /* panel icon tabs: no grey tray, square tabs */
-.ptabs{background:none;padding:0;gap:0;margin:var(--space-3) var(--space-8) 0}
+.sect{flex:none;margin:var(--space-4) var(--space-4) 0}
+.ptabs{background:none;padding:0;gap:0;margin:calc(var(--space-6) + var(--space-1)) var(--space-8) 0}.ptabs[hidden]{display:none}
 .ptabs button{flex:0 0 auto;width:var(--control-sm);height:var(--control-sm)}
 .ptabs{justify-content:space-between}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--edge)}
 .ptabs svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
 /* view tabs: as tall as the buttons */
-.mh .segs.views button{padding:0 var(--space-6)}
 /* swatches: smaller */
 .swatches{grid-template-columns:repeat(9,var(--chrome-swatch));row-gap:var(--space-4)}
 .swatches button{width:var(--chrome-swatch);height:var(--chrome-swatch)}
@@ -2180,7 +2177,6 @@ body:not(.noapp)>main{position:fixed;top:var(--bar-h);left:var(--panel-w);right:
 .tb-r{margin-left:auto;gap:var(--space-3)}
 body:not(.noapp) .mh{padding:var(--space-8) var(--space-12) var(--space-4)}
 /* a narrow window: the view tabs scroll sideways, Background and the mode button stay on the row */
-.mh .views{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.mh .views::-webkit-scrollbar{display:none}.mh .views button{flex:none}
 .mh .sp{min-width:var(--space-4)}.mh .bgpick,.mh .modebtn{flex:none}
 /* the app menu */
 .appdd{min-width:0}
@@ -2247,7 +2243,7 @@ body.noapp>.start{height:100%;padding:calc(var(--space-12)*3) var(--space-12) ca
 .pv svg{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .pv kbd{font:500 10px var(--font-mono);color:var(--copy-neutral-subdued)}
 .pv .scrim{position:absolute;inset:0;background:var(--scrim-area-neutral-enabled)}/* ---------- view switch + export (chrome) ---------- */
-.mh .views{width:auto}
+.vh2{margin:0;padding:var(--space-8) var(--space-12) 0;font:var(--chrome-strong) var(--chrome-size-heading)/1.3 var(--chrome-sans);color:rgb(var(--ink) / .9)}
 .view-pane[hidden]{display:none}
 .xmod{position:fixed;inset:0;z-index:40;display:grid;place-items:center}
 .xmod[hidden]{display:none}
@@ -3006,7 +3002,8 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
 </section>
 <aside>
       <div class="setup" id="setup" hidden></div>
-  <div class="ptabs" id="ptabs" role="tablist" aria-label="Style controls"><button role="tab" data-tab="style" aria-label="Style" title="Style"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="40" width="176" height="176" rx="24"/><rect x="80" y="80" width="96" height="40" rx="20"/><path d="M80 168H176"/></g></svg></button><button role="tab" data-tab="col" aria-label="Colour" title="Colour"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg></button><button role="tab" data-tab="type" aria-label="Typeface" title="Typeface"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/></svg></button><button role="tab" data-tab="rad" aria-label="Radius" title="Radius"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M40 216V120a80 80 0 0 1 80-80h96" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="120" r="12"/></svg></button><button role="tab" data-tab="sh" aria-label="Shadows" title="Shadows"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg></button><button role="tab" data-tab="ico" aria-label="Icons" title="Icons"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M71.59,61.47a8,8,0,0,0-15.18,0l-40,120A8,8,0,0,0,24,192h80a8,8,0,0,0,7.59-10.53ZM35.1,176,64,89.3,92.9,176ZM208,76a52,52,0,1,0-52,52A52.06,52.06,0,0,0,208,76Zm-88,0a36,36,0,1,1,36,36A36,36,0,0,1,120,76Zm104,68H136a8,8,0,0,0-8,8v56a8,8,0,0,0,8,8h88a8,8,0,0,0,8-8V152A8,8,0,0,0,224,144Zm-8,56H144V160h72Z"/></svg></button><button role="tab" data-tab="brand" aria-label="Brand" title="Brand"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/></svg></button><button role="tab" data-tab="dens" aria-label="Density" title="Density"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z"/></svg></button><button role="tab" data-tab="motion" aria-label="Motion" title="Motion"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M239.24,131.4c-22,46.8-41.4,68.6-61.2,68.6-25.1,0-40.73-33.32-57.28-68.6C107.7,103.56,92.9,72,78,72c-16.4,0-36.31,37.21-46.72,59.4a8,8,0,0,1-14.48-6.8C38.71,77.8,58.16,56,78,56c25.1,0,40.73,33.32,57.28,68.6C148.3,152.44,163.1,184,178,184c16.4,0,36.31-37.21,46.72-59.4a8,8,0,0,1,14.48,6.8Z"/></svg></button><button role="tab" data-tab="space" aria-label="Spacing" title="Spacing"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M237.66,133.66l-32,32a8,8,0,0,1-11.32-11.32L212.69,136H43.31l18.35,18.34a8,8,0,0,1-11.32,11.32l-32-32a8,8,0,0,1,0-11.32l32-32a8,8,0,0,1,11.32,11.32L43.31,120H212.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,237.66,133.66Z"/></svg></button></div>
+  <div class="segs sect" id="sect" role="group" aria-label="What to edit"><button data-s="theme" aria-pressed="true">Theme</button><button data-s="brand" aria-pressed="false">Brand</button></div>
+  <div class="ptabs" id="ptabs" role="tablist" aria-label="Style controls"><button role="tab" data-tab="style" aria-label="Style" title="Style"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="40" width="176" height="176" rx="24"/><rect x="80" y="80" width="96" height="40" rx="20"/><path d="M80 168H176"/></g></svg></button><button role="tab" data-tab="col" aria-label="Colour" title="Colour"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/></svg></button><button role="tab" data-tab="type" aria-label="Typeface" title="Typeface"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,56V88a8,8,0,0,1-16,0V64H136V192h24a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16h24V64H64V88a8,8,0,0,1-16,0V56a8,8,0,0,1,8-8H200A8,8,0,0,1,208,56Z"/></svg></button><button role="tab" data-tab="rad" aria-label="Radius" title="Radius"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M40 216V120a80 80 0 0 1 80-80h96" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="120" r="12"/></svg></button><button role="tab" data-tab="sh" aria-label="Shadows" title="Shadows"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg></button><button role="tab" data-tab="ico" aria-label="Icons" title="Icons"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M71.59,61.47a8,8,0,0,0-15.18,0l-40,120A8,8,0,0,0,24,192h80a8,8,0,0,0,7.59-10.53ZM35.1,176,64,89.3,92.9,176ZM208,76a52,52,0,1,0-52,52A52.06,52.06,0,0,0,208,76Zm-88,0a36,36,0,1,1,36,36A36,36,0,0,1,120,76Zm104,68H136a8,8,0,0,0-8,8v56a8,8,0,0,0,8,8h88a8,8,0,0,0,8-8V152A8,8,0,0,0,224,144Zm-8,56H144V160h72Z"/></svg></button><button role="tab" data-tab="dens" aria-label="Density" title="Density"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z"/></svg></button><button role="tab" data-tab="space" aria-label="Spacing" title="Spacing"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M237.66,133.66l-32,32a8,8,0,0,1-11.32-11.32L212.69,136H43.31l18.35,18.34a8,8,0,0,1-11.32,11.32l-32-32a8,8,0,0,1,0-11.32l32-32a8,8,0,0,1,11.32,11.32L43.31,120H212.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,237.66,133.66Z"/></svg></button></div>
   <div class="ctl">
     <div class="grp" data-tab="type"><h2>Typeface</h2>
       <div class="fpick">
@@ -3076,23 +3073,23 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
       <p class="hint">The fitted SVGs, the light/dark switch and how to use them, as a .zip. Give it to your app’s AI to replace its brand/ folder.</p>
       <input type="file" id="brFile" accept=".svg,image/svg+xml" hidden></div>
     <div class="grp" data-tab="style"><h2 id="densH">Style</h2><div class="amenu libdd styledd"><button class="libbtn" id="densBtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="densNm"></span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><div class="amlist liblist" id="dens" role="listbox" aria-label="Style" hidden></div></div><p class="hint">Controls global elements such as text size, spacing, card padding, borders and typeface.</p><div class="dspec" id="dspec" aria-live="polite"></div></div>
-    <div class="grp" data-tab="dens"><h2 id="hH">Control heights</h2>
-      <div class="hfields" id="hfields" data-lens-ctl="h"></div><small class="why hwhy"></small>
-      <p class="hint">Every control at a size uses the same height, so a button and a field next to each other line up. The arrow keys move one spacing unit.</p></div>
-    <div class="grp" data-tab="dens"><h2>Follow these heights</h2><div class="follow" id="follow"></div></div>
-    <div class="grp" data-tab="motion"><h2 id="mH">Speeds</h2>
+    <div class="grp" data-tab="style" data-go="mot"><h2 id="mH">Motion speeds</h2>
       <div class="mhd"><span></span><span>Duration</span><span>Bounce</span></div>
       <div class="mrow" data-k="fast"><span><b>Fast</b><small>Hover, focus, tooltips</small></span><label class="unitf"><input type="number" data-m="fast" data-f="d" min="0" max="1000" step="10" aria-label="Fast duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="fast" data-f="b" min="0" max="60" step="1" aria-label="Fast bounce in percent"><span>%</span></label></div>
       <div class="mrow" data-k="moderate"><span><b>Moderate</b><small>Tabs, switches, dropdowns</small></span><label class="unitf"><input type="number" data-m="moderate" data-f="d" min="0" max="1000" step="10" aria-label="Moderate duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="moderate" data-f="b" min="0" max="60" step="1" aria-label="Moderate bounce in percent"><span>%</span></label></div>
       <div class="mrow" data-k="slow"><span><b>Slow</b><small>Dialogs, side panels</small></span><label class="unitf"><input type="number" data-m="slow" data-f="d" min="0" max="1000" step="10" aria-label="Slow duration in ms"><span>ms</span></label><label class="unitf"><input type="number" data-m="slow" data-f="b" min="0" max="60" step="1" aria-label="Slow bounce in percent"><span>%</span></label></div>
       <p class="hint">Bigger things move slower. Components use these three, never their own timing.</p></div>
-    <div class="grp" data-tab="motion"><h2 id="mExH">Exit</h2>
+    <div class="grp" data-tab="style" data-go="mot"><h2 id="mExH">Motion exit</h2>
       <input type="range" id="mExit" min="40" max="100" step="5" aria-label="Exit speed, as a share of the enter time">
       <div class="sub" style="margin-top:var(--space-2)"><span>Quicker</span><span>Same as enter</span></div>
       <p class="hint">Closing is a plain ease-in without bounce, a bit quicker than opening.</p></div>
-    <div class="grp" data-tab="motion"><h2>Reduced motion</h2>
+    <div class="grp" data-tab="style" data-go="mot"><h2>Reduced motion</h2>
       <div class="segs" id="mRed"><button data-v="fade">Fades only</button><button data-v="none">No animation</button></div>
       <p class="hint">When someone asks their device for less motion.</p></div>
+    <div class="grp" data-tab="dens"><h2 id="hH">Control heights</h2>
+      <div class="hfields" id="hfields" data-lens-ctl="h"></div><small class="why hwhy"></small>
+      <p class="hint">Every control at a size uses the same height, so a button and a field next to each other line up. The arrow keys move one spacing unit.</p></div>
+    <div class="grp" data-tab="dens"><h2>Follow these heights</h2><div class="follow" id="follow"></div></div>
     <div class="grp" data-tab="space"><h2 id="unitH">Spacing unit</h2>
       <label class="unitf"><input type="number" id="unit" min="0.125" max="0.75" step="0.125" inputmode="decimal" aria-label="Spacing unit in rem"><span>rem</span></label>
       <div class="uscale" id="uscale"></div></div>
@@ -3100,7 +3097,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
   <div class="pfoot"><span class="ver" id="ver" title="Stylist’s version: written into every app’s files"></span></div>
 </aside>
 <main>
-  <div class="mh"><div class="segs views" id="views"><button data-v="comp" aria-pressed="true">Components</button><button data-v="tok" aria-pressed="false">Tokens</button><button data-v="brand" aria-pressed="false">Brand</button><button data-v="mot" aria-pressed="false">Motion</button><button data-v="cus" aria-pressed="false">Custom</button></div><span class="sp"></span>
+  <div class="mh"><span class="sp"></span>
     <div class="bgpick" id="bgpick" role="group" aria-label="Preview background"><span>Background</span>
       <button data-b="white" title="Stylist’s own ground: white, dark in Dark" aria-label="White"></button>
       <button data-b="paper" title="Your app’s page background" aria-label="Your app’s page background"></button>
@@ -3108,7 +3105,7 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
     </div>
     <button class="modebtn" id="mode" type="button" aria-label="Switch to dark" title="Switch to dark"><svg class="ph i-sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg><svg class="ph i-moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg></button>
   </div>
-  <div class="view-pane" id="vComp">
+  <div class="view-pane" id="vComp"><h2 class="vh2">Components</h2>
   <div class="frames"><div class="frame wide">
   <div class="pv gal">
     <div class="k-mason">
@@ -3243,10 +3240,10 @@ body.reviewing>*:not(.rv):not(.toast):not(.xmod){display:none!important}
   <div class="own k-heights" id="kHeights"></div>
   </div></div>
   </div>
-  <div class="view-pane" id="vCus" hidden><div class="frames"><div class="frame wide"><div class="own cus" id="cusBody"></div></div></div><input type="file" id="appFiles" multiple accept=".json,.css,.svg" hidden></div>
-  <div class="view-pane" id="vMot" hidden><div class="frames"><div class="frame wide"><div class="mot" id="motBody"></div></div></div></div>
+  <div class="view-pane" id="vTok"><h2 class="vh2">Tokens</h2><div class="frames"><div class="frame wide"><div class="own toks" id="tokBody"></div></div></div></div>
+  <div class="view-pane" id="vCus"><h2 class="vh2">Custom</h2><div class="frames"><div class="frame wide"><div class="own cus" id="cusBody"></div></div></div><input type="file" id="appFiles" multiple accept=".json,.css,.svg" hidden></div>
+  <div class="view-pane" id="vMot"><h2 class="vh2">Motion</h2><div class="frames"><div class="frame wide"><div class="mot" id="motBody"></div></div></div></div>
   <div class="view-pane" id="vBrand" hidden><div class="frames"><div class="frame wide"><div class="own brv" id="brBody"></div></div></div></div>
-  <div class="view-pane" id="vTok" hidden><div class="frames"><div class="frame wide"><div class="own toks" id="tokBody"></div></div></div></div>
 </main>
 <div class="fpop" id="fpop" hidden role="dialog" aria-label="Choose a font"><input id="fq" placeholder="Search Google Fonts" autocomplete="off" spellcheck="false"><div class="flist" id="flist" role="listbox"></div><label class="fup"><svg viewBox="0 0 16 16"><path d="M8 11V2.5M4.5 6L8 2.5 11.5 6M2.5 11v2.5h11V11"/></svg>Upload a font file (.woff2, .ttf, .otf)<input type="file" id="ffile" accept=".woff2,.woff,.ttf,.otf" hidden></label></div>
 <div class="xmod" id="xmod" hidden role="dialog" aria-modal="true" aria-labelledby="xTitle">
@@ -3946,10 +3943,23 @@ const renderMode=()=>{const d=mode==='dark',l=d?'Switch to light':'Switch to dar
   for(const b of [$('mode'),$('stMode')]){b.classList.toggle('dark',d);b.setAttribute('aria-label',l);b.title=l}};
 $('mode').onclick=$('stMode').onclick=()=>{mode=mode==='dark'?'light':'dark';try{localStorage.setItem(MODE_KEY,mode)}catch(e){}renderMode();apply()};renderMode();
 // ---- views ----
-$('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('views').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  showView(b.dataset.v)};
-function showView(v){$('views').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
-  $('vComp').hidden=v!=='comp';$('vTok').hidden=v!=='tok';$('vCus').hidden=v!=='cus';$('vBrand').hidden=v!=='brand';$('vMot').hidden=v!=='mot';renderTokens();renderCustom();renderBrand();renderMotion();requestAnimationFrame(()=>placeInds(true))}
+// Theme shows its four parts under each other; Brand has the canvas to itself. A part's name (comp, tok, cus, mot) opens Theme there.
+const V_PART={comp:'vComp',tok:'vTok',cus:'vCus',mot:'vMot'};
+function showView(v){const brand=v==='brand';
+  $('sect').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.s==='brand')===brand));
+  Object.values(V_PART).forEach(id=>$(id).hidden=brand);$('vBrand').hidden=!brand;showTab(PTAB);
+  vAll=true;renderTokens();renderCustom();renderMotion();vAll=false;vStale.clear();renderBrand();goPart(v);requestAnimationFrame(()=>placeInds(true))}
+// a part out of sight waits: a change redraws only what you see, the rest follows when you scroll near it
+const V_DRAW={vTok:()=>renderTokens(),vCus:()=>renderCustom(),vMot:()=>renderMotion()},vStale=new Set();let vAll=false;
+function waits(id){const p=$(id);if(p.hidden)return true;if(vAll)return false;
+  const r=p.getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.bottom>m.top-300&&r.top<m.bottom+300){vStale.delete(id);return false}vStale.add(id);return true}
+document.querySelector('main').addEventListener('scroll',()=>{for(const id of [...vStale])if(!waits(id))V_DRAW[id]()},{passive:true});
+function goPart(v,smooth){const m=document.querySelector('main'),p=V_PART[v]&&v!=='comp'?$(V_PART[v]):null;
+  m.scrollTo({top:p?p.offsetTop-m.querySelector('.mh').offsetHeight:0,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})}
+$('sect').onclick=e=>{const b=e.target.closest('button');if(b)showView(b.dataset.s)};
+// the motion controls sit in the Style panel: using one brings its examples into view
+document.querySelector('.ctl').addEventListener('focusin',e=>{const g=e.target.closest('[data-go]');if(!g)return;
+  const r=$(V_PART[g.dataset.go]).getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();if(r.top>m.bottom-200||r.bottom<m.top+200)goPart(g.dataset.go,true)});
 // gallery: tabs and segmented controls respond to clicks
 function slideInd(c,instant){const ind=c.querySelector(':scope>.seg-ind,:scope>.tab-ind'),b=c.querySelector(':scope>[aria-pressed="true"],:scope>[aria-selected="true"]');if(!ind)return;
   if(!b||!b.offsetWidth){ind.style.opacity=0;return}if(instant){ind.style.transition='none'}ind.style.opacity=1;ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`;if(instant){ind.offsetWidth;ind.style.transition=''}}
@@ -3970,7 +3980,7 @@ function showUse(el){const f=el.closest('.t-card')?.querySelector('.t-use');if(!
   f.innerHTML=`<span class="t-uh">${lb?`<b>${escH(lb)}</b> · `:''}<code>--${escH(n)}</code>${src?` · <span class="k-mut">${escH(src)}</span>`:''}</span><span class="t-ub"><span class="k-mut">Used by</span>${who||'<span class="k-mut">nothing reads it directly</span>'}</span>`}
 for(const ev of ['mouseover','focusin'])document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('#tokBody [data-name]');if(el)showUse(el)});
 function renderTokens(){
-  const t=tokens(),el=$('tokBody');if(!el||$('vTok').hidden)return;
+  const t=tokens(),el=$('tokBody');if(!el||waits('vTok'))return;
   const cell=(n,label,v,src,bg)=>`<div class="t-cc"><span class="t-st" data-copy="${v}" data-name="--${escH(n)}" data-label="${escH(label)}" data-src="${escH(src)}" tabindex="0" role="button" title="${escH(label)} · --${escH(n)} · ${escH(short(v))} · click to copy" style="background:linear-gradient(${v},${v}),${bg}"></span><b>${escH(label)}</b><small>${escH(src)}</small></div>`;
   // soft to strong, as in the scales: lightest first in light mode, darkest first in dark mode (translucent ones measured over the surface)
   const lumOn=(v,bg)=>{const h=colorHex(v),b=colorHex(bg),c=i=>parseInt(h.slice(i,i+2),16),a=h.length>7?parseInt(h.slice(7,9),16)/255:1,mix=i=>a*c(i)+(1-a)*parseInt(b.slice(i,i+2),16);return relLum(mix(1),mix(3),mix(5))};
@@ -4257,7 +4267,7 @@ async function openFiles(list){undoReset();
     APP.reviewNote=APP.snapshot?'':'There was no stylist.json, so the file is compared with what Stylist would export now.'}
   const missing=[!cj&&'stylist.json',!core&&'the theme CSS',!app&&'app-tokens.css',!comps&&'components.json'].filter(Boolean);
   APP.source=`Opened ${files.map(f=>f.name).join(', ')} · ${new Date().toLocaleDateString()}`+(missing.length?` · not included: ${missing.join(', ')}`:'')+(cj&&cj.migratedFrom!=null?' · stylist.json updated from an older version':'');
-  saveApp();apply();showView('cus');
+  saveApp();apply();showView(APP.review.length?'cus':'comp');
   toast(APP.review.length?`${APP.review.length} change${APP.review.length>1?'s':''} to review`:'App style opened');
 }
 // ---- the package ----
@@ -4469,7 +4479,7 @@ function fitComps(grid,key){if(!grid)return;let runs=0,since=0;
         if(k==='g'){if(v!==w){w=v;go=true}}else{if(sz.has(e.target)&&sz.get(e.target)!==v)go=true;sz.set(e.target,v)}}if(go)later()});
     ro.observe(grid);grid.querySelectorAll('[data-ci]').forEach(h=>ro.observe(h));FIT_RO[key]={ro,f:0}}}
 function renderCustom(){
-  const el=$('cusBody');if(!el||$('vCus').hidden)return;
+  const el=$('cusBody');if(!el||waits('vCus'))return;
   const t=tokens(),T=APP.tokens,tg=APP.target,R=APP.review||[],sw=v=>isColor(v)?`<span class="c-sw" style="background:${escH(v)}"></span>`:'';
   let h='';
   // changes made by hand to the core files: Stylist keeps no hand edits (its palettes guarantee contrast), so each is
@@ -4523,13 +4533,13 @@ cus.addEventListener('change',e=>{const x=e.target;
   else if(x.dataset.pct){const d=APP.tokens[x.dataset.pct],v=Math.max(1,Math.min(100,Math.round(+x.value||100)));if(v>=100)delete d.pct;else d.pct=v;saveApp();apply()}
   else if(x.dataset.raw){const [n,m]=x.dataset.raw.split('|');APP.tokens[n][m]=x.value.trim();saveApp();apply()}});
 // ---- sidebar tabs: one category of controls at a time ----
-let PTAB='col';try{PTAB=localStorage.getItem('stylist.tab.v1')||'col'}catch(e){}
-function showTab(t){PTAB=t;document.querySelectorAll('#ptabs button').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
-  document.querySelectorAll('.ctl .grp').forEach(g=>g.hidden=g.dataset.tab!==t);try{renderIcons()}catch(e){}document.querySelector('.ctl').scrollTop=0;try{localStorage.setItem('stylist.tab.v1',t)}catch(e){}}
-$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){showTab(b.dataset.tab);if(b.dataset.tab==='brand')showView('brand');if(b.dataset.tab==='motion')showView('mot')}};
+let PTAB='style';try{PTAB=localStorage.getItem('stylist.tab.v1')||'style'}catch(e){}
+function showTab(t){const br=!$('vBrand').hidden;PTAB=t;document.querySelectorAll('#ptabs button').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  document.querySelectorAll('.ctl .grp').forEach(g=>g.hidden=g.dataset.tab!==(br?'brand':t));$('ptabs').hidden=br;try{renderIcons()}catch(e){}document.querySelector('.ctl').scrollTop=0;try{localStorage.setItem('stylist.tab.v1',t)}catch(e){}}
+$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)};
 $('ptabs').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const bs=[...$('ptabs').children],i=bs.findIndex(b=>b.dataset.tab===PTAB);
   const n=e.key==='Home'?0:e.key==='End'?bs.length-1:(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;showTab(bs[n].dataset.tab);bs[n].focus()};
-showTab(document.querySelector(`#ptabs [data-tab="${PTAB}"]`)?PTAB:'col');
+showTab(document.querySelector(`#ptabs [data-tab="${PTAB}"]`)?PTAB:'style');
 // =================== the library lens: captions + what each library can't do. Settings never change. ===================
 const LIBN={css:'CSS',tw:'Tailwind',shadcn:'shadcn',radix:'Radix'};
 function lensText(key){const L=APP.target,r=radiusScale(),u=unitOf(),h=hOf(),k=key.slice(2);
@@ -4590,7 +4600,7 @@ $('icWeight').innerHTML=PH_W.map(w=>`<button data-v="${w}"><svg class="ic ic-fl"
 function renderIcons(){const ic=iconOf(),set=ICON_SETS[ic.set];
   document.querySelectorAll('#icSet button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ic.set));
   document.querySelectorAll('#icWeight button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ic.weight));
-  document.querySelectorAll('[data-ic]').forEach(g=>{const k=g.dataset.ic;g.hidden=g.dataset.tab!==document.querySelector('#ptabs [aria-selected="true"]')?.dataset.tab||(k==='stroke'?ic.set==='phosphor':ic.set!=='phosphor')});
+  document.querySelectorAll('[data-ic]').forEach(g=>{const k=g.dataset.ic;g.hidden=!$('vBrand').hidden||g.dataset.tab!==PTAB||(k==='stroke'?ic.set==='phosphor':ic.set!=='phosphor')});
   if(document.activeElement!==$('icStroke'))$('icStroke').value=ic.stroke;
   $('icStrip').style.setProperty('--icon-stroke',ic.stroke);
   $('icStrip').innerHTML=IC_GROUPS.map(([g,rs])=>`<div><span>${g}</span>${rs.map(r=>iconSVG(r)).join('')}</div>`).join('');
@@ -4787,7 +4797,7 @@ function curveSVG(k){const t=motionTokens()[k],d=t.duration,W=200,H=80,top=14,x=
   for(let i=0;i<=N;i++){const tt=d*i/N,X=i/N*W,Y=top+H-(i===N?1:x(tt))*H;en+=(i?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)}
   const xw=W*t.exit/Math.max(1,d);for(let i=0;i<=N;i++){const u=i/N,e=u*u*(1.6-0.6*u),X=u*xw,Y=top+e*H;ex+=(i?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)}
   return `<svg viewBox="-4 0 ${W+8} ${H+top+12}" aria-hidden="true"><path class="ax" d="M0 ${top+H}H${W}M0 ${top}V${top+H}"/><path class="tg" d="M0 ${top}H${W}"/><path class="ex" d="${ex}"/><path class="en" d="${en}"/></svg>`}
-function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;const mt=motionTokens();
+function renderMotion(){const el=$('motBody');if(!el||waits('vMot'))return;const mt=motionTokens();
   if(!motBuilt){motBuilt=true;
     el.innerHTML=`<div class="m-bar"><button class="btn" id="mReplay" type="button">Replay</button><label class="chk"><input type="checkbox" id="mSlow"> Slow motion ×5</label><label class="chk"><input type="checkbox" id="mRedPrev"> Preview reduced motion</label><span class="sp"></span></div>
     <h3>Springs</h3><div class="m-card"><div class="m-curves">${MK.map(k=>`<div class="m-cv" data-k="${k}"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>${MJOB[k]}</small><div class="cv"></div><code></code></div>`).join('')}</div></div>

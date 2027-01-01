@@ -184,9 +184,6 @@ main.dk{--ink:255 255 255;--lift:rgb(255 255 255 / .18)}
 .bgpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .mh .note{color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption)}
 .mh .sp{flex:1}
-.mh .segs{width:180px;background:rgb(var(--ink) / .06)}
-.mh .segs button{color:rgb(var(--ink) / .65)}
-.mh .segs button[aria-pressed="true"]{background:var(--lift);color:rgb(var(--ink) / .9);box-shadow:var(--chrome-shadow-raised)}
 .frames{padding:var(--space-8) var(--space-12) var(--space-12);display:grid;gap:var(--space-8);grid-template-columns:repeat(2,minmax(0,1fr))}
 .frame{display:grid;gap:var(--space-3);min-width:0}
 .frame.wide{grid-column:1/-1}
@@ -260,12 +257,12 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 /* one control height across the interface: 30px */
 .topbar{border-bottom:0}
 /* panel icon tabs: no grey tray, square tabs */
-.ptabs{background:none;padding:0;gap:0;margin:var(--space-3) var(--space-8) 0}
+.sect{flex:none;margin:var(--space-4) var(--space-4) 0}
+.ptabs{background:none;padding:0;gap:0;margin:calc(var(--space-6) + var(--space-1)) var(--space-8) 0}.ptabs[hidden]{display:none}
 .ptabs button{flex:0 0 auto;width:var(--control-sm);height:var(--control-sm)}
 .ptabs{justify-content:space-between}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--chrome-shadow-raised),0 0 0 1px var(--edge)}
 .ptabs svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
 /* view tabs: as tall as the buttons */
-.mh .segs.views button{padding:0 var(--space-6)}
 /* swatches: smaller */
 .swatches{grid-template-columns:repeat(9,var(--chrome-swatch));row-gap:var(--space-4)}
 .swatches button{width:var(--chrome-swatch);height:var(--chrome-swatch)}
@@ -320,7 +317,6 @@ body:not(.noapp)>main{position:fixed;top:var(--bar-h);left:var(--panel-w);right:
 .tb-r{margin-left:auto;gap:var(--space-3)}
 body:not(.noapp) .mh{padding:var(--space-8) var(--space-12) var(--space-4)}
 /* a narrow window: the view tabs scroll sideways, Background and the mode button stay on the row */
-.mh .views{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.mh .views::-webkit-scrollbar{display:none}.mh .views button{flex:none}
 .mh .sp{min-width:var(--space-4)}.mh .bgpick,.mh .modebtn{flex:none}
 /* the app menu */
 .appdd{min-width:0}

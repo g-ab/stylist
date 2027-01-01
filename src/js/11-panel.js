@@ -1,11 +1,11 @@
 // ---- sidebar tabs: one category of controls at a time ----
-let PTAB='col';try{PTAB=localStorage.getItem('stylist.tab.v1')||'col'}catch(e){}
-function showTab(t){PTAB=t;document.querySelectorAll('#ptabs button').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
-  document.querySelectorAll('.ctl .grp').forEach(g=>g.hidden=g.dataset.tab!==t);try{renderIcons()}catch(e){}document.querySelector('.ctl').scrollTop=0;try{localStorage.setItem('stylist.tab.v1',t)}catch(e){}}
-$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){showTab(b.dataset.tab);if(b.dataset.tab==='brand')showView('brand');if(b.dataset.tab==='motion')showView('mot')}};
+let PTAB='style';try{PTAB=localStorage.getItem('stylist.tab.v1')||'style'}catch(e){}
+function showTab(t){const br=!$('vBrand').hidden;PTAB=t;document.querySelectorAll('#ptabs button').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  document.querySelectorAll('.ctl .grp').forEach(g=>g.hidden=g.dataset.tab!==(br?'brand':t));$('ptabs').hidden=br;try{renderIcons()}catch(e){}document.querySelector('.ctl').scrollTop=0;try{localStorage.setItem('stylist.tab.v1',t)}catch(e){}}
+$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)};
 $('ptabs').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const bs=[...$('ptabs').children],i=bs.findIndex(b=>b.dataset.tab===PTAB);
   const n=e.key==='Home'?0:e.key==='End'?bs.length-1:(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;showTab(bs[n].dataset.tab);bs[n].focus()};
-showTab(document.querySelector(`#ptabs [data-tab="${PTAB}"]`)?PTAB:'col');
+showTab(document.querySelector(`#ptabs [data-tab="${PTAB}"]`)?PTAB:'style');
 // =================== the library lens: captions + what each library can't do. Settings never change. ===================
 const LIBN={css:'CSS',tw:'Tailwind',shadcn:'shadcn',radix:'Radix'};
 function lensText(key){const L=APP.target,r=radiusScale(),u=unitOf(),h=hOf(),k=key.slice(2);
@@ -66,7 +66,7 @@ $('icWeight').innerHTML=PH_W.map(w=>`<button data-v="${w}"><svg class="ic ic-fl"
 function renderIcons(){const ic=iconOf(),set=ICON_SETS[ic.set];
   document.querySelectorAll('#icSet button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ic.set));
   document.querySelectorAll('#icWeight button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ic.weight));
-  document.querySelectorAll('[data-ic]').forEach(g=>{const k=g.dataset.ic;g.hidden=g.dataset.tab!==document.querySelector('#ptabs [aria-selected="true"]')?.dataset.tab||(k==='stroke'?ic.set==='phosphor':ic.set!=='phosphor')});
+  document.querySelectorAll('[data-ic]').forEach(g=>{const k=g.dataset.ic;g.hidden=!$('vBrand').hidden||g.dataset.tab!==PTAB||(k==='stroke'?ic.set==='phosphor':ic.set!=='phosphor')});
   if(document.activeElement!==$('icStroke'))$('icStroke').value=ic.stroke;
   $('icStrip').style.setProperty('--icon-stroke',ic.stroke);
   $('icStrip').innerHTML=IC_GROUPS.map(([g,rs])=>`<div><span>${g}</span>${rs.map(r=>iconSVG(r)).join('')}</div>`).join('');

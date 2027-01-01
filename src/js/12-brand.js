@@ -180,7 +180,7 @@ function curveSVG(k){const t=motionTokens()[k],d=t.duration,W=200,H=80,top=14,x=
   for(let i=0;i<=N;i++){const tt=d*i/N,X=i/N*W,Y=top+H-(i===N?1:x(tt))*H;en+=(i?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)}
   const xw=W*t.exit/Math.max(1,d);for(let i=0;i<=N;i++){const u=i/N,e=u*u*(1.6-0.6*u),X=u*xw,Y=top+e*H;ex+=(i?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)}
   return `<svg viewBox="-4 0 ${W+8} ${H+top+12}" aria-hidden="true"><path class="ax" d="M0 ${top+H}H${W}M0 ${top}V${top+H}"/><path class="tg" d="M0 ${top}H${W}"/><path class="ex" d="${ex}"/><path class="en" d="${en}"/></svg>`}
-function renderMotion(){const el=$('motBody');if(!el||$('vMot').hidden)return;const mt=motionTokens();
+function renderMotion(){const el=$('motBody');if(!el||waits('vMot'))return;const mt=motionTokens();
   if(!motBuilt){motBuilt=true;
     el.innerHTML=`<div class="m-bar"><button class="btn" id="mReplay" type="button">Replay</button><label class="chk"><input type="checkbox" id="mSlow"> Slow motion ×5</label><label class="chk"><input type="checkbox" id="mRedPrev"> Preview reduced motion</label><span class="sp"></span></div>
     <h3>Springs</h3><div class="m-card"><div class="m-curves">${MK.map(k=>`<div class="m-cv" data-k="${k}"><b>${k[0].toUpperCase()+k.slice(1)}</b><small>${MJOB[k]}</small><div class="cv"></div><code></code></div>`).join('')}</div></div>

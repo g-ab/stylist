@@ -1,5 +1,5 @@
 /* ---------- view switch + export (chrome) ---------- */
-.mh .views{width:auto}
+.vh2{margin:0;padding:var(--space-8) var(--space-12) 0;font:var(--chrome-strong) var(--chrome-size-heading)/1.3 var(--chrome-sans);color:rgb(var(--ink) / .9)}
 .view-pane[hidden]{display:none}
 .xmod{position:fixed;inset:0;z-index:40;display:grid;place-items:center}
 .xmod[hidden]{display:none}

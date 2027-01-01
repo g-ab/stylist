@@ -46,34 +46,33 @@ async def main():
         browser = await p.chromium.launch(args=["--no-sandbox"], **kw)
         pg, errors = await open_page(browser)
 
-        # 1 Jan 2027: the interface stays readable in dark mode, whatever preview background is picked: the selected view tab and
+        # 1 Jan 2027: the interface stays readable in dark mode, whatever preview background is picked: the section titles and
         # the light/dark button follow that background, slider knobs and the selected tab stand out, no field is left white
         dk = await pg.evaluate("""()=>{const cx=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true}),
             on=(bg,...cs)=>{cx.fillStyle=bg;cx.fillRect(0,0,1,1);for(const c of cs){cx.fillStyle=c;cx.fillRect(0,0,1,1)}const d=cx.getImageData(0,0,1,1).data,f=i=>{const v=d[i]/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(0)+.7152*f(1)+.0722*f(2)},
             ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),cs=(q,p)=>getComputedStyle(typeof q==='string'?document.querySelector(q):q)[p],o={},keep=[mode,{...BG}];
             document.querySelectorAll('main,main *').forEach(e=>e.style.transition='none');
             for(const m of ['light','dark'])for(const [bm,col] of [['white'],['paper'],['custom','#111111'],['custom','#f3efe8']]){mode=m;BG.mode=bm;if(col)BG.color=col;apply();
-              const bg=cs('main','backgroundColor'),tray=cs('#views','backgroundColor'),sel='#views [aria-pressed="true"]',off='#views [aria-pressed="false"]';
-              const t=[tray,cs(sel,'backgroundColor')],b=cs('#mode','backgroundColor');
-              o[m+' '+(col||bm)]=[ratio(on(bg,...t),on(bg,...t,cs(sel,'color'))),ratio(on(bg,tray),on(bg,tray,cs(off,'color'))),ratio(on(bg,b),on(bg,b,cs('#mode','color'))),ratio(on(bg),on(bg,cs('#bgpick','color')))].map(x=>+x.toFixed(1))}
+              const bg=cs('main','backgroundColor'),b=cs('#mode','backgroundColor');
+              o[m+' '+(col||bm)]=[ratio(on(bg),on(bg,cs('.vh2','color'))),ratio(on(bg,b),on(bg,b,cs('#mode','color'))),ratio(on(bg),on(bg,cs('#bgpick','color')))].map(x=>+x.toFixed(1))}
             mode='dark';apply();const v=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.querySelector('aside').append(e);const c=getComputedStyle(e).color;e.remove();return c},page=cs('aside','backgroundColor');
             const r={text:o,knob:ratio(on(page),on(page,v('--knob'))),raised:on(page,v('--raised'))>on(page,v('--chrome-hover')),
               fields:['#fq','#ghTokIn','#stRepo'].map(q=>on(cs(q,'backgroundColor'))<.1),scheme:cs(document.documentElement,'colorScheme')};
             [mode]=keep;Object.assign(BG,keep[1]);document.querySelectorAll('main,main *').forEach(e=>e.style.transition='');apply();return r}""")
-        check("dark mode: view tabs, Background and the light/dark button read at 4.5:1 on any preview background", all(x >= 4.5 for v in dk["text"].values() for x in v), dk["text"])
+        check("dark mode: section titles, Background and the light/dark button read at 4.5:1 on any preview background", all(x >= 4.5 for v in dk["text"].values() for x in v), dk["text"])
         check("dark mode: slider knobs and the selected tab stand out, no white fields, native controls dark", dk["knob"] >= 3 and dk["raised"] and all(dk["fields"]) and dk["scheme"] == "dark", dk)
 
         # 1 Jan 2027: the interface's proportions. A restyle with a doubled spacing unit had cut off the number fields and made
         # buttons, fields and switches 30 to 56px tall: every value fits its field, and controls share one height
         pr = await pg.evaluate("""()=>{const keep=[...document.querySelectorAll('#ptabs [aria-selected="true"]')][0],cut=[],hs={},seen=[];
             const H=(k,e)=>{const h=e.getBoundingClientRect().height;if(h)(hs[k]??=new Set()).add(h)};
-            for(const t of document.querySelectorAll('#ptabs button')){t.click();const c=document.querySelector('.ctl').getBoundingClientRect();
+            for(const t of [...document.querySelectorAll('#ptabs button'),$('sect').lastElementChild]){t.click();const c=document.querySelector('.ctl').getBoundingClientRect();
               document.querySelectorAll('aside .unitf input').forEach(e=>{if(!e.offsetWidth)return;seen.push(1);if(e.scrollWidth>e.clientWidth)cut.push(e.getAttribute('aria-label')+' '+e.value)});
               document.querySelectorAll('aside .unitf,aside .segs,aside .fbtn,aside .libbtn,aside .bbtn,aside .btn').forEach(e=>H(e.className.split(' ')[0],e))}
-            const tabs=[...document.querySelectorAll('#ptabs button')],sl=document.querySelector('.ptabs').getBoundingClientRect(),last=tabs.at(-1).getBoundingClientRect();
+            showView('comp');const tabs=[...document.querySelectorAll('#ptabs button')],sl=document.querySelector('.ptabs').getBoundingClientRect(),last=tabs.at(-1).getBoundingClientRect();
             for(const m of ['xmod','pmod','sendmod','closemod','ghmod']){$(m).hidden=false;$(m).querySelectorAll('.btn,.xfmt').forEach(e=>H(m,e));$(m).hidden=true}
             const lefts={};for(const [v,q] of [['comp','#vComp .k-card'],['tok','#tokBody>*'],['brand','#brBody>*'],['mot','#motBody>*'],['cus','#cusBody>*']]){showView(v);lefts[v]=document.querySelector(q).getBoundingClientRect().left}
-            lefts.tabs=$('views').getBoundingClientRect().left;showView('comp');if(keep)keep.click();
+            showView('comp');lefts.title=parseFloat(getComputedStyle(document.querySelector('.vh2')).paddingLeft)+$('vComp').getBoundingClientRect().left;if(keep)keep.click();
             return {cut,seen:seen.length,hs:Object.fromEntries(Object.entries(hs).map(([k,v])=>[k,[...v]])),md:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--control-md')),tabs:[last.right<=sl.right+.5,sl.right],lefts}}""")
         # 1 Jan 2027: the interface is built from Stylist's own tokens. No size is typed by hand in its CSS (lines up to 2px, the
         # rings and layout widths are), and its buttons, fields, menus and dialogs take the component tokens every app gets
@@ -760,7 +759,7 @@ async def main():
         bp, berr = await open_page(browser)
         b0 = await bp.evaluate("(()=>{APP.brand={};apply();return $('brDl').disabled})()")
         await bp.evaluate("""(()=>{APP.brand={main:{light:{name:'symbol.svg',svg:'<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>'}}};saveApp();apply()})()""")
-        await bp.evaluate("document.querySelector('#ptabs [data-tab=brand]').click()")
+        await bp.evaluate("document.querySelector('#sect [data-s=brand]').click()")
         async with bp.expect_download() as dl:
             await bp.click("#brDl")
         d = await dl.value

@@ -47,7 +47,7 @@ function fitComps(grid,key){if(!grid)return;let runs=0,since=0;
         if(k==='g'){if(v!==w){w=v;go=true}}else{if(sz.has(e.target)&&sz.get(e.target)!==v)go=true;sz.set(e.target,v)}}if(go)later()});
     ro.observe(grid);grid.querySelectorAll('[data-ci]').forEach(h=>ro.observe(h));FIT_RO[key]={ro,f:0}}}
 function renderCustom(){
-  const el=$('cusBody');if(!el||$('vCus').hidden)return;
+  const el=$('cusBody');if(!el||waits('vCus'))return;
   const t=tokens(),T=APP.tokens,tg=APP.target,R=APP.review||[],sw=v=>isColor(v)?`<span class="c-sw" style="background:${escH(v)}"></span>`:'';
   let h='';
   // changes made by hand to the core files: Stylist keeps no hand edits (its palettes guarantee contrast), so each is
