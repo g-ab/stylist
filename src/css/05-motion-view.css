@@ -6,7 +6,7 @@
 .mot h3{margin:var(--space-12) 0 calc(var(--space-4) * -1);color:var(--chrome-text)}.mot .m-bar+h3{margin-top:0}
 .mot .m-bar{display:flex;gap:var(--space-8);align-items:center;flex-wrap:wrap}
 .mot .m-bar .sp{flex:1}
-/* flat (16 Dec, gab): no card, shadow or corners around sections or demos */
+/* flat: no card, shadow or corners around sections or demos */
 .mot .m-card{background:none;border-radius:0;box-shadow:none;padding:0}
 .mot .m-curves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8)}
 .mot .m-cv b{display:block;font:var(--chrome-strong) var(--text-base) var(--chrome-sans)}.mot .m-cv small{display:block;color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption);margin-bottom:var(--space-4)}

@@ -12,12 +12,10 @@ To run Stylist: clone https://github.com/g-ab/stylist, run `python3 build.py` in
   `python3 <stylist>/export.py <this repo> <that file>`. Logos changed in Stylist are inside it.
   If it says "on its <branch> branch (not merged yet)", check that branch out first: export.py stops on another one.
 - **"upgrade Stylist"**: run `python3 <stylist>/export.py <this repo>` (no setup), then follow its report
-  (APPLY.md, "Other requests"). The look must not change, except for the values listed under "Changed on purpose
-  in X" (a major version: show them and check light and dark mode); if it lists other changed tokens, show them
-  before committing. Switch any "--stylist-" names, and any older names it says are no longer written, to their new names in the same commit.
+  (APPLY.md, "Other requests"). The look must not change: if it lists changed tokens, show them before committing.
   If it lists new tokens, offer to connect them afterwards, in separate commits.
 - **New styles** use Stylist's semantic tokens (`--copy-…`, `--icon-…`, `--area-…`, `--border-…`) and component
-  tokens (`--button-…`, `--field-…`, `--menu-item-…`), not the scales or older names like `--text` or `--accent`
+  tokens (`--button-…`, `--field-…`, `--menu-item-…`), not the scales
   (https://github.com/g-ab/stylist/blob/main/docs/colour-system.md). Primitives (`--gray-3`, `--amber-a4`, `--white`)
   never go straight into the code: when no semantic or component token fits, make an app token in app-tokens.css
   that points at the primitive, and use that. With Tailwind, write the token as the class: `bg-(--area-neutral-soft)`,

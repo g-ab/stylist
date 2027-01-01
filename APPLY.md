@@ -46,26 +46,13 @@ changed in Stylist after it. Applying it means writing the app's Stylist files f
    Keep `"app"` at the top as the app's name. Commit it on its own.
 
 ## Other requests
-- **"upgrade Stylist":** run `python3 <stylist>/export.py <app folder>` with no setup. It reads which Stylist made
-  the app's files and rewrites them for the current one. It prints:
-  - "Upgrade: … made with Stylist X, now Y. New since then: …": what the upgrade brings.
-  - "No token values changed": expected; the look stays the same. If it lists **changed** tokens instead, show
-    them to the user before committing. **New** tokens are fine: they're additions the app doesn't use yet.
-    After committing the upgrade, **offer to connect them**: say what each new token styles and where the app
-    would use it, and on a yes wire them in, one area per commit, without changing anything else.
-  - "Changed on purpose in X" (a major version, e.g. 3.0): values the new version changes deliberately, listed in
-    Stylist's CHANGELOG under "Upgrading". Show the list, check the app in light and dark mode, and commit them with
-    the upgrade. Anything under "Changed tokens" after it is unexpected: show it and ask before committing.
-  - "Older token names in the app's code, no longer written": names Stylist renamed and then removed. Switch each to
-    the new name shown, in the same commit as the upgrade, or those styles break.
-  - "Older token names in the app's code": names Stylist renamed. They keep working (the theme keeps the old
-    name pointing to the new one); offer to switch them, in a separate commit.
-  - "--stylist- names in the app's code" (shadcn and Radix, since 3.0): these are no longer written; each token
-    goes by its own name now. Switch each to the name shown, in the same commit as the upgrade, or it stops working.
-  Commit as "Upgrade Stylist to Y" with what's new.
+- **"upgrade Stylist":** run `python3 <stylist>/export.py <app folder>` with no setup. It rewrites the app's files with the
+  current Stylist. "No token values changed" is what to expect; if it lists changed tokens, show them to the user before
+  committing. New tokens are additions the app doesn't use yet: after committing, **offer to connect them**, one area per
+  commit. Commit as "Upgrade Stylist to X" (the version is at the top of `stylist-theme.css`).
 - **Writing new styles:** use the semantic tokens (`--copy-…`, `--icon-…`, `--area-…`, `--border-…`, by role and
   relevance) and, for buttons, fields, menus, overlays and snackbars, the component tokens (`--button-area-main-action-hovered`…);
-  not the scales (`--gray-7`) or the older role names (`--text`, `--accent`). Stylist's `docs/colour-system.md` lists them.
+  not the scales (`--gray-7`). Stylist's `docs/colour-system.md` lists them.
   A primitive the app needs goes in app-tokens.css as an app token, never straight into the code. With Tailwind (shadcn),
   Tailwind's palette is off: write Stylist's tokens as classes, `bg-(--area-neutral-soft)`. export.py lists Tailwind
   palette classes and primitives it finds in the app's code.

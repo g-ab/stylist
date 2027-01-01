@@ -35,7 +35,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-STEPS = ["started", "captured", "mapped", "ready", "applying", "applied", "merging"]
+STEPS = ["started", "captured", "mapped", "ready", "applying", "applied"]
 # style kind → (review category, label)
 KINDS = {"color": ("colours", "Text colour"), "background": ("colours", "Background"), "border": ("colours", "Border colour"),
          "radius": ("corners", "Corners"), "shadow": ("shadows", "Shadow"), "font": ("type", "Font"), "size": ("type", "Type size"),

@@ -1,10 +1,8 @@
 {
-  "stylist": 2,
-  "version": "4.0",
-  "framework": 9,
+  "stylist": "1.0",
   "app": "Fixture",
   "target": "css",
-  "exported": "2027-01-01T19:12:22.046Z",
+  "exported": "2027-01-01T20:36:07.511Z",
   "settings": {
     "appStyle": null,
     "accent": "black",

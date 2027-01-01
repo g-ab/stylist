@@ -13,7 +13,7 @@
 .tr-mark{flex:none;width:var(--control-xs);height:var(--control-xs);display:flex;align-items:center;justify-content:center}
 .tr-label{flex:1;min-width:6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--chrome-medium)}
 .tr-row[data-st=waiting] .tr-label{color:var(--chrome-text-subdued)}
-/* a step that waits on the person (14 Dec 2026): a person mark in the warning colours, no spinner */
+/* a step that waits on the person: a person mark in the warning colours, no spinner */
 .tr-you{width:var(--control-xs);height:var(--control-xs);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--chrome-warning-soft);box-shadow:inset 0 0 0 1.5px var(--chrome-warning-border);animation:trPop var(--motion-slow) var(--ease-slow) both}
 .tr-you svg{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:var(--chrome-warning-text)}
 .tr-amt{flex:none;font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued);font-variant-numeric:tabular-nums;white-space:nowrap}

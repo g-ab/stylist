@@ -1,4 +1,4 @@
-# Stylist's colour system (4.0)
+# Stylist's colour system
 
 How Stylist's colour tokens are built, named and mapped to shadcn and Radix. The values come from `derive()`
 (`src/js/03-colour-and-apply.js`); the Tokens view shows every token live, and "Point at a token" says where it comes
@@ -42,7 +42,7 @@ A Tailwind family's 11 shades (50–950) map to the 12 steps (light: 1 = 50·whi
 | `area` (pale fills) | 2 | 3 | 4 | 5 | 6 | |
 | `border` (dividers, edges) | 5 | 6 | 7 | 8 | | |
 | `copy`, `icon`: neutral | | | 11 | 12 | | gray-1 |
-| `copy`, `icon`: colour roles | | | 11, see-through | 11 | | the family's `on-` colour |
+| `copy`, `icon`: colour roles | | | 11, see-through | 11 | | white, or a dark shade on bright fills |
 
 - **Subdued colour copy** is step 11 at the most see-through strength that still reads at 4.6:1 on the page (a fixed
   value, not a `var()`).
@@ -82,12 +82,12 @@ optional, for mobile.
 - **Solid buttons** have white labels (`--button-copy-…-enabled`) in light and dark; white reads at 4.5:1 or more on
   every Tailwind family's 700–900 (a check). **Bright families** (yellow, amber, lime: the ones with dark text on 400)
   keep their bright fill with a dark label (their 950 shade): enabled 400, hovered 300, selected 500, selected-hover
-  600 (3.0.1; 700 turned amber into burnt orange). Not every rule fits every family. Main-action follows Muted–Vivid. The black accent keeps its own steps
+  600. Main-action follows Muted–Vivid. The black accent keeps its own steps
   (9, 10, 10, 11) with its own label colour.
 - **Neutral and outlined buttons** have a gray-6 border (`--button-border-neutral-enabled`,
   `--outlined-border-neutral-enabled`), shared with fields.
-- **See-through states** (a2, a3, a5) blend over any surface. The fallback, if they feel too quiet: a2, a3, a4.
-- **Field:** `--field-border-neutral-enabled` gray-6 (1.5:1 light and dark; gray-8 until 1 Jan 2027: under 3:1 by choice, the label shows
+- **See-through states** (a2, a3, a5) blend over any surface.
+- **Field:** `--field-border-neutral-enabled` gray-6 (1.5:1 light and dark: under 3:1 by choice, the label shows
   the field), hovered gray-9, error `--field-border-destructive-enabled` and `--field-copy-destructive-enabled` red-11.
 - **Checkboxes, radios and switches:** `--checkbox-border-neutral-enabled` gray-8 (2.2:1 light, 2.6:1 dark), stronger than
   a field's: they're small and often empty.
@@ -105,7 +105,7 @@ optional, for mobile.
 
 One Corners choice sets `lg`; the rest follow: xs ¼ · sm ½ · md ¾ · lg 1 · xl 1½ · 2xl 2 · 3xl 3 · 4xl 4 (2, 4, 6, 8,
 12, 16, 24, 32 px at 8), with Tailwind's names. `3xl` and `4xl` have no Radix step. Nested corners (`--radius-bar`,
-`-segmented`, `-menu`) are worked out from the step inside them. Component corners (3.1) point at a step:
+`-segmented`, `-menu`) are worked out from the step inside them. Component corners point at a step:
 `--radius-button` and `--radius-field` lg, `--radius-menu-item` md, `--radius-checkbox` xs, `--radius-badge` pill,
 `--radius-card` xl, `--radius-dialog` 2xl.
 
@@ -113,11 +113,11 @@ One Corners choice sets `lg`; the rest follow: xs ¼ · sm ½ · md ¾ · lg 1 �
 
 - **Plain CSS:** every token under its own name, once.
 - **shadcn:** shadcn's names point at Stylist's tokens: `--background: var(--area-page)`,
-  `--foreground: var(--copy-neutral-awake)`, `--card: var(--area-surface)`, `--popover: var(--overlay-area-neutral-enabled)` (3.1),
+  `--foreground: var(--copy-neutral-awake)`, `--card: var(--area-surface)`, `--popover: var(--overlay-area-neutral-enabled)`,
   `--primary: var(--button-area-main-action-enabled)`, `--primary-foreground: var(--button-copy-main-action-enabled)`,
   `--muted-foreground: var(--copy-neutral-subdued)`, `--accent: var(--area-neutral-subdued)`,
   `--destructive: var(--button-area-destructive-enabled)`, `--border` and `--input: var(--border-neutral-soft)`,
-  `--ring` the focus colour. Every Stylist token is also written under its own name.
+  `--ring` the focus colour at twice its strength (its components draw it at half). Every Stylist token is also written under its own name.
 - **Radix:** Stylist rewrites the accent, support and gray scales (the accent's steps 9 and 10 are the button
   shades); `--color-background: var(--area-page)`, `--color-panel-solid: var(--area-surface)`, `--focus-8` the focus
   colour. Radix uses one panel colour for cards and popovers, so its popovers take the card colour. Every Stylist token is also written under its own name, **except** names Radix uses for its own scales
@@ -125,47 +125,6 @@ One Corners choice sets `lg`; the rest follow: xs ¼ · sm ½ · md ¾ · lg 1 �
   own spacing and status colours stay Radix's.
 - In code, use the semantic and component tokens. The scales are there for them to point at.
 
-## Older names (2.x), removed in 3.2
-
-Not written any more, in any export (one name per token). export.py lists where an app's code still uses them,
-with the new name to switch to.
-
-| Older | 3.0 |
-|---|---|
-| `--background`, `--surface` | `--area-page`, `--area-surface` |
-| `--text`, `--text-subdued` | `--copy-neutral-awake`, `--copy-neutral-subdued` |
-| `--border`, `--hover` | `--border-neutral-soft`, `--area-neutral-subdued` |
-| `--accent`, `--accent-hover`, `--on-accent` | `--button-area-main-action-enabled`, `-hovered`, `--button-copy-main-action-enabled` |
-| `--accent-soft`, `--accent-text` | `--area-main-action-soft`, `--copy-main-action-awake` |
-| `--support-soft` | `--area-secondary-action-soft` |
-| `--destructive`, `--destructive-hover`, `--on-destructive` | `--button-area-destructive-enabled`, `-hovered`, `--button-copy-destructive-enabled` |
-| `--destructive-soft`, `--destructive-text` | `--area-destructive-soft`, `--copy-destructive-awake` |
-| `--warning-soft`, `--success-soft`, `--info-soft` | `--area-warning-soft`, `--area-success-soft`, `--area-info-soft` |
-| `--scrim` | `--scrim-area-neutral-enabled` |
-
-## 2.x roles and repeats, removed in 4.0
-
-No status text: only neutral and destructive copy exist. The solid 2.x roles had no 3.x token; an app token that still
-points at one is moved to its step (export.py lists it under "Changed on purpose in 4.0", and any use in the app's code).
-
-| Removed in 4.0 | Now |
-|---|---|
-| `--support`, `--support-hover`, `--support-text`, `--support-border` | `--support-9`, `--support-10`, `--support-11`, `--support-9` |
-| `--on-support` | `--white` |
-| `--accent-border` | `--button-area-main-action-enabled` |
-| `--destructive-border` | `--red-9` |
-| `--warning`, `--warning-hover`, `--warning-text`, `--warning-border` | `--amber-9`, `--amber-10`, `--amber-11`, `--amber-11` |
-| `--success`, `--success-hover`, `--success-text`, `--success-border` | `--green-9`, `--green-10`, `--green-11`, `--green-9` |
-| `--info`, `--info-hover`, `--info-text`, `--info-border` | `--sky-9`, `--sky-10`, `--sky-11`, `--sky-9` |
-| `--on-warning`, `--on-success`, `--on-info` | `--icon-warning-contrasted`, `--icon-success-contrasted`, `--icon-info-contrasted` |
-| `--control`, `--tracking` (repeats) | `--control-md`, `--tracking-normal` |
-| `--inset`, `--gap` | `--bar-inset`, `--bar-gap` |
-
-`--focus` stays (the focus set is next). shadcn and Radix apps used `--stylist-<name>` before 3.0; export.py lists any left in their code, with the
-new name.
-
-## Not yet
-
-The governed Tailwind setup (Stylist's own utility classes such as `text-copy-main-action-awake`, Tailwind's palette
-switched off, a check that flags Tailwind steps in app code). Motion in this system, a glow focus ring, typography, more dark-mode tuning, and whether Paper can hide or lock the
-primitives for a governed setup.
+## Rules
+- One name per token, the same in every export, in Stylist's own interface and in Paper.
+- No status text: only neutral and destructive copy exist. Status shows by icon and area.

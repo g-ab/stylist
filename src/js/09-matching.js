@@ -44,8 +44,8 @@ function suggestColoursIn(values){const els=Object.values(values.elements||{}).f
 const fname=v=>{const m=String(v).match(/^\s*["']?([^"',]+)["']?/);return m?m[1].trim():null};
 const near=(obj,f,x)=>Object.entries(obj).reduce((a,[k,o])=>Math.abs(f(o)-x)<Math.abs(f(obj[a])-x)?k:a,Object.keys(obj)[0]);
 const ABSORB={
-  accent:v=>{const a=colourAsAccent(v);if(!a)return null;Object.assign(S,a);return a.accent==='black'?`accent set to black, ${a.sat}%`:`accent set to ${a.fam}, ${a.sat}%`},
-  support:v=>{const o=toOK(v);if(!o||o[1]<.02)return null;const f=nearestFam(o[2],S.fam);S.support='harmony';S.sup='custom';S.supFam=f;return `support set to ${f}`},
+  'button-area-main-action-enabled':v=>{const a=colourAsAccent(v);if(!a)return null;Object.assign(S,a);return a.accent==='black'?`accent set to black, ${a.sat}%`:`accent set to ${a.fam}, ${a.sat}%`},
+  'support-9':v=>{const o=toOK(v);if(!o||o[1]<.02)return null;const f=nearestFam(o[2],S.fam);S.support='harmony';S.sup='custom';S.supFam=f;return `support set to ${f}`},
   'font-ui':v=>{const n=fname(v);if(!n)return null;S.ui=n;return `interface font set to ${n}`},
   'font-mono':v=>{const n=fname(v);if(!n)return null;S.mono=n;return `mono font set to ${n}`},
   spacing:v=>setU(v),'space-1':v=>setU(v),
@@ -56,7 +56,7 @@ const setU=v=>{const x=parseFloat(v)*(/rem/.test(v)?16:1);if(!isFinite(x))return
 const setR=lg=>{S.radius=Math.max(0,Math.min(32,+lg.toFixed(1)));return `corners set to ${cornerName()}`};
 for(const k in RSTEP)ABSORB['radius-'+k]=v=>{const x=parseFloat(v);return isFinite(x)?setR(x/RSTEP[k]):null};
 const setT=k=>v=>{const x=parseFloat(v)*(/px/.test(v)?1/16:1);if(!isFinite(x))return null;S.track={base:qT(x-TRACK_DEFAULT[k])};return `tracking set to ${S.track.base}em`};
-ABSORB.tracking=setT('base');for(const k of TK)ABSORB['tracking-'+k]=setT(k);
+for(const k of TK)ABSORB['tracking-'+k]=setT(k);
 ABSORB['radius-round']=v=>{S.pill=parseFloat(v)>100;return `pill controls ${S.pill?'on':'off'}`};
 ABSORB['radius-factor']=v=>{const x=parseFloat(v);return isFinite(x)?setR(x*8):null};
 const absorbName=(tg,v)=>{const n=inName(tg,v);return n&&ABSORB[n]?n:null};
