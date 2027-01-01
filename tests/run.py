@@ -47,13 +47,13 @@ async def main():
         pg, errors = await open_page(browser)
 
         # 1 Jan 2027: the interface stays readable in dark mode, whatever preview background is picked: the section titles
-        # follow that background, the floating controls have a surface of their own, slider knobs and the selected tab stand out, no field is left white
+        # follow that background, the background and light/dark controls sit in the heading bar, slider knobs and the selected tab stand out, no field is left white
         dk = await pg.evaluate("""()=>{const cx=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d',{willReadFrequently:true}),
             on=(bg,...cs)=>{cx.fillStyle=bg;cx.fillRect(0,0,1,1);for(const c of cs){cx.fillStyle=c;cx.fillRect(0,0,1,1)}const d=cx.getImageData(0,0,1,1).data,f=i=>{const v=d[i]/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(0)+.7152*f(1)+.0722*f(2)},
             ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),cs=(q,p)=>getComputedStyle(typeof q==='string'?document.querySelector(q):q)[p],o={},keep=[mode,{...BG}];
             document.querySelectorAll('main,main *').forEach(e=>e.style.transition='none');
-            for(const m of ['light','dark'])for(const [bm,col] of [['white'],['paper'],['custom','#111111'],['custom','#f3efe8']]){mode=m;BG.mode=bm;if(col)BG.color=col;apply();
-              const bg=cs('main','backgroundColor'),pill=cs('.mh','backgroundColor');
+            for(const m of ['light','dark'])for(const [bm,col] of [['paper'],['custom','#111111'],['custom','#f3efe8']]){mode=m;BG.mode=bm;if(col)BG.color=col;apply();
+              const bg=cs('main','backgroundColor'),pill=cs('.topbar','backgroundColor');
               o[m+' '+(col||bm)]=[ratio(on(bg),on(bg,cs('.vh2','color'))),ratio(on(bg,pill),on(bg,pill,cs('#mode','color'))),ratio(on(bg,pill),on(bg,pill,cs('#bgpick','color')))].map(x=>+x.toFixed(1))}
             mode='dark';apply();const v=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.querySelector('aside').append(e);const c=getComputedStyle(e).color;e.remove();return c},page=cs('aside','backgroundColor');
             const r={text:o,knob:ratio(on(page),on(page,v('--knob'))),raised:on(page,v('--raised'))>on(page,v('--chrome-hover')),
@@ -95,7 +95,7 @@ async def main():
         check("interface: no size typed by hand, spacing, text and corners come from tokens", not typed, typed[:12])
         own = await pg.evaluate("""()=>{const r=document.documentElement,P={'--button-border-neutral-enabled':['borderTopColor','.btn:not(.pri):not(.danger),.ctiles button:not([aria-pressed="true"]),.wtiles button:not([aria-pressed="true"]),.rv-nav,.tb-mode'],
             '--button-area-main-action-enabled':['backgroundColor','.btn.pri:not(.idle)'],'--button-area-destructive-enabled':['backgroundColor','.btn.danger'],'--field-border-neutral-enabled':['borderTopColor','.unitf,.fbtn,.libbtn,.bbtn,.fpop input,.st-in,.st-f input,.ghsteps input'],
-            '--overlay-area-neutral-enabled':['backgroundColor','.amlist,.fpop,.xcard'],'--radius-button':['borderTopLeftRadius','.btn,.modebtn'],'--radius-field':['borderTopLeftRadius','.unitf,.fbtn,.libbtn,.bbtn,.st-in'],'--radius-dialog':['borderTopLeftRadius','.xcard'],'--control-md':['height','.btn,.unitf,.fbtn,.libbtn,.bbtn,.st-in,.modebtn']};
+            '--overlay-area-neutral-enabled':['backgroundColor','.amlist,.fpop,.xcard'],'--radius-button':['borderTopLeftRadius','.btn:not(.split>.btn+.btn),.modebtn'],'--radius-field':['borderTopLeftRadius','.unitf,.fbtn,.libbtn,.bbtn,.st-in'],'--radius-dialog':['borderTopLeftRadius','.xcard'],'--control-md':['height','.btn,.unitf,.fbtn,.libbtn,.bbtn,.st-in,.modebtn']};
             const out=[];let n=0;for(const [t,[p,q]] of Object.entries(P)){const want=/radius|control/.test(t)?'37px':'rgb(1, 2, 3)';r.style.setProperty(t,want);
               document.querySelectorAll(q).forEach(e=>{if(e.closest('.pv,.smp'))return;n++;e.style.transition='none';const v=getComputedStyle(e)[p];if(v!==want)out.push(t+' '+(e.id||e.className)+' '+v);e.style.transition=''});r.style.removeProperty(t)}
             return {n,out}}""")

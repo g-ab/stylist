@@ -117,7 +117,7 @@ function rxOut(n){if(/^(gray|accent)-a?\d+$/.test(n))return n;const m=n.match(/^
 const RX_TAKEN=n=>/^(space-\d+|(red|amber|green|sky)-a?\d+)$/.test(n);
 let KNOWN=null;const known=v=>(KNOWN||(KNOWN=new Set(Object.keys(derive('light'))))).has(v);
 const inName=(tg,v)=>tg==='shadcn'||tg==='radix'?(v.startsWith('stylist-')?v.slice(8):(tg==='shadcn'?SHAD_BACK:RX_BACK)[v]||(known(v)?v:null)):v;
-let BG={mode:'white',color:'#f3efe8'};try{const b=JSON.parse(localStorage.getItem('stylist.bg.v1')||'null');if(b)BG={...BG,...b}}catch(e){}
+let BG={mode:'paper',color:'#f3efe8'};try{const b=JSON.parse(localStorage.getItem('stylist.bg.v1')||'null');if(b)BG={...BG,...b};if(BG.mode!=='custom')BG.mode='paper'}catch(e){}
 const saveBG=()=>{try{localStorage.setItem('stylist.bg.v1',JSON.stringify(BG))}catch(e){}};
 function isDarkHex(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)<.18}
 try{const s=JSON.parse(localStorage.getItem('stylist.style.v1')||'null');if(s)S={...S,...s};}catch(e){}

@@ -125,10 +125,10 @@ function apply(){
   document.documentElement.dataset.theme=mode;
   const c=derive(mode),r=radiusScale(),d=densOf(),hp=effHpx(),fo=effFocus();
   // white is Stylist's own ground (it used to follow your Neutrals in dark); the second swatch is the app's page
-  const bg=BG.mode==='paper'?c.background:BG.mode==='custom'?BG.color:'var(--chrome-background)';
+  const bg=BG.mode==='custom'?BG.color:c.background;
   const mn=document.querySelector('main');mn.style.setProperty('--mainbg',bg);
   mn.classList.toggle('dk',BG.mode==='custom'?isDarkHex(BG.color):mode==='dark');mn.classList.toggle('odd',mn.classList.contains('dk')!==(mode==='dark'));
-  const bp=$('bgpick');bp.querySelector('[data-b=white]').style.background='var(--chrome-background)';bp.querySelector('[data-b=paper]').style.background=c.background;
+  const bp=$('bgpick');bp.querySelector('[data-b=paper]').style.background=c.background;
   bp.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===BG.mode));
   const cl=bp.querySelector('label');cl.classList.toggle('set',BG.mode==='custom');cl.style.setProperty('--bgc',BG.color);
   const pv=Object.fromEntries(Object.entries(c).filter(([k])=>!renamedOld(k)));  // 3.2: the preview gets the same names as the exports, none of the older ones
