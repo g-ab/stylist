@@ -13,7 +13,7 @@ aside{background:var(--chrome-background);display:flex;flex-direction:column;min
 .amlist{position:absolute;right:0;top:calc(100% + var(--space-2));z-index:35;width:var(--menu-w);padding:var(--space-2)}
 .amlist[hidden]{display:none}
 .amlist button{display:flex;align-items:center;gap:var(--space-4)}.amlist button svg{color:var(--chrome-text-subdued)}
-.amlist hr{border:0;border-top:1px solid var(--chrome-gray-3);margin:var(--space-2)}.ptabs{display:flex}
+.amlist hr{border:0;border-top:1px solid var(--chrome-gray-3);margin:var(--space-2)}
 .ptabs button{min-width:0;padding:0;display:grid;place-items:center}
 .ptabs button[aria-selected="true"]{color:var(--chrome-text)}
 .ptabs svg{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
@@ -256,10 +256,10 @@ body.noapp>aside,body.noapp>main,body.noapp .appdd,body.noapp .tb-r>.amenu,body.
 .topbar{border-bottom:0}
 /* panel icon tabs: no grey tray, square tabs */
 .sect{flex:none;margin:var(--space-4) var(--space-4) 0}
-.ptabs{background:none;padding:0;gap:0;margin:calc(var(--space-6) + var(--space-1)) var(--space-8) 0}.ptabs[hidden]{display:none}
-.ptabs button{flex:0 0 auto;width:var(--control-sm);height:var(--control-sm)}
-.ptabs{justify-content:space-between}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--lift-control)}
-.ptabs svg{width:var(--chrome-icon-md);height:var(--chrome-icon-md)}
+/* the categories share the width of the Theme | Brand tray, edge to edge: each a square as wide as its share */
+.ptabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:var(--space-4) calc(var(--space-4) + var(--space-1)) 0}.ptabs[hidden]{display:none}
+.ptabs button{aspect-ratio:1}.ptabs button[aria-selected="true"]{background:var(--raised);box-shadow:var(--lift-control)}
+.ptabs svg{width:var(--chrome-icon-lg);height:var(--chrome-icon-lg)}
 /* view tabs: as tall as the buttons */
 /* swatches: smaller */
 .swatches{grid-template-columns:repeat(9,var(--chrome-swatch));row-gap:var(--space-4)}
