@@ -1,5 +1,13 @@
 # Changelog
 
+## 1 Jan 2027 · Stylist's interface is compact again
+- **Proportions:** back on its own compact Style (2px spacing unit, 30px controls, 8px corners, 13px text). The Soft Style, applied on 12 Dec, had doubled every gap and padding. The colours stay.
+- **Number fields** show their whole value again (Motion's 80 ms read "8(") and look editable: white with a thin border.
+- **One height:** buttons, fields, switches and dropdowns are 30px everywhere, dialogs included (they went from 30 to 56px).
+- **Alignment:** the panel's icon tabs, the views and the Move steps line up with what's around them. Start new fits a laptop screen.
+- **Text:** captions read at 4.5:1 in light mode, whole-pixel sizes, section titles in sentence case.
+- **Shape grow** in the Components view fills its card.
+
 ## 1 Jan 2027 · Dark mode repaired in Stylist's own interface
 - **Readable again in dark:** the selected view tab, the light/dark button, the selected Background swatch's ring and the review's "Today" label were dark on dark. The views' top row now follows the preview background you pick, in either mode.
 - **Visible again in dark:** slider knobs, and the spacing unit's sample in the Style tab. The selected tab in a switch is lighter than its tray, as in light mode.

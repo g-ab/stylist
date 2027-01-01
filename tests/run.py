@@ -63,6 +63,22 @@ async def main():
         check("dark mode: view tabs, Background and the light/dark button read at 4.5:1 on any preview background", all(x >= 4.5 for v in dk["text"].values() for x in v), dk["text"])
         check("dark mode: slider knobs and the selected tab stand out, no white fields, native controls dark", dk["knob"] >= 3 and dk["raised"] and all(dk["fields"]) and dk["scheme"] == "dark", dk)
 
+        # 1 Jan 2027: the interface's proportions. A restyle with a doubled spacing unit had cut off the number fields and made
+        # buttons, fields and switches 30 to 56px tall: every value fits its field, and controls share one height
+        pr = await pg.evaluate("""()=>{const keep=[...document.querySelectorAll('#ptabs [aria-selected="true"]')][0],cut=[],hs={},seen=[];
+            const H=(k,e)=>{const h=e.getBoundingClientRect().height;if(h)(hs[k]??=new Set()).add(h)};
+            for(const t of document.querySelectorAll('#ptabs button')){t.click();const c=document.querySelector('.ctl').getBoundingClientRect();
+              document.querySelectorAll('aside .unitf input').forEach(e=>{if(!e.offsetWidth)return;seen.push(1);if(e.scrollWidth>e.clientWidth)cut.push(e.getAttribute('aria-label')+' '+e.value)});
+              document.querySelectorAll('aside .unitf,aside .segs,aside .fbtn,aside .libbtn,aside .bbtn,aside .btn').forEach(e=>H(e.className.split(' ')[0],e))}
+            const tabs=[...document.querySelectorAll('#ptabs button')],sl=document.querySelector('.ptabs').getBoundingClientRect(),last=tabs.at(-1).getBoundingClientRect();
+            for(const m of ['xmod','pmod','sendmod','closemod','ghmod']){$(m).hidden=false;$(m).querySelectorAll('.btn,.xfmt').forEach(e=>H(m,e));$(m).hidden=true}
+            const lefts={};for(const [v,q] of [['comp','#vComp .k-card'],['tok','#tokBody>*'],['brand','#brBody>*'],['mot','#motBody>*'],['cus','#cusBody>*']]){showView(v);lefts[v]=document.querySelector(q).getBoundingClientRect().left}
+            lefts.tabs=$('views').getBoundingClientRect().left;showView('comp');if(keep)keep.click();
+            return {cut,seen:seen.length,hs:Object.fromEntries(Object.entries(hs).map(([k,v])=>[k,[...v]])),md:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--control-md')),tabs:[last.right<=sl.right+.5,sl.right],lefts}}""")
+        check("interface: every number field shows its whole value", pr["seen"] >= 15 and not pr["cut"], pr["cut"])
+        check("interface: buttons, fields, switches and dialogs share one control height", pr["md"] == 30 and all(h == pr["md"] for v in pr["hs"].values() for h in v), pr["hs"])
+        check("interface: icon tabs stay inside the panel, every view starts under the view tabs", pr["tabs"][0] and max(pr["lefts"].values()) - min(pr["lefts"].values()) < 1, [pr["tabs"], pr["lefts"]])
+
         # 1. The page loads and is called Stylist everywhere
         r = await pg.evaluate("({title:document.title,h1:document.querySelector('h1').textContent})")
         check("loads as Stylist", r["title"] == "Stylist" and r["h1"] == "Stylist", r)

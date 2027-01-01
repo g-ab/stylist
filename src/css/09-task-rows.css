@@ -1,11 +1,11 @@
 /* Task rows (15-task-rows.js): steps an agent works through over time. Capsules: one raised row per step, fully
    rounded while closed, smaller corners when open. Colours through --chrome-* app tokens, motion through the core
    motion tokens (movement drops out with reduced motion; spinners stop). */
-.tr{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-2)}
-.tr-row{--tr-h:calc(var(--control-lg) + var(--space-1));--tr-pad:calc((var(--tr-h) - var(--control-xs)) / 2);background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised);border-radius:calc(var(--tr-h) / 2);overflow:hidden;transition:border-radius var(--motion-slow) var(--ease-slow)}
+.tr{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-4)}
+.tr-row{--tr-h:calc(var(--control-lg) + var(--space-2));--tr-pad:calc((var(--tr-h) - var(--control-xs)) / 2);background:var(--chrome-surface);box-shadow:var(--chrome-shadow-raised);border-radius:calc(var(--tr-h) / 2);overflow:hidden;transition:border-radius var(--motion-slow) var(--ease-slow)}
 .tr-row[data-open]{border-radius:var(--radius-lg)}
 .tr-row:has(.tr-head:focus-visible){outline:var(--chrome-focus-width) solid var(--chrome-focus);outline-offset:var(--chrome-focus-offset)}
-.tr-head{display:flex;align-items:center;gap:var(--space-3);width:100%;height:var(--tr-h);padding:0 var(--space-3) 0 var(--tr-pad);border:0;background:none;font:inherit;font-size:var(--text-base);color:var(--chrome-text);text-align:left;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-fast)}
+.tr-head{display:flex;align-items:center;gap:var(--space-6);width:100%;height:var(--tr-h);padding:0 var(--space-6) 0 var(--tr-pad);border:0;background:none;font:inherit;font-size:var(--text-base);color:var(--chrome-text);text-align:left;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-fast)}
 .tr-head:hover:not(:disabled){background:var(--chrome-hover)}
 .tr-head:focus-visible{outline:none}
 .tr-head:disabled{cursor:default;opacity:1}
@@ -18,13 +18,13 @@
 .tr-you svg{width:13px;height:13px;fill:var(--chrome-warning-text)}
 .tr-amt{flex:none;font-size:12px;color:var(--chrome-text-subdued);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tr-amt:empty{display:none}
-.tr-pill{flex:none;display:inline-flex;align-items:center;gap:var(--space-1);height:var(--control-xs);padding:0 var(--space-2);border-radius:var(--radius-pill);font-size:12px;font-weight:480;white-space:nowrap;animation:trFade var(--motion-slow) var(--ease-slow) both}
+.tr-pill{flex:none;display:inline-flex;align-items:center;gap:var(--space-2);height:var(--control-xs);padding:0 var(--space-4);border-radius:var(--radius-pill);font-size:12px;font-weight:480;white-space:nowrap;animation:trFade var(--motion-slow) var(--ease-slow) both}
 .tr-pill[hidden]{display:none}
 .tr-pill[data-tone=success]{background:var(--chrome-success-soft);color:var(--chrome-success-text)}
 .tr-pill[data-tone=warning]{background:var(--chrome-warning-soft);color:var(--chrome-warning-text)}
 .tr-pill[data-tone=destructive]{background:var(--chrome-destructive-soft);color:var(--chrome-destructive-text)}
 .tr-retry{width:12px;height:12px;fill:currentColor}
-.tr-caret{flex:none;width:16px;height:16px;margin-left:calc(-1 * var(--space-1));fill:var(--chrome-text-subdued);transition:rotate var(--motion-slow) var(--ease-slow)}
+.tr-caret{flex:none;width:16px;height:16px;margin-left:calc(-1 * var(--space-2));fill:var(--chrome-text-subdued);transition:rotate var(--motion-slow) var(--ease-slow)}
 .tr-row[data-open] .tr-caret{rotate:180deg}
 
 /* marks: a badge when done or failed, a ring with the step number while running or waiting */
@@ -45,13 +45,13 @@
 .tr-more{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows var(--motion-slow) var(--ease-slow),opacity var(--motion-slow) var(--ease-slow),visibility 0s var(--motion-slow)}
 .tr-row[data-open] .tr-more{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
 .tr-more>div{min-height:0;overflow:hidden}
-.tr-body{display:grid;grid-template-columns:var(--control-xs) minmax(0,1fr);gap:var(--space-3);padding:0 var(--space-3) var(--space-3) var(--tr-pad)}
+.tr-body{display:grid;grid-template-columns:var(--control-xs) minmax(0,1fr);gap:var(--space-6);padding:0 var(--space-6) var(--space-6) var(--tr-pad)}
 .tr-rail{justify-self:center;width:1px;background:var(--chrome-border)}
-.tr-main{min-width:0;display:flex;flex-direction:column;gap:var(--space-3)}
-.tr-content{padding-top:var(--space-4)}.tr-content:empty{display:none}
-.tr-main:has(.tr-content:not(:empty)){padding-bottom:var(--space-4)}
-.tr-details{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-2);font-size:12px;line-height:1.4;color:var(--chrome-text-subdued)}
-.tr-details li{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}
+.tr-main{min-width:0;display:flex;flex-direction:column;gap:var(--space-6)}
+.tr-content{padding-top:var(--space-8)}.tr-content:empty{display:none}
+.tr-main:has(.tr-content:not(:empty)){padding-bottom:var(--space-8)}
+.tr-details{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--space-4);font-size:12px;line-height:1.4;color:var(--chrome-text-subdued)}
+.tr-details li{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-6)}
 .tr-meta{flex:none;font-family:var(--chrome-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tr-row[data-open] .tr-details li{animation:trUp var(--motion-slow) var(--ease-slow) both;animation-delay:calc(var(--j) * 60ms + 80ms)}
 .tr-new{animation:trUp var(--motion-slow) var(--ease-slow) both;animation-delay:calc(var(--i) * 80ms)}
