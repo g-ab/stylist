@@ -21,7 +21,7 @@
 /* fluid hover list */
 .mot .m-list{position:relative;display:grid;gap:calc(1 * var(--u));margin:0 -8px}
 .mot .m-list .it{position:relative;z-index:1;padding:calc(4 * var(--u)) 10px;border-radius:var(--r-md);font-size:calc(var(--fs) - 1px);cursor:default}
-.mot .m-hl{position:absolute;left:0;right:0;top:0;border-radius:var(--r-md);background:var(--area-neutral-subdued);opacity:0;pointer-events:none;
+.mot .m-hl{position:absolute;left:0;right:0;top:0;border-radius:var(--r-md);background:var(--menu-item-area-neutral-hovered);opacity:0;pointer-events:none;
   transition:transform calc(var(--motion-fast) * var(--slowmo)) var(--ease-fast),height calc(var(--motion-fast) * var(--slowmo)) var(--ease-fast),opacity calc(var(--motion-fast-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-hl.on{opacity:1;transition:transform calc(var(--motion-fast) * var(--slowmo)) var(--ease-fast),height calc(var(--motion-fast) * var(--slowmo)) var(--ease-fast),opacity calc(var(--motion-fast) * var(--slowmo)) var(--ease-fast)}
 /* tabs with sliding indicator */
@@ -36,15 +36,15 @@
 .mot .m-sw .k-switch,.mot .m-sw .k-switch::after{transition-duration:calc(var(--motion-moderate) * var(--slowmo))}
 /* dropdown + dialog: enter with the spring, leave with the exit tween */
 .mot .m-ddw{position:relative;display:inline-block}
-.mot .m-dd{position:absolute;left:0;top:calc(100% + 6px);z-index:3;width:200px;background:var(--area-surface);border:1px solid var(--border-neutral-soft);border-radius:calc(var(--r-md) + 5px);box-shadow:var(--shadow-floating);padding:calc(2 * var(--u));
+.mot .m-dd{position:absolute;left:0;top:calc(100% + 6px);z-index:3;width:200px;background:var(--overlay-area-neutral-enabled);border:1px solid var(--overlay-border-neutral-enabled);border-radius:calc(var(--r-md) + 5px);box-shadow:var(--shadow-floating);padding:calc(2 * var(--u));
   transform-origin:top left;opacity:0;transform:translateY(calc(-4px * var(--motion-move))) scale(calc(1 - .04 * var(--motion-move)));pointer-events:none;
   transition:opacity calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit),transform calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-dd.on{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
-.mot .m-dd div{padding:7px calc(4 * var(--u));border-radius:var(--r-md);font-size:calc(var(--fs) - 1px)}.mot .m-dd div:hover{background:var(--area-neutral-subdued)}
+.mot .m-dd div{padding:7px calc(4 * var(--u));border-radius:var(--r-md);font-size:calc(var(--fs) - 1px)}.mot .m-dd div:hover{background:var(--menu-item-area-neutral-hovered)}
 .mot .m-stage{position:relative;height:360px;border-radius:var(--radius-lg);background:var(--chrome-background);overflow:hidden;display:grid;place-items:center}
 .mot .m-scrim{position:absolute;inset:0;background:var(--scrim-area-neutral-enabled);opacity:0;pointer-events:none;transition:opacity calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit)}
 /* centred whatever its height (its padding follows the user's spacing) */
-.mot .m-dlg{position:absolute;left:50%;top:50%;width:260px;max-width:calc(100% - 32px);translate:-50% -50%;background:var(--area-surface);border-radius:var(--r-xl);box-shadow:var(--shadow-overlay);padding:calc(8 * var(--u));font-size:calc(var(--fs) - 1px);
+.mot .m-dlg{position:absolute;left:50%;top:50%;width:260px;max-width:calc(100% - 32px);translate:-50% -50%;background:var(--overlay-area-neutral-enabled);border-radius:var(--r-xl);box-shadow:var(--shadow-overlay);padding:calc(8 * var(--u));font-size:calc(var(--fs) - 1px);
   opacity:0;transform:translateY(calc(12px * var(--motion-move))) scale(calc(1 - .05 * var(--motion-move)));pointer-events:none;
   transition:opacity calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit),transform calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-stage.on .m-scrim{opacity:1;pointer-events:auto;transition:opacity calc(var(--motion-slow) * var(--slowmo)) var(--ease-slow)}

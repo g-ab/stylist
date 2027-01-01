@@ -5,6 +5,8 @@
    ground of its own). Nothing else may carry .pv or .smp. */
 .own{--r-xs:var(--radius-xs);--r-sm:var(--radius-sm);--r-md:var(--radius-md);--r-lg:var(--radius-lg);--r-xl:var(--radius-xl);--r-2xl:var(--radius-2xl);--r-round:0px;
   --ctl-xs:var(--control-xs);--ctl-sm:var(--control-sm);--ctl:var(--control-md);--ctl-lg:var(--control-lg);--fs:14px;--u:4px;--pad:20px;--font-mono:var(--chrome-mono);
+  /* its fields and buttons keep the panel's edges */
+  --field-area-neutral-enabled:var(--chrome-surface);--field-border-neutral-enabled:var(--chrome-gray-5);--field-border-neutral-hovered:var(--chrome-gray-7);--button-border-neutral-enabled:var(--chrome-gray-5);
   color:var(--chrome-text);font-family:var(--chrome-sans);letter-spacing:var(--chrome-tracking)}
 .smp{color:var(--copy-neutral-awake);font-family:var(--font-ui);letter-spacing:var(--tracking-normal,0em)}
 .pv{letter-spacing:var(--tracking-normal,0em);--icon-stroke:2;--ctl-xs:24px;--ctl-sm:28px;--ctl-lg:44px;--focus-width:2px;--focus-offset:2px;--focus-ring:0 0 #0000;--focus-outline:none;--r-xs:3px;--r-2xl:16px;--r-round:0px;--r-sm:4px;--r-md:6px;--r-lg:8px;--r-xl:12px;--bar-height:44px;--ctl:36px;--bar-inset:4px;--bar-gap:8px;--fs:14px;

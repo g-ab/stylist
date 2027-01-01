@@ -68,7 +68,7 @@ function resolveReview(id,act){const r=APP.review.find(x=>x.id===id);if(!r)retur
     if(twin)APP.review=APP.review.filter(x=>x!==twin)}
   APP.review=APP.review.filter(x=>x!==r);saveApp();apply()}
 // ---- usage ----
-const KNAME={btn:'Button',field:'Field',input:'Input',sel:'Select',opt:'Option',check:'Checkbox',radio:'Radio',switch:'Switch',range:'Slider',tabs:'Tabs',seg:'Segmented',menu:'Menu',tip:'Tooltip',toast:'Toast',card:'Card',badge:'Badge',table:'Table',panel:'Panel',link:'Link',or:'Divider',list:'List',li:'List',lt:'List',th:'Thumbnail',mut:'Text',av:'Avatar',stats:'Stats',bars:'Chart',leg:'Chart',set:'Setting',val:'Setting',tl:'Timeline',empty:'Empty state',canvas:'Canvas',tag:'Tag',glz:'Swatch'};
+const KNAME={btn:'Button',field:'Field',input:'Input',sel:'Select',opt:'Option',check:'Checkbox',radio:'Radio',switch:'Switch',range:'Slider',tabs:'Tabs',seg:'Segmented',menu:'Menu',tip:'Tooltip',snack:'Snackbar',card:'Card',badge:'Badge',table:'Table',panel:'Panel',link:'Link',or:'Divider',list:'List',li:'List',lt:'List',th:'Thumbnail',mut:'Text',av:'Avatar',stats:'Stats',bars:'Chart',leg:'Chart',set:'Setting',val:'Setting',tl:'Timeline',empty:'Empty state',canvas:'Canvas',tag:'Tag',glz:'Swatch'};
 let CU=null;
 function coreUsage(){if(CU)return CU;CU={};for(const ss of document.styleSheets){let rules;try{rules=ss.cssRules}catch(e){continue}
   // only named components count: layout helpers of the gallery (k-hrow, k-hlab…) are skipped, and in ".k-hrow .k-btn" the Button is the one styled

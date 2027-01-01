@@ -23,6 +23,8 @@ function derive(m){
   Object.assign(c,alphaSteps(c),uiTokens(c));Object.assign(c,compTokens(c,D,g));
   // 3.0: --accent and --destructive are the solid button shades (Tailwind 700 → 800, white label) in both modes
   for(const [r,n] of [['main-action','accent'],['destructive','destructive']])if(r!=='main-action'||!isBlack())Object.assign(c,{[n]:c[`button-area-${r}-enabled`],[n+'-hover']:c[`button-area-${r}-hovered`],['on-'+n]:c[`button-copy-${r}-enabled`]==='var(--white)'?'#ffffff':c[`button-copy-${r}-enabled`]});
+  // text and icons on the solid accent: the button label's colour (uiTokens ran before --on-accent was settled)
+  if(!isBlack())for(const el of ['copy','icon'])c[el+'-main-action-contrasted']=c['button-copy-main-action-enabled'];
   Object.assign(c,shadowSet(D,g));
   {const f=focusOf(),base=isBlack()?blackFocus(D,g):c['accent-11'];c.focus=f.str>=100?base:`color-mix(in oklab, ${base} ${f.str}%, transparent)`}
   return c;

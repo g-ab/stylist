@@ -896,14 +896,23 @@ async def main():
         raw = [f"{f.name}: {m}" for f in [*sorted((root0 / "src/css").glob("*.css")), root0 / "src/index.html"]
                for m in re.findall(r"var\(--(?:(?:gray|accent|support|red|amber|green|sky)-a?\d+|white)\)", f.read_text(encoding="utf-8"))]
         check("samples: named tokens only, no colour steps", not raw, raw[:5])
-        # copy and icons on solid red read at 4.5:1, for every accent, in light and dark. Main-action has the same gap in dark
-        # with most accents (2.0 to 3.0; black, yellow, amber and lime are fine): gab to decide, then add it here
+        # every component token is used by a sample you can see in Components or Motion: change the token, and something there
+        # changes (hover states, which need a pointer, are read from the CSS)
+        cu = await pg.evaluate("""()=>{showView('comp');apply();const names=Object.keys(derive('light')).filter(n=>/^(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim)-/.test(n)),
+              css=[...document.styleSheets].map(s=>{try{return [...s.cssRules].map(r=>r.cssText).join()}catch(e){return ''}}).join(),els=[...document.querySelectorAll('#vComp .pv *,#vComp .smp *')];
+            const st=document.createElement('style');st.textContent='*{transition:none!important}';document.head.append(st);
+            const P=['backgroundColor','color','borderTopColor'],look=()=>els.map(e=>{const c=getComputedStyle(e);return P.map(p=>c[p]).join()}).join('|'),base=look(),miss=[],rule=$('pvVars'),css0=rule.textContent;
+            for(const n of names){if(/hover/.test(n)||n.startsWith('scrim')){if(!css.includes(`var(--${n})`))miss.push(n);continue}
+              rule.textContent=css0+`.pv,.smp{--${n}:rgb(1,254,3)!important}`;if(look()===base)miss.push(n)}
+            rule.textContent=css0;st.remove();return {n:names.length,miss}}""")
+        check("samples: every component token is used", cu["n"] >= 50 and not cu["miss"], cu)
+        # copy and icons on a solid fill (red, and every accent) read at 4.5:1, in light and dark
         onf = await pg.evaluate("""()=>{const keep=S,bad=[],L=h=>relLum(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))),rv=(t,x)=>{for(let n=0;n<5&&/^var\\(--/.test(x);n++)x=t[x.slice(6,-1)];return x};
             for(const fam of ['black',...[...document.querySelectorAll('#swatches button')].map(b=>b.dataset.f).filter(f=>f!=='black')]){S={...DEFAULTS,...(fam==='black'?{accent:'black'}:{accent:'hue',fam})};
-              for(const m of ['light','dark']){const t=derive(m);for(const [r,bg] of [['destructive','button-area-destructive-enabled']])for(const el of ['copy','icon']){
+              for(const m of ['light','dark']){const t=derive(m);for(const [r,bg] of [['main-action','button-area-main-action-enabled'],['destructive','button-area-destructive-enabled']])for(const el of ['copy','icon']){
                 const a=L(colorHex(rv(t,t[`${el}-${r}-contrasted`]))),b=L(colorHex(rv(t,t[bg]))),c=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(c<4.5)bad.push([fam,m,el,r,c.toFixed(2)].join(' '))}}}
             S=keep;return bad}""")
-        check("tokens: destructive contrasted copy and icons read at 4.5:1 on solid red, light and dark", not onf, onf[:6])
+        check("tokens: contrasted copy and icons read at 4.5:1 on solid fills, every accent, light and dark", not onf, onf[:6])
         # 1 Jan 2027: the Tokens view shows each token once ("Colours in use" repeated the grids); the app's own tokens have
         # a card only when there are some
         tv = await pg.evaluate("""()=>{const look=()=>{mode='light';apply();showView('tok');const ns=[...document.querySelectorAll('#tokBody .t-scl.light [data-name],#tokBody [data-name]')].filter(e=>!e.closest('.t-scl.dark')).map(e=>e.dataset.name);
