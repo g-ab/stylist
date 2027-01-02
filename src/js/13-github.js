@@ -5,7 +5,7 @@
 //   'notfound' GitHub shows no such repo: missing, or private → ask for a token
 // ('badtoken': the saved token was refused; 'unsure': no files and GitHub didn't answer the lookup, e.g. rate limit.)
 // Without a token, files come from raw.githubusercontent.com; api.github.com is asked about the repo when no files were found
-// (that lookup is what tells 'none' from 'notfound'), and after opening one, for the name of its default branch. With a token, everything goes through
+// (that lookup is what tells 'none' from 'notfound'), and after opening one, for its default branch and whether the branch it was read from is merged (ghAbout()). With a token, everything goes through
 // api.github.com, and the token is sent nowhere else.
 // Also opens from a link: ?app=owner/repo (optionally ?app=owner/repo/folder).
 const GH_FILES=['stylist.json','stylist-theme.css','app-tokens.css','components.json','stylist-icons.css',
@@ -47,6 +47,20 @@ async function ghFetch(g,t){
   const got=await Promise.all(GH_FILES.map(async n=>{try{const r=await fetch(url(n),opt);return r.ok?new File([await r.text()],n):null}catch(e){return {err:e}}}));
   if(got.length&&got.every(x=>x&&x.err))throw new Error('offline');
   return got.filter(x=>x&&!x.err)}
+// after opening: the default branch's name, and whether the branch it was read from is merged. The line under the app's name
+// says "merged" or "not merged" only once GitHub has answered. A link to the default branch itself counts as no branch.
+async function ghAbout(g,t){const o=APP.origin;if(!o)return;delete o.merged;
+  const get=async p=>{try{const r=await fetch(`${GH_API}/repos/${g.owner}/${g.repo}${p}`,{headers:{Accept:'application/vnd.github+json',...(t?{Authorization:'Bearer '+t}:{})},cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};
+  const id=`${g.owner}/${g.repo}`,br=g.ref&&g.ref!=='HEAD'?g.ref:'';if(!GH_DEF[id])await ghRepo(g,t);
+  const def=GH_DEF[id];if(!def||APP.origin!==o)return;o.def=def;
+  if(br===def){const h=ghSpec({...g,ref:'HEAD'});o.from='github:'+h;APP.gh=h;delete o.pr}
+  else if(br){const c=await get(`/compare/${encodeURIComponent(def)}...${encodeURIComponent(br)}`);
+    if(c){let done=c.ahead_by===0;
+      // merged with its commits squashed: GitHub still counts them as ahead, so its pull requests tell
+      if(!done){const tip=((c.commits||[]).at(-1)||{}).sha,ps=await get(`/pulls?state=all&head=${encodeURIComponent(g.owner+':'+br)}`);done=!!(ps&&tip&&ps.some(p=>p.merged_at&&p.head.sha===tip));
+        const open=ps&&ps.find(p=>p.state==='open');if(open&&!o.pr)o.pr=open.html_url}
+      if(APP.origin===o)o.merged=done}}
+  if(APP.origin===o){saveApp();apply()}}
 // read the repo and open it; returns one of the outcomes above (throws when GitHub can't be reached at all)
 async function ghOpen(g,t=ghTk&&ghTk.t){
   if(t){const s=await ghRepo(g,t);if(s==='offline')throw new Error('offline');
@@ -66,8 +80,7 @@ async function ghOpen(g,t=ghTk&&ghTk.t){
   if(br&&APP.origin){let pr=null;try{const p=await ghRead(g,MV_DIR+'progress.json',{ref:br,t});pr=p&&/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/.test(p.pr||'')?p.pr:null}catch(e){}APP.origin.pr=pr}
   else if(APP.origin)delete APP.origin.pr;
   APP.source=`Opened from GitHub: ${ghLabel(g)}${br?` · branch ${br}`:''} · ${new Date().toLocaleDateString()}`;APP.gh=ghSpec(g);if(APP.origin)APP.origin.from='github:'+ghSpec(g);saveApp();apply();
-  // read from the default branch: show its real name under the app's, as soon as GitHub says it
-  if(!br&&APP.origin){const id=`${g.owner}/${g.repo}`,o=APP.origin,name=()=>{if(GH_DEF[id]&&APP.origin===o){o.def=GH_DEF[id];saveApp();renderAppBar()}};GH_DEF[id]?name():ghRepo(g,t).then(name)}
+  ghAbout(g,t);
   ghLast={repo:`${g.owner}/${g.repo}`,path:g.path};try{localStorage.setItem('stylist.gh.v1',JSON.stringify(ghLast))}catch(e){}
   return 'opened'}
 

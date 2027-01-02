@@ -2,7 +2,8 @@
 // A ?app=owner/repo link loads the app straight away (13-github.js), so the screen only flashes while it reads.
 // While an app is moving onto Stylist (MV, 18-move.js), the start screen shows the Move onto Stylist screen instead,
 // and review mode (19-review.js) covers the page.
-function renderStart(){const on=appLoaded();document.body.classList.toggle('noapp',!on);$('start').hidden=on;
+function renderStart(){const on=appLoaded();document.body.classList.toggle('noapp',!on);$('start').hidden=on;if(on&&!CV.ready)showView('comp');  // an app already open when the page loads: the canvas starts beside the panel too
+ 
   if(on){$('stHome').hidden=false;$('stNewForm').hidden=true}
   const mv=!on&&!!MV&&MV.phase!=='review';$('stMove').hidden=!mv;
   if(mv)renderMove();else if(!on&&$('stNewForm').hidden)$('stHome').hidden=false}
