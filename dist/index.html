@@ -4105,7 +4105,7 @@ const PREVIEW_ALIAS={'radius-xs':'r-xs','radius-2xl':'r-2xl','radius-round':'r-r
 const PREVIEW_BACK=Object.fromEntries(Object.entries(PREVIEW_ALIAS).map(([k,v])=>[v,k]));
 const TGT={css:'Plain CSS',shadcn:'shadcn',radix:'Radix Themes'}; // Tailwind on its own was dropped: Stylist exports styles, and shadcn already carries the Tailwind parts
 const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const isColor=v=>/^\s*(#|rgb|hsl|oklch|oklab|color-mix|color\()/i.test(v||'');
+const isColor=v=>/^\s*(#|rgb|hsl|oklch|oklab|color-mix|color\()/i.test(v||'')||/^\s*[a-z]+\s*$/i.test(v||'')&&CSS.supports('color',v);
 function appExpr(d,m,tg){if(d.ref){const v=`var(--${outName(tg,d.ref)})`;return (d.pct??100)<100?`color-mix(in oklab, ${v} ${d.pct}%, transparent)`:v}return d[m]??d.light}
 function resolveApp(d,m,c){if(d.ref){const v=valueOf(c,d.ref);if(v==null)return 'transparent';return (d.pct??100)<100?`color-mix(in oklab, ${v} ${d.pct}%, transparent)`:v}return d[m]??d.light}
 const coreNames=()=>Object.keys(derive('light'));
@@ -4357,10 +4357,18 @@ function compUses(c,tg){const s=new Set(c.tokens||[]);for(const v of (c.html+' '
 // ---- the Custom view ----
 // its own icons are Stylist's (Phosphor Regular), whatever icon set the app uses
 const ownIcon=n=>`<svg class="ph" viewBox="0 0 256 256" aria-hidden="true">${ICONS.phosphor.regular[n]}</svg>`;
-function refOptions(sel){const c=derive('light'),grp=(l,ns)=>ns.length?`<optgroup label="${l}">${ns.map(n=>`<option value="${n}"${n===sel?' selected':''}>${n}</option>`).join('')}</optgroup>`:'';
+// every token a custom one can point to, with its values in both modes: sizes, shadows and fonts too, not only the colours
+function allTokens(){const p=parseCSS(coreCSS('css')),t=tokens();return {light:{...p.light,...t.light},dark:{...p.light,...p.dark,...t.dark}}}
+// what a token can point to, `sel` chosen. A token on a size, shadow or font gets the others of its kind; colours get the
+// colour tokens, and a step or colour outside those lists (red-5, accent-a3, focus) comes first with its own family
+function refOptions(sel,t){const c=derive('light'),grp=(l,ns)=>ns.length?`<optgroup label="${l}">${ns.map(n=>`<option value="${n}"${n===sel?' selected':''}>${n}</option>`).join('')}</optgroup>`:'';
   // UI element tokens (element-role-relevance) and component tokens (component-element-role-state), as derive() makes them
   const ui=Object.keys(c).filter(n=>/^(copy|icon|area|border)-/.test(n)),cmp=Object.keys(c).filter(n=>/^(button|ghost|outlined|menu-item|field|overlay|snackbar|scrim)-/.test(n));
-  const st=p=>Array.from({length:12},(_,i)=>p+'-'+(i+1));return grp('UI elements',ui)+grp('Components',cmp)+grp('Gray',st('gray'))+grp('Accent',st('accent'))+grp('Support',st('support'))}
+  const st=p=>Array.from({length:12},(_,i)=>p+'-'+(i+1));const all=[['UI elements',ui],['Components',cmp],['Gray',st('gray')],['Gray, see-through',st('gray').map(n=>n.replace('-','-a'))],['Accent',st('accent')],['Support',st('support')]];
+  if(!sel||all.some(([,ns])=>ns.includes(sel)))return all.map(g=>grp(...g)).join('');
+  const val=n=>valueOf(t.light,n),col=isColor(val(sel)),step=sel.match(/^(.*-a?)\d+$/),fam=step&&col?step[1]:sel.split('-')[0];
+  const own=Object.keys(t.light).filter(n=>(step&&col?n.startsWith(fam)&&/^\d+$/.test(n.slice(fam.length)):n===fam||n.startsWith(fam+'-'))&&isColor(val(n))===col);
+  const first=grp('Same kind',own.includes(sel)?own:[sel,...own]);return col?first+all.map(g=>grp(...g)).join(''):first}
 // a component's brand spot (class bp-logo) shows the current logo for the mode, or the app's name
 function compBrand(h){const a=brandOf('logo',mode);
   const inner=a?`<img src="${svgSrc(a.svg)}" alt="${escH(APP.name)}" style="height:18px;width:auto;display:block">`:escH(APP.name);
@@ -4404,7 +4412,7 @@ function fitComps(grid,key){if(!grid)return;let runs=0,since=0;
     ro.observe(grid);grid.querySelectorAll('[data-ci]').forEach(h=>ro.observe(h));FIT_RO[key]={ro,f:0}}}
 function renderCustom(){
   const el=$('cusBody');if(!el||waits('vCus'))return;
-  const t=tokens(),T=APP.tokens,tg=APP.target,R=APP.review||[],sw=v=>isColor(v)?`<span class="c-sw" style="background:${escH(v)}"></span>`:'';
+  const t=allTokens(),T=APP.tokens,tg=APP.target,R=APP.review||[],sw=v=>isColor(v)?`<span class="c-sw" style="background:${escH(v)}"></span>`:'';
   let h='';
   // changes made by hand to the core files: Stylist keeps no hand edits (its palettes guarantee contrast), so each is
   // matched with the controls, reverted, or for a value the app added, moved to its own tokens
@@ -4420,10 +4428,11 @@ function renderCustom(){
         <div class="c-acts">${acts}</div></div>`}
     h+='</div>'}
   // app tokens
-  const rows=Object.entries(T).map(([n,d])=>{const L=resolveApp(d,'light',t.light),D=resolveApp(d,'dark',t.dark);
-    const ctl=d.ref?`<span class="k-sel"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed">Fixed value</option>${refOptions(d.ref)}</select>${ownIcon('chevron')}</span><input class="k-input pct" type="number" min="1" max="100" data-pct="${escH(n)}" value="${d.pct??100}" title="Strength, %" aria-label="Strength in percent">`
-      :`<span class="k-sel narrow"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed" selected>Fixed value</option>${refOptions('')}</select>${ownIcon('chevron')}</span><input class="k-input raw" data-raw="${escH(n)}|light" value="${escH(d.light)}" aria-label="Light value"><input class="k-input raw" data-raw="${escH(n)}|dark" value="${escH(d.dark)}" aria-label="Dark value">`;
-    return `<div class="c-tok"><code>--${escH(n)}</code><span class="c-chip" style="background:${escH(L)}" title="Light"></span><span class="c-chip" style="background:${escH(D)}" title="Dark"></span><div class="c-ctl">${ctl}</div><button class="k-btn ghost icon sm" data-del="${escH(n)}" aria-label="Remove --${escH(n)}" title="Remove">${ownIcon('close')}</button></div>`}).join('');
+  const rows=Object.entries(T).map(([n,d])=>{const L=resolveApp(d,'light',t.light),D=resolveApp(d,'dark',t.dark),col=isColor(L)||isColor(D);
+    const chip=(v,m)=>col?`<span class="c-chip" style="background:${escH(v)}" title="${m}"></span>`:'<span></span>';  // a size, shadow or font has no swatch
+    const ctl=d.ref?`<span class="k-sel"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed">Fixed value</option>${refOptions(d.ref,t)}</select>${ownIcon('chevron')}</span>${col?`<input class="k-input pct" type="number" min="1" max="100" data-pct="${escH(n)}" value="${d.pct??100}" title="Strength, %" aria-label="Strength in percent">`:''}`
+      :`<span class="k-sel narrow"><select class="k-input" data-tok="${escH(n)}"><option value="@fixed" selected>${/var\(/.test(d.light+d.dark)?'Calculated':'Fixed value'}</option>${refOptions('')}</select>${ownIcon('chevron')}</span><input class="k-input raw" data-raw="${escH(n)}|light" value="${escH(d.light)}" aria-label="Light value"><input class="k-input raw" data-raw="${escH(n)}|dark" value="${escH(d.dark)}" aria-label="Dark value">`;
+    return `<div class="c-tok"><code>--${escH(n)}</code>${chip(L,'Light')}${chip(D,'Dark')}<div class="c-ctl">${ctl}</div><button class="k-btn ghost icon sm" data-del="${escH(n)}" aria-label="Remove --${escH(n)}" title="Remove">${ownIcon('close')}</button></div>`}).join('');
   h+=`<div class="c-card"><div class="blk-h"><div><h4>Custom tokens</h4></div><span class="k-badge">${Object.keys(T).length}</span></div>
     ${rows?`<div class="c-rows"><div class="c-tok head"><span>Token</span><span>Light</span><span>Dark</span><span>Points to</span><span></span></div>${rows}</div>`:'<p class="c-empty">No app tokens yet.</p>'}
     <div class="c-add"><input class="k-input" id="newTok" placeholder="New token, e.g. warning-soft"><button class="k-btn" data-act="addtok">Add token</button></div></div>`;
@@ -4452,7 +4461,7 @@ cus.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   else if(b.dataset.rv)resolveReview(b.dataset.id,b.dataset.rv);
   else if(b.dataset.del){delete APP.tokens[b.dataset.del];saveApp();apply()}});
 cus.addEventListener('change',e=>{const x=e.target;
-  if(x.dataset.tok){const n=x.dataset.tok,d=APP.tokens[n],t=tokens();
+  if(x.dataset.tok){const n=x.dataset.tok,d=APP.tokens[n],t=allTokens();
     APP.tokens[n]=x.value==='@fixed'?{light:resolveApp(d,'light',t.light),dark:resolveApp(d,'dark',t.dark)}:{ref:x.value,...(d.ref&&d.pct?{pct:d.pct}:{})};saveApp();apply()}
   else if(x.dataset.pct){const d=APP.tokens[x.dataset.pct],v=Math.max(1,Math.min(100,Math.round(+x.value||100)));if(v>=100)delete d.pct;else d.pct=v;saveApp();apply()}
   else if(x.dataset.raw){const [n,m]=x.dataset.raw.split('|');APP.tokens[n][m]=x.value.trim();saveApp();apply()}});

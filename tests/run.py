@@ -1287,6 +1287,14 @@ async def main():
         want = {"HEAD": ["trunk", False], "trunk": ["trunk", False], "open-one": ["open-one · not merged", True], "done-one": ["done-one · merged", False], "squashed-one": ["squashed-one · merged", False],
                 "silent-one": ["silent-one", False], "a-branch-with-quite-a-long-name-in-it": ["a-branch-with-quite-a-long-name-in-it · not merged", True]}
         check("branch line: the real branch, merged or not as GitHub says, and it stays clear of the panel's button", all(says[k][:2] == v and says[k][2] for k, v in want.items()), says)
+        # Custom names what each token points to, whatever its kind; sizes, shadows and fonts have no swatch; "Fixed value" keeps the value
+        pts = await bl.evaluate("""()=>{APP.tokens={edge:{ref:'gray-a4'},red:{ref:'red-5'},ring:{ref:'focus'},lift:{ref:'shadow-raised'},round:{ref:'radius-lg'},gap:{ref:'space-4'},face:{ref:'font-ui'},ink:{ref:'copy-neutral-awake'},
+                small:{light:'calc(var(--text-base) - 2px)',dark:'calc(var(--text-base) - 2px)'},size:{light:'16px',dark:'16px'},paper:{light:'white',dark:'black'}};showView('cus');apply();
+            const rows={};document.querySelectorAll('#vCus select[data-tok]').forEach(s=>rows[s.dataset.tok]=[s.selectedOptions[0].textContent,s.closest('.c-tok').querySelectorAll('.c-chip').length]);
+            const px=allTokens().light['radius-lg'],s=document.querySelector('#vCus [data-tok=round]');s.value='@fixed';s.dispatchEvent(new Event('change',{bubbles:true}));return {rows,px,fixed:APP.tokens.round.light}}""")
+        check("Custom: 'Points to' names the token for colours, focus, shadows, corners, spacing and fonts, and 'Fixed value' keeps the value",
+              pts["rows"] == {"edge": ["gray-a4", 2], "red": ["red-5", 2], "ring": ["focus", 2], "lift": ["shadow-raised", 0], "round": ["radius-lg", 0], "gap": ["space-4", 0], "face": ["font-ui", 0], "ink": ["copy-neutral-awake", 2],
+                              "small": ["Calculated", 0], "size": ["Fixed value", 0], "paper": ["Fixed value", 2]} and pts["fixed"] == pts["px"] and pts["px"].endswith("px"), pts)
         # Stylist's interface uses its tokens by their real names: no app token that only renames one, none unused, none missing
         root1 = Path(__file__).resolve().parent.parent
         own = (root1 / "app-tokens.css").read_text()

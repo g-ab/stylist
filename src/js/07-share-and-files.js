@@ -14,7 +14,7 @@ const PREVIEW_ALIAS={'radius-xs':'r-xs','radius-2xl':'r-2xl','radius-round':'r-r
 const PREVIEW_BACK=Object.fromEntries(Object.entries(PREVIEW_ALIAS).map(([k,v])=>[v,k]));
 const TGT={css:'Plain CSS',shadcn:'shadcn',radix:'Radix Themes'}; // Tailwind on its own was dropped: Stylist exports styles, and shadcn already carries the Tailwind parts
 const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const isColor=v=>/^\s*(#|rgb|hsl|oklch|oklab|color-mix|color\()/i.test(v||'');
+const isColor=v=>/^\s*(#|rgb|hsl|oklch|oklab|color-mix|color\()/i.test(v||'')||/^\s*[a-z]+\s*$/i.test(v||'')&&CSS.supports('color',v);
 function appExpr(d,m,tg){if(d.ref){const v=`var(--${outName(tg,d.ref)})`;return (d.pct??100)<100?`color-mix(in oklab, ${v} ${d.pct}%, transparent)`:v}return d[m]??d.light}
 function resolveApp(d,m,c){if(d.ref){const v=valueOf(c,d.ref);if(v==null)return 'transparent';return (d.pct??100)<100?`color-mix(in oklab, ${v} ${d.pct}%, transparent)`:v}return d[m]??d.light}
 const coreNames=()=>Object.keys(derive('light'));

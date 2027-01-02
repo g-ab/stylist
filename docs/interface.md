@@ -144,6 +144,9 @@ black. Use tokens as classes: `bg-(--area-neutral-soft)`.
    - it lists Tailwind palette classes (shadcn), primitives used straight in the app's code, and leftover Google font links.
 3. Without a SETUP it rewrites the app's files with the current Stylist: an upgrade. No value changes.
 
+**Custom tokens** show what they point to, by name, whatever its kind (`allTokens()`, `refOptions()`); one worked out from a token says
+Calculated, a typed one Fixed value. Only colours have a swatch and a strength; a size, shadow or font offers its own kind.
+
 **Hand edits** to `stylist-theme.css` show in Custom when the app is loaded. Each can be **matched** with Stylist's controls
 (`ABSORB`, the closest step), **reverted**, or, for an added token, **moved** to the app's own. Stylist keeps none in its own tokens:
 its palettes are what guarantee contrast.
