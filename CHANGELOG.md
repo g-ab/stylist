@@ -1,5 +1,10 @@
 # Changelog
 
+## 2 Jan 2027 · The branch line tells the truth
+- Under the app's name, "merged" or "not merged" now comes from GitHub. Before, any branch opened by link said "not merged", even the main one or one already merged. If GitHub doesn't answer, only the branch's name shows.
+- Long branch names are shortened instead of running over the panel's button.
+- Coming back to Stylist with an app open starts the canvas right beside the panel, as opening one does. It started under it.
+
 ## 1 Jan 2027 · A canvas you move through
 - **Theme and Brand are each a canvas.** Components, Tokens, Motion and Custom sit side by side. Hold Space and drag, scroll with two fingers or drag an empty spot to move; pinch, or ⌘ with the wheel, to zoom; ⇧1 shows everything, ⌘0 is 100%. Each canvas keeps its place. Samples still respond to clicks.
 - **The panel floats over it,** with the app menu as its first row and a button (⌘\) that folds it down to that row. The background, light/dark, a zoom menu that also jumps to each part, and Send to agent float on the right.

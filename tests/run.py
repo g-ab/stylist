@@ -461,6 +461,9 @@ async def main():
             if auth and auth != "Bearer good":
                 await route.fulfill(status=401, body="{}", headers=cors)
                 return
+            if "/compare/" in req.url or "/pulls?" in req.url:  # stylist-review: two commits ahead, no pull request found
+                await route.fulfill(json={"ahead_by": 2, "commits": [{"sha": "a"}]} if "/compare/" in req.url else [], headers=cors)
+                return
             m = re.match(r"https://raw\.githubusercontent\.com/g-ab/(\w+)/([^/]+)/([^?]+)", req.url)
             if not m:
                 a = re.match(r"https://api\.github\.com/repos/g-ab/(\w+)/contents/([^?]+)(?:\?ref=([^&]+))?", req.url)
@@ -478,7 +481,7 @@ async def main():
                 await route.fulfill(status=200 if body is not None else 404, body=body if body is not None else b"", headers=cors)
                 return
             m = re.match(r"https://api\.github\.com/repos/g-ab/(\w+)$", req.url)
-            await route.fulfill(status=200 if m and can_see(m.group(1)) else 404, body="{}", headers=cors)
+            await route.fulfill(status=200 if m and can_see(m.group(1)) else 404, json={"default_branch": "main"}, headers=cors)
         gh, gerr = await open_page(browser)
         await gh.route(re.compile(r"https://(raw\.githubusercontent|api\.github)\.com/.*"), fake_github)
         await gh.evaluate("closeApp()")
@@ -1247,6 +1250,12 @@ async def main():
         await pg.wait_for_timeout(300)
         kept = await pg.evaluate(th)
         await pg.evaluate("startNew('Website','css',0)")
+        # coming back with an app open: the canvas starts beside the panel, not under it
+        await pg.wait_for_timeout(200)
+        await pg.reload()
+        await pg.wait_for_timeout(500)
+        side = await pg.evaluate("[document.querySelector('aside').getBoundingClientRect().right,document.querySelector('#vComp .vh2').getBoundingClientRect().left]")
+        check("canvas: with an app already open when the page loads, it starts right beside the panel", 0 < side[1] - side[0] <= 30, side)
         await pg.wait_for_timeout(200)
         editor = await pg.evaluate(th + ".concat(getComputedStyle($('stMode')).display)")
         await pg.click("#mode")
@@ -1261,6 +1270,23 @@ async def main():
         check("a reset dot appearing doesn't move its label", not jumps, jumps)
         no_readouts = await pg.evaluate("document.querySelectorAll('aside output').length")
         check("the panel's group titles carry no value readouts", no_readouts == 0, no_readouts)
+        # the line under the app's name tells the truth: merged or not comes from GitHub, and isn't said when GitHub doesn't answer
+        bl, _e = await open_page(browser)
+        async def about(route):
+            u = route.request.url
+            if "/pulls?" in u:
+                return await route.fulfill(json=[{"merged_at": "x", "state": "closed", "head": {"sha": "b"}}] if "squashed" in u else [])
+            if "/compare/" in u:
+                return await route.fulfill(status=403) if "silent" in u else await route.fulfill(json={"ahead_by": 0 if "done" in u else 2, "commits": [{"sha": "a"}, {"sha": "b"}]})
+            await route.fulfill(json={"default_branch": "trunk"})
+        await bl.route(re.compile(r"https://api\.github\.com/.*"), about)
+        says = {}
+        for br in ("HEAD", "trunk", "open-one", "done-one", "squashed-one", "silent-one", "a-branch-with-quite-a-long-name-in-it"):
+            says[br] = await bl.evaluate("""async br=>{const g={owner:'you',repo:'app',ref:br,path:''};APP.origin={from:'github:'+ghSpec(g)};await ghAbout(g,null);renderAppBar();
+                return [$('appBranchNm').textContent+($('appBranchSt').hidden?'':$('appBranchSt').textContent),$('appBranch').classList.contains('rev'),$('appBtn').getBoundingClientRect().right<=$('panelBtn').getBoundingClientRect().left]}""", br)
+        want = {"HEAD": ["trunk", False], "trunk": ["trunk", False], "open-one": ["open-one · not merged", True], "done-one": ["done-one · merged", False], "squashed-one": ["squashed-one · merged", False],
+                "silent-one": ["silent-one", False], "a-branch-with-quite-a-long-name-in-it": ["a-branch-with-quite-a-long-name-in-it · not merged", True]}
+        check("branch line: the real branch, merged or not as GitHub says, and it stays clear of the panel's button", all(says[k][:2] == v and says[k][2] for k, v in want.items()), says)
         # Stylist's symbol (heading bar, start screen) is its brand file, built in by build.py
         mark_d = re.search(r'<path d="([^"]+)"', (root / "brand" / "mark.svg").read_text()).group(1)
         marks = await pg.evaluate("[...document.querySelectorAll('.tb-l .logo .brandmark, .st-sym .brandmark')].map(s=>s.querySelector('path').getAttribute('d'))")

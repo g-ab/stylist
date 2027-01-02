@@ -31,7 +31,7 @@ Each reads only from the one above.
   - `CV` holds the place and zoom; Theme and Brand keep their own (`cvSwitch()`). Titles keep their size when zoomed out.
   - Only the parts on screen redraw on a change (`waits()`, `V_DRAW`); zoomed out below 60% they redraw when a drag pauses.
 - **Panel**, floating on the left. Its first row is the app menu (`16-app-bar.js`): the app's name, and under it the branch it was read
-  from (amber until it's merged; the default branch's real name once GitHub says it), or "From files", "Not exported yet". The menu holds
+  from (`ghAbout()` asks GitHub for the default branch's name and whether this one is merged: amber while it isn't, nothing said when GitHub doesn't answer), or "From files", "Not exported yet". The menu holds
   where it came from, its pull request, Copy link, Reload, Revert, Rename, Destination, Close and Stylist's version. The button beside it (⌘\) folds
   the panel down to that row. Below: **Theme | Brand** (`showView()`). Theme has icon tabs: Style (the presets, a read-only list of
   what they set, and the Motion controls) · Colour (accent, neutrals, support, containers, focus) · Typeface (families, letter
