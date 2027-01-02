@@ -135,7 +135,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .pv .inv{color:var(--copy-neutral-awake)}
 /* composed blocks */
 .k-heights{display:grid;gap:var(--space-8);padding:var(--space-12) 0 var(--space-12)}
-.k-heights>h3{margin:0;font:var(--chrome-strong) var(--text-base) var(--chrome-sans)}
+.k-heights>h3{margin:0;font:var(--chrome-strong) var(--text-base) var(--font-ui)}
 .k-heights>p{margin:calc(var(--space-3) * -1) 0 var(--space-1);font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued);max-width:520px}
 .k-hrow{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u,4px)*2);padding:calc(var(--u,4px)*3) 0}
 .k-hrow::before,.k-hrow::after{content:"";position:absolute;left:0;right:0;border-top:1px dashed color-mix(in oklab,var(--button-area-main-action-enabled) 55%,transparent);pointer-events:none}
@@ -222,7 +222,7 @@ textarea.k-input{height:auto;min-height:72px;padding:calc(var(--u,4px)*2) calc(v
 .toks .t-steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:calc(var(--space-12)*2)}
 .toks .t-steps>div:first-child{display:grid;gap:calc(var(--space-12)*2);grid-template-rows:auto 1fr}
 .toks .t-steps .t-card{align-content:start}.toks .t-steps>.t-card{grid-template-rows:auto 1fr auto}
-.toks .t-sub{font:var(--chrome-strong) var(--chrome-size-caption) var(--chrome-sans);letter-spacing:var(--chrome-tracking);text-transform:none;color:var(--chrome-text-subdued);margin-top:var(--space-2)}
+.toks .t-sub{font:var(--chrome-strong) var(--chrome-size-caption) var(--font-ui);letter-spacing:var(--tracking-normal);text-transform:none;color:var(--copy-neutral-subdued);margin-top:var(--space-2)}
 .toks code{font:var(--chrome-size-small) var(--font-mono);color:var(--copy-neutral-subdued)}
 .toks .t-fams{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6)}
 .toks .t-fams>div{display:grid;gap:var(--space-1)}

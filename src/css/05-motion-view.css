@@ -1,23 +1,23 @@
 /* ---- Motion view ---- */
 /* the Motion view is Stylist's own (chrome tokens); only the demos (.m-play, a .pv sample) take the user's style */
-.mot{--slowmo:1;--motion-move:1;display:grid;gap:var(--space-12);padding:var(--space-2) 0 0;color:var(--chrome-text);font-family:var(--chrome-sans)}
+.mot{--slowmo:1;--motion-move:1;display:grid;gap:var(--space-12);padding:var(--space-2) 0 0;color:var(--copy-neutral-awake);font-family:var(--font-ui)}
 .mot .m-play{color:var(--copy-neutral-awake);font-family:var(--font-ui);background:none;padding:0;border:0;box-shadow:none;outline:0;border-radius:0;min-height:0;overflow:visible}
 .mot .m-bar .btn{flex:none}
-.mot h3{margin:var(--space-12) 0 calc(var(--space-4) * -1);color:var(--chrome-text)}.mot .m-bar+h3{margin-top:0}
+.mot h3{margin:var(--space-12) 0 calc(var(--space-4) * -1);color:var(--copy-neutral-awake)}.mot .m-bar+h3{margin-top:0}
 .mot .m-bar{display:flex;gap:var(--space-8);align-items:center;flex-wrap:wrap}
 .mot .m-bar .sp{flex:1}
 /* flat: no card, shadow or corners around sections or demos */
 .mot .m-card{background:none;border-radius:0;box-shadow:none;padding:0}
 .mot .m-curves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8)}
-.mot .m-cv b{display:block;font:var(--chrome-strong) var(--text-base) var(--chrome-sans)}.mot .m-cv small{display:block;color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption);margin-bottom:var(--space-4)}
+.mot .m-cv b{display:block;font:var(--chrome-strong) var(--text-base) var(--font-ui)}.mot .m-cv small{display:block;color:var(--copy-neutral-subdued);font-size:var(--chrome-size-caption);margin-bottom:var(--space-4)}
 .mot .m-cv svg{width:100%;height:110px;display:block;overflow:visible}
-.mot .m-cv .ax{stroke:var(--chrome-border);stroke-width:1;fill:none}.mot .m-cv .tg{stroke:var(--chrome-border);stroke-dasharray:3 3;fill:none}
-.mot .m-cv .en{stroke:var(--chrome-accent);stroke-width:2;fill:none}.mot .m-cv .ex{stroke:var(--chrome-text-subdued);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
-.mot .m-cv .dot{fill:var(--chrome-accent)}
-.mot .m-cv code{font:var(--chrome-size-small) var(--chrome-mono);color:var(--chrome-text-subdued)}
+.mot .m-cv .ax{stroke:var(--border-neutral-soft);stroke-width:1;fill:none}.mot .m-cv .tg{stroke:var(--border-neutral-soft);stroke-dasharray:3 3;fill:none}
+.mot .m-cv .en{stroke:var(--button-area-main-action-enabled);stroke-width:2;fill:none}.mot .m-cv .ex{stroke:var(--copy-neutral-subdued);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+.mot .m-cv .dot{fill:var(--button-area-main-action-enabled)}
+.mot .m-cv code{font:var(--chrome-size-small) var(--chrome-mono);color:var(--copy-neutral-subdued)}
 .mot .m-demo.wide{grid-column:1/-1}
 .mot .m-demos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--space-8);align-items:start}
-.mot .m-demo>b{display:block;margin-bottom:var(--space-6);font:var(--chrome-strong) var(--text-base) var(--chrome-sans)}
+.mot .m-demo>b{display:block;margin-bottom:var(--space-6);font:var(--chrome-strong) var(--text-base) var(--font-ui)}
 /* fluid hover list */
 .mot .m-list{position:relative;display:grid;gap:calc(1 * var(--u));margin:0 calc(var(--u,4px)*-2)}
 .mot .m-list .it{position:relative;z-index:1;padding:calc(4 * var(--u)) calc(var(--u,4px)*2);border-radius:var(--r-md);font-size:calc(var(--fs) - 1px);cursor:default}
@@ -41,7 +41,7 @@
   transition:opacity calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit),transform calc(var(--motion-moderate-exit) * var(--slowmo)) var(--ease-exit)}
 .mot .m-dd.on{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate),transform calc(var(--motion-moderate) * var(--slowmo)) var(--ease-moderate)}
 .mot .m-dd div{padding:calc(var(--u,4px)*2) calc(4 * var(--u));border-radius:var(--r-md);font-size:calc(var(--fs) - 1px)}.mot .m-dd div:hover{background:var(--menu-item-area-neutral-hovered)}
-.mot .m-stage{position:relative;height:360px;border-radius:var(--radius-lg);background:var(--chrome-background);border:1px solid var(--chrome-border);overflow:hidden;display:grid;place-items:center}
+.mot .m-stage{position:relative;height:360px;border-radius:var(--radius-lg);background:var(--stage);border:1px solid var(--stage-edge);overflow:hidden;display:grid;place-items:center}
 .mot .m-scrim{position:absolute;inset:0;background:var(--scrim-area-neutral-enabled);opacity:0;pointer-events:none;transition:opacity calc(var(--motion-slow-exit) * var(--slowmo)) var(--ease-exit)}
 /* centred whatever its height (its padding follows the user's spacing) */
 .mot .m-dlg{position:absolute;left:50%;top:50%;width:260px;max-width:calc(100% - 32px);translate:-50% -50%;background:var(--overlay-area-neutral-enabled);border-radius:var(--r-xl);box-shadow:var(--shadow-overlay);padding:calc(8 * var(--u));font-size:calc(var(--fs) - 1px);
@@ -50,7 +50,7 @@
 .mot .m-stage.on .m-scrim{opacity:1;pointer-events:auto;transition:opacity calc(var(--motion-slow) * var(--slowmo)) var(--ease-slow)}
 .mot .m-stage.on .m-dlg{opacity:1;transform:none;pointer-events:auto;transition:opacity calc(var(--motion-slow) * var(--slowmo)) var(--ease-slow),transform calc(var(--motion-slow) * var(--slowmo)) var(--ease-slow)}
 .mot .m-dlg b{display:block;margin-bottom:calc(2 * var(--u))}.mot .m-dlg p{margin:0 0 calc(6 * var(--u));color:var(--copy-neutral-subdued)}
-.mot .chk{display:inline-flex;align-items:center;gap:var(--space-4);font-size:var(--text-base);color:var(--chrome-text-subdued);cursor:pointer}.mot .chk input{margin:0;accent-color:var(--chrome-accent)}
+.mot .chk{display:inline-flex;align-items:center;gap:var(--space-4);font-size:var(--text-base);color:var(--copy-neutral-subdued);cursor:pointer}.mot .chk input{margin:0;accent-color:var(--button-area-main-action-enabled)}
 @media (max-width:1100px){.mot .m-curves{grid-template-columns:1fr}}
 .toks .t-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:var(--space-4) var(--space-2)}
 .toks .t-cc{display:grid;gap:var(--space-1);min-width:0}
@@ -75,7 +75,7 @@
 /* the tray keeps a big shadow from falling on the next card */
 .toks .t-shs{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--space-12)}
 .toks .t-sh{display:grid;gap:var(--space-1);min-width:0}
-.toks .t-sh span{height:72px;border-radius:var(--radius-lg);background:var(--chrome-surface);margin-bottom:var(--space-4)}
+.toks .t-sh span{height:72px;border-radius:var(--radius-lg);background:var(--stage-card);margin-bottom:var(--space-4)}
 .toks .t-sh b{font-size:var(--text-base);font-weight:var(--chrome-medium)}
 .toks .t-sh small{font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued)}
 
