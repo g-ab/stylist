@@ -1,5 +1,10 @@
 # Changelog
 
+## 2 Jan 2027 · Custom shows what each token points to
+- "Points to" in Custom names the token for every kind: see-through greys, focus, shadows, corners, spacing and fonts said "Fixed value". Values worked out from a token, like `calc(var(--text-base) - 2px)`, say "Calculated".
+- A size, shadow or font offers only its own kind, and has no colour swatch or strength.
+- Choosing "Fixed value" on a corner or spacing token keeps its size. It became "transparent".
+
 ## 2 Jan 2027 · Stylist uses its own tokens
 - Stylist's interface uses Stylist's tokens by their real names: 39 second names (`--chrome-text`, `--chrome-gray-3`…) are gone, 17 custom tokens are left. Same look, with slightly clearer dividers and small arrows.
 - The size, spacing and corner drawings in Tokens stay visible on a background that contradicts the mode.
