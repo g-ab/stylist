@@ -115,7 +115,7 @@ function compTokens(c,D,g,page,onAccent){const v=n=>`var(--${n})`,o={},card=D?v(
 const UNDO={past:[],future:[],cur:null,app:null,t:0,quiet:false};
 const PV_VARS=document.createElement('div'),PV_RULE=document.head.appendChild(document.createElement('style'));PV_RULE.id='pvVars';
 function apply(){
-  // Stylist's own interface follows the light/dark switch too: its --chrome-* tokens read the theme's dark values
+  // Stylist's own interface follows the light/dark switch too: its tokens read the theme's dark values
   document.documentElement.dataset.theme=mode;
   const c=derive(mode),r=radiusScale(),d=densOf(),hp=effHpx(),fo=effFocus();
   // the workspace's ground: the app's page colour, or a picked one

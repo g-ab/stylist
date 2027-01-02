@@ -1,5 +1,9 @@
 # Changelog
 
+## 2 Jan 2027 · Stylist uses its own tokens
+- Stylist's interface uses Stylist's tokens by their real names: 39 second names (`--chrome-text`, `--chrome-gray-3`…) are gone, 17 custom tokens are left. Same look, with slightly clearer dividers and small arrows.
+- The size, spacing and corner drawings in Tokens stay visible on a background that contradicts the mode.
+
 ## 2 Jan 2027 · The branch line tells the truth
 - Under the app's name, "merged" or "not merged" now comes from GitHub. Before, any branch opened by link said "not merged", even the main one or one already merged. If GitHub doesn't answer, only the branch's name shows.
 - Long branch names are shortened instead of running over the panel's button.

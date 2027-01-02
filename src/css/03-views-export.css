@@ -1,11 +1,11 @@
 /* ---------- view switch + export (chrome) ---------- */
 /* titles on the canvas, the same in Theme and Brand: a section, then a part of it */
-.vh2,.brv>h2{margin:0;font:var(--chrome-strong) var(--chrome-size-heading)/1.3 var(--chrome-sans);letter-spacing:var(--chrome-tracking);color:rgb(var(--ink) / .9)}
+.vh2,.brv>h2{margin:0;font:var(--chrome-strong) var(--chrome-size-heading)/1.3 var(--font-ui);letter-spacing:var(--tracking-normal);color:rgb(var(--ink) / .9)}
 .vh2{padding:calc(var(--space-16)*2) var(--space-12) 0}#vComp>.vh2{padding-top:var(--space-8)}
 /* flat: the canvas has no cards of its own; only the component samples are. On a ground picked against the
    mode (dark in light mode, or the other way) its text and lines follow the ground, like the titles */
-main.odd .own,main.odd .mot,main.odd .k-heights{--copy-neutral-awake:rgb(var(--ink) / .9);--copy-neutral-subdued:rgb(var(--ink) / .7);--copy-main-action-awake:rgb(var(--ink) / .9);--border-neutral-soft:rgb(var(--ink) / .2);--chrome-text:rgb(var(--ink) / .9);--chrome-text-subdued:rgb(var(--ink) / .7);--chrome-border:rgb(var(--ink) / .2);--chrome-accent:rgb(var(--ink) / .9);--area-neutral-light:transparent}main.odd .own .k-badge{background:none}
-main .k-heights>h3,main .mot>h3,main .own .blk-h h4{font:var(--chrome-strong) var(--chrome-size-title)/1.3 var(--chrome-sans);letter-spacing:var(--chrome-tracking)}
+main.odd .own,main.odd .mot,main.odd .k-heights{--copy-neutral-awake:rgb(var(--ink) / .9);--copy-neutral-subdued:rgb(var(--ink) / .7);--copy-main-action-awake:rgb(var(--ink) / .9);--border-neutral-soft:rgb(var(--ink) / .2);--stage-edge:rgb(var(--ink) / .2);--button-area-main-action-enabled:rgb(var(--ink) / .9);--area-neutral-light:transparent}main.odd .own .k-badge{background:none}
+main .k-heights>h3,main .mot>h3,main .own .blk-h h4{font:var(--chrome-strong) var(--chrome-size-title)/1.3 var(--font-ui);letter-spacing:var(--tracking-normal)}
 .view-pane[hidden]{display:none}
 .xmod{position:fixed;inset:0;z-index:40;display:grid;place-items:center}
 .xmod[hidden]{display:none}
@@ -15,26 +15,26 @@ main .k-heights>h3,main .mot>h3,main .own .blk-h h4{font:var(--chrome-strong) va
 .xhead button{padding:var(--space-3)}
 .xhead svg{width:var(--chrome-icon-sm);height:var(--chrome-icon-sm);fill:none;stroke:currentColor;stroke-width:1.6}
 .xfmt{margin:var(--space-3) var(--space-8) var(--space-4)}
-.xcode{margin:0 var(--space-8);overflow:auto;background:var(--chrome-background);border-radius:var(--radius-lg);padding:var(--space-6);font:var(--chrome-size-caption)/1.55 var(--chrome-mono);color:var(--chrome-text);white-space:pre;tab-size:2}
+.xcode{margin:0 var(--space-8);overflow:auto;background:var(--area-page);border-radius:var(--radius-lg);padding:var(--space-6);font:var(--chrome-size-caption)/1.55 var(--chrome-mono);color:var(--copy-neutral-awake);white-space:pre;tab-size:2}
 .xfoot{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-6) var(--space-8) var(--space-8)}
-.xfoot p{margin:0;flex:1;color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption)}
+.xfoot p{margin:0;flex:1;color:var(--copy-neutral-subdued);font-size:var(--chrome-size-caption)}
 .xfoot .btn{flex:none}
 /* export package: files grouped by what they're for, preview beside them, footer always in view */
 .xcard.pkg{width:min(940px,94vw);height:min(680px,90vh);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
 .pbody{display:grid;grid-template-columns:230px minmax(0,1fr);gap:var(--space-8);margin:0 var(--space-8);min-height:0}
 .pkfiles{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:1px;padding-right:var(--space-2)}
-.pkfiles h4{margin:var(--space-6) var(--space-4) var(--space-2);font:var(--chrome-strong) var(--chrome-size-caption)/1.2 var(--chrome-sans);color:var(--chrome-text-subdued)}
+.pkfiles h4{margin:var(--space-6) var(--space-4) var(--space-2);font:var(--chrome-strong) var(--chrome-size-caption)/1.2 var(--font-ui);color:var(--copy-neutral-subdued)}
 .pkfiles h4:first-child{margin-top:var(--space-1)}
-.pkfiles h4 small{display:block;margin-top:var(--space-2);font:400 var(--chrome-size-small)/1.35 var(--chrome-sans);letter-spacing:0;text-transform:none;color:var(--chrome-text-subdued)}
+.pkfiles h4 small{display:block;margin-top:var(--space-2);font:400 var(--chrome-size-small)/1.35 var(--font-ui);letter-spacing:0;text-transform:none;color:var(--copy-neutral-subdued)}
 .pkfiles button{display:grid;gap:1px;min-width:0}
 .pkfiles button b{font:var(--chrome-medium) var(--chrome-size-caption)/1.3 var(--chrome-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pkfiles button small{font-size:var(--chrome-size-caption);color:var(--chrome-text-subdued);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkfiles button small{font-size:var(--chrome-size-caption);color:var(--copy-neutral-subdued);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pview{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0}
-.pvh{padding:0 0 var(--space-4)}.pvh b{font:var(--chrome-strong) var(--text-base) var(--chrome-mono)}.pvh p{margin:var(--space-2) 0 0;color:var(--chrome-text-subdued);font-size:var(--chrome-size-caption);line-height:1.45}
+.pvh{padding:0 0 var(--space-4)}.pvh b{font:var(--chrome-strong) var(--text-base) var(--chrome-mono)}.pvh p{margin:var(--space-2) 0 0;color:var(--copy-neutral-subdued);font-size:var(--chrome-size-caption);line-height:1.45}
 .pview .xcode{margin:0;min-height:0}
 .psvg{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);min-height:0}
 .psvg[hidden]{display:none}
-.psvg>div{display:grid;place-items:center;gap:var(--space-4);border-radius:var(--radius-lg);padding:var(--space-12);background:var(--chrome-surface);box-shadow:inset 0 0 0 1px var(--chrome-gray-4);font-size:var(--chrome-size-small);color:var(--chrome-text-subdued)}
+.psvg>div{display:grid;place-items:center;gap:var(--space-4);border-radius:var(--radius-lg);padding:var(--space-12);background:var(--area-surface);box-shadow:inset 0 0 0 1px var(--border-neutral-light);font-size:var(--chrome-size-small);color:var(--copy-neutral-subdued)}
 .psvg>div.dk{background:#14181d;box-shadow:none}
 .psvg img{max-width:80%;max-height:140px}
 @media (max-width:680px){.pbody{grid-template-columns:minmax(0,1fr);grid-template-rows:150px minmax(0,1fr)}.xfoot{flex-wrap:wrap}.xfoot p{flex-basis:100%}}
@@ -42,27 +42,27 @@ main .k-heights>h3,main .mot>h3,main .own .blk-h h4{font:var(--chrome-strong) va
 /* Open from GitHub *//* Send to your agent */
 .xcard.send{width:min(460px,92vw);height:auto;grid-template-rows:auto auto auto}
 .sendbody{display:grid;gap:var(--space-4);padding:var(--space-1) var(--space-8) 0}
-.sendsum{margin:0;font-size:var(--text-base);line-height:1.5;color:var(--chrome-text-subdued)}
+.sendsum{margin:0;font-size:var(--text-base);line-height:1.5;color:var(--copy-neutral-subdued)}
 .sendnotes{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3)}
 .sendnotes:empty{display:none}
-.sendnotes li{position:relative;padding-left:var(--space-6);font-size:var(--chrome-size-caption);line-height:1.45;color:var(--chrome-warning-text)}
-.sendnotes li::before{content:"";position:absolute;left:0;top:var(--space-3);width:var(--space-3);height:var(--space-3);border-radius:50%;background:var(--chrome-warning-text)}
+.sendnotes li{position:relative;padding-left:var(--space-6);font-size:var(--chrome-size-caption);line-height:1.45;color:var(--icon-warning-awake)}
+.sendnotes li::before{content:"";position:absolute;left:0;top:var(--space-3);width:var(--space-3);height:var(--space-3);border-radius:50%;background:var(--icon-warning-awake)}
 .sendact{display:flex;justify-content:flex-end;gap:var(--space-4);padding:var(--space-8)}
 .sendact .btn{flex:none;width:auto}
 .sendact .btn[hidden]{display:none}
 .xcard.closec{width:min(460px,92vw);height:auto;grid-template-rows:auto auto auto}
-.closetx{margin:0;padding:var(--space-2) var(--space-8) var(--space-2);font-size:var(--text-base);line-height:1.55;color:var(--chrome-text-subdued)}
+.closetx{margin:0;padding:var(--space-2) var(--space-8) var(--space-2);font-size:var(--text-base);line-height:1.55;color:var(--copy-neutral-subdued)}
 .closec .sendact{justify-content:flex-end}.closec .sendact .btn{flex:none}
 /* Connecting a repo: the token for a private repo, and "Your app isn't on Stylist yet" */
 .xcard.ghc{width:min(480px,92vw);height:auto;grid-template-rows:auto auto auto}
 .xcard.ghc[hidden]{display:none}
-.ghbody{display:grid;gap:var(--space-6);padding:var(--space-1) var(--space-8) 0;font-size:var(--text-base);line-height:1.5;color:var(--chrome-text-subdued)}
-.ghbody p{margin:0}.ghbody code{font:var(--chrome-size-caption) var(--chrome-mono);color:var(--chrome-text)}
-.ghwhy{color:var(--chrome-text)}
+.ghbody{display:grid;gap:var(--space-6);padding:var(--space-1) var(--space-8) 0;font-size:var(--text-base);line-height:1.5;color:var(--copy-neutral-subdued)}
+.ghbody p{margin:0}.ghbody code{font:var(--chrome-size-caption) var(--chrome-mono);color:var(--copy-neutral-awake)}
+.ghwhy{color:var(--copy-neutral-awake)}
 .ghsteps{margin:0;padding-left:var(--space-8);display:grid;gap:var(--space-4)}
-.ghsteps a{color:var(--chrome-text);font-weight:var(--chrome-strong)}
+.ghsteps a{color:var(--copy-neutral-awake);font-weight:var(--chrome-strong)}
 .ghsteps label{display:block;margin-bottom:var(--space-3)}
 .ghsteps input{width:100%;box-sizing:border-box;font:var(--chrome-size-caption) var(--chrome-mono)}
-.ghrem{display:flex;align-items:center;gap:var(--space-4);color:var(--chrome-text)}
-.ghsafe{font-size:var(--text-base);color:var(--chrome-text-subdued)}
+.ghrem{display:flex;align-items:center;gap:var(--space-4);color:var(--copy-neutral-awake)}
+.ghsafe{font-size:var(--text-base);color:var(--copy-neutral-subdued)}
 .sendact .ghforget{margin-right:auto}

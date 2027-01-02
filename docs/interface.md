@@ -174,6 +174,9 @@ One marked part of a page in the opposite mode, with the same tokens: colour-sys
 ## Stylist's own interface
 Stylist is styled with Stylist. Its package sits at the repo root, and `build.py` puts `stylist-theme.css` and `app-tokens.css` first in
 the page. Its look: a 2px unit, 30px controls, 8px corners, 13px Inter, warm-grey neutrals, the black accent. Corners, spacing, heights and the base text
-size come from core tokens, each control's look from the component tokens (`00-components.css`), and the rest from `--chrome-*` app
-tokens, worked out at `:root` so the samples' style can't reach them. Its icons are Phosphor Regular. Restyle it like any app:
+size come from core tokens, each control's look from the component tokens (`00-components.css`), colours, shadows and focus from
+the UI element tokens, like any app. The app's own style is set on the samples only (`.pv`, `.smp`), so it can't reach the interface; the ground
+under a sample uses `--stage`, `--stage-edge` and `--stage-card`, worked out at `:root`. Its app tokens (`--chrome-*`) hold only what Stylist has
+no token for yet: text sizes, weights, icon sizes, the swatch, the code font, the
+see-through edge and the lighter scrim. Its icons are Phosphor Regular. Restyle it like any app:
 `?app=g-ab/stylist`.

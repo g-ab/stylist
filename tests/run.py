@@ -59,7 +59,7 @@ async def main():
               const bg=cs('main','backgroundColor'),pill=cs('.tb-r','backgroundColor');
               o[m+' '+(col||bm)]=[ratio(on(bg),on(bg,cs('.vh2','color'))),ratio(on(bg,pill),on(bg,pill,cs('#mode','color'))),ratio(on(bg,pill),on(bg,pill,cs('#bgpick','color')))].map(x=>+x.toFixed(1))}
             mode='dark';apply();const v=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.querySelector('aside').append(e);const c=getComputedStyle(e).color;e.remove();return c},page=cs('aside','backgroundColor');
-            const r={text:o,knob:ratio(on(page),on(page,v('--knob'))),raised:on(page,v('--raised'))>on(page,v('--chrome-hover')),
+            const r={text:o,knob:ratio(on(page),on(page,v('--knob'))),raised:on(page,v('--raised'))>on(page,v('--area-neutral-subdued')),
               fields:['#fq','#ghTokIn','#stRepo'].map(q=>on(cs(q,'backgroundColor'))<.1),scheme:cs(document.documentElement,'colorScheme')};
             [mode]=keep;Object.assign(BG,keep[1]);document.querySelectorAll('main,main *').forEach(e=>e.style.transition='');apply();return r}""")
         check("dark mode: section titles, Background and the light/dark button read at 4.5:1 on any preview background", all(x >= 4.5 for v in dk["text"].values() for x in v), dk["text"])
@@ -430,7 +430,7 @@ async def main():
         check("task rows: running and failed rows open by themselves, a click closes and sticks, a row with no details can't open",
               tr["open"] == [False, True, False, True] and tr["waitingBtn"] and tr["closedByClick"] and tr["kept"] and tr["doneNow"], tr)
         check("task rows: opening and closing moves no header, only the rows below", tr["headSame"] and tr["below"] > 0, tr)
-        check("task rows: status colours from --chrome-* app tokens, different in dark mode", all(tr["light"]) and "rgba(0, 0, 0, 0)" not in tr["light"] and tr["light"][0] != tr["dark"][0] and tr["light"][1] != tr["dark"][1], tr)
+        check("task rows: status colours from Stylist's own tokens, different in dark mode", all(tr["light"]) and "rgba(0, 0, 0, 0)" not in tr["light"] and tr["light"][0] != tr["dark"][0] and tr["light"][1] != tr["dark"][1], tr)
 
         check("no page errors (main page)", not errors, errors[:3])
         await pg.close()
@@ -1218,7 +1218,7 @@ async def main():
         await pg.close()
 
         # 11c. Stylist's own interface follows the light/dark switch: the page's data-theme flips, so the
-        # --chrome-* tokens read the theme's dark values; switching back restores light.
+        # interface's tokens read the theme's dark values; switching back restores light.
         ctx = await browser.new_context(viewport={"width": 1300, "height": 850})
         pg = await ctx.new_page()
         errors = []
@@ -1287,6 +1287,13 @@ async def main():
         want = {"HEAD": ["trunk", False], "trunk": ["trunk", False], "open-one": ["open-one · not merged", True], "done-one": ["done-one · merged", False], "squashed-one": ["squashed-one · merged", False],
                 "silent-one": ["silent-one", False], "a-branch-with-quite-a-long-name-in-it": ["a-branch-with-quite-a-long-name-in-it · not merged", True]}
         check("branch line: the real branch, merged or not as GitHub says, and it stays clear of the panel's button", all(says[k][:2] == v and says[k][2] for k, v in want.items()), says)
+        # Stylist's interface uses its tokens by their real names: no app token that only renames one, none unused, none missing
+        root1 = Path(__file__).resolve().parent.parent
+        own = (root1 / "app-tokens.css").read_text()
+        css = "".join(f.read_text() for f in sorted((root1 / "src" / "css").glob("*.css")))
+        twins = re.findall(r"(--[\w-]+):\s*var\(--(?!gray-a\d)[\w-]+\);", own)  # the see-through edge has no named token
+        named, used = set(re.findall(r"(--chrome-[\w-]+):", own)), set(re.findall(r"var\((--chrome-[\w-]+)", css))
+        check("Stylist's interface has no second names for tokens, and every token of its own is used", not twins and named == used, [twins, sorted(named ^ used)])
         # Stylist's symbol (heading bar, start screen) is its brand file, built in by build.py
         mark_d = re.search(r'<path d="([^"]+)"', (root / "brand" / "mark.svg").read_text()).group(1)
         marks = await pg.evaluate("[...document.querySelectorAll('.tb-l .logo .brandmark, .st-sym .brandmark')].map(s=>s.querySelector('path').getAttribute('d'))")
